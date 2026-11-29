@@ -17,6 +17,13 @@ public final class PinConfig {
 	public static final int LONG_ROLL_TICKS = 5;       // 멀리 굴리기: 약 +3블록
 	public static final int STICKY_SLOW_TICKS = 60;    // 끈적 반죽: 둔화 시간
 
+	// 우클릭: 빙글빙글 휘두르기
+	public static final float SPIN_DAMAGE = 8.0F;
+	public static final int SPIN_COOLDOWN = 80;        // 4초
+	public static final int SPIN_TICKS = 8;            // 한 바퀴 도는 시간
+	public static final double SPIN_RADIUS = 3.8;
+	public static final double SPIN_KNOCKBACK = 1.4;
+
 	// F: 납작 프레스
 	public static final int PRESS_COOLDOWN = 200;      // 10초
 	public static final float PRESS_DAMAGE = 16.0F;

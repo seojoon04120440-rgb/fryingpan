@@ -96,6 +96,30 @@ public class KitchenGameTests implements FabricGameTest {
 		});
 	}
 
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "spin", tickLimit = 60)
+	public void rightClickSpinHitsAllAround(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 3.5, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.ROLLING_PIN));
+		CowEntity front = cow(context, 3.5F, 5.5F);
+		CowEntity back = cow(context, 3.5F, 1.5F);
+		CowEntity far = cow(context, 7.5F, 7.5F); // 범위 밖
+		player.getMainHandStack().use(world, player, Hand.MAIN_HAND);
+		context.assertTrue(KitchenTestHooks.giantPins(world) == 1, "giant pin should appear");
+		context.assertTrue(player.getItemCooldownManager().isCoolingDown(player.getMainHandStack()), "cooldown should start");
+		player.getMainHandStack().use(world, player, Hand.MAIN_HAND);
+		context.assertTrue(KitchenTestHooks.giantPins(world) == 1, "cooldown should stop a second spin");
+		context.waitAndRun(20, () -> {
+			context.assertTrue(front.getHealth() < front.getMaxHealth(), "front cow should be hit");
+			context.assertTrue(back.getHealth() < back.getMaxHealth(), "back cow should be hit");
+			context.assertTrue(far.getHealth() == far.getMaxHealth(), "far cow should be safe");
+			context.assertTrue(back.getVelocity().z < -0.3, "targets should be pushed outward");
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "giant pin should be removed");
+			context.complete();
+		});
+	}
+
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "enchant")
 	public void enchantmentsFitTheRightWeapon(TestContext context) {
 		ItemStack pan = new ItemStack(FryingPanMod.FRYING_PAN);

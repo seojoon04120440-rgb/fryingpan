@@ -15,5 +15,6 @@
 	"enchantment.fryingpan.sizzle": "지글지글",
 	"enchantment.fryingpan.giant": "거대화",
 	"enchantment.fryingpan.long_roll": "멀리 굴리기",
-	"enchantment.fryingpan.sticky_dough": "끈적 반죽"
+	"enchantment.fryingpan.sticky_dough": "끈적 반죽",
+	"tooltip.fryingpan.spin": "우클릭: 빙글빙글 휘두르기 (주변 전체)"
 }

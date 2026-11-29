@@ -3,6 +3,7 @@ package kr.fryingpan.client.mixin;
 import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.KitchenWeapons;
 import kr.fryingpan.client.FryingPanAnimation;
+import kr.fryingpan.client.SpinState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
@@ -32,12 +33,16 @@ public abstract class BipedEntityModelMixin {
 
 	@Inject(method = "animateArms", at = @At("HEAD"), cancellable = true)
 	private void fryingpan$slam(BipedEntityRenderState state, float animationProgress, CallbackInfo ci) {
-		float progress = state.handSwingProgress;
 		MinecraftClient client = MinecraftClient.getInstance();
-		if (progress <= 0.0F || client.world == null || !(state instanceof PlayerEntityRenderState playerState)
+		if (client.world == null || !(state instanceof PlayerEntityRenderState playerState)
 				|| !(client.world.getEntityById(playerState.id) instanceof PlayerEntity player)
-				|| player.preferredHand != Hand.MAIN_HAND
 				|| !KitchenWeapons.isWeapon(player.getMainHandStack())) {
+			return;
+		}
+		float progress = state.handSwingProgress;
+		float spinning = player.getMainHandStack().isOf(FryingPanMod.ROLLING_PIN)
+				? SpinState.progress(playerState.id) : -1.0F;
+		if (spinning < 0.0F && (progress <= 0.0F || player.preferredHand != Hand.MAIN_HAND)) {
 			return;
 		}
 
@@ -45,6 +50,18 @@ public abstract class BipedEntityModelMixin {
 		int side = right ? 1 : -1;
 		ModelPart main = right ? this.rightArm : this.leftArm;
 		ModelPart other = right ? this.leftArm : this.rightArm;
+
+		if (spinning >= 0.0F) {
+			// 팔을 앞으로 뻗고 오른쪽에서 왼쪽으로 크게 휘두르기
+			float weight = MathHelper.clamp(Math.min(spinning, 1.0F - spinning) / 0.15F, 0.0F, 1.0F);
+			float yaw = side * (1.5F - 3.0F * spinning);
+			main.pitch = MathHelper.lerp(weight, main.pitch, -1.5F);
+			main.yaw = MathHelper.lerp(weight, main.yaw, yaw);
+			other.pitch = MathHelper.lerp(weight, other.pitch, -1.1F);
+			other.yaw = MathHelper.lerp(weight, other.yaw, yaw * 0.6F);
+			ci.cancel();
+			return;
+		}
 
 		if (player.getMainHandStack().isOf(FryingPanMod.ROLLING_PIN)) {
 			// 양손으로 앞으로 밀기

@@ -60,6 +60,7 @@ public class FryingPanMod implements ModInitializer {
 		ServerPlayNetworking.registerGlobalReceiver(RollPayload.ID,
 				(payload, context) -> GiantRoll.tryStart(context.player()));
 
+		PayloadTypeRegistry.playS2C().register(SpinPayload.ID, SpinPayload.CODEC);
 		AttackEntityCallback.EVENT.register(WideSwing::onAttack);
 		// 밀대는 직접 때리지 않고, 굴러가는 대왕 밀대만 피해를 준다.
 		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) ->
@@ -68,6 +69,7 @@ public class FryingPanMod implements ModInitializer {
 		GiantPins.register();
 		GiantRoll.register();
 		PinPress.register();
+		PinSpin.register();
 		SpecialAttack.register();
 		OffhandGuard.register();
 	}

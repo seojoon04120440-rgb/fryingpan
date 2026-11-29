@@ -15,5 +15,6 @@
 	"enchantment.fryingpan.sizzle": "Sizzle",
 	"enchantment.fryingpan.giant": "Giant",
 	"enchantment.fryingpan.long_roll": "Long Roll",
-	"enchantment.fryingpan.sticky_dough": "Sticky Dough"
+	"enchantment.fryingpan.sticky_dough": "Sticky Dough",
+	"tooltip.fryingpan.spin": "Right click: spin swing (all around)"
 }

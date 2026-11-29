@@ -4,6 +4,7 @@ import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.KitchenWeapons;
 import kr.fryingpan.RollPayload;
 import kr.fryingpan.SpecialAttackPayload;
+import kr.fryingpan.SpinPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
@@ -12,6 +13,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 public class FryingPanClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		ClientPlayNetworking.registerGlobalReceiver(SpinPayload.ID,
+				(payload, context) -> SpinState.start(payload.entityId()));
+
 		// 밀대를 든 좌클릭은 바닐라 공격·블록 부수기 대신 "굴리기" 요청을 보낸다.
 		ClientPreAttackCallback.EVENT.register((client, player, clickCount) -> {
 			if (player.isSpectator() || !player.getMainHandStack().isOf(FryingPanMod.ROLLING_PIN)) {
