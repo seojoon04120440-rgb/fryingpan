@@ -1,0 +1,8 @@
+{
+	"item.fryingpan.frying_pan": "프라이팬",
+	"tooltip.fryingpan.block": "우클릭 꾹: 방패 막기",
+	"tooltip.fryingpan.special": "F: 지글지글 대강타",
+	"tooltip.fryingpan.unbreakable": "절대 부서지지 않음",
+	"message.fryingpan.special": "지글지글 대강타!",
+	"message.fryingpan.cooldown": "특수공격 준비까지 %s초"
+}

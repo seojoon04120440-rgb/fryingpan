@@ -1,0 +1,68 @@
+package kr.fryingpan.client.mixin;
+
+import kr.fryingpan.FryingPanMod;
+import kr.fryingpan.client.FryingPanAnimation;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.item.HeldItemRenderer;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.util.Arm;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RotationAxis;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** 1인칭: 내려찍기 모션과 방패 자세를 직접 그린다. 평소에는 바닐라에 맡긴다. */
+@Mixin(HeldItemRenderer.class)
+public abstract class HeldItemRendererMixin {
+	@Inject(method = "renderFirstPersonItem", at = @At("HEAD"), cancellable = true)
+	private void fryingpan$render(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand,
+			float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices,
+			VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
+		if (hand != Hand.MAIN_HAND || !item.isOf(FryingPanMod.FRYING_PAN) || player.isUsingSpyglass()) {
+			return;
+		}
+		boolean blocking = player.isUsingItem() && player.getActiveHand() == hand;
+		if (!blocking && swingProgress <= 0.0F) {
+			return;
+		}
+
+		Arm arm = player.getMainArm();
+		boolean right = arm == Arm.RIGHT;
+		int side = right ? 1 : -1;
+
+		matrices.push();
+		if (blocking) {
+			// 아래에서 위로 방패를 들어올린다. 최종 자세는 frying_pan_blocking.json 이 정한다.
+			float raise = MathHelper.clamp((player.getItemUseTime() + tickDelta) / 4.0F, 0.0F, 1.0F);
+			matrices.translate(side * 0.56F, -0.52F - (1.0F - raise) * 0.35F, -0.72F);
+		} else {
+			// 공격 직후 바닐라는 아이템을 내려버리므로, 내려찍는 동안에는 그 효과를 끈다.
+			float equip = equipProgress * MathHelper.clamp((swingProgress - 0.66F) / 0.34F, 0.0F, 1.0F);
+			matrices.translate(side * 0.56F, -0.52F - equip * 0.6F, -0.72F);
+
+			float[] k = FryingPanAnimation.sample(FryingPanAnimation.FIRST_PERSON, swingProgress);
+			// 손잡이를 축으로 회전
+			float px = side * 0.082F;
+			float py = -0.050F;
+			float pz = 0.028F;
+			matrices.translate(side * k[0], k[1], k[2]);
+			matrices.translate(px, py, pz);
+			matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * k[4]));
+			matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * k[5]));
+			matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(k[3]));
+			matrices.translate(-px, -py, -pz);
+		}
+
+		((HeldItemRenderer) (Object) this).renderItem(player, item,
+				right ? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
+				!right, matrices, vertexConsumers, light);
+		matrices.pop();
+		ci.cancel();
+	}
+}

@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "fryingpan",
+	"version": "${version}",
+	"name": "Frying Pan Weapon",
+	"description": "3D 프라이팬 근접 무기: 내려찍기, 우클릭 방패, F 특수공격",
+	"license": "CC0-1.0",
+	"icon": "assets/fryingpan/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["kr.fryingpan.FryingPanMod"],
+		"client": ["kr.fryingpan.client.FryingPanClient"]
+	},
+	"mixins": [
+		"fryingpan.mixins.json",
+		{ "config": "fryingpan.client.mixins.json", "environment": "client" }
+	],
+	"depends": {
+		"fabricloader": ">=0.16.9",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

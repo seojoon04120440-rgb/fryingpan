@@ -1,0 +1,8 @@
+{
+	"item.fryingpan.frying_pan": "Frying Pan",
+	"tooltip.fryingpan.block": "Hold right click: block",
+	"tooltip.fryingpan.special": "F: Sizzling Slam",
+	"tooltip.fryingpan.unbreakable": "Unbreakable",
+	"message.fryingpan.special": "Sizzling Slam!",
+	"message.fryingpan.cooldown": "Special attack ready in %ss"
+}

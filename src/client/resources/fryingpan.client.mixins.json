@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "kr.fryingpan.client.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": ["HeldItemRendererMixin", "BipedEntityModelMixin"],
+	"injectors": { "defaultRequire": 1 }
+}
