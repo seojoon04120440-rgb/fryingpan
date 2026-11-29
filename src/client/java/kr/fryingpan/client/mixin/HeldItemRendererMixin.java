@@ -2,6 +2,7 @@ package kr.fryingpan.client.mixin;
 
 import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.KitchenWeapons;
+import kr.fryingpan.MixerSkills;
 import kr.fryingpan.client.FryingPanAnimation;
 import kr.fryingpan.client.SpinState;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -36,6 +37,10 @@ public abstract class HeldItemRendererMixin {
 		if (torch && !blocking) {
 			return; // 토치는 불을 뿜을 때만 전용 자세
 		}
+		boolean mixer = item.isOf(FryingPanMod.HAND_MIXER);
+		if (mixer && !blocking && swingProgress <= 0.0F) {
+			return;
+		}
 		float spinning = item.isOf(FryingPanMod.ROLLING_PIN) ? SpinState.progress(player.getId()) : -1.0F;
 		if (!blocking && swingProgress <= 0.0F && spinning < 0.0F) {
 			return;
@@ -46,7 +51,22 @@ public abstract class HeldItemRendererMixin {
 		int side = right ? 1 : -1;
 
 		matrices.push();
-		if (torch) {
+		ItemStack shown = item;
+		if (mixer) {
+			float time = player.age + tickDelta;
+			float shakeX = MathHelper.sin(time * 4.3F) * 0.008F;
+			float shakeY = MathHelper.cos(time * 5.1F) * 0.008F;
+			if (blocking) { // 소용돌이: 앞으로 겨누고 떨림 (위치는 hand_mixer_vortex 모델이 정함)
+				float raise = MathHelper.clamp((player.getItemUseTime() + tickDelta) / 3.0F, 0.0F, 1.0F);
+				matrices.translate(side * 0.56F + shakeX, -0.52F - (1.0F - raise) * 0.12F + shakeY, -0.72F);
+			} else { // 연타: 앞으로 짧게 찌르며 거품기를 돌림
+				float jab = MathHelper.sin(swingProgress * MathHelper.PI);
+				matrices.translate(side * (0.56F - 0.16F * jab) + shakeX * jab,
+						-0.52F + 0.08F * jab + shakeY * jab, -0.72F - 0.28F * jab);
+				shown = item.copy();
+				MixerSkills.markSpinning(shown, true);
+			}
+		} else if (torch) {
 			// 최종 위치는 culinary_torch_spraying.json 이 정하고, 여기서는 올리는 동작과 떨림만 준다.
 			float time = player.getItemUseTime() + tickDelta;
 			float raise = MathHelper.clamp(time / 3.0F, 0.0F, 1.0F);
@@ -79,7 +99,7 @@ public abstract class HeldItemRendererMixin {
 			matrices.translate(-px, -py, -pz);
 		}
 
-		((HeldItemRenderer) (Object) this).renderItem(player, item,
+		((HeldItemRenderer) (Object) this).renderItem(player, shown,
 				right ? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
 				!right, matrices, vertexConsumers, light);
 		matrices.pop();

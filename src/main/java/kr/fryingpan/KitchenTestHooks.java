@@ -18,6 +18,14 @@ public final class KitchenTestHooks {
 		TorchBomb.tryStart(player);
 	}
 
+	public static void turbo(PlayerEntity player) {
+		MixerSkills.tryTurbo(player);
+	}
+
+	public static boolean spinning(net.minecraft.item.ItemStack stack) {
+		return MixerSkills.isMarkedSpinning(stack);
+	}
+
 	public static int giantPins(ServerWorld world) {
 		return world.getEntitiesByType(EntityType.ITEM_DISPLAY,
 				pin -> pin.getCommandTags().contains(GiantPins.TAG)).size();

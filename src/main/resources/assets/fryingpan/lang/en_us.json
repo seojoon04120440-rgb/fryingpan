@@ -26,5 +26,16 @@
 	"enchantment.fryingpan.high_heat": "High Heat",
 	"enchantment.fryingpan.long_nozzle": "Long Nozzle",
 	"enchantment.fryingpan.big_blast": "Big Blast",
-	"enchantment.fryingpan.quick_reload": "Quick Reload"
+	"enchantment.fryingpan.quick_reload": "Quick Reload",
+	"item.fryingpan.hand_mixer": "Electric Hand Mixer",
+	"tooltip.fryingpan.combo": "Hold left click: rapid hits",
+	"tooltip.fryingpan.vortex": "Hold right click: suction vortex",
+	"tooltip.fryingpan.turbo": "F: Turbo overload (shock)",
+	"message.fryingpan.turbo": "Turbo overload!",
+	"message.fryingpan.overheat": "Overheated!",
+	"message.fryingpan.turbo_wait": "Turbo recharging... %ss",
+	"enchantment.fryingpan.beater_edge": "Sharpened Beaters",
+	"enchantment.fryingpan.strong_suction": "Strong Suction",
+	"enchantment.fryingpan.high_voltage": "High Voltage",
+	"enchantment.fryingpan.cooling_fan": "Cooling Fan"
 }

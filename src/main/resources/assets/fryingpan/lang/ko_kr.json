@@ -26,5 +26,16 @@
 	"enchantment.fryingpan.high_heat": "고화력",
 	"enchantment.fryingpan.long_nozzle": "긴 노즐",
 	"enchantment.fryingpan.big_blast": "대폭발",
-	"enchantment.fryingpan.quick_reload": "빠른 장전"
+	"enchantment.fryingpan.quick_reload": "빠른 장전",
+	"item.fryingpan.hand_mixer": "전기 핸드믹서",
+	"tooltip.fryingpan.combo": "좌클릭 꾹: 초고속 연타",
+	"tooltip.fryingpan.vortex": "우클릭 꾹: 흡입 소용돌이",
+	"tooltip.fryingpan.turbo": "F: 터보 과부하 (감전)",
+	"message.fryingpan.turbo": "터보 과부하!",
+	"message.fryingpan.overheat": "과열! 잠시 식히는 중",
+	"message.fryingpan.turbo_wait": "터보 충전 중... %s초",
+	"enchantment.fryingpan.beater_edge": "날 연마",
+	"enchantment.fryingpan.strong_suction": "강력 흡입",
+	"enchantment.fryingpan.high_voltage": "고전압",
+	"enchantment.fryingpan.cooling_fan": "냉각 팬"
 }

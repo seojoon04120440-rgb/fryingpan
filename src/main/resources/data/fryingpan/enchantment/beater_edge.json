@@ -1,0 +1,34 @@
+{
+	"description": {
+		"translate": "enchantment.fryingpan.beater_edge"
+	},
+	"supported_items": "#fryingpan:enchantable/hand_mixer",
+	"weight": 5,
+	"max_level": 3,
+	"min_cost": {
+		"base": 8,
+		"per_level_above_first": 9
+	},
+	"max_cost": {
+		"base": 45,
+		"per_level_above_first": 9
+	},
+	"anvil_cost": 4,
+	"slots": [
+		"mainhand"
+	],
+	"effects": {
+		"minecraft:damage": [
+			{
+				"effect": {
+					"type": "minecraft:add",
+					"value": {
+						"type": "minecraft:linear",
+						"base": 0.4,
+						"per_level_above_first": 0.4
+					}
+				}
+			}
+		]
+	}
+}

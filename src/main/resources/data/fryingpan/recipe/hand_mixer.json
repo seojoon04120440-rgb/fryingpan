@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		" B ",
+		"DRD",
+		"I I"
+	],
+	"key": {
+		"B": "minecraft:iron_block",
+		"D": "minecraft:diamond",
+		"R": "minecraft:redstone_block",
+		"I": "minecraft:iron_ingot"
+	},
+	"result": {
+		"id": "fryingpan:hand_mixer",
+		"count": 1
+	}
+}

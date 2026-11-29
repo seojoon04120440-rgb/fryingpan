@@ -2,6 +2,7 @@ package kr.fryingpan.client.mixin;
 
 import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.KitchenWeapons;
+import kr.fryingpan.MixerSkills;
 import kr.fryingpan.client.FryingPanAnimation;
 import kr.fryingpan.client.SpinState;
 import net.minecraft.client.MinecraftClient;
@@ -39,14 +40,20 @@ public abstract class BipedEntityModelMixin {
 				|| !KitchenWeapons.isWeapon(player.getMainHandStack())) {
 			return;
 		}
-		if (player.getMainHandStack().isOf(FryingPanMod.CULINARY_TORCH)) {
-			if (player.isUsingItem() && player.getActiveHand() == Hand.MAIN_HAND) {
+		boolean mixer = player.getMainHandStack().isOf(FryingPanMod.HAND_MIXER);
+		if (mixer || player.getMainHandStack().isOf(FryingPanMod.CULINARY_TORCH)) {
+			boolean using = player.isUsingItem() && player.getActiveHand() == Hand.MAIN_HAND;
+			boolean grinding = mixer && MixerSkills.isMarkedSpinning(player.getMainHandStack());
+			if (using || grinding) {
 				// 팔을 보는 방향으로 뻗는다. (평소 좌클릭은 바닐라 모션)
 				ModelPart arm = player.getMainArm() == Arm.RIGHT ? this.rightArm : this.leftArm;
 				arm.pitch = -MathHelper.HALF_PI + player.getPitch() * MathHelper.RADIANS_PER_DEGREE;
 				float aim = ((BipedEntityModel<?>) (Object) this).head.yaw;
 				arm.yaw = aim + (player.getMainArm() == Arm.RIGHT ? -0.1F : 0.1F);
 				arm.roll = 0.0F;
+				if (mixer) {
+					arm.pitch += MathHelper.sin(state.age * 2.8F) * 0.07F; // 모터 떨림
+				}
 				ci.cancel();
 			}
 			return;

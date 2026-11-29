@@ -7,6 +7,7 @@ import java.util.List;
 import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.KitchenEnchants;
 import kr.fryingpan.KitchenTestHooks;
+import kr.fryingpan.MixerSkills;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
@@ -188,6 +189,85 @@ public class KitchenGameTests implements FabricGameTest {
 		});
 	}
 
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "combo", tickLimit = 60)
+	public void mixerHitsEveryTimeWithoutKnockback(TestContext context) {
+		floor(context);
+		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
+		ItemStack mixer = new ItemStack(FryingPanMod.HAND_MIXER);
+		player.setStackInHand(Hand.MAIN_HAND, mixer);
+		CowEntity cow = cow(context, 3.5F, 3.0F);
+		chargeAttack(player);
+		player.attack(cow);
+		float first = cow.getHealth();
+		context.assertTrue(first < cow.getMaxHealth(), "first hit should land");
+		chargeAttack(player);
+		player.attack(cow);
+		context.assertTrue(cow.getHealth() < first, "second hit in the same tick should land too");
+		context.assertTrue(cow.getVelocity().horizontalLength() < 0.01, "no knockback, was " + cow.getVelocity());
+		context.waitAndRun(3, () -> {
+			context.assertTrue(KitchenTestHooks.spinning(player.getMainHandStack()), "beaters should be spinning");
+			context.assertTrue(!cow.getAttributeInstance(EntityAttributes.KNOCKBACK_RESISTANCE)
+					.hasModifier(MixerSkills.BRACE_ID), "temporary resistance should be removed");
+		});
+		context.waitAndRun(20, () -> {
+			context.assertTrue(!KitchenTestHooks.spinning(player.getMainHandStack()), "beaters should stop");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "vortex", tickLimit = 60)
+	public void vortexPullsOnlyTargetsAhead(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 2.0, 0.0F);
+		player.setPitch(10.0F);
+		ItemStack mixer = new ItemStack(FryingPanMod.HAND_MIXER);
+		player.setStackInHand(Hand.MAIN_HAND, mixer);
+		CowEntity front = cow(context, 3.5F, 6.5F);
+		CowEntity back = cow(context, 3.5F, 0.5F);
+		mixer.use(world, player, Hand.MAIN_HAND);
+		context.assertTrue(player.isUsingItem(), "right click should start the vortex");
+		mixer.getItem().usageTick(world, player, mixer, mixer.getMaxUseTime(player));
+		context.assertTrue(front.getVelocity().z < -0.2, "front cow should be pulled, was " + front.getVelocity());
+		context.assertTrue(front.getHealth() < front.getMaxHealth(), "front cow should be hurt");
+		context.assertTrue(back.getHealth() == back.getMaxHealth() && back.getVelocity().z < 0.01, "back cow is safe");
+		context.waitAndRun(5, () -> {
+			player.stopUsingItem();
+		});
+		context.waitAndRun(10, () -> {
+			context.assertTrue(player.getItemCooldownManager().isCoolingDown(player.getMainHandStack()),
+					"cooldown should start after release");
+			player.getMainHandStack().use(world, player, Hand.MAIN_HAND);
+			context.assertTrue(!player.isUsingItem(), "cannot restart while cooling down");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "turbo", tickLimit = 150)
+	public void turboShocksThenOverheats(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
+		ItemStack mixer = new ItemStack(FryingPanMod.HAND_MIXER);
+		player.setStackInHand(Hand.MAIN_HAND, mixer);
+		CowEntity cow = cow(context, 3.5F, 3.0F);
+		double speed = player.getAttributeValue(EntityAttributes.ATTACK_SPEED);
+		KitchenTestHooks.turbo(player);
+		context.assertTrue(player.getAttributeValue(EntityAttributes.ATTACK_SPEED) > speed + 5.0, "turbo speed");
+		chargeAttack(player);
+		player.attack(cow);
+		context.assertTrue(cow.getHealth() <= cow.getMaxHealth() - 1.9F, "melee plus shock, was " + cow.getHealth());
+		context.assertTrue(cow.hasStatusEffect(StatusEffects.SLOWNESS), "shock should stun");
+		context.waitAndRun(110, () -> {
+			context.assertTrue(player.getAttributeValue(EntityAttributes.ATTACK_SPEED) < speed + 0.1, "turbo ended");
+			context.assertTrue(player.hasStatusEffect(StatusEffects.SLOWNESS), "overheat should slow the user");
+			context.assertTrue(player.getItemCooldownManager().isCoolingDown(player.getMainHandStack()), "overheat lock");
+			KitchenTestHooks.turbo(player);
+			context.assertTrue(player.getAttributeValue(EntityAttributes.ATTACK_SPEED) < speed + 0.1, "turbo on cooldown");
+			context.complete();
+		});
+	}
+
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "enchant")
 	public void enchantmentsFitTheRightWeapon(TestContext context) {
 		ItemStack pan = new ItemStack(FryingPanMod.FRYING_PAN);
@@ -216,6 +296,16 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
 		}
 		context.assertTrue(enchantment(context, Enchantments.LOOTING).value().isAcceptableItem(torch), "looting on torch");
+		ItemStack mixer = new ItemStack(FryingPanMod.HAND_MIXER);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.BEATER_EDGE, KitchenEnchants.STRONG_SUCTION,
+				KitchenEnchants.HIGH_VOLTAGE, KitchenEnchants.COOLING_FAN)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(mixer) && !entry.value().isAcceptableItem(pan)
+					&& !entry.value().isAcceptableItem(torch), "mixer only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(!enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(mixer),
+				"no sharpness on the mixer");
 		pan.addEnchantment(enchantment(context, KitchenEnchants.WEIGHT), 3);
 		context.assertTrue(KitchenEnchants.level(pan, KitchenEnchants.WEIGHT) == 3, "weight level should be read");
 		context.complete();
@@ -294,6 +384,7 @@ public class KitchenGameTests implements FabricGameTest {
 		craft(context, FryingPanMod.ROLLING_PIN, n, d, s, d, Items.OAK_LOG, d, s, d, n);
 		Item i = Items.IRON_INGOT;
 		craft(context, FryingPanMod.CULINARY_TORCH, n, i, Items.FLINT_AND_STEEL, d, b, d, n, i, n);
+		craft(context, FryingPanMod.HAND_MIXER, n, b, n, d, Items.REDSTONE_BLOCK, d, i, n, i);
 		context.complete();
 	}
 

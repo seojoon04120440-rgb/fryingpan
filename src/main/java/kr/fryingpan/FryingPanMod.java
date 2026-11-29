@@ -26,6 +26,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item FRYING_PAN;
 	public static Item ROLLING_PIN;
 	public static Item CULINARY_TORCH;
+	public static Item HAND_MIXER;
 
 	public static Identifier id(String path) {
 		return Identifier.of(MOD_ID, path);
@@ -51,12 +52,19 @@ public class FryingPanMod implements ModInitializer {
 		CULINARY_TORCH = Registry.register(Registries.ITEM, torchKey,
 				new CulinaryTorchItem(new Item.Settings().registryKey(torchKey).maxCount(1)
 						.enchantable(PanConfig.ENCHANTABILITY)
-						.attributeModifiers(torchAttributes())));
+						.attributeModifiers(weaponAttributes(TorchConfig.ATTACK_DAMAGE, TorchConfig.ATTACK_SPEED))));
+
+		RegistryKey<Item> mixerKey = RegistryKey.of(RegistryKeys.ITEM, id("hand_mixer"));
+		HAND_MIXER = Registry.register(Registries.ITEM, mixerKey,
+				new HandMixerItem(new Item.Settings().registryKey(mixerKey).maxCount(1)
+						.enchantable(PanConfig.ENCHANTABILITY)
+						.attributeModifiers(weaponAttributes(MixerConfig.ATTACK_DAMAGE, MixerConfig.ATTACK_SPEED))));
 
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
 			entries.add(FRYING_PAN);
 			entries.add(ROLLING_PIN);
 			entries.add(CULINARY_TORCH);
+			entries.add(HAND_MIXER);
 		});
 
 		PayloadTypeRegistry.playC2S().register(SpecialAttackPayload.ID, SpecialAttackPayload.CODEC);
@@ -66,6 +74,7 @@ public class FryingPanMod implements ModInitializer {
 					SpecialAttack.tryStart(context.player());
 					PinPress.tryStart(context.player());
 					TorchBomb.tryStart(context.player());
+					MixerSkills.tryTurbo(context.player());
 				});
 		PayloadTypeRegistry.playC2S().register(RollPayload.ID, RollPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RollPayload.ID,
@@ -82,6 +91,7 @@ public class FryingPanMod implements ModInitializer {
 		PinPress.register();
 		PinSpin.register();
 		TorchBomb.register();
+		MixerSkills.register();
 		// 토치로 때리면 먼저 불을 붙인다. (한 방에 잡아도 구운 고기가 나오게)
 		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			if (!world.isClient && !player.isSpectator() && player.getMainHandStack().isOf(CULINARY_TORCH)
@@ -95,15 +105,15 @@ public class FryingPanMod implements ModInitializer {
 		OffhandGuard.register();
 	}
 
-	private static AttributeModifiersComponent torchAttributes() {
+	private static AttributeModifiersComponent weaponAttributes(double damage, double speed) {
 		return AttributeModifiersComponent.builder()
 				.add(EntityAttributes.ATTACK_DAMAGE,
 						new EntityAttributeModifier(Item.BASE_ATTACK_DAMAGE_MODIFIER_ID,
-								TorchConfig.ATTACK_DAMAGE - 1.0, EntityAttributeModifier.Operation.ADD_VALUE),
+								damage - 1.0, EntityAttributeModifier.Operation.ADD_VALUE),
 						AttributeModifierSlot.MAINHAND)
 				.add(EntityAttributes.ATTACK_SPEED,
 						new EntityAttributeModifier(Item.BASE_ATTACK_SPEED_MODIFIER_ID,
-								TorchConfig.ATTACK_SPEED - 4.0, EntityAttributeModifier.Operation.ADD_VALUE),
+								speed - 4.0, EntityAttributeModifier.Operation.ADD_VALUE),
 						AttributeModifierSlot.MAINHAND)
 				.build();
 	}

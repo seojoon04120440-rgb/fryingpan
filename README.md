@@ -27,6 +27,13 @@
 - 불꽃이나 폭발로 가축을 잡으면 구운 고기가 나옵니다.
 - 바닥의 생고기(소, 돼지, 닭, 양, 토끼)와 생선(대구, 연어)에 불꽃을 1초 쬐면 익습니다. 가스통 폭발에 닿아도 익습니다.
 
+## 전기 핸드믹서
+| 조작 | 효과 |
+|---|---|
+| 좌클릭 (꾹 누르면 자동 연타) | 2 피해, 약 0.15초마다. 무적 시간을 무시해 전부 들어가고, 넉백 없음 |
+| 우클릭 꾹 | 흡입 소용돌이: 전방 약 7블록의 생물과 아이템을 끌어당기며 0.2초마다 1 피해. 최대 3초, 쿨타임은 쓴 시간의 2배 (최소 1초) |
+| F | 터보 과부하 5초: 공격속도 증가, 때릴 때 감전(방어구 무시 1 피해 + 짧은 둔화). 끝나면 3초 과열(이동속도 감소, 우클릭 불가). 발동부터 20초 뒤 재사용 |
+
 ## 인챈트
 인챈트 부여대, 모루, 주민 거래, 상자 전리품에서 나올 수 있습니다.
 
@@ -42,8 +49,13 @@
 | 토치 | 긴 노즐 | II | 불꽃 사거리 +1블록 |
 | 토치 | 대폭발 | II | 가스통 반경 +1블록, 피해 +4 |
 | 토치 | 빠른 장전 | III | 재장전 -1초 |
+| 핸드믹서 | 날 연마 | III | 타격·소용돌이 피해 +0.4 |
+| 핸드믹서 | 강력 흡입 | II | 소용돌이 사거리 +1.5블록, 더 세게 끌어당김 |
+| 핸드믹서 | 고전압 | III | 감전 피해 +0.4 |
+| 핸드믹서 | 냉각 팬 | III | 과열 -0.75초, 터보 재사용 -2초 |
 
 바닐라 인챈트: 날카로움, 강타, 살충, 발화, 밀치기, 약탈, 소실 저주를 붙일 수 있습니다.
+핸드믹서는 연타 무기라서 발화와 소실 저주만 붙습니다.
 휩쓸기는 부여대에 나올 수 있지만 주방 무기에서는 효과가 없습니다. 내구도가 없어서 내구성·수선은 붙지 않습니다.
 
 ## 공통
@@ -56,7 +68,7 @@
 방법 A: 내 컴퓨터
 1. JDK 25 설치 (빌드용, 공식 Fabric 템플릿의 빌드 설정)
 2. 압축을 푼 폴더에서 `gradlew.bat build` (맥/리눅스는 `sh gradlew build`)
-3. `build/libs/fryingpan-1.4.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
+3. `build/libs/fryingpan-1.5.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
 
 방법 B: GitHub (설치 없이)
 1. 새 저장소에 폴더 내용을 전부 올리기 (`.github` 폴더 포함)
@@ -64,12 +76,12 @@
 
 ## 설치 (친구들도 동일)
 1. 마인크래프트 1.21.4용 Fabric Loader 설치
-2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.4.0.jar` 넣기
+2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.5.0.jar` 넣기
 3. 서버에서 플레이하면 서버와 접속자 모두 설치해야 합니다.
 
 ## 얻기
 - 크리에이티브: 전투 탭
-- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`
+- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`
 - 조합법 (작업대 3x3, `.` 은 빈칸)
 
 ```
@@ -88,11 +100,20 @@ D  B  D
 ```
 I 철 주괴, F 부싯돌과 부시, D 다이아몬드, B 철 블록
 
+```
+전기 핸드믹서
+.  B  .
+D  R  D
+I  .  I
+```
+B 철 블록, D 다이아몬드, R 레드스톤 블록, I 철 주괴
+
 ## 수치 바꾸기
 - 공격력·범위·쿨타임: `src/main/java/kr/fryingpan/PanConfig.java`
 - 모션: `src/client/java/kr/fryingpan/client/FryingPanAnimation.java`
 - 밀대 수치: `src/main/java/kr/fryingpan/PinConfig.java`
 - 토치 수치: `src/main/java/kr/fryingpan/TorchConfig.java`
+- 핸드믹서 수치: `src/main/java/kr/fryingpan/MixerConfig.java`
 
 ## 자동 테스트
-`./gradlew runGametest`: 세 무기의 공격, 인챈트, 조합법을 서버에서 확인합니다.
+`./gradlew runGametest`: 네 무기의 공격, 인챈트, 조합법을 서버에서 확인합니다.

@@ -9,6 +9,10 @@
 		"fryingpan:high_heat",
 		"fryingpan:long_nozzle",
 		"fryingpan:big_blast",
-		"fryingpan:quick_reload"
+		"fryingpan:quick_reload",
+		"fryingpan:beater_edge",
+		"fryingpan:strong_suction",
+		"fryingpan:high_voltage",
+		"fryingpan:cooling_fan"
 	]
 }
