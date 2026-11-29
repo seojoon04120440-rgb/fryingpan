@@ -21,7 +21,7 @@ final class WideSwing {
 				&& player.getMainHandStack().isOf(FryingPanMod.FRYING_PAN)
 				&& player.getAttackCooldownProgress(0.5F) > 0.9F) {
 			for (LivingEntity other : Targets.find(serverWorld, player,
-					hit.getBoundingBox().expand(PanConfig.SPLASH_RADIUS, 0.5, PanConfig.SPLASH_RADIUS))) {
+					hit.getBoundingBox().expand(PanConfig.SPLASH_RADIUS, 0.5, PanConfig.SPLASH_RADIUS), true)) {
 				if (other != hit && other.damage(serverWorld,
 						serverWorld.getDamageSources().playerAttack(player), PanConfig.SPLASH_DAMAGE)) {
 					other.takeKnockback(0.4, player.getX() - other.getX(), player.getZ() - other.getZ());

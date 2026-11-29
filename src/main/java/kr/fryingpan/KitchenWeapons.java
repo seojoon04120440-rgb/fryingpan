@@ -1,0 +1,13 @@
+package kr.fryingpan;
+
+import net.minecraft.item.ItemStack;
+
+public final class KitchenWeapons {
+	/** 왼손 금지, F 특수공격, 전용 모션이 적용되는 무기인지 */
+	public static boolean isWeapon(ItemStack stack) {
+		return stack.isOf(FryingPanMod.FRYING_PAN) || stack.isOf(FryingPanMod.ROLLING_PIN);
+	}
+
+	private KitchenWeapons() {
+	}
+}

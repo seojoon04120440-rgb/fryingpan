@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "kr.fryingpan.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"mixins": ["LivingEntityMixin", "ServerPlayNetworkHandlerMixin"],
+	"mixins": ["DisplayEntityAccessor", "ItemDisplayEntityAccessor", "LivingEntityMixin", "ServerPlayNetworkHandlerMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

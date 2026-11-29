@@ -1,6 +1,7 @@
 package kr.fryingpan.client.mixin;
 
 import kr.fryingpan.FryingPanMod;
+import kr.fryingpan.KitchenWeapons;
 import kr.fryingpan.client.FryingPanAnimation;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ModelPart;
@@ -36,7 +37,7 @@ public abstract class BipedEntityModelMixin {
 		if (progress <= 0.0F || client.world == null || !(state instanceof PlayerEntityRenderState playerState)
 				|| !(client.world.getEntityById(playerState.id) instanceof PlayerEntity player)
 				|| player.preferredHand != Hand.MAIN_HAND
-				|| !player.getMainHandStack().isOf(FryingPanMod.FRYING_PAN)) {
+				|| !KitchenWeapons.isWeapon(player.getMainHandStack())) {
 			return;
 		}
 
@@ -44,6 +45,17 @@ public abstract class BipedEntityModelMixin {
 		int side = right ? 1 : -1;
 		ModelPart main = right ? this.rightArm : this.leftArm;
 		ModelPart other = right ? this.leftArm : this.rightArm;
+
+		if (player.getMainHandStack().isOf(FryingPanMod.ROLLING_PIN)) {
+			// 양손으로 앞으로 밀기
+			float[] push = FryingPanAnimation.sample(FryingPanAnimation.PIN_THIRD_PERSON, progress);
+			main.pitch = MathHelper.lerp(push[0], main.pitch, push[1]);
+			main.yaw = MathHelper.lerp(push[0], main.yaw, -side * push[2]);
+			other.pitch = MathHelper.lerp(push[0], other.pitch, push[1]);
+			other.yaw = MathHelper.lerp(push[0], other.yaw, side * push[2]);
+			ci.cancel();
+			return;
+		}
 
 		float[] k = FryingPanAnimation.sample(FryingPanAnimation.THIRD_PERSON, progress);
 		float weight = k[0];

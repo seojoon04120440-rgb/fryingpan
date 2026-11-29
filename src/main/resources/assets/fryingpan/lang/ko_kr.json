@@ -4,5 +4,9 @@
 	"tooltip.fryingpan.special": "F: 지글지글 대강타",
 	"tooltip.fryingpan.unbreakable": "절대 부서지지 않음",
 	"message.fryingpan.special": "지글지글 대강타!",
-	"message.fryingpan.cooldown": "특수공격 준비까지 %s초"
+	"message.fryingpan.cooldown": "특수공격 준비까지 %s초",
+	"item.fryingpan.rolling_pin": "대왕 밀대",
+	"tooltip.fryingpan.roll": "좌클릭: 대왕 밀대 굴리기 (광역)",
+	"tooltip.fryingpan.press": "F: 납작 프레스",
+	"message.fryingpan.press": "납작 프레스!"
 }

@@ -1,6 +1,6 @@
 package kr.fryingpan.mixin;
 
-import kr.fryingpan.FryingPanMod;
+import kr.fryingpan.KitchenWeapons;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
 import net.minecraft.server.network.ServerPlayNetworkHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -21,7 +21,7 @@ public abstract class ServerPlayNetworkHandlerMixin {
 		// 네트워크 스레드에서의 첫 호출은 건너뛰고, 서버 스레드에서만 검사한다.
 		if (this.player.getServer().isOnThread()
 				&& packet.getAction() == PlayerActionC2SPacket.Action.SWAP_ITEM_WITH_OFFHAND
-				&& this.player.getMainHandStack().isOf(FryingPanMod.FRYING_PAN)) {
+				&& KitchenWeapons.isWeapon(this.player.getMainHandStack())) {
 			ci.cancel();
 		}
 	}

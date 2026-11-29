@@ -1,6 +1,6 @@
 package kr.fryingpan.mixin;
 
-import kr.fryingpan.FryingPanMod;
+import kr.fryingpan.KitchenWeapons;
 import kr.fryingpan.PanConfig;
 import net.minecraft.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,7 +14,7 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "getHandSwingDuration", at = @At("RETURN"), cancellable = true)
 	private void fryingpan$heavySwing(CallbackInfoReturnable<Integer> cir) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		if (self.getMainHandStack().isOf(FryingPanMod.FRYING_PAN)) {
+		if (KitchenWeapons.isWeapon(self.getMainHandStack())) {
 			cir.setReturnValue(cir.getReturnValueI() + PanConfig.EXTRA_SWING_TICKS);
 		}
 	}

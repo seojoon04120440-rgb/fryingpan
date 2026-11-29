@@ -4,5 +4,9 @@
 	"tooltip.fryingpan.special": "F: Sizzling Slam",
 	"tooltip.fryingpan.unbreakable": "Unbreakable",
 	"message.fryingpan.special": "Sizzling Slam!",
-	"message.fryingpan.cooldown": "Special attack ready in %ss"
+	"message.fryingpan.cooldown": "Special attack ready in %ss",
+	"item.fryingpan.rolling_pin": "Giant Rolling Pin",
+	"tooltip.fryingpan.roll": "Left click: roll a giant pin (area)",
+	"tooltip.fryingpan.press": "F: Flatten Press",
+	"message.fryingpan.press": "Flatten Press!"
 }

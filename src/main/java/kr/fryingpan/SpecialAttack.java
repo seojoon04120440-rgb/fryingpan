@@ -134,7 +134,7 @@ final class SpecialAttack {
 			}
 		}
 
-		for (LivingEntity target : Targets.find(world, player, player.getBoundingBox().expand(radius, 2.0, radius))) {
+		for (LivingEntity target : Targets.find(world, player, player.getBoundingBox().expand(radius, 2.0, radius), true)) {
 			if (target.squaredDistanceTo(player) > radius * radius) {
 				continue;
 			}

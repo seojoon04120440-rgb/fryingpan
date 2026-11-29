@@ -1,6 +1,7 @@
 package kr.fryingpan.client.mixin;
 
 import kr.fryingpan.FryingPanMod;
+import kr.fryingpan.KitchenWeapons;
 import kr.fryingpan.client.FryingPanAnimation;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -12,7 +13,9 @@ import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
+import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -24,7 +27,7 @@ public abstract class HeldItemRendererMixin {
 	private void fryingpan$render(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand,
 			float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices,
 			VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
-		if (hand != Hand.MAIN_HAND || !item.isOf(FryingPanMod.FRYING_PAN) || player.isUsingSpyglass()) {
+		if (hand != Hand.MAIN_HAND || !KitchenWeapons.isWeapon(item) || player.isUsingSpyglass()) {
 			return;
 		}
 		boolean blocking = player.isUsingItem() && player.getActiveHand() == hand;
@@ -41,6 +44,8 @@ public abstract class HeldItemRendererMixin {
 			// 아래에서 위로 방패를 들어올린다. 최종 자세는 frying_pan_blocking.json 이 정한다.
 			float raise = MathHelper.clamp((player.getItemUseTime() + tickDelta) / 4.0F, 0.0F, 1.0F);
 			matrices.translate(side * 0.56F, -0.52F - (1.0F - raise) * 0.35F, -0.72F);
+		} else if (item.isOf(FryingPanMod.ROLLING_PIN)) {
+			fryingpan$pushPin(matrices, side, swingProgress, equipProgress);
 		} else {
 			// 공격 직후 바닐라는 아이템을 내려버리므로, 내려찍는 동안에는 그 효과를 끈다.
 			float equip = equipProgress * MathHelper.clamp((swingProgress - 0.66F) / 0.34F, 0.0F, 1.0F);
@@ -64,5 +69,28 @@ public abstract class HeldItemRendererMixin {
 				!right, matrices, vertexConsumers, light);
 		matrices.pop();
 		ci.cancel();
+	}
+
+	/** 밀대를 가로로 눕혀서 앞으로 굴리며 민다. */
+	@Unique
+	private static void fryingpan$pushPin(MatrixStack matrices, int side, float swingProgress, float equipProgress) {
+		float equip = equipProgress * MathHelper.clamp((swingProgress - 0.68F) / 0.32F, 0.0F, 1.0F);
+		matrices.translate(side * 0.56F, -0.52F - equip * 0.6F, -0.72F);
+
+		float[] k = FryingPanAnimation.sample(FryingPanAnimation.PIN_FIRST_PERSON, swingProgress);
+		float weight = k[0];
+		// 평소 위치에서 밀대의 중심
+		float cx = side * -0.030625F;
+		float cy = 0.319375F;
+		float cz = -0.01375F;
+		matrices.translate((k[1] - side * 0.56F - cx) * weight, (k[2] + 0.52F - cy) * weight,
+				(k[3] + 0.72F - cz) * weight);
+		matrices.translate(cx, cy, cz);
+		float spin = MathHelper.clamp((swingProgress - 0.25F) / 0.43F, 0.0F, 1.0F);
+		spin = spin * spin * (3.0F - 2.0F * spin);
+		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-360.0F * spin));
+		matrices.multiply(new Quaternionf().slerp(
+				new Quaternionf(0.14048432677478684F, side * 0.10206783792008485F, side * -0.796726208379082F, 0.5788554735638644F), weight));
+		matrices.translate(-cx, -cy, -cz);
 	}
 }

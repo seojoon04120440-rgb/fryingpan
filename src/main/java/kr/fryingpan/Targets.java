@@ -13,8 +13,8 @@ final class Targets {
 	private Targets() {
 	}
 
-	/** area 안에서 때려도 되는 대상만 고른다. (자신, 아군, 내 펫, 갑옷 거치대, 벽 뒤는 제외) */
-	static List<LivingEntity> find(ServerWorld world, PlayerEntity attacker, Box area) {
+	/** area 안에서 때려도 되는 대상만 고른다. (자신, 아군, 내 펫, 갑옷 거치대는 제외. needSight 면 벽 뒤도 제외) */
+	static List<LivingEntity> find(ServerWorld world, PlayerEntity attacker, Box area, boolean needSight) {
 		return world.getEntitiesByClass(LivingEntity.class, area, target ->
 				target != attacker
 						&& target.isAlive()
@@ -22,6 +22,6 @@ final class Targets {
 						&& !(target instanceof ArmorStandEntity)
 						&& !attacker.isTeammate(target)
 						&& !(target instanceof Tameable pet && attacker.getUuid().equals(pet.getOwnerUuid()))
-						&& attacker.canSee(target));
+						&& (!needSight || attacker.canSee(target)));
 	}
 }

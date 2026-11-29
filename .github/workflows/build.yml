@@ -22,7 +22,18 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: build
-        run: ./gradlew build
+        run: |
+          set -o pipefail
+          ./gradlew build 2>&1 | tee ci.log
+      - name: game tests
+        run: |
+          set -o pipefail
+          ./gradlew runGametest 2>&1 | tee ci.log
+      - name: show error summary
+        if: failure()
+        run: |
+          msg=$(grep -E -A3 "error:|ERROR|FAIL|failed|Exception|Caused by|What went wrong" ci.log | head -80 | cut -c1-300 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=build log::$msg"
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
