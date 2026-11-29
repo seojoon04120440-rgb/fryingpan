@@ -82,18 +82,18 @@ public abstract class HeldItemRendererMixin {
 		float weight = MathHelper.clamp(Math.min(progress, 1.0F - progress) / 0.15F, 0.0F, 1.0F);
 		float sweep = MathHelper.clamp((progress - 0.1F) / 0.8F, 0.0F, 1.0F);
 		sweep = sweep * sweep * (3.0F - 2.0F * sweep);
-		float degrees = side * (80.0F - 160.0F * sweep); // 정면 기준 좌우 각도
+		float degrees = side * (50.0F - 100.0F * sweep); // 정면 기준 좌우 각도
 		float radians = degrees * MathHelper.RADIANS_PER_DEGREE;
 
 		float cx = side * -0.030625F;
 		float cy = 0.319375F;
 		float cz = -0.01375F;
-		float x = MathHelper.sin(radians) * 1.1F;
-		float z = -MathHelper.cos(radians) * 1.1F;
+		float x = MathHelper.sin(radians) * 1.15F;
+		float z = -0.75F - MathHelper.cos(radians) * 0.5F;
 		matrices.translate((x - side * 0.56F - cx) * weight, (-0.42F + 0.52F - cy) * weight,
 				(z + 0.72F - cz) * weight);
 		matrices.translate(cx, cy, cz);
-		Quaternionf target = new Quaternionf().rotationY((90.0F - degrees) * MathHelper.RADIANS_PER_DEGREE)
+		Quaternionf target = new Quaternionf().rotationY(radians * 0.9F)
 				.mul(0.14048432677478684F, side * 0.10206783792008485F, side * -0.796726208379082F, 0.5788554735638644F);
 		matrices.multiply(new Quaternionf().slerp(target, weight));
 		matrices.translate(-cx, -cy, -cz);
