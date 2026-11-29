@@ -56,7 +56,7 @@
 방법 A: 내 컴퓨터
 1. JDK 25 설치 (빌드용, 공식 Fabric 템플릿의 빌드 설정)
 2. 압축을 푼 폴더에서 `gradlew.bat build` (맥/리눅스는 `sh gradlew build`)
-3. `build/libs/fryingpan-1.1.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
+3. `build/libs/fryingpan-1.4.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
 
 방법 B: GitHub (설치 없이)
 1. 새 저장소에 폴더 내용을 전부 올리기 (`.github` 폴더 포함)
@@ -64,7 +64,7 @@
 
 ## 설치 (친구들도 동일)
 1. 마인크래프트 1.21.4용 Fabric Loader 설치
-2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.1.0.jar` 넣기
+2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.4.0.jar` 넣기
 3. 서버에서 플레이하면 서버와 접속자 모두 설치해야 합니다.
 
 ## 얻기
@@ -95,4 +95,4 @@ I 철 주괴, F 부싯돌과 부시, D 다이아몬드, B 철 블록
 - 토치 수치: `src/main/java/kr/fryingpan/TorchConfig.java`
 
 ## 자동 테스트
-`./gradlew runGametest`: 방패 막기, 밀대 굴리기, 프레스를 서버에서 확인합니다.
+`./gradlew runGametest`: 세 무기의 공격, 인챈트, 조합법을 서버에서 확인합니다.
