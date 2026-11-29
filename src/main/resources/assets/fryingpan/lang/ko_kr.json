@@ -8,5 +8,12 @@
 	"item.fryingpan.rolling_pin": "대왕 밀대",
 	"tooltip.fryingpan.roll": "좌클릭: 대왕 밀대 굴리기 (광역)",
 	"tooltip.fryingpan.press": "F: 납작 프레스",
-	"message.fryingpan.press": "납작 프레스!"
+	"message.fryingpan.press": "납작 프레스!",
+	"tooltip.fryingpan.critical": "떨어지며 때리면 크리티컬 2배",
+	"enchantment.fryingpan.weight": "무게",
+	"enchantment.fryingpan.riposte": "되받아치기",
+	"enchantment.fryingpan.sizzle": "지글지글",
+	"enchantment.fryingpan.giant": "거대화",
+	"enchantment.fryingpan.long_roll": "멀리 굴리기",
+	"enchantment.fryingpan.sticky_dough": "끈적 반죽"
 }

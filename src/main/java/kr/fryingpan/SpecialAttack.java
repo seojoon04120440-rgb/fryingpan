@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageTypes;
+import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -119,7 +120,10 @@ final class SpecialAttack {
 		double x = player.getX();
 		double y = player.getY();
 		double z = player.getZ();
-		double radius = PanConfig.SPECIAL_RADIUS;
+		ItemStack weapon = player.getMainHandStack().isOf(FryingPanMod.FRYING_PAN)
+				? player.getMainHandStack() : ItemStack.EMPTY; // 공중에서 무기를 바꾸면 인챈트는 빠진다
+		int sizzle = KitchenEnchants.level(weapon, KitchenEnchants.SIZZLE);
+		double radius = PanConfig.SPECIAL_RADIUS + PanConfig.SIZZLE_RADIUS * sizzle;
 
 		play(player, SoundEvents.BLOCK_ANVIL_LAND, 1.0F, 0.7F);
 		play(player, SoundEvents.BLOCK_BELL_USE, 2.0F, 0.6F);
@@ -139,11 +143,11 @@ final class SpecialAttack {
 				continue;
 			}
 			// 피해가 막히면(PVP 꺼짐 등) 불과 넉백도 주지 않는다.
-			if (target.damage(world, world.getDamageSources().playerAttack(player), PanConfig.SPECIAL_DAMAGE)) {
+			if (Strikes.hit(world, player, weapon, target, PanConfig.SPECIAL_DAMAGE)) {
 				Vec3d away = new Vec3d(target.getX() - x, 0.0, target.getZ() - z).normalize();
 				target.addVelocity(away.x * 0.7, 0.65, away.z * 0.7);
 				target.velocityModified = true;
-				target.setOnFireFor(PanConfig.SPECIAL_BURN_SECONDS);
+				target.setOnFireFor(PanConfig.SPECIAL_BURN_SECONDS + PanConfig.SIZZLE_BURN_SECONDS * sizzle);
 			}
 		}
 	}

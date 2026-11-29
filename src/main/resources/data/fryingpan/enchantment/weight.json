@@ -1,0 +1,44 @@
+{
+	"description": {
+		"translate": "enchantment.fryingpan.weight"
+	},
+	"supported_items": "#fryingpan:enchantable/frying_pan",
+	"weight": 5,
+	"max_level": 3,
+	"min_cost": {
+		"base": 8,
+		"per_level_above_first": 9
+	},
+	"max_cost": {
+		"base": 45,
+		"per_level_above_first": 9
+	},
+	"anvil_cost": 4,
+	"slots": [
+		"mainhand"
+	],
+	"effects": {
+		"minecraft:attributes": [
+			{
+				"id": "fryingpan:enchantment.weight_damage",
+				"attribute": "minecraft:attack_damage",
+				"operation": "add_multiplied_total",
+				"amount": {
+					"type": "minecraft:linear",
+					"base": 0.15,
+					"per_level_above_first": 0.15
+				}
+			},
+			{
+				"id": "fryingpan:enchantment.weight_speed",
+				"attribute": "minecraft:movement_speed",
+				"operation": "add_multiplied_total",
+				"amount": {
+					"type": "minecraft:linear",
+					"base": -0.07,
+					"per_level_above_first": -0.07
+				}
+			}
+		]
+	}
+}

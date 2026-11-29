@@ -1,7 +1,18 @@
 {
 	"type": "minecraft:crafting_shaped",
 	"category": "equipment",
-	"pattern": [" II", " II", "S  "],
-	"key": { "I": "minecraft:iron_ingot", "S": "minecraft:stick" },
-	"result": { "id": "fryingpan:frying_pan", "count": 1 }
+	"pattern": [
+		" DB",
+		"DBD",
+		"L  "
+	],
+	"key": {
+		"D": "minecraft:diamond",
+		"B": "minecraft:iron_block",
+		"L": "minecraft:leather"
+	},
+	"result": {
+		"id": "fryingpan:frying_pan",
+		"count": 1
+	}
 }

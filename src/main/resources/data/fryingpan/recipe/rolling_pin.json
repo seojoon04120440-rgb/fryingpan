@@ -1,7 +1,18 @@
 {
 	"type": "minecraft:crafting_shaped",
 	"category": "equipment",
-	"pattern": ["S  ", " L ", "  S"],
-	"key": { "S": "minecraft:stick", "L": "#minecraft:logs" },
-	"result": { "id": "fryingpan:rolling_pin", "count": 1 }
+	"pattern": [
+		" DS",
+		"DWD",
+		"SD "
+	],
+	"key": {
+		"D": "minecraft:diamond",
+		"W": "#minecraft:logs",
+		"S": "minecraft:stick"
+	},
+	"result": {
+		"id": "fryingpan:rolling_pin",
+		"count": 1
+	}
 }

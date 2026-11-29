@@ -1,0 +1,36 @@
+package kr.fryingpan;
+
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
+
+/** 전용 인챈트. 정의 파일은 data/fryingpan/enchantment/ 에 있다. */
+public final class KitchenEnchants {
+	// 프라이팬
+	public static final RegistryKey<Enchantment> WEIGHT = key("weight");
+	public static final RegistryKey<Enchantment> RIPOSTE = key("riposte");
+	public static final RegistryKey<Enchantment> SIZZLE = key("sizzle");
+	// 밀대
+	public static final RegistryKey<Enchantment> GIANT = key("giant");
+	public static final RegistryKey<Enchantment> LONG_ROLL = key("long_roll");
+	public static final RegistryKey<Enchantment> STICKY = key("sticky_dough");
+
+	private static RegistryKey<Enchantment> key(String name) {
+		return RegistryKey.of(RegistryKeys.ENCHANTMENT, FryingPanMod.id(name));
+	}
+
+	public static int level(ItemStack stack, RegistryKey<Enchantment> key) {
+		for (Object2IntMap.Entry<RegistryEntry<Enchantment>> entry : stack.getEnchantments().getEnchantmentEntries()) {
+			if (entry.getKey().matchesKey(key)) {
+				return entry.getIntValue();
+			}
+		}
+		return 0;
+	}
+
+	private KitchenEnchants() {
+	}
+}

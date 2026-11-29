@@ -8,5 +8,12 @@
 	"item.fryingpan.rolling_pin": "Giant Rolling Pin",
 	"tooltip.fryingpan.roll": "Left click: roll a giant pin (area)",
 	"tooltip.fryingpan.press": "F: Flatten Press",
-	"message.fryingpan.press": "Flatten Press!"
+	"message.fryingpan.press": "Flatten Press!",
+	"tooltip.fryingpan.critical": "Falling critical hits deal 2x",
+	"enchantment.fryingpan.weight": "Weight",
+	"enchantment.fryingpan.riposte": "Riposte",
+	"enchantment.fryingpan.sizzle": "Sizzle",
+	"enchantment.fryingpan.giant": "Giant",
+	"enchantment.fryingpan.long_roll": "Long Roll",
+	"enchantment.fryingpan.sticky_dough": "Sticky Dough"
 }

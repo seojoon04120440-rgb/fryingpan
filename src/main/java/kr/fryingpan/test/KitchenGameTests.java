@@ -1,14 +1,30 @@
 package kr.fryingpan.test;
 
+import java.util.Arrays;
+import java.util.List;
+
 import kr.fryingpan.FryingPanMod;
+import kr.fryingpan.KitchenEnchants;
 import kr.fryingpan.KitchenTestHooks;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.recipe.RecipeType;
+import net.minecraft.recipe.input.CraftingRecipeInput;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.EnchantmentTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -57,6 +73,7 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(left.getHealth() < left.getMaxHealth(), "left cow should be hit");
 			context.assertTrue(right.getHealth() < right.getMaxHealth(), "right cow should be hit");
 			context.assertTrue(left.isAlive() && right.isAlive(), "roll damage should be low");
+			context.assertTrue(left.getVelocity().z > 0.3, "roll should knock targets forward");
 			context.assertTrue(KitchenTestHooks.giantPins(context.getWorld()) == 0, "giant pin should be removed");
 			context.complete();
 		});
@@ -75,6 +92,110 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(KitchenTestHooks.giantPins(context.getWorld()) == 0, "giant pin should be removed");
 			context.complete();
 		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "enchant")
+	public void enchantmentsFitTheRightWeapon(TestContext context) {
+		ItemStack pan = new ItemStack(FryingPanMod.FRYING_PAN);
+		ItemStack pin = new ItemStack(FryingPanMod.ROLLING_PIN);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.WEIGHT, KitchenEnchants.RIPOSTE, KitchenEnchants.SIZZLE)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(pan) && !entry.value().isAcceptableItem(pin), "pan only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.GIANT, KitchenEnchants.LONG_ROLL, KitchenEnchants.STICKY)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(pin) && !entry.value().isAcceptableItem(pan), "pin only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		for (RegistryKey<Enchantment> key : List.of(Enchantments.SHARPNESS, Enchantments.FIRE_ASPECT,
+				Enchantments.KNOCKBACK, Enchantments.LOOTING)) {
+			Enchantment vanilla = enchantment(context, key).value();
+			context.assertTrue(vanilla.isAcceptableItem(pan) && vanilla.isAcceptableItem(pin), "vanilla: " + key.getValue());
+		}
+		pan.addEnchantment(enchantment(context, KitchenEnchants.WEIGHT), 3);
+		context.assertTrue(KitchenEnchants.level(pan, KitchenEnchants.WEIGHT) == 3, "weight level should be read");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "critical")
+	public void panCriticalOnlyWhileFalling(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 3.5, 0.0F);
+		CowEntity cow = cow(context, 3.5F, 5.5F);
+		DamageSource source = context.getWorld().getDamageSources().playerAttack(player);
+		float base = (float) player.getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
+
+		player.setOnGround(true);
+		context.assertTrue(FryingPanMod.FRYING_PAN.getBonusAttackDamage(cow, base, source) == 0.0F, "no crit on ground");
+		player.setOnGround(false);
+		player.fallDistance = 1.0F;
+		float total = (base + FryingPanMod.FRYING_PAN.getBonusAttackDamage(cow, base, source)) * 1.5F;
+		context.assertTrue(Math.abs(total - base * 2.0F) < 0.001F, "falling crit should be 2x");
+		context.assertTrue(FryingPanMod.FRYING_PAN.getBonusAttackDamage(cow, base * 0.5F, source) == 0.0F, "no crit when not charged");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "riposte")
+	public void riposteReturnsDamage(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 3.5, 0.0F);
+		PlayerEntity front = player(context, 3.5, 5.5, 180.0F);
+		ItemStack pan = new ItemStack(FryingPanMod.FRYING_PAN);
+		pan.addEnchantment(enchantment(context, KitchenEnchants.RIPOSTE), 2);
+		player.setStackInHand(Hand.MAIN_HAND, pan);
+		pan.use(world, player, Hand.MAIN_HAND);
+		float mine = player.getHealth();
+		float theirs = front.getHealth();
+		player.damage(world, world.getDamageSources().playerAttack(front), 6.0F);
+		context.assertTrue(player.getHealth() == mine, "attack should be blocked");
+		context.assertTrue(front.getHealth() < theirs, "attacker should take damage back");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "giant", tickLimit = 100)
+	public void giantEnchantWidensRoll(TestContext context) {
+		floor(context);
+		CowEntity far = cow(context, 4.4F, 3.5F); // 기본 폭 바깥
+		PlayerEntity plain = player(context, 0.5, 0.5, 0.0F);
+		plain.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.ROLLING_PIN));
+		KitchenTestHooks.roll(plain);
+		context.waitAndRun(30, () -> {
+			context.assertTrue(far.getHealth() == far.getMaxHealth(), "plain roll should miss");
+			PlayerEntity giant = player(context, 0.5, 0.5, 0.0F);
+			ItemStack pin = new ItemStack(FryingPanMod.ROLLING_PIN);
+			pin.addEnchantment(enchantment(context, KitchenEnchants.GIANT), 3);
+			giant.setStackInHand(Hand.MAIN_HAND, pin);
+			KitchenTestHooks.roll(giant);
+			context.waitAndRun(40, () -> {
+				context.assertTrue(far.getHealth() < far.getMaxHealth(), "giant roll should reach");
+				context.complete();
+			});
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipe")
+	public void harderRecipesCraft(TestContext context) {
+		Item d = Items.DIAMOND;
+		Item b = Items.IRON_BLOCK;
+		Item s = Items.STICK;
+		Item n = Items.AIR;
+		craft(context, FryingPanMod.FRYING_PAN, n, d, b, d, b, d, Items.LEATHER, n, n);
+		craft(context, FryingPanMod.ROLLING_PIN, n, d, s, d, Items.OAK_LOG, d, s, d, n);
+		context.complete();
+	}
+
+	private static void craft(TestContext context, Item expected, Item... grid) {
+		ServerWorld world = context.getWorld();
+		CraftingRecipeInput input = CraftingRecipeInput.create(3, 3,
+				Arrays.stream(grid).map(item -> item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item)).toList());
+		ItemStack result = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, input, world)
+				.map(entry -> entry.value().craft(input, world.getRegistryManager()))
+				.orElse(ItemStack.EMPTY);
+		context.assertTrue(result.isOf(expected), "recipe should give " + expected);
+	}
+
+	private static RegistryEntry<Enchantment> enchantment(TestContext context, RegistryKey<Enchantment> key) {
+		return context.getWorld().getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(key);
 	}
 
 	private static PlayerEntity player(TestContext context, double x, double z, float yaw) {

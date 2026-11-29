@@ -3,6 +3,7 @@ package kr.fryingpan;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.particle.ParticleTypes;
@@ -50,6 +51,12 @@ final class ShieldBlock {
 		if (source.getSource() instanceof LivingEntity attacker) {
 			attacker.takeKnockback(0.5, player.getX() - attacker.getX(), player.getZ() - attacker.getZ());
 			attacker.velocityModified = true;
+
+			// 되받아치기: 가까이서 때린 상대에게 피해를 돌려준다. (반사 피해는 다시 반사하지 않음)
+			int riposte = KitchenEnchants.level(player.getActiveItem(), KitchenEnchants.RIPOSTE);
+			if (riposte > 0 && !source.isOf(DamageTypes.THORNS) && player.getWorld() instanceof ServerWorld server) {
+				attacker.damage(server, server.getDamageSources().thorns(player), PanConfig.RIPOSTE_DAMAGE * riposte);
+			}
 		}
 		return true;
 	}

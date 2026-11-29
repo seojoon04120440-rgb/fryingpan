@@ -22,10 +22,10 @@ final class WideSwing {
 				&& player.getAttackCooldownProgress(0.5F) > 0.9F) {
 			for (LivingEntity other : Targets.find(serverWorld, player,
 					hit.getBoundingBox().expand(PanConfig.SPLASH_RADIUS, 0.5, PanConfig.SPLASH_RADIUS), true)) {
-				if (other != hit && other.damage(serverWorld,
-						serverWorld.getDamageSources().playerAttack(player), PanConfig.SPLASH_DAMAGE)) {
-					other.takeKnockback(0.4, player.getX() - other.getX(), player.getZ() - other.getZ());
-					other.velocityModified = true;
+				if (other != hit && Strikes.hit(serverWorld, player, player.getMainHandStack(), other,
+						PanConfig.SPLASH_DAMAGE)) {
+					Strikes.knockback(serverWorld, player, player.getMainHandStack(), other, 0.4,
+							other.getX() - player.getX(), other.getZ() - player.getZ());
 				}
 			}
 		}

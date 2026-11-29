@@ -35,12 +35,14 @@ public class FryingPanMod implements ModInitializer {
 		Item.Settings settings = new Item.Settings()
 				.registryKey(key)
 				.maxCount(1)
+				.enchantable(PanConfig.ENCHANTABILITY)
 				.attributeModifiers(attributes());
 		FRYING_PAN = Registry.register(Registries.ITEM, key, new FryingPanItem(settings));
 
 		RegistryKey<Item> pinKey = RegistryKey.of(RegistryKeys.ITEM, id("rolling_pin"));
 		ROLLING_PIN = Registry.register(Registries.ITEM, pinKey,
-				new RollingPinItem(new Item.Settings().registryKey(pinKey).maxCount(1)));
+				new RollingPinItem(new Item.Settings().registryKey(pinKey).maxCount(1)
+						.enchantable(PanConfig.ENCHANTABILITY)));
 
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
 			entries.add(FRYING_PAN);

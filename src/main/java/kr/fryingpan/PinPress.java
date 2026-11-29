@@ -13,6 +13,7 @@ import net.minecraft.entity.decoration.DisplayEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -26,8 +27,8 @@ import net.minecraft.util.math.Vec3d;
 /** F 특수공격 "납작 프레스": 조준한 곳에 초대형 밀대가 떨어져 모두를 납작하게 누른다. */
 final class PinPress {
 	private static final float LENGTH = 2.8F;
-	private static final float GIRTH = 3.8F;
-	private static final double RADIUS = 0.85;
+	private static final float GIRTH = 2.6F;
+	private static final double RADIUS = 0.6;
 	private static final double HEIGHT = 7.0;
 	private static final int FALL_TICKS = 10;
 	private static final int REMOVE_AT = 24;
@@ -37,6 +38,7 @@ final class PinPress {
 		ServerWorld world;
 		DisplayEntity.ItemDisplayEntity pin;
 		Vec3d ground;
+		ItemStack weapon;
 		int age;
 	}
 
@@ -80,7 +82,10 @@ final class PinPress {
 		press.owner = player;
 		press.world = world;
 		press.ground = new Vec3d(aim.x, y, aim.z);
-		press.pin = GiantPins.spawn(world, press.ground.add(0.0, RADIUS + HEIGHT, 0.0), player.getYaw(), LENGTH, GIRTH);
+		press.weapon = player.getMainHandStack().copy();
+		float length = LENGTH * (1.0F + PinConfig.GIANT_SCALE
+				* KitchenEnchants.level(press.weapon, KitchenEnchants.GIANT));
+		press.pin = GiantPins.spawn(world, press.ground.add(0.0, RADIUS + HEIGHT, 0.0), player.getYaw(), length, GIRTH);
 		PRESSES.add(press);
 
 		player.swingHand(Hand.MAIN_HAND, true);
@@ -109,7 +114,10 @@ final class PinPress {
 	private static void impact(Press press) {
 		ServerWorld world = press.world;
 		Vec3d at = press.ground;
-		double radius = PinConfig.PRESS_RADIUS;
+		double radius = PinConfig.PRESS_RADIUS
+				+ PinConfig.GIANT_PRESS_RADIUS * KitchenEnchants.level(press.weapon, KitchenEnchants.GIANT);
+		int sticky = KitchenEnchants.level(press.weapon, KitchenEnchants.STICKY);
+		int slowTicks = PinConfig.PRESS_SLOW_TICKS + PinConfig.STICKY_SLOW_TICKS * sticky;
 		world.playSound(null, at.x, at.y, at.z, SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 1.2F, 0.5F);
 		world.playSound(null, at.x, at.y, at.z, SoundEvents.BLOCK_WOOD_BREAK, SoundCategory.PLAYERS, 2.0F, 0.5F);
 		// 밀가루가 사방으로 퍼진다.
@@ -123,9 +131,9 @@ final class PinPress {
 			if (dx * dx + dz * dz > radius * radius) {
 				continue;
 			}
-			if (target.damage(world, world.getDamageSources().playerAttack(press.owner), PinConfig.PRESS_DAMAGE)) {
-				target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, PinConfig.PRESS_SLOW_TICKS, 3));
-				target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, PinConfig.PRESS_SLOW_TICKS, 0));
+			if (Strikes.hit(world, press.owner, press.weapon, target, PinConfig.PRESS_DAMAGE)) {
+				target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, slowTicks, 3));
+				target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, slowTicks, 0));
 				target.setVelocity(0.0, -0.5, 0.0);
 				target.velocityModified = true;
 			}
