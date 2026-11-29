@@ -26,7 +26,7 @@ final class Strikes {
 	/** (dirX, dirZ) 방향으로 밀어낸다. 밀치기 인챈트가 있으면 더 멀리. */
 	static void knockback(ServerWorld world, PlayerEntity attacker, ItemStack weapon, LivingEntity target,
 			double strength, double dirX, double dirZ) {
-		float enchant = EnchantmentHelper.getKnockback(world, weapon, target,
+		float enchant = EnchantmentHelper.modifyKnockback(world, weapon, target,
 				world.getDamageSources().playerAttack(attacker), 0.0F);
 		target.takeKnockback(strength + enchant * 0.5, -dirX, -dirZ);
 		target.velocityModified = true;
