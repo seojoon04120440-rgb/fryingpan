@@ -6,7 +6,7 @@ import kr.fryingpan.RollPayload;
 import kr.fryingpan.SpecialAttackPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.event.player.ClientPreAttackCallback;
+import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 public class FryingPanClient implements ClientModInitializer {
