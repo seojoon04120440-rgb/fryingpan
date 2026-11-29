@@ -44,7 +44,8 @@ public abstract class BipedEntityModelMixin {
 				// 팔을 보는 방향으로 뻗는다. (평소 좌클릭은 바닐라 모션)
 				ModelPart arm = player.getMainArm() == Arm.RIGHT ? this.rightArm : this.leftArm;
 				arm.pitch = -MathHelper.HALF_PI + player.getPitch() * MathHelper.RADIANS_PER_DEGREE;
-				arm.yaw = player.getMainArm() == Arm.RIGHT ? -0.1F : 0.1F;
+				float aim = ((BipedEntityModel<?>) (Object) this).head.yaw;
+				arm.yaw = aim + (player.getMainArm() == Arm.RIGHT ? -0.1F : 0.1F);
 				arm.roll = 0.0F;
 				ci.cancel();
 			}
