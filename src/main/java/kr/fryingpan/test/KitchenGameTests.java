@@ -1,5 +1,6 @@
 package kr.fryingpan.test;
 
+import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.List;
 
@@ -11,6 +12,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffects;
@@ -132,6 +134,14 @@ public class KitchenGameTests implements FabricGameTest {
 		float total = (base + FryingPanMod.FRYING_PAN.getBonusAttackDamage(cow, base, source)) * 1.5F;
 		context.assertTrue(Math.abs(total - base * 2.0F) < 0.001F, "falling crit should be 2x");
 		context.assertTrue(FryingPanMod.FRYING_PAN.getBonusAttackDamage(cow, base * 0.5F, source) == 0.0F, "no crit when not charged");
+
+		// 실제 공격 과정에서도 2배가 들어가는지 확인
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.FRYING_PAN));
+		chargeAttack(player);
+		float health = cow.getHealth();
+		player.attack(cow);
+		float dealt = health - cow.getHealth();
+		context.assertTrue(Math.abs(dealt - base * 2.0F) < 0.001F, "real critical hit should deal 2x, dealt " + dealt);
 		context.complete();
 	}
 
@@ -182,6 +192,17 @@ public class KitchenGameTests implements FabricGameTest {
 		craft(context, FryingPanMod.FRYING_PAN, n, d, b, d, b, d, Items.LEATHER, n, n);
 		craft(context, FryingPanMod.ROLLING_PIN, n, d, s, d, Items.OAK_LOG, d, s, d, n);
 		context.complete();
+	}
+
+	/** 테스트용 플레이어는 시간이 흐르지 않으므로 공격 게이지를 직접 채운다. */
+	private static void chargeAttack(PlayerEntity player) {
+		try {
+			Field field = LivingEntity.class.getDeclaredField("lastAttackedTicks");
+			field.setAccessible(true);
+			field.setInt(player, 100);
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError(e);
+		}
 	}
 
 	private static void craft(TestContext context, Item expected, Item... grid) {
