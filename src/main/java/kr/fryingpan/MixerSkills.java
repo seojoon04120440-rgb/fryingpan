@@ -43,7 +43,7 @@ public final class MixerSkills {
 
 	private static final class State {
 		PlayerEntity player;
-		ItemStack mixer;       // 쿨타임을 걸 때 쓰는 믹서
+		int cooling;           // 터보를 켤 때의 냉각 팬 레벨
 		int vortexStart = -1;
 		int turboEnd = -1;
 		int overheatEnd;
@@ -63,7 +63,8 @@ public final class MixerSkills {
 		// 믹서의 타격은 무적 시간을 무시하고 전부 들어가며, 밀어내지 않는다.
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			if (source.isOf(DamageTypes.PLAYER_ATTACK) && source.getAttacker() instanceof PlayerEntity attacker
-					&& attacker.getMainHandStack().isOf(FryingPanMod.HAND_MIXER)) {
+					&& attacker.getMainHandStack().isOf(FryingPanMod.HAND_MIXER)
+					&& (Strikes.weapon == null || Strikes.weapon.isOf(FryingPanMod.HAND_MIXER))) {
 				entity.timeUntilRegen = 0;
 				brace(entity);
 			}
@@ -85,21 +86,20 @@ public final class MixerSkills {
 		}
 	}
 
-	private static State state(PlayerEntity player, ItemStack mixer) {
+	private static State state(PlayerEntity player) {
 		State state = STATES.get(player.getUuid());
 		if (state == null || state.player != player) {
 			state = new State();
 			state.player = player;
 			STATES.put(player.getUuid(), state);
 		}
-		state.mixer = mixer;
 		return state;
 	}
 
 	// ---- 좌클릭 ----
 
 	static void onMeleeHit(ServerWorld world, PlayerEntity player, ItemStack mixer, LivingEntity target) {
-		State state = state(player, mixer);
+		State state = state(player);
 		int now = world.getServer().getTicks();
 		state.spinUntil = now + MixerConfig.SPIN_LINGER;
 		Vec3d at = target.getBoundingBox().getCenter();
@@ -123,7 +123,7 @@ public final class MixerSkills {
 	// ---- 우클릭 ----
 
 	static void startVortex(ServerWorld world, PlayerEntity player) {
-		state(player, player.getMainHandStack()).vortexStart = world.getServer().getTicks();
+		state(player).vortexStart = world.getServer().getTicks();
 		play(world, player, SoundEvents.ENTITY_BREEZE_INHALE, 1.0F, 1.0F);
 	}
 
@@ -229,7 +229,8 @@ public final class MixerSkills {
 		int until = Math.max(state.rightReadyAt, now + ticks);
 		state.rightReadyAt = until;
 		if (until > now) {
-			state.player.getItemCooldownManager().set(state.mixer, until - now);
+			state.player.getItemCooldownManager()
+					.set(new ItemStack(FryingPanMod.HAND_MIXER), until - now);
 		}
 	}
 
@@ -241,7 +242,7 @@ public final class MixerSkills {
 				|| !mixer.isOf(FryingPanMod.HAND_MIXER)) {
 			return;
 		}
-		State state = state(player, mixer);
+		State state = state(player);
 		int now = world.getServer().getTicks();
 		if (state.turboEnd >= 0) {
 			return;
@@ -252,8 +253,8 @@ public final class MixerSkills {
 			return;
 		}
 		state.turboEnd = now + MixerConfig.TURBO_TICKS;
-		state.turboReadyAt = now + MixerConfig.TURBO_COOLDOWN
-				- MixerConfig.COOLING_COOLDOWN * KitchenEnchants.level(mixer, KitchenEnchants.COOLING_FAN);
+		state.cooling = KitchenEnchants.level(mixer, KitchenEnchants.COOLING_FAN);
+		state.turboReadyAt = now + MixerConfig.TURBO_COOLDOWN - MixerConfig.COOLING_COOLDOWN * state.cooling;
 		setTurboSpeed(player, true);
 		markSpinning(mixer, true);
 		player.sendMessage(Text.translatable("message.fryingpan.turbo").formatted(Formatting.AQUA), true);
@@ -266,8 +267,7 @@ public final class MixerSkills {
 		state.turboEnd = -1;
 		state.spinUntil = now;
 		setTurboSpeed(state.player, false);
-		int overheat = MixerConfig.OVERHEAT_TICKS
-				- MixerConfig.COOLING_OVERHEAT * KitchenEnchants.level(state.mixer, KitchenEnchants.COOLING_FAN);
+		int overheat = MixerConfig.OVERHEAT_TICKS - MixerConfig.COOLING_OVERHEAT * state.cooling;
 		state.overheatEnd = now + overheat;
 		state.player.stopUsingItem();
 		endVortex(state, now);

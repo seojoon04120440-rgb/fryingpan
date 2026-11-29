@@ -4,6 +4,7 @@ import kr.fryingpan.FryingPanMod;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.Tameable;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.MathHelper;
@@ -25,7 +26,9 @@ final class MixerAutoAttack {
 		}
 		if (player.isSpectator() || player.isUsingItem() || client.interactionManager == null
 				|| !(client.crosshairTarget instanceof EntityHitResult hit)
-				|| !(hit.getEntity() instanceof LivingEntity target) || !target.isAlive()) {
+				|| !(hit.getEntity() instanceof LivingEntity target) || !target.isAlive()
+				// 꾹 누르다가 내 펫이 지나가도 자동으로 때리지는 않는다.
+				|| (target instanceof Tameable pet && player.getUuid().equals(pet.getOwnerUuid()))) {
 			return false; // 블록 캐기 같은 것은 그대로 둔다.
 		}
 		// 터보 중에는 공격속도가 올라서 간격도 저절로 짧아진다.

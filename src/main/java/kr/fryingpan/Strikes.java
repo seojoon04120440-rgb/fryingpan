@@ -9,6 +9,9 @@ import net.minecraft.server.world.ServerWorld;
 
 /** 광역·특수공격 한 번의 타격. 날카로움, 발화, 무게 같은 인챈트를 똑같이 적용한다. */
 final class Strikes {
+	/** 지금 피해를 주고 있는 특수공격의 무기. 일반 근접 공격 중에는 null */
+	static ItemStack weapon;
+
 	private Strikes() {
 	}
 
@@ -16,7 +19,10 @@ final class Strikes {
 		DamageSource source = world.getDamageSources().playerAttack(attacker);
 		float weighted = base * (1.0F + PanConfig.WEIGHT_DAMAGE * KitchenEnchants.level(weapon, KitchenEnchants.WEIGHT));
 		float amount = EnchantmentHelper.getDamage(world, weapon, target, source, weighted);
-		if (!target.damage(world, source, amount)) {
+		Strikes.weapon = weapon;
+		boolean damaged = target.damage(world, source, amount);
+		Strikes.weapon = null;
+		if (!damaged) {
 			return false;
 		}
 		EnchantmentHelper.onTargetDamaged(world, target, source, weapon);
