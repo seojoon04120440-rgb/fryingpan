@@ -32,6 +32,10 @@ public abstract class HeldItemRendererMixin {
 			return;
 		}
 		boolean blocking = player.isUsingItem() && player.getActiveHand() == hand;
+		boolean torch = item.isOf(FryingPanMod.CULINARY_TORCH);
+		if (torch && !blocking) {
+			return; // 토치는 불을 뿜을 때만 전용 자세
+		}
 		float spinning = item.isOf(FryingPanMod.ROLLING_PIN) ? SpinState.progress(player.getId()) : -1.0F;
 		if (!blocking && swingProgress <= 0.0F && spinning < 0.0F) {
 			return;
@@ -42,7 +46,14 @@ public abstract class HeldItemRendererMixin {
 		int side = right ? 1 : -1;
 
 		matrices.push();
-		if (blocking) {
+		if (torch) {
+			// 최종 위치는 culinary_torch_spraying.json 이 정하고, 여기서는 올리는 동작과 떨림만 준다.
+			float time = player.getItemUseTime() + tickDelta;
+			float raise = MathHelper.clamp(time / 3.0F, 0.0F, 1.0F);
+			float shakeX = MathHelper.sin(time * 2.7F) * 0.006F;
+			float shakeY = MathHelper.cos(time * 3.9F) * 0.006F;
+			matrices.translate(side * 0.56F + shakeX, -0.52F - (1.0F - raise) * 0.12F + shakeY, -0.72F);
+		} else if (blocking) {
 			// 아래에서 위로 방패를 들어올린다. 최종 자세는 frying_pan_blocking.json 이 정한다.
 			float raise = MathHelper.clamp((player.getItemUseTime() + tickDelta) / 4.0F, 0.0F, 1.0F);
 			matrices.translate(side * 0.56F, -0.52F - (1.0F - raise) * 0.35F, -0.72F);

@@ -12,6 +12,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -120,6 +121,73 @@ public class KitchenGameTests implements FabricGameTest {
 		});
 	}
 
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "flame", tickLimit = 60)
+	public void torchBurnsOnlyAheadAndCooksKills(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 2.5, 0.0F);
+		player.setPitch(25.0F);
+		ItemStack torch = new ItemStack(FryingPanMod.CULINARY_TORCH);
+		player.setStackInHand(Hand.MAIN_HAND, torch);
+		CowEntity front = cow(context, 3.5F, 4.5F);
+		CowEntity back = cow(context, 3.5F, 0.8F);
+		front.setHealth(2.0F);
+		torch.use(world, player, Hand.MAIN_HAND);
+		context.assertTrue(player.isUsingItem(), "right click should start spraying");
+		torch.getItem().usageTick(world, player, torch, torch.getMaxUseTime(player));
+		context.assertTrue(!front.isAlive(), "front cow should die to the flame");
+		context.assertTrue(back.getHealth() == back.getMaxHealth() && !back.isOnFire(), "cow behind should be safe");
+		context.waitAndRun(10, () -> {
+			context.assertTrue(items(context, Items.COOKED_BEEF) > 0, "torched cow should drop cooked beef");
+			context.assertTrue(items(context, Items.BEEF) == 0, "no raw beef expected");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "cook", tickLimit = 60)
+	public void torchCooksDroppedMeat(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
+		player.setPitch(31.0F);
+		ItemStack torch = new ItemStack(FryingPanMod.CULINARY_TORCH);
+		player.setStackInHand(Hand.MAIN_HAND, torch);
+		Vec3d pos = context.getAbsolute(new Vec3d(3.5, 2.1, 4.0));
+		ItemEntity meat = new ItemEntity(world, pos.x, pos.y, pos.z, new ItemStack(Items.PORKCHOP, 3), 0.0, 0.0, 0.0);
+		world.spawnEntity(meat);
+		for (int tick = 0; tick < 25; tick++) {
+			torch.getItem().usageTick(world, player, torch, torch.getMaxUseTime(player) - tick);
+		}
+		context.assertTrue(meat.getStack().isOf(Items.COOKED_PORKCHOP) && meat.getStack().getCount() == 3,
+				"dropped meat should be cooked, was " + meat.getStack());
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "bomb", tickLimit = 80)
+	public void gasCanisterExplodesAndReloads(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 0.5, 0.0F);
+		player.setPitch(25.0F);
+		ItemStack torch = new ItemStack(FryingPanMod.CULINARY_TORCH);
+		player.setStackInHand(Hand.MAIN_HAND, torch);
+		CowEntity first = cow(context, 2.5F, 4.5F);
+		CowEntity second = cow(context, 4.5F, 4.5F);
+		KitchenTestHooks.bomb(player);
+		context.assertTrue(KitchenTestHooks.giantPins(world) == 1, "canister should be flying");
+		context.assertTrue(player.getItemCooldownManager().isCoolingDown(torch), "reload should start");
+		torch.use(world, player, Hand.MAIN_HAND);
+		context.assertTrue(!player.isUsingItem(), "cannot spray while reloading");
+		context.waitAndRun(45, () -> {
+			context.assertTrue(first.getHealth() < first.getMaxHealth() || !first.isAlive(), "blast should hit first cow");
+			context.assertTrue(second.getHealth() < second.getMaxHealth() || !second.isAlive(), "blast should hit second cow");
+			context.assertTrue(player.getHealth() == player.getMaxHealth(), "owner should be safe");
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "canister should be gone");
+			context.expectBlock(Blocks.STONE, 3, 1, 4);
+			context.complete();
+		});
+	}
+
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "enchant")
 	public void enchantmentsFitTheRightWeapon(TestContext context) {
 		ItemStack pan = new ItemStack(FryingPanMod.FRYING_PAN);
@@ -139,6 +207,15 @@ public class KitchenGameTests implements FabricGameTest {
 			Enchantment vanilla = enchantment(context, key).value();
 			context.assertTrue(vanilla.isAcceptableItem(pan) && vanilla.isAcceptableItem(pin), "vanilla: " + key.getValue());
 		}
+		ItemStack torch = new ItemStack(FryingPanMod.CULINARY_TORCH);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.HIGH_HEAT, KitchenEnchants.LONG_NOZZLE,
+				KitchenEnchants.BIG_BLAST, KitchenEnchants.QUICK_RELOAD)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(torch) && !entry.value().isAcceptableItem(pan)
+					&& !entry.value().isAcceptableItem(pin), "torch only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.LOOTING).value().isAcceptableItem(torch), "looting on torch");
 		pan.addEnchantment(enchantment(context, KitchenEnchants.WEIGHT), 3);
 		context.assertTrue(KitchenEnchants.level(pan, KitchenEnchants.WEIGHT) == 3, "weight level should be read");
 		context.complete();
@@ -215,6 +292,8 @@ public class KitchenGameTests implements FabricGameTest {
 		Item n = Items.AIR;
 		craft(context, FryingPanMod.FRYING_PAN, n, d, b, d, b, d, Items.LEATHER, n, n);
 		craft(context, FryingPanMod.ROLLING_PIN, n, d, s, d, Items.OAK_LOG, d, s, d, n);
+		Item i = Items.IRON_INGOT;
+		craft(context, FryingPanMod.CULINARY_TORCH, n, i, Items.FLINT_AND_STEEL, d, b, d, n, i, n);
 		context.complete();
 	}
 
@@ -249,6 +328,12 @@ public class KitchenGameTests implements FabricGameTest {
 		player.refreshPositionAndAngles(pos.x, pos.y, pos.z, yaw, 0.0F);
 		player.setHeadYaw(yaw);
 		return player;
+	}
+
+	private static int items(TestContext context, Item item) {
+		return context.getWorld().getEntitiesByType(EntityType.ITEM,
+				entity -> entity.getStack().isOf(item)
+						&& entity.squaredDistanceTo(context.getAbsolute(new Vec3d(3.5, 2.0, 4.0))) < 25.0).size();
 	}
 
 	private static CowEntity cow(TestContext context, float x, float z) {

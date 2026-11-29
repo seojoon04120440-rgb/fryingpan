@@ -7,8 +7,10 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.registry.Registries;
@@ -23,6 +25,7 @@ public class FryingPanMod implements ModInitializer {
 
 	public static Item FRYING_PAN;
 	public static Item ROLLING_PIN;
+	public static Item CULINARY_TORCH;
 
 	public static Identifier id(String path) {
 		return Identifier.of(MOD_ID, path);
@@ -44,9 +47,16 @@ public class FryingPanMod implements ModInitializer {
 				new RollingPinItem(new Item.Settings().registryKey(pinKey).maxCount(1)
 						.enchantable(PanConfig.ENCHANTABILITY)));
 
+		RegistryKey<Item> torchKey = RegistryKey.of(RegistryKeys.ITEM, id("culinary_torch"));
+		CULINARY_TORCH = Registry.register(Registries.ITEM, torchKey,
+				new CulinaryTorchItem(new Item.Settings().registryKey(torchKey).maxCount(1)
+						.enchantable(PanConfig.ENCHANTABILITY)
+						.attributeModifiers(torchAttributes())));
+
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
 			entries.add(FRYING_PAN);
 			entries.add(ROLLING_PIN);
+			entries.add(CULINARY_TORCH);
 		});
 
 		PayloadTypeRegistry.playC2S().register(SpecialAttackPayload.ID, SpecialAttackPayload.CODEC);
@@ -55,6 +65,7 @@ public class FryingPanMod implements ModInitializer {
 					// F 키 하나로 들고 있는 무기의 특수공격이 나간다.
 					SpecialAttack.tryStart(context.player());
 					PinPress.tryStart(context.player());
+					TorchBomb.tryStart(context.player());
 				});
 		PayloadTypeRegistry.playC2S().register(RollPayload.ID, RollPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RollPayload.ID,
@@ -70,8 +81,31 @@ public class FryingPanMod implements ModInitializer {
 		GiantRoll.register();
 		PinPress.register();
 		PinSpin.register();
+		TorchBomb.register();
+		// 토치로 때리면 먼저 불을 붙인다. (한 방에 잡아도 구운 고기가 나오게)
+		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+			if (!world.isClient && !player.isSpectator() && player.getMainHandStack().isOf(CULINARY_TORCH)
+					&& entity instanceof LivingEntity target && !player.isTeammate(target)
+					&& (!(target instanceof PlayerEntity other) || player.shouldDamagePlayer(other))) {
+				target.setOnFireFor(TorchConfig.MELEE_BURN_SECONDS);
+			}
+			return ActionResult.PASS;
+		});
 		SpecialAttack.register();
 		OffhandGuard.register();
+	}
+
+	private static AttributeModifiersComponent torchAttributes() {
+		return AttributeModifiersComponent.builder()
+				.add(EntityAttributes.ATTACK_DAMAGE,
+						new EntityAttributeModifier(Item.BASE_ATTACK_DAMAGE_MODIFIER_ID,
+								TorchConfig.ATTACK_DAMAGE - 1.0, EntityAttributeModifier.Operation.ADD_VALUE),
+						AttributeModifierSlot.MAINHAND)
+				.add(EntityAttributes.ATTACK_SPEED,
+						new EntityAttributeModifier(Item.BASE_ATTACK_SPEED_MODIFIER_ID,
+								TorchConfig.ATTACK_SPEED - 4.0, EntityAttributeModifier.Operation.ADD_VALUE),
+						AttributeModifierSlot.MAINHAND)
+				.build();
 	}
 
 	private static AttributeModifiersComponent attributes() {

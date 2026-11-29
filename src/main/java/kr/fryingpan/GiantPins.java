@@ -23,7 +23,7 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** 월드에 보이는 대왕 밀대(아이템 디스플레이 엔티티)를 만들고 정리한다. */
+/** 월드에 보이는 대왕 밀대와 가스통(아이템 디스플레이 엔티티)을 만들고 정리한다. */
 final class GiantPins {
 	static final String TAG = "fryingpan_giant_pin";
 
@@ -51,10 +51,20 @@ final class GiantPins {
 	}
 
 	static DisplayEntity.ItemDisplayEntity spawn(ServerWorld world, Vec3d pos, float yaw, float length, float girth) {
+		return spawn(world, pos, yaw, new ItemStack(FryingPanMod.ROLLING_PIN), length, girth);
+	}
+
+	/** 던진 가스통처럼 아이템 모양을 월드에 띄운다. */
+	static DisplayEntity.ItemDisplayEntity spawnProp(ServerWorld world, Vec3d pos, float yaw, ItemStack stack, float size) {
+		return spawn(world, pos, yaw, stack, size, size);
+	}
+
+	private static DisplayEntity.ItemDisplayEntity spawn(ServerWorld world, Vec3d pos, float yaw, ItemStack stack,
+			float length, float girth) {
 		DisplayEntity.ItemDisplayEntity pin = new DisplayEntity.ItemDisplayEntity(EntityType.ITEM_DISPLAY, world);
 		pin.refreshPositionAndAngles(pos.x, pos.y, pos.z, yaw, 0.0F);
 		pin.addCommandTag(TAG);
-		((ItemDisplayEntityAccessor) pin).fryingpan$setItemStack(new ItemStack(FryingPanMod.ROLLING_PIN));
+		((ItemDisplayEntityAccessor) pin).fryingpan$setItemStack(stack);
 		((ItemDisplayEntityAccessor) pin).fryingpan$setTransformationMode(ModelTransformationMode.NONE);
 		((DisplayEntityAccessor) pin).fryingpan$setTeleportDuration(1);
 		roll(pin, 0.0F, length, girth);

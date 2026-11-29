@@ -5,6 +5,10 @@
 		"fryingpan:sizzle",
 		"fryingpan:giant",
 		"fryingpan:long_roll",
-		"fryingpan:sticky_dough"
+		"fryingpan:sticky_dough",
+		"fryingpan:high_heat",
+		"fryingpan:long_nozzle",
+		"fryingpan:big_blast",
+		"fryingpan:quick_reload"
 	]
 }

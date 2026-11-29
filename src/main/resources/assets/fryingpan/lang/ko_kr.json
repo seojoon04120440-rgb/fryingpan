@@ -16,5 +16,15 @@
 	"enchantment.fryingpan.giant": "거대화",
 	"enchantment.fryingpan.long_roll": "멀리 굴리기",
 	"enchantment.fryingpan.sticky_dough": "끈적 반죽",
-	"tooltip.fryingpan.spin": "우클릭: 빙글빙글 휘두르기 (주변 전체)"
+	"tooltip.fryingpan.spin": "우클릭: 빙글빙글 휘두르기 (주변 전체)",
+	"item.fryingpan.culinary_torch": "주방 토치",
+	"tooltip.fryingpan.flame": "우클릭 꾹: 불꽃 방사",
+	"tooltip.fryingpan.cook": "불꽃으로 잡으면 구운 고기",
+	"tooltip.fryingpan.bomb": "F: 가스통 던지기 (던진 뒤 재장전)",
+	"message.fryingpan.reloading": "가스통 장전 중...",
+	"message.fryingpan.reloaded": "장전 완료!",
+	"enchantment.fryingpan.high_heat": "고화력",
+	"enchantment.fryingpan.long_nozzle": "긴 노즐",
+	"enchantment.fryingpan.big_blast": "대폭발",
+	"enchantment.fryingpan.quick_reload": "빠른 장전"
 }

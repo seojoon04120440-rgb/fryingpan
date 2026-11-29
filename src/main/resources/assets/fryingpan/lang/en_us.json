@@ -16,5 +16,15 @@
 	"enchantment.fryingpan.giant": "Giant",
 	"enchantment.fryingpan.long_roll": "Long Roll",
 	"enchantment.fryingpan.sticky_dough": "Sticky Dough",
-	"tooltip.fryingpan.spin": "Right click: spin swing (all around)"
+	"tooltip.fryingpan.spin": "Right click: spin swing (all around)",
+	"item.fryingpan.culinary_torch": "Culinary Torch",
+	"tooltip.fryingpan.flame": "Hold right click: flame spray",
+	"tooltip.fryingpan.cook": "Torched animals drop cooked meat",
+	"tooltip.fryingpan.bomb": "F: Throw gas canister, then reload",
+	"message.fryingpan.reloading": "Reloading...",
+	"message.fryingpan.reloaded": "Reloaded!",
+	"enchantment.fryingpan.high_heat": "High Heat",
+	"enchantment.fryingpan.long_nozzle": "Long Nozzle",
+	"enchantment.fryingpan.big_blast": "Big Blast",
+	"enchantment.fryingpan.quick_reload": "Quick Reload"
 }

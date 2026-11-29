@@ -1,0 +1,44 @@
+{
+ "gui_light": "front",
+ "textures": {
+  "t": "fryingpan:item/culinary_torch",
+  "particle": "fryingpan:item/culinary_torch"
+ },
+ "parent": "fryingpan:item/culinary_torch",
+ "display": {
+  "thirdperson_righthand": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.55,
+    1.53
+   ],
+   "scale": [
+    0.62,
+    0.62,
+    0.62
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    2,
+    10,
+    0
+   ],
+   "translation": [
+    -3.61,
+    3.91,
+    -1.19
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  }
+ }
+}

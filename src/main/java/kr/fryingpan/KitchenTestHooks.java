@@ -14,6 +14,10 @@ public final class KitchenTestHooks {
 		PinPress.tryStart(player);
 	}
 
+	public static void bomb(PlayerEntity player) {
+		TorchBomb.tryStart(player);
+	}
+
 	public static int giantPins(ServerWorld world) {
 		return world.getEntitiesByType(EntityType.ITEM_DISPLAY,
 				pin -> pin.getCommandTags().contains(GiantPins.TAG)).size();
