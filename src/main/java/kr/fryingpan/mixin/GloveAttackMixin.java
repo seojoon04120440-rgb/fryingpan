@@ -3,6 +3,7 @@ package kr.fryingpan.mixin;
 import kr.fryingpan.AttackPace;
 import kr.fryingpan.CleaverSkills;
 import kr.fryingpan.GloveCombo;
+import kr.fryingpan.HammerSkills;
 import kr.fryingpan.InductionSkills;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -24,5 +25,6 @@ public abstract class GloveAttackMixin {
 		GloveCombo.beforeAttack(player);
 		CleaverSkills.beforeAttack(player, target);
 		InductionSkills.beforeAttack(player);
+		HammerSkills.beforeAttack(player, target);
 	}
 }

@@ -1,5 +1,7 @@
 package kr.fryingpan;
 
+import java.util.List;
+
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -7,12 +9,17 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
+import net.minecraft.component.type.ConsumableComponents;
+import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
+import net.minecraft.item.consume.ApplyEffectsConsumeEffect;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -32,6 +39,9 @@ public class FryingPanMod implements ModInitializer {
 	public static Item CHINESE_CLEAVER;
 	public static Item INDUCTION;
 	public static Item SAUCE_BOTTLES;
+	public static Item MEAT_TENDERIZER;
+	public static Item RAW_PORK_CUTLET;
+	public static Item CRISPY_TONKATSU;
 
 	public static Identifier id(String path) {
 		return Identifier.of(MOD_ID, path);
@@ -94,6 +104,29 @@ public class FryingPanMod implements ModInitializer {
 				new SauceBottlesItem(new Item.Settings().registryKey(sauceKey).maxCount(1)
 						.enchantable(PanConfig.ENCHANTABILITY)));
 
+		RegistryKey<Item> hammerKey = RegistryKey.of(RegistryKeys.ITEM, id("meat_tenderizer"));
+		MEAT_TENDERIZER = Registry.register(Registries.ITEM, hammerKey,
+				new MeatTenderizerItem(new Item.Settings().registryKey(hammerKey).maxCount(1)
+						.enchantable(PanConfig.ENCHANTABILITY)
+						.attributeModifiers(weaponAttributes(HammerConfig.ATTACK_DAMAGE, HammerConfig.ATTACK_SPEED))));
+
+		RegistryKey<Item> cutletKey = RegistryKey.of(RegistryKeys.ITEM, id("raw_pork_cutlet"));
+		RAW_PORK_CUTLET = Registry.register(Registries.ITEM, cutletKey, new Item(new Item.Settings()
+				.registryKey(cutletKey).food(new FoodComponent.Builder().nutrition(3).saturationModifier(0.3F).build())));
+		// 든든한 한 끼: 허기 10, 포만감 16, 30초 동안 힘 I 과 저항 I
+		RegistryKey<Item> tonkatsuKey = RegistryKey.of(RegistryKeys.ITEM, id("crispy_tonkatsu"));
+		CRISPY_TONKATSU = Registry.register(Registries.ITEM, tonkatsuKey, new TonkatsuItem(new Item.Settings()
+				.registryKey(tonkatsuKey).food(
+						new FoodComponent.Builder().nutrition(10).saturationModifier(0.8F).alwaysEdible().build(),
+						ConsumableComponents.food().consumeEffect(new ApplyEffectsConsumeEffect(List.of(
+								new StatusEffectInstance(StatusEffects.STRENGTH, 600, 0),
+								new StatusEffectInstance(StatusEffects.RESISTANCE, 600, 0)))).build())));
+
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK).register(entries -> {
+			entries.add(RAW_PORK_CUTLET);
+			entries.add(CRISPY_TONKATSU);
+		});
+
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
 			entries.add(FRYING_PAN);
 			entries.add(ROLLING_PIN);
@@ -104,6 +137,7 @@ public class FryingPanMod implements ModInitializer {
 			entries.add(CHINESE_CLEAVER);
 			entries.add(INDUCTION);
 			entries.add(SAUCE_BOTTLES);
+			entries.add(MEAT_TENDERIZER);
 		});
 
 		TongsSkills.register(); // 잡힌 대상의 행동을 막으므로 가장 먼저
@@ -118,6 +152,15 @@ public class FryingPanMod implements ModInitializer {
 		ServerPlayNetworking.registerGlobalReceiver(KetchupPayload.ID,
 				(payload, context) -> SauceSkills.ketchup(context.player()));
 		SauceSkills.register();
+		PayloadTypeRegistry.playS2C().register(HammerAnimPayload.ID, HammerAnimPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(HammerSwingPayload.ID, HammerSwingPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(HammerSwingPayload.ID, (payload, context) -> {
+			if (!TongsSkills.isHeld(context.player())) {
+				HammerSkills.swing(context.player(), payload.step());
+			}
+		});
+		Tenderize.register();
+		HammerSkills.register();
 		PayloadTypeRegistry.playS2C().register(GrabStatePayload.ID, GrabStatePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(TongsAnimPayload.ID, TongsAnimPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(GrabInputPayload.ID, GrabInputPayload.CODEC);
@@ -148,6 +191,7 @@ public class FryingPanMod implements ModInitializer {
 					CleaverStorm.tryStart(context.player());
 					InductionSkills.tryOverdrive(context.player());
 					SauceSkills.tryFlood(context.player());
+					HammerSkills.tryRush(context.player());
 				});
 		PayloadTypeRegistry.playC2S().register(RollPayload.ID, RollPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RollPayload.ID,

@@ -6,6 +6,7 @@ import kr.fryingpan.ModelFlag;
 import kr.fryingpan.client.CleaverFirstPerson;
 import kr.fryingpan.client.FryingPanAnimation;
 import kr.fryingpan.client.GloveFirstPerson;
+import kr.fryingpan.client.HammerClient;
 import kr.fryingpan.client.InductionClient;
 import kr.fryingpan.client.SauceClient;
 import kr.fryingpan.client.GrabClient;
@@ -74,6 +75,20 @@ public abstract class HeldItemRendererMixin {
 				boolean rightArm = player.getMainArm() == Arm.RIGHT;
 				matrices.push();
 				InductionClient.applyFirstPerson(player, rightArm ? 1 : -1, matrices);
+				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
+						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
+						!rightArm, matrices, vertexConsumers, light);
+				matrices.pop();
+				ci.cancel();
+			}
+			return;
+		}
+		// 육망치도 전용 모션이 있을 때만 직접 그린다.
+		if (item.isOf(FryingPanMod.MEAT_TENDERIZER)) {
+			if (HammerClient.isActive(player)) {
+				boolean rightArm = player.getMainArm() == Arm.RIGHT;
+				matrices.push();
+				HammerClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
 				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
 						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
 						!rightArm, matrices, vertexConsumers, light);

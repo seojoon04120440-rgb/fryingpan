@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "kr.fryingpan.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"mixins": ["CreeperFuseAccessor", "DisplayEntityAccessor", "FloatingTicksAccessor", "GloveAttackMixin", "GloveDamageMixin", "ItemDisplayEntityAccessor", "KitchenGaugeMixin", "LivingEntityMixin", "ServerPlayNetworkHandlerMixin"],
+	"mixins": ["CreeperFuseAccessor", "DisplayEntityAccessor", "FloatingTicksAccessor", "GloveAttackMixin", "GloveDamageMixin", "ItemDisplayEntityAccessor", "KitchenGaugeMixin", "TenderizedDamageMixin", "LivingEntityMixin", "ServerPlayNetworkHandlerMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

@@ -108,5 +108,20 @@
 	"tooltip.fryingpan.flood": "F: 소스 대홍수",
 	"message.fryingpan.flood_wait": "소스를 다시 채우는 중: %s초",
 	"death.attack.fryingpan.sauce": "%1$s이(가) %2$s의 소스에 맞아 쓰러졌습니다",
-	"death.attack.fryingpan.sauce_burst": "%1$s이(가) %2$s의 스위트 머스타드 폭발에 휘말렸습니다"
+	"death.attack.fryingpan.sauce_burst": "%1$s이(가) %2$s의 스위트 머스타드 폭발에 휘말렸습니다",
+	"item.fryingpan.meat_tenderizer": "육망치",
+	"item.fryingpan.raw_pork_cutlet": "두드린 생돈까스",
+	"item.fryingpan.crispy_tonkatsu": "바삭한 수제 돈까스",
+	"enchantment.fryingpan.heavy_head": "묵직한 망치머리",
+	"enchantment.fryingpan.tender_master": "연육 장인",
+	"enchantment.fryingpan.earthquake": "대지진",
+	"enchantment.fryingpan.mince_god": "다짐의 신",
+	"tooltip.fryingpan.mince": "좌클릭: 내려찍기 → 올려치기",
+	"tooltip.fryingpan.tenderize": "연육: 방어구 파쇄 (최대 4중첩)",
+	"tooltip.fryingpan.quake": "우클릭 모았다 놓기: 지진 스매시",
+	"tooltip.fryingpan.rush100": "F: 100톤 다짐 러시",
+	"tooltip.fryingpan.hearty": "든든한 한 끼: 힘 I, 저항 I (30초)",
+	"message.fryingpan.mince_wait": "팔 쉬는 중: %s초",
+	"death.attack.fryingpan.tenderize": "%1$s이(가) %2$s의 육망치에 다져졌습니다",
+	"death.attack.fryingpan.mince": "%1$s이(가) %2$s의 육망치에 다져졌습니다"
 }

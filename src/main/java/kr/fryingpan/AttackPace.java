@@ -34,6 +34,9 @@ public final class AttackPace {
 		if (stack.isOf(FryingPanMod.CULINARY_TORCH) || stack.isOf(FryingPanMod.INDUCTION)) {
 			return 8;
 		}
+		if (stack.isOf(FryingPanMod.MEAT_TENDERIZER)) {
+			return 9;
+		}
 		if (stack.isOf(FryingPanMod.CHINESE_CLEAVER)) {
 			return 7;
 		}

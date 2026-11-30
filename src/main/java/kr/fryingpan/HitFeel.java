@@ -41,7 +41,8 @@ final class HitFeel {
 	}
 
 	private static float strength(ItemStack weapon) {
-		if (weapon.isOf(FryingPanMod.FRYING_PAN) || weapon.isOf(FryingPanMod.INDUCTION)) {
+		if (weapon.isOf(FryingPanMod.FRYING_PAN) || weapon.isOf(FryingPanMod.INDUCTION)
+				|| weapon.isOf(FryingPanMod.MEAT_TENDERIZER)) {
 			return 1.0F;
 		}
 		if (weapon.isOf(FryingPanMod.KITCHEN_TONGS) || weapon.isOf(FryingPanMod.CHINESE_CLEAVER)) {

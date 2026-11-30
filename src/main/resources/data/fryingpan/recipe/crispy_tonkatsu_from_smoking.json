@@ -1,0 +1,10 @@
+{
+	"type": "minecraft:smoking",
+	"category": "food",
+	"ingredient": "fryingpan:raw_pork_cutlet",
+	"result": {
+		"id": "fryingpan:crispy_tonkatsu"
+	},
+	"experience": 0.35,
+	"cookingtime": 100
+}

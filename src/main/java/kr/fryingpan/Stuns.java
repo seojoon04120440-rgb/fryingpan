@@ -128,6 +128,15 @@ public final class Stuns {
 		calm(target);
 	}
 
+	/** 기절을 바로 푼다. */
+	static void free(LivingEntity target) {
+		State state = STATES.get(target.getUuid());
+		if (state != null && state.target == target) {
+			release(state);
+			STATES.remove(target.getUuid());
+		}
+	}
+
 	/** 크리퍼의 폭발 카운트다운을 처음으로 되돌린다. */
 	static void calm(LivingEntity target) {
 		if (target instanceof CreeperEntity creeper) {

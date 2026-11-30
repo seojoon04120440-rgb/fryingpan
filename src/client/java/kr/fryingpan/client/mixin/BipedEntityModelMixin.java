@@ -6,6 +6,7 @@ import kr.fryingpan.ModelFlag;
 import kr.fryingpan.client.CleaverAnimations;
 import kr.fryingpan.client.FryingPanAnimation;
 import kr.fryingpan.client.GloveAnimations;
+import kr.fryingpan.client.HammerClient;
 import kr.fryingpan.client.InductionClient;
 import kr.fryingpan.client.SauceClient;
 import kr.fryingpan.client.SpinState;
@@ -66,6 +67,12 @@ public abstract class BipedEntityModelMixin {
 		}
 		if (player.getMainHandStack().isOf(FryingPanMod.SAUCE_BOTTLES)) {
 			if (SauceClient.isPosing(player)) {
+				ci.cancel();
+			}
+			return;
+		}
+		if (player.getMainHandStack().isOf(FryingPanMod.MEAT_TENDERIZER)) {
+			if (HammerClient.isPosing(player)) {
 				ci.cancel();
 			}
 			return;

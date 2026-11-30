@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"DBD",
+		"DBD",
+		" S "
+	],
+	"key": {
+		"D": "minecraft:diamond",
+		"B": "minecraft:iron_block",
+		"S": "minecraft:stick"
+	},
+	"result": {
+		"id": "fryingpan:meat_tenderizer",
+		"count": 1
+	}
+}

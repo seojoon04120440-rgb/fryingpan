@@ -108,5 +108,20 @@
 	"tooltip.fryingpan.flood": "F: Sauce Flood",
 	"message.fryingpan.flood_wait": "Refilling sauce: %ss",
 	"death.attack.fryingpan.sauce": "%1$s was sauced by %2$s",
-	"death.attack.fryingpan.sauce_burst": "%1$s was caught in %2$s's sweet mustard blast"
+	"death.attack.fryingpan.sauce_burst": "%1$s was caught in %2$s's sweet mustard blast",
+	"item.fryingpan.meat_tenderizer": "Meat Tenderizer",
+	"item.fryingpan.raw_pork_cutlet": "Pounded Raw Pork Cutlet",
+	"item.fryingpan.crispy_tonkatsu": "Crispy Tonkatsu",
+	"enchantment.fryingpan.heavy_head": "Heavy Head",
+	"enchantment.fryingpan.tender_master": "Tenderizing Master",
+	"enchantment.fryingpan.earthquake": "Earthquake",
+	"enchantment.fryingpan.mince_god": "Mince God",
+	"tooltip.fryingpan.mince": "Left click: smash, then uppercut",
+	"tooltip.fryingpan.tenderize": "Tenderize: shreds armor (up to 4)",
+	"tooltip.fryingpan.quake": "Hold and release right click: Quake Smash",
+	"tooltip.fryingpan.rush100": "F: 100-Ton Mince Rush",
+	"tooltip.fryingpan.hearty": "Hearty Meal: Strength I, Resistance I (30s)",
+	"message.fryingpan.mince_wait": "Resting your arm: %ss",
+	"death.attack.fryingpan.tenderize": "%1$s was tenderized by %2$s",
+	"death.attack.fryingpan.mince": "%1$s was minced by %2$s"
 }

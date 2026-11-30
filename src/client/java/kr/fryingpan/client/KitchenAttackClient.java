@@ -28,6 +28,9 @@ final class KitchenAttackClient {
 		if (stack.isOf(FryingPanMod.RUBBER_GLOVES) && GloveAnimState.isRushing(player.getId())) {
 			return true;
 		}
+		if (stack.isOf(FryingPanMod.MEAT_TENDERIZER) && HammerClient.isRushing(player.getId())) {
+			return true;
+		}
 		if (player.isUsingItem()) {
 			return false;
 		}
@@ -68,6 +71,8 @@ final class KitchenAttackClient {
 			CleaverClient.swing(player, target);
 		} else if (stack.isOf(FryingPanMod.INDUCTION)) {
 			InductionClient.swing(player);
+		} else if (stack.isOf(FryingPanMod.MEAT_TENDERIZER)) {
+			HammerClient.swing(player, target);
 		}
 	}
 }

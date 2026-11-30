@@ -37,6 +37,11 @@ final class TorchFlame {
 	private TorchFlame() {
 	}
 
+	/** 익힌 결과. 익힐 수 없는 아이템이면 null */
+	private static Item cooked(Item raw) {
+		return raw == FryingPanMod.RAW_PORK_CUTLET ? FryingPanMod.CRISPY_TONKATSU : COOKED.get(raw);
+	}
+
 	static void tick(ServerWorld world, PlayerEntity player, ItemStack torch, int elapsed) {
 		if (player.getItemCooldownManager().isCoolingDown(torch)) {
 			player.stopUsingItem();
@@ -129,7 +134,7 @@ final class TorchFlame {
 
 	private static void cookDrops(ServerWorld world, PlayerEntity player, Vec3d eye, Vec3d look, double range) {
 		for (ItemEntity item : world.getEntitiesByClass(ItemEntity.class, reach(eye, range), ItemEntity::isAlive)) {
-			if (!COOKED.containsKey(item.getStack().getItem())
+			if (cooked(item.getStack().getItem()) == null
 					|| !inCone(eye, look, range, item.getPos(), 0.25)
 					|| !player.canSee(item)) {
 				continue;
@@ -147,7 +152,7 @@ final class TorchFlame {
 
 	/** 떨어진 생고기를 익힌 고기로 바꾼다. 해당 음식이 아니면 아무 일도 없다. */
 	static void cook(ServerWorld world, ItemEntity item) {
-		Item cooked = COOKED.get(item.getStack().getItem());
+		Item cooked = cooked(item.getStack().getItem());
 		if (cooked == null) {
 			return;
 		}

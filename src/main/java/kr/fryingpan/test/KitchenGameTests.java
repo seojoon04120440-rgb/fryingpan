@@ -7,15 +7,18 @@ import java.util.List;
 import kr.fryingpan.CleaverBleed;
 import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.GloveRush;
+import kr.fryingpan.HammerSkills;
 import kr.fryingpan.InductionSkills;
 import kr.fryingpan.KitchenEnchants;
 import kr.fryingpan.KitchenTestHooks;
 import kr.fryingpan.MixerSkills;
 import kr.fryingpan.Stuns;
+import kr.fryingpan.Tenderize;
 import kr.fryingpan.TongsSkills;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.type.CustomModelDataComponent;
+import net.minecraft.component.type.FoodComponent;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
@@ -28,6 +31,7 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.passive.CowEntity;
+import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -36,6 +40,7 @@ import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.CraftingRecipeInput;
+import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -1063,6 +1068,150 @@ public class KitchenGameTests implements FabricGameTest {
 		craft(context, FryingPanMod.SAUCE_BOTTLES, Items.RED_DYE, Items.AIR, Items.YELLOW_DYE, Items.DIAMOND,
 				Items.SLIME_BALL, Items.DIAMOND, Items.DIAMOND, Items.IRON_BLOCK, Items.DIAMOND);
 		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hammerstack", tickLimit = 200)
+	public void tenderizerShredsArmorAndRaisesDamage(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = hammer(context);
+		CowEntity cow = tough(cow(context, 3.5F, 3.0F), 200.0F);
+		cow.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(10.0);
+		pound(player, cow, 0);
+		context.assertTrue(Tenderize.stacks(cow) == 1, "first hit gives one stack: " + Tenderize.stacks(cow));
+		context.assertTrue(200.0F - cow.getHealth() >= 4.0F, "armored target takes true damage: " + cow.getHealth());
+		context.assertTrue(!cow.hasStatusEffect(StatusEffects.SLOWNESS), "first hit does not stagger");
+		pound(player, cow, 1);
+		context.assertTrue(Tenderize.stacks(cow) == 3, "second hit gives two stacks: " + Tenderize.stacks(cow));
+		context.assertTrue(cow.hasStatusEffect(StatusEffects.SLOWNESS), "second hit staggers");
+		pound(player, cow, 0);
+		pound(player, cow, 0);
+		context.assertTrue(Tenderize.stacks(cow) == 4, "stacks are capped");
+		context.assertTrue(Math.abs(cow.getAttributeValue(EntityAttributes.ARMOR) - 4.0) < 0.01, "armor -60%");
+		cow.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(0.0);
+		float before = cow.getHealth();
+		cow.timeUntilRegen = 0;
+		cow.damage(world, world.getDamageSources().generic(), 10.0F);
+		context.assertTrue(Math.abs(before - cow.getHealth() - 13.2F) < 0.1F, "+32% damage: " + (before - cow.getHealth()));
+		cow.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(10.0);
+		context.waitAndRun(130, () -> {
+			context.assertTrue(Tenderize.stacks(cow) == 0, "stacks expire");
+			context.assertTrue(Math.abs(cow.getAttributeValue(EntityAttributes.ARMOR) - 10.0) < 0.01, "armor restored");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hammerquake", tickLimit = 60)
+	public void quakeSmashHitsLineAndCircle(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = hammer(context);
+		ItemStack hammer = player.getMainHandStack();
+		CowEntity front = tough(cow(context, 3.5F, 5.8F), 100.0F);
+		CowEntity beside = tough(cow(context, 1.4F, 1.2F), 100.0F);
+		CowEntity outside = tough(cow(context, 7.2F, 5.0F), 100.0F);
+		hammer.getItem().onStoppedUsing(hammer, world, player, hammer.getMaxUseTime(player) - 3);
+		context.assertTrue(!player.getItemCooldownManager().isCoolingDown(hammer), "short charge does nothing");
+		hammer.getItem().onStoppedUsing(hammer, world, player, hammer.getMaxUseTime(player) - 12);
+		context.assertTrue(player.getItemCooldownManager().isCoolingDown(hammer), "quake has a cooldown");
+		context.waitAndRun(8, () -> {
+			context.assertTrue(100.0F - front.getHealth() >= 12.9F, "line hit: " + front.getHealth());
+			context.assertTrue(100.0F - beside.getHealth() >= 12.9F, "circle hit: " + beside.getHealth());
+			context.assertTrue(outside.getHealth() == 100.0F, "outside is safe: " + outside.getHealth());
+			context.assertTrue(Tenderize.stacks(front) == 1, "quake tenderizes");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hammerrush", tickLimit = 100)
+	public void mincingRushPinsThenBlastsAway(TestContext context) {
+		floor(context);
+		PlayerEntity player = hammer(context);
+		CowEntity cow = tough(cow(context, 3.5F, 3.8F), 300.0F);
+		KitchenTestHooks.hammerRush(player);
+		context.assertTrue(HammerSkills.isRushing(player), "rush starts");
+		context.waitAndRun(18, () -> {
+			context.assertTrue(cow.getHealth() < 300.0F && Stuns.isStunned(cow), "pinned and hit: " + cow.getHealth());
+		});
+		context.waitAndRun(45, () -> {
+			context.assertTrue(300.0F - cow.getHealth() >= 44.0F, "twelve hits and finisher: " + (300.0F - cow.getHealth()));
+			context.assertTrue(!HammerSkills.isRushing(player) && !Stuns.isStunned(cow), "rush ends and releases");
+			context.assertTrue(cow.getVelocity().horizontalLengthSquared() > 0.1, "blasted away: " + cow.getVelocity());
+			KitchenTestHooks.hammerRush(player);
+			context.assertTrue(!HammerSkills.isRushing(player), "rush cooldown");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hammerpig", tickLimit = 60)
+	public void tenderizedPigsDropCutletsThatTorchCooks(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = hammer(context);
+		PigEntity pig = context.spawnEntity(EntityType.PIG, 3.5F, 2.0F, 4.0F);
+		pig.setAiDisabled(true);
+		pig.damage(world, world.getDamageSources().playerAttack(player), 100.0F);
+		context.waitAndRun(2, () -> {
+			context.assertTrue(items(context, FryingPanMod.RAW_PORK_CUTLET) == 1, "pig drops a cutlet");
+			PlayerEntity cook = player(context, 3.5, 1.5, 0.0F);
+			cook.setPitch(31.0F);
+			ItemStack torch = new ItemStack(FryingPanMod.CULINARY_TORCH);
+			cook.setStackInHand(Hand.MAIN_HAND, torch);
+			Vec3d pos = context.getAbsolute(new Vec3d(3.5, 2.1, 4.0));
+			ItemEntity meat = new ItemEntity(world, pos.x, pos.y, pos.z,
+					new ItemStack(FryingPanMod.RAW_PORK_CUTLET, 2), 0.0, 0.0, 0.0);
+			world.spawnEntity(meat);
+			for (int tick = 0; tick < 25; tick++) {
+				torch.getItem().usageTick(world, cook, torch, torch.getMaxUseTime(cook) - tick);
+			}
+			context.assertTrue(meat.getStack().isOf(FryingPanMod.CRISPY_TONKATSU) && meat.getStack().getCount() == 2,
+					"torch fries the cutlet, was " + meat.getStack());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hammerfood")
+	public void tenderizerEnchantsFoodAndRecipes(TestContext context) {
+		ServerWorld world = context.getWorld();
+		ItemStack hammer = new ItemStack(FryingPanMod.MEAT_TENDERIZER);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.HEAVY_HEAD, KitchenEnchants.TENDER_MASTER,
+				KitchenEnchants.EARTHQUAKE, KitchenEnchants.MINCE_GOD)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(hammer)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.INDUCTION)), "hammer only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(hammer), "sharpness");
+		craft(context, FryingPanMod.MEAT_TENDERIZER, Items.DIAMOND, Items.IRON_BLOCK, Items.DIAMOND, Items.DIAMOND,
+				Items.IRON_BLOCK, Items.DIAMOND, Items.AIR, Items.STICK, Items.AIR);
+		SingleStackRecipeInput raw = new SingleStackRecipeInput(new ItemStack(FryingPanMod.RAW_PORK_CUTLET));
+		for (var type : List.of(RecipeType.SMELTING, RecipeType.SMOKING, RecipeType.CAMPFIRE_COOKING)) {
+			context.assertTrue(world.getRecipeManager().getFirstMatch(type, raw, world)
+					.map(entry -> entry.value().craft(raw, world.getRegistryManager()))
+					.orElse(ItemStack.EMPTY).isOf(FryingPanMod.CRISPY_TONKATSU), "cooking recipe: " + type);
+		}
+		ItemStack tonkatsu = new ItemStack(FryingPanMod.CRISPY_TONKATSU);
+		FoodComponent food = tonkatsu.get(DataComponentTypes.FOOD);
+		context.assertTrue(food != null && food.nutrition() == 10, "ten hunger points");
+		PlayerEntity eater = player(context, 3.5, 1.5, 0.0F);
+		tonkatsu.finishUsing(world, eater);
+		context.assertTrue(eater.hasStatusEffect(StatusEffects.STRENGTH) && eater.hasStatusEffect(StatusEffects.RESISTANCE),
+				"hearty meal buff");
+		context.complete();
+	}
+
+	private static PlayerEntity hammer(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 1.2, 0.0F);
+		player.setPitch(18.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.MEAT_TENDERIZER));
+		return player;
+	}
+
+	private static void pound(PlayerEntity player, LivingEntity target, int step) {
+		target.timeUntilRegen = 0;
+		KitchenTestHooks.hammerSwing(player, step);
+		chargeAttack(player);
+		player.attack(target);
 	}
 
 	private static PlayerEntity sauce(TestContext context) {
