@@ -74,6 +74,14 @@ public final class KitchenTestHooks {
 		InductionSkills.tryOverdrive(player);
 	}
 
+	public static void ketchup(PlayerEntity player) {
+		SauceSkills.ketchup(player);
+	}
+
+	public static void flood(PlayerEntity player) {
+		SauceSkills.tryFlood(player);
+	}
+
 	public static int giantPins(ServerWorld world) {
 		return world.getEntitiesByType(EntityType.ITEM_DISPLAY,
 				pin -> pin.getCommandTags().contains(GiantPins.TAG)).size();

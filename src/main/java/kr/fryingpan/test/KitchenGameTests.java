@@ -989,6 +989,89 @@ public class KitchenGameTests implements FabricGameTest {
 		context.complete();
 	}
 
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sauceketchup", tickLimit = 40)
+	public void ketchupMarksTargetAndKeepsItsPace(TestContext context) {
+		floor(context);
+		PlayerEntity player = sauce(context);
+		CowEntity cow = tough(cow(context, 3.5F, 4.0F), 100.0F);
+		KitchenTestHooks.ketchup(player);
+		KitchenTestHooks.ketchup(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(KitchenTestHooks.giantPins(context.getWorld()) == 1, "one blob in flight");
+		context.waitAndRun(8, () -> {
+			context.assertTrue(Math.abs(100.0F - cow.getHealth() - 11.0F) < 0.1F, "one ketchup hit: " + cow.getHealth());
+			context.assertTrue(cow.hasStatusEffect(StatusEffects.GLOWING) && cow.hasStatusEffect(StatusEffects.SLOWNESS), "marked");
+			context.assertTrue(KitchenTestHooks.giantPins(context.getWorld()) == 0, "blob removed");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "saucemix", tickLimit = 60)
+	public void bothSaucesExplodeAroundTheTarget(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = sauce(context);
+		ItemStack bottles = player.getMainHandStack();
+		CowEntity cow = tough(cow(context, 3.5F, 4.0F), 100.0F);
+		CowEntity near = tough(cow(context, 5.2F, 4.0F), 100.0F);
+		bottles.getItem().usageTick(world, player, bottles, bottles.getMaxUseTime(player));
+		context.waitAndRun(6, () -> {
+			context.assertTrue(cow.getHealth() < 100.0F && near.getHealth() == 100.0F, "mustard alone does not explode");
+			KitchenTestHooks.ketchup(player);
+		});
+		context.waitAndRun(14, () -> {
+			context.assertTrue(100.0F - near.getHealth() >= 5.9F, "explosion should splash: " + near.getHealth());
+			context.assertTrue(100.0F - cow.getHealth() >= 18.9F, "mustard, ketchup and blast: " + cow.getHealth());
+			float before = near.getHealth();
+			bottles.getItem().usageTick(world, player, bottles, bottles.getMaxUseTime(player));
+			context.waitAndRun(6, () -> {
+				context.assertTrue(near.getHealth() < before, "mustard on ketchup mark explodes again");
+				context.complete();
+			});
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sauceflood", tickLimit = 160)
+	public void sauceFloodLeavesAPuddleAndCleansUp(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = sauce(context);
+		player.setPitch(25.0F);
+		CowEntity cow = tough(cow(context, 3.5F, 4.5F), 400.0F);
+		KitchenTestHooks.flood(player);
+		context.waitAndRun(20, () -> context.assertTrue(cow.hasStatusEffect(StatusEffects.SLOWNESS), "puddle should slow"));
+		context.waitAndRun(130, () -> {
+			context.assertTrue(400.0F - cow.getHealth() >= 30.0F, "barrage and puddle: " + (400.0F - cow.getHealth()));
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "blobs removed");
+			float health = cow.getHealth();
+			KitchenTestHooks.flood(player);
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0 && cow.getHealth() == health, "flood cooldown");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sauceenchant")
+	public void sauceHasEnchantsAndRecipe(TestContext context) {
+		ItemStack bottles = new ItemStack(FryingPanMod.SAUCE_BOTTLES);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.THICK_SAUCE, KitchenEnchants.SWEET_BURST,
+				KitchenEnchants.STICKY_SAUCE, KitchenEnchants.SQUEEZE_MASTER)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(bottles)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.INDUCTION)), "sauce only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.LOOTING).value().isAcceptableItem(bottles), "looting");
+		craft(context, FryingPanMod.SAUCE_BOTTLES, Items.RED_DYE, Items.AIR, Items.YELLOW_DYE, Items.DIAMOND,
+				Items.SLIME_BALL, Items.DIAMOND, Items.DIAMOND, Items.IRON_BLOCK, Items.DIAMOND);
+		context.complete();
+	}
+
+	private static PlayerEntity sauce(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 1.2, 0.0F);
+		player.setPitch(18.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.SAUCE_BOTTLES));
+		return player;
+	}
+
 	private static void cleave(PlayerEntity player, LivingEntity target, int step) {
 		target.timeUntilRegen = 0;
 		KitchenTestHooks.cleaverSwing(player, step);

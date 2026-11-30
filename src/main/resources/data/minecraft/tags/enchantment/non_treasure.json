@@ -31,6 +31,10 @@
 		"fryingpan:overclock",
 		"fryingpan:wide_coil",
 		"fryingpan:residual_field",
-		"fryingpan:fast_charge"
+		"fryingpan:fast_charge",
+		"fryingpan:thick_sauce",
+		"fryingpan:sweet_burst",
+		"fryingpan:sticky_sauce",
+		"fryingpan:squeeze_master"
 	]
 }

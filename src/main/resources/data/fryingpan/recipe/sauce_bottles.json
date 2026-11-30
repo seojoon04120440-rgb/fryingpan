@@ -1,0 +1,20 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"R Y",
+		"DSD",
+		"DBD"
+	],
+	"key": {
+		"R": "minecraft:red_dye",
+		"Y": "minecraft:yellow_dye",
+		"D": "minecraft:diamond",
+		"S": "minecraft:slime_ball",
+		"B": "minecraft:iron_block"
+	},
+	"result": {
+		"id": "fryingpan:sauce_bottles",
+		"count": 1
+	}
+}

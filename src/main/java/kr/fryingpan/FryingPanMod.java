@@ -31,6 +31,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item RUBBER_GLOVES;
 	public static Item CHINESE_CLEAVER;
 	public static Item INDUCTION;
+	public static Item SAUCE_BOTTLES;
 
 	public static Identifier id(String path) {
 		return Identifier.of(MOD_ID, path);
@@ -88,6 +89,11 @@ public class FryingPanMod implements ModInitializer {
 						.enchantable(PanConfig.ENCHANTABILITY)
 						.attributeModifiers(weaponAttributes(InductionConfig.ATTACK_DAMAGE, InductionConfig.ATTACK_SPEED))));
 
+		RegistryKey<Item> sauceKey = RegistryKey.of(RegistryKeys.ITEM, id("sauce_bottles"));
+		SAUCE_BOTTLES = Registry.register(Registries.ITEM, sauceKey,
+				new SauceBottlesItem(new Item.Settings().registryKey(sauceKey).maxCount(1)
+						.enchantable(PanConfig.ENCHANTABILITY)));
+
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
 			entries.add(FRYING_PAN);
 			entries.add(ROLLING_PIN);
@@ -97,6 +103,7 @@ public class FryingPanMod implements ModInitializer {
 			entries.add(RUBBER_GLOVES);
 			entries.add(CHINESE_CLEAVER);
 			entries.add(INDUCTION);
+			entries.add(SAUCE_BOTTLES);
 		});
 
 		TongsSkills.register(); // 잡힌 대상의 행동을 막으므로 가장 먼저
@@ -106,6 +113,11 @@ public class FryingPanMod implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(HitFeelPayload.ID, HitFeelPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(InductionAnimPayload.ID, InductionAnimPayload.CODEC);
 		InductionSkills.register();
+		PayloadTypeRegistry.playS2C().register(SauceAnimPayload.ID, SauceAnimPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(KetchupPayload.ID, KetchupPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(KetchupPayload.ID,
+				(payload, context) -> SauceSkills.ketchup(context.player()));
+		SauceSkills.register();
 		PayloadTypeRegistry.playS2C().register(GrabStatePayload.ID, GrabStatePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(TongsAnimPayload.ID, TongsAnimPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(GrabInputPayload.ID, GrabInputPayload.CODEC);
@@ -135,6 +147,7 @@ public class FryingPanMod implements ModInitializer {
 					GloveRush.tryStart(context.player());
 					CleaverStorm.tryStart(context.player());
 					InductionSkills.tryOverdrive(context.player());
+					SauceSkills.tryFlood(context.player());
 				});
 		PayloadTypeRegistry.playC2S().register(RollPayload.ID, RollPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RollPayload.ID,

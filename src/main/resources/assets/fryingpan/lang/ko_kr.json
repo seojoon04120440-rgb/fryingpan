@@ -96,5 +96,17 @@
 	"enchantment.fryingpan.residual_field": "잔류 자기장",
 	"enchantment.fryingpan.fast_charge": "급속 충전",
 	"death.attack.fryingpan.emp": "%1$s이(가) 감전되었습니다",
-	"death.attack.fryingpan.emp.player": "%1$s이(가) %2$s의 인덕션에 감전되었습니다"
+	"death.attack.fryingpan.emp.player": "%1$s이(가) %2$s의 인덕션에 감전되었습니다",
+	"item.fryingpan.sauce_bottles": "케첩 & 머스타드",
+	"enchantment.fryingpan.thick_sauce": "진한 소스",
+	"enchantment.fryingpan.sweet_burst": "달콤한 대폭발",
+	"enchantment.fryingpan.sticky_sauce": "끈적끈적",
+	"enchantment.fryingpan.squeeze_master": "쥐어짜기 달인",
+	"tooltip.fryingpan.ketchup": "좌클릭: 케첩 저격 (표식·둔화·발광)",
+	"tooltip.fryingpan.mustard": "우클릭 꾹: 머스타드 연사",
+	"tooltip.fryingpan.sweet": "두 소스가 만나면 스위트 머스타드 폭발",
+	"tooltip.fryingpan.flood": "F: 소스 대홍수",
+	"message.fryingpan.flood_wait": "소스를 다시 채우는 중: %s초",
+	"death.attack.fryingpan.sauce": "%1$s이(가) %2$s의 소스에 맞아 쓰러졌습니다",
+	"death.attack.fryingpan.sauce_burst": "%1$s이(가) %2$s의 스위트 머스타드 폭발에 휘말렸습니다"
 }

@@ -1,0 +1,77 @@
+{
+	"version": 3,
+	"name": "sauce_shot_right",
+	"emote": {
+		"beginTick": 0,
+		"endTick": 3,
+		"stopTick": 5,
+		"isLoop": false,
+		"returnTick": 0,
+		"degrees": true,
+		"moves": [
+			{
+				"tick": 0,
+				"easing": "easeOutCubic",
+				"rightArm": {
+					"pitch": -90
+				}
+			},
+			{
+				"tick": 0,
+				"easing": "easeOutCubic",
+				"rightArm": {
+					"yaw": -4
+				}
+			},
+			{
+				"tick": 0,
+				"easing": "easeOutCubic",
+				"rightArm": {
+					"roll": 0
+				}
+			},
+			{
+				"tick": 1,
+				"easing": "easeOutCubic",
+				"rightArm": {
+					"pitch": -103
+				}
+			},
+			{
+				"tick": 1,
+				"easing": "easeOutCubic",
+				"rightArm": {
+					"yaw": -6
+				}
+			},
+			{
+				"tick": 1,
+				"easing": "easeOutCubic",
+				"rightArm": {
+					"roll": 6
+				}
+			},
+			{
+				"tick": 3,
+				"easing": "easeOutSine",
+				"rightArm": {
+					"pitch": -90
+				}
+			},
+			{
+				"tick": 3,
+				"easing": "easeOutSine",
+				"rightArm": {
+					"yaw": -4
+				}
+			},
+			{
+				"tick": 3,
+				"easing": "easeOutSine",
+				"rightArm": {
+					"roll": 0
+				}
+			}
+		]
+	}
+}

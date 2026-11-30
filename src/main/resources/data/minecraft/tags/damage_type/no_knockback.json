@@ -1,6 +1,8 @@
 {
 	"values": [
 		"fryingpan:bleeding",
-		"fryingpan:emp"
+		"fryingpan:emp",
+		"fryingpan:sauce",
+		"fryingpan:sauce_burst"
 	]
 }

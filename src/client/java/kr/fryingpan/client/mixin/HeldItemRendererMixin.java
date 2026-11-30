@@ -7,6 +7,7 @@ import kr.fryingpan.client.CleaverFirstPerson;
 import kr.fryingpan.client.FryingPanAnimation;
 import kr.fryingpan.client.GloveFirstPerson;
 import kr.fryingpan.client.InductionClient;
+import kr.fryingpan.client.SauceClient;
 import kr.fryingpan.client.GrabClient;
 import kr.fryingpan.client.SpinState;
 import kr.fryingpan.client.TongsAnimState;
@@ -38,6 +39,14 @@ public abstract class HeldItemRendererMixin {
 		if (player.getMainHandStack().isOf(FryingPanMod.RUBBER_GLOVES) && !player.isUsingSpyglass()) {
 			if (hand == Hand.MAIN_HAND) {
 				GloveFirstPerson.render(player, tickDelta, swingProgress, matrices, vertexConsumers, light);
+			}
+			ci.cancel();
+			return;
+		}
+		// 케첩 & 머스타드는 양손을 한꺼번에 그린다.
+		if (player.getMainHandStack().isOf(FryingPanMod.SAUCE_BOTTLES) && !player.isUsingSpyglass()) {
+			if (hand == Hand.MAIN_HAND) {
+				SauceClient.renderFirstPerson(player, equipProgress, matrices, vertexConsumers, light);
 			}
 			ci.cancel();
 			return;

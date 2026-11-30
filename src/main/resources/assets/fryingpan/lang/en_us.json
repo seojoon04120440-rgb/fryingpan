@@ -96,5 +96,17 @@
 	"enchantment.fryingpan.residual_field": "Residual Field",
 	"enchantment.fryingpan.fast_charge": "Fast Charge",
 	"death.attack.fryingpan.emp": "%1$s was electrocuted",
-	"death.attack.fryingpan.emp.player": "%1$s was electrocuted by %2$s"
+	"death.attack.fryingpan.emp.player": "%1$s was electrocuted by %2$s",
+	"item.fryingpan.sauce_bottles": "Ketchup & Mustard",
+	"enchantment.fryingpan.thick_sauce": "Thick Sauce",
+	"enchantment.fryingpan.sweet_burst": "Sweet Blast",
+	"enchantment.fryingpan.sticky_sauce": "Extra Sticky",
+	"enchantment.fryingpan.squeeze_master": "Squeeze Master",
+	"tooltip.fryingpan.ketchup": "Left click: ketchup snipe (mark, slow, glow)",
+	"tooltip.fryingpan.mustard": "Hold right click: mustard rapid fire",
+	"tooltip.fryingpan.sweet": "Both sauces: sweet mustard explosion",
+	"tooltip.fryingpan.flood": "F: Sauce Flood",
+	"message.fryingpan.flood_wait": "Refilling sauce: %ss",
+	"death.attack.fryingpan.sauce": "%1$s was sauced by %2$s",
+	"death.attack.fryingpan.sauce_burst": "%1$s was caught in %2$s's sweet mustard blast"
 }
