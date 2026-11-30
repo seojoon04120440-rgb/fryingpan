@@ -275,10 +275,10 @@ public class KitchenGameTests implements FabricGameTest {
 		floor(context);
 		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
 		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.KITCHEN_TONGS));
-		CowEntity cow = cow(context, 3.5F, 3.0F);
+		CowEntity cow = tough(cow(context, 3.5F, 3.0F), 40.0F);
 		chargeAttack(player);
 		player.attack(cow);
-		context.assertTrue(cow.getHealth() < cow.getMaxHealth(), "pinch should hurt");
+		context.assertTrue(cow.getHealth() <= 28.5F, "pinch damage, was " + cow.getHealth());
 		context.assertTrue(cow.hasStatusEffect(StatusEffects.SLOWNESS), "pinch should stun");
 		context.waitAndRun(2, () -> context.assertTrue(KitchenTestHooks.spinning(player.getMainHandStack()),
 				"tongs should close"));
@@ -296,10 +296,10 @@ public class KitchenGameTests implements FabricGameTest {
 		player.setPitch(25.0F);
 		ItemStack tongs = new ItemStack(FryingPanMod.KITCHEN_TONGS);
 		player.setStackInHand(Hand.MAIN_HAND, tongs);
-		CowEntity cow = cow(context, 3.5F, 3.5F);
+		CowEntity cow = tough(cow(context, 3.5F, 3.5F), 40.0F);
 		tongs.use(world, player, Hand.MAIN_HAND);
 		context.assertTrue(cow.getVelocity().y > 0.5, "cow should fly up, was " + cow.getVelocity());
-		context.assertTrue(cow.isOnFire() && cow.isAlive(), "raw flip only burns");
+		context.assertTrue(cow.isOnFire() && cow.getHealth() >= 29.5F, "raw flip has no blast, was " + cow.getHealth());
 		context.assertTrue(player.getItemCooldownManager().isCoolingDown(tongs), "flip cooldown");
 
 		PlayerEntity second = player(context, 1.5, 4.5, -90.0F);
@@ -307,7 +307,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemStack other = new ItemStack(FryingPanMod.KITCHEN_TONGS);
 		second.setStackInHand(Hand.MAIN_HAND, other);
 		cow.discard();
-		CowEntity burning = cow(context, 3.5F, 4.5F);
+		CowEntity burning = tough(cow(context, 3.5F, 4.5F), 22.0F);
 		CowEntity near = cow(context, 5.0F, 4.5F);
 		burning.setOnFireFor(5.0F);
 		other.use(world, second, Hand.MAIN_HAND);
@@ -324,7 +324,7 @@ public class KitchenGameTests implements FabricGameTest {
 		player.setPitch(15.0F);
 		ItemStack tongs = new ItemStack(FryingPanMod.KITCHEN_TONGS);
 		player.setStackInHand(Hand.MAIN_HAND, tongs);
-		CowEntity cow = cow(context, 3.5F, 4.0F);
+		CowEntity cow = tough(cow(context, 3.5F, 4.0F), 40.0F);
 		KitchenTestHooks.grab(player);
 		context.assertTrue(TongsSkills.isHeld(cow), "cow should be grabbed");
 		context.assertTrue(cow.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) == 0.0, "held cow cannot walk");
@@ -352,14 +352,12 @@ public class KitchenGameTests implements FabricGameTest {
 		floor(context);
 		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
 		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.KITCHEN_TONGS));
-		CowEntity cow = cow(context, 3.5F, 3.5F);
-		cow.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(60.0);
-		cow.setHealth(60.0F);
+		CowEntity cow = tough(cow(context, 3.5F, 3.5F), 60.0F);
 		KitchenTestHooks.grab(player);
 		context.waitAndRun(3, () -> {
 			KitchenTestHooks.slam(player);
 			context.assertTrue(!TongsSkills.isHeld(cow), "slam releases");
-			context.assertTrue(cow.getHealth() <= 46.5F, "slam damage, was " + cow.getHealth());
+			context.assertTrue(cow.getHealth() <= 42.5F, "slam damage, was " + cow.getHealth());
 			context.assertTrue(Math.abs(cow.getY() - context.getAbsolute(new Vec3d(0.0, 2.0, 0.0)).y) < 0.1,
 					"cow should be on the floor, was " + cow.getY());
 			context.complete();
@@ -566,6 +564,12 @@ public class KitchenGameTests implements FabricGameTest {
 		return context.getWorld().getEntitiesByType(EntityType.ITEM,
 				entity -> entity.getStack().isOf(item)
 						&& entity.squaredDistanceTo(context.getAbsolute(new Vec3d(3.5, 2.0, 4.0))) < 25.0).size();
+	}
+
+	private static CowEntity tough(CowEntity cow, float health) {
+		cow.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(health);
+		cow.setHealth(health);
+		return cow;
 	}
 
 	private static CowEntity cow(TestContext context, float x, float z) {
