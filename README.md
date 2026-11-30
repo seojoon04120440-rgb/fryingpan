@@ -10,6 +10,7 @@
 |---|---|
 | 프라이팬 | 0.55초 |
 | 주방 집게 | 0.5초 |
+| 육망치 | 0.45초 |
 | 주방 토치, 1구 인덕션 | 0.4초 |
 | 중식도 | 0.35초 |
 | 고무장갑 | 0.2초 |
@@ -118,6 +119,22 @@
 - 우클릭으로 머스타드를 쏘면서 좌클릭으로 케첩도 같이 쏠 수 있고, 연사 중에도 걸음이 느려지지 않습니다.
 - 왼손 칸에 다른 아이템이 있으면 3인칭에서 겨누는 자세와 케첩통이 보이지 않습니다.
 
+## 육망치 (아머 브레이커 & 지진 강타)
+| 조작 | 효과 |
+|---|---|
+| 좌클릭 2연타 | 1타 내려찍기 → 2타 올려치기. 공격력 11. 2타를 맞히면 바닥으로 짓누르며 0.6초 경직 + 연육 2중첩 |
+| 우클릭 꾹 눌렀다 떼기 | 0.5초 모으면 망치에 붉은 에너지가 켜지고, 떼면 지진 스매시: 전방 직선 5블록 + 반경 3블록에 13 피해, 띄우기, 가드 해제. 재사용 6초 |
+| F | 100톤 다짐 러시: 짧게 도약 후 전방 12연타(타당 2, 맞은 적은 제자리에 묶임) → 마지막에 반경 6블록 18 피해 + 날려버리기. 재사용 20초 |
+
+- **연육(방어구 파쇄):** 타격마다 1중첩(최대 4), 6초 유지. 중첩당 방어력 -15%, 받는 모든 피해 +8%.
+- **아머 크러시:** 방어력이 있거나 방패를 든 적, 스켈레톤류·거미류·철 골렘을 평타로 치면 방어구를 무시하는 피해 4 추가. 방패로 막아도 들어갑니다.
+- 내리치는 도중 다른 아이템으로 바꾸면 지진과 러시가 취소됩니다.
+
+### 수제 돈까스
+- 육망치를 들고 다 자란 돼지를 잡으면 원래 고기와 별도로 **두드린 생돈까스**가 1개 나옵니다. (약탈 인챈트가 있으면 더 나올 수 있음)
+- 화로, 훈연기, 모닥불에서 굽거나, 바닥에 떨어뜨린 뒤 **주방 토치** 불꽃(우클릭)으로 지지면 **바삭한 수제 돈까스**가 됩니다.
+- 바삭한 수제 돈까스: 허기 10(5칸) + 포만감 16, 30초 동안 "든든한 한 끼"(힘 I + 저항 I). 배가 불러도 먹을 수 있습니다.
+
 ## 인챈트
 인챈트 부여대, 모루, 주민 거래, 상자 전리품에서 나올 수 있습니다.
 
@@ -159,6 +176,10 @@
 | 케첩 & 머스타드 | 달콤한 대폭발 | III | 폭발 피해 +2, 반경 +0.5블록, 장판 폭발 피해 +1 |
 | 케첩 & 머스타드 | 끈적끈적 | III | 표식·둔화 시간 +1초 |
 | 케첩 & 머스타드 | 쥐어짜기 달인 | III | 케첩 간격 -0.1초, 대홍수 재사용 -2.5초 |
+| 육망치 | 묵직한 망치머리 | III | 평타·지진·러시 마무리 피해 +2 |
+| 육망치 | 연육 장인 | III | 연육 지속 +2초, 아머 크러시 피해 +1 |
+| 육망치 | 대지진 | III | 지진 직선 거리 +1블록, 반경 +0.5블록 |
+| 육망치 | 다짐의 신 | III | 러시 타당 피해 +0.5, 재사용 -2.5초 |
 
 바닐라 인챈트: 날카로움, 강타, 살충, 발화, 밀치기, 약탈, 소실 저주를 붙일 수 있습니다.
 핸드믹서는 연타 무기라서 발화와 소실 저주만 붙습니다.
@@ -188,7 +209,8 @@
 
 ## 얻기
 - 크리에이티브: 전투 탭
-- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`
+- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`, `/give @s fryingpan:meat_tenderizer`
+- 음식: `/give @s fryingpan:raw_pork_cutlet`, `/give @s fryingpan:crispy_tonkatsu` (크리에이티브에서는 음식 탭)
 - 조합법 (작업대 3x3, `.` 은 빈칸)
 
 ```
@@ -255,6 +277,14 @@ D  B  D
 ```
 R 빨간색 염료, Y 노란색 염료, D 다이아몬드, S 슬라임볼, B 철 블록
 
+```
+육망치
+D  B  D
+D  B  D
+.  S  .
+```
+D 다이아몬드, B 철 블록, S 막대기
+
 ## 수치 바꾸기
 - 공격력·범위·쿨타임: `src/main/java/kr/fryingpan/PanConfig.java`
 - 모션: `src/client/java/kr/fryingpan/client/FryingPanAnimation.java`
@@ -266,8 +296,9 @@ R 빨간색 염료, Y 노란색 염료, D 다이아몬드, S 슬라임볼, B 철
 - 중식도 수치: `src/main/java/kr/fryingpan/CleaverConfig.java`
 - 1구 인덕션 수치: `src/main/java/kr/fryingpan/InductionConfig.java`
 - 케첩 & 머스타드 수치: `src/main/java/kr/fryingpan/SauceConfig.java`
+- 육망치 수치: `src/main/java/kr/fryingpan/HammerConfig.java`
 - 타격 간격: `src/main/java/kr/fryingpan/AttackPace.java`
-- 고무장갑·중식도·인덕션·소스통 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
+- 고무장갑·중식도·인덕션·소스통·육망치 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
 
 ## 자동 테스트
-`./gradlew runGametest`: 아홉 무기의 공격, 인챈트, 조합법을 서버에서 확인합니다.
+`./gradlew runGametest`: 열 무기의 공격, 인챈트, 조합법을 서버에서 확인합니다.
