@@ -183,12 +183,12 @@ public final class SauceSkills {
 		bullet.pos = player.getEyePos();
 		bullet.velocity = direction.normalize().multiply(speed);
 		Vec3d right = Vec3d.fromPolar(0.0F, player.getYaw() + 90.0F);
-		bullet.muzzle = right.multiply(ketchup ? -0.35 : 0.35).add(0.0, -0.3, 0.0)
-				.add(direction.normalize().multiply(0.8));
+		bullet.muzzle = right.multiply(ketchup ? -0.4 : 0.4).add(0.0, -0.45, 0.0)
+				.add(direction.normalize().multiply(1.4));
 		bullet.left = range;
 		bullet.prop = GiantPins.spawnProp(world, bullet.pos.add(bullet.muzzle), player.getYaw(), blob(ketchup), 1.0F);
 		GiantPins.pose(bullet.prop, new Quaternionf().rotationTo(0.0F, 1.0F, 0.0F, (float) direction.x,
-				(float) direction.y, (float) direction.z), ketchup ? 0.8F : 0.5F);
+				(float) direction.y, (float) direction.z), ketchup ? 0.5F : 0.35F);
 		BULLETS.add(bullet);
 	}
 

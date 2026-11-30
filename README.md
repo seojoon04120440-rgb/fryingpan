@@ -107,6 +107,17 @@
 - 위더, 엔더 드래곤, 워든, 엘더 가디언은 기절하지 않고 마비만 걸립니다.
 - 삼지창은 없애지 않고 떨어뜨립니다.
 
+## 케첩 & 머스타드 (원거리 쌍권총)
+| 조작 | 효과 |
+|---|---|
+| 좌클릭 (꾹 누르면 연사) | 왼손 케첩 저격: 11 피해 + 5초 케첩 표식 + 둔화 II·발광. 0.7초마다, 사거리 40블록 |
+| 우클릭 꾹 | 오른손 머스타드 연사: 0.15초마다 2 피해 + 5초 머스타드 표식, 사거리 28블록 |
+| F | 소스 대홍수 2.5초: 전방 부채꼴 난사(발당 3 피해). 조준한 바닥(12블록 이내)에 반경 6블록 장판 5초: 둔화 III + 1초마다 방어구 무시 4 피해. 재사용 20초 |
+
+- **스위트 머스타드 폭발:** 한 소스의 표식이 있는 적을 다른 소스로 맞히면 반경 2.5블록에 방어구 무시 6 피해 + 2초 강한 둔화. 케첩 표식이 남아 있는 동안 머스타드를 계속 맞히면 0.6초마다 다시 터집니다.
+- 우클릭으로 머스타드를 쏘면서 좌클릭으로 케첩도 같이 쏠 수 있고, 연사 중에도 걸음이 느려지지 않습니다.
+- 왼손 칸에 다른 아이템이 있으면 3인칭에서 겨누는 자세와 케첩통이 보이지 않습니다.
+
 ## 인챈트
 인챈트 부여대, 모루, 주민 거래, 상자 전리품에서 나올 수 있습니다.
 
@@ -144,9 +155,14 @@
 | 인덕션 | 광역 코일 | III | 펄스·폭발·오버드라이브 범위 +0.6블록 |
 | 인덕션 | 잔류 자기장 | III | 출력 유지 시간 +2초 |
 | 인덕션 | 급속 충전 | III | 펄스 재사용 -0.5초, 오버드라이브 재사용 -2.5초 |
+| 케첩 & 머스타드 | 진한 소스 | III | 케첩 피해 +2, 머스타드 피해 +0.5 |
+| 케첩 & 머스타드 | 달콤한 대폭발 | III | 폭발 피해 +2, 반경 +0.5블록, 장판 폭발 피해 +1 |
+| 케첩 & 머스타드 | 끈적끈적 | III | 표식·둔화 시간 +1초 |
+| 케첩 & 머스타드 | 쥐어짜기 달인 | III | 케첩 간격 -0.1초, 대홍수 재사용 -2.5초 |
 
 바닐라 인챈트: 날카로움, 강타, 살충, 발화, 밀치기, 약탈, 소실 저주를 붙일 수 있습니다.
 핸드믹서는 연타 무기라서 발화와 소실 저주만 붙습니다.
+케첩 & 머스타드는 원거리 무기라서 날카로움·발화는 붙지 않고, 밀치기(케첩에 적용)·약탈·소실 저주를 씁니다.
 휩쓸기는 부여대에 나올 수 있지만 주방 무기에서는 효과가 없습니다. 내구도가 없어서 내구성·수선은 붙지 않습니다.
 
 ## 공통
@@ -172,7 +188,7 @@
 
 ## 얻기
 - 크리에이티브: 전투 탭
-- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`
+- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`
 - 조합법 (작업대 3x3, `.` 은 빈칸)
 
 ```
@@ -231,6 +247,14 @@ I  B  I
 ```
 G 검은색 색유리, D 다이아몬드, R 레드스톤 블록, I 철 주괴, B 철 블록
 
+```
+케첩 & 머스타드
+R  .  Y
+D  S  D
+D  B  D
+```
+R 빨간색 염료, Y 노란색 염료, D 다이아몬드, S 슬라임볼, B 철 블록
+
 ## 수치 바꾸기
 - 공격력·범위·쿨타임: `src/main/java/kr/fryingpan/PanConfig.java`
 - 모션: `src/client/java/kr/fryingpan/client/FryingPanAnimation.java`
@@ -241,8 +265,9 @@ G 검은색 색유리, D 다이아몬드, R 레드스톤 블록, I 철 주괴, B
 - 고무장갑 수치: `src/main/java/kr/fryingpan/GloveConfig.java`
 - 중식도 수치: `src/main/java/kr/fryingpan/CleaverConfig.java`
 - 1구 인덕션 수치: `src/main/java/kr/fryingpan/InductionConfig.java`
+- 케첩 & 머스타드 수치: `src/main/java/kr/fryingpan/SauceConfig.java`
 - 타격 간격: `src/main/java/kr/fryingpan/AttackPace.java`
-- 고무장갑·중식도·인덕션 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
+- 고무장갑·중식도·인덕션·소스통 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
 
 ## 자동 테스트
-`./gradlew runGametest`: 여덟 무기의 공격, 인챈트, 조합법을 서버에서 확인합니다.
+`./gradlew runGametest`: 아홉 무기의 공격, 인챈트, 조합법을 서버에서 확인합니다.
