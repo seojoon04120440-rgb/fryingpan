@@ -272,7 +272,7 @@ public final class HammerSkills {
 		state.rushReadyAt = now + HammerConfig.RUSH_COOLDOWN
 				- HammerConfig.MINCE_COOLDOWN * KitchenEnchants.level(stack, KitchenEnchants.MINCE_GOD);
 		Vec3d forward = Vec3d.fromPolar(0.0F, player.getYaw());
-		player.setVelocity(forward.x * 0.9, 0.38, forward.z * 0.9); // 짧게 도약
+		player.setVelocity(forward.x * 0.45, 0.32, forward.z * 0.45); // 짧게 도약
 		player.velocityModified = true;
 		send(player, HammerAnim.RUSH, true);
 		play(world, player.getPos(), SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1.2F, 0.5F);
