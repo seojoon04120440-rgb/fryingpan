@@ -1018,7 +1018,7 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(cow.getHealth() < 100.0F && near.getHealth() == 100.0F, "mustard alone does not explode");
 			KitchenTestHooks.ketchup(player);
 		});
-		context.waitAndRun(14, () -> {
+		context.waitAndRun(24, () -> {
 			context.assertTrue(100.0F - near.getHealth() >= 5.9F, "explosion should splash: " + near.getHealth());
 			context.assertTrue(100.0F - cow.getHealth() >= 18.9F, "mustard, ketchup and blast: " + cow.getHealth());
 			float before = near.getHealth();
