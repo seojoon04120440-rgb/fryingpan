@@ -211,9 +211,9 @@ public final class GloveRush {
 		Vec3d forward = Vec3d.fromPolar(0.0F, player.getYaw());
 		Vec3d front = player.getPos().add(forward.multiply(2.2)).add(0.0, 1.1, 0.0);
 		world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, front.x, front.y, front.z, 1, 0.0, 0.0, 0.0, 0.0);
-		world.spawnParticles(GloveFx.PINK, front.x, front.y, front.z, 90, 1.2, 0.9, 1.2, 0.0);
-		for (double radius = 0.8; radius <= 3.2; radius += 0.8) {
-			GloveFx.ring(world, front, radius, (int) (radius * 18));
+		world.spawnParticles(GloveFx.PINK, front.x, front.y, front.z, 55, 1.2, 0.9, 1.2, 0.0);
+		for (double radius = 1.0; radius <= 3.0; radius += 1.0) {
+			GloveFx.ring(world, front, radius, (int) (radius * 14));
 		}
 		GloveFx.play(world, player, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1.0F, 1.4F);
 		GloveFx.play(world, player, SoundEvents.ENTITY_SLIME_SQUISH, 1.6F, 0.5F);
