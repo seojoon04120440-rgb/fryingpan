@@ -226,6 +226,9 @@ public class FryingPanMod implements ModInitializer {
 			}
 			return ActionResult.PASS;
 		});
+		PayloadTypeRegistry.playS2C().register(SkillCooldownPayload.ID, SkillCooldownPayload.CODEC);
+		SkillCooldowns.register();
+		RecipeUnlock.register();
 		SpecialAttack.register();
 		OffhandGuard.register();
 	}

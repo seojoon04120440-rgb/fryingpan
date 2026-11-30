@@ -91,6 +91,7 @@ public class FryingPanItem extends Item {
 		tooltip.add(Text.translatable("tooltip.fryingpan.critical").formatted(Formatting.RED));
 		tooltip.add(Text.translatable("tooltip.fryingpan.block").formatted(Formatting.GRAY));
 		tooltip.add(Text.translatable("tooltip.fryingpan.special").formatted(Formatting.GOLD));
+		tooltip.add(Text.translatable("tooltip.fryingpan.drop.frying_pan").formatted(Formatting.GREEN));
 		tooltip.add(Text.translatable("tooltip.fryingpan.unbreakable").formatted(Formatting.AQUA));
 	}
 }

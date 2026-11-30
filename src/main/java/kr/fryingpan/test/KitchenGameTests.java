@@ -9,10 +9,21 @@ import kr.fryingpan.KitchenEnchants;
 import kr.fryingpan.KitchenFoods;
 import kr.fryingpan.KitchenTestHooks;
 import kr.fryingpan.MixerSkills;
+import kr.fryingpan.RecipeUnlock;
+import kr.fryingpan.SkillCooldowns;
 import kr.fryingpan.Stuns;
 import kr.fryingpan.Tenderize;
 import kr.fryingpan.TongsSkills;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.function.Consumer;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -27,6 +38,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -39,6 +51,10 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.recipe.RecipeEntry;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableTextContent;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
@@ -1315,6 +1331,149 @@ public class KitchenGameTests implements FabricGameTest {
 		context.assertTrue(skewer.getStack().isOf(KitchenFoods.CHARGRILLED_SAUCE_SKEWER), "torch cooks skewers");
 		context.assertTrue(batter.getStack().isOf(KitchenFoods.WHIPPED_MERINGUE_BATTER), "batter needs an oven");
 		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "deathtext")
+	public void deathMessagesHaveTextEvenForRenamedWeapons(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity attacker = player(context, 3.5, 1.5, 0.0F);
+		ItemStack renamed = new ItemStack(FryingPanMod.INDUCTION);
+		renamed.set(DataComponentTypes.CUSTOM_NAME, Text.literal("내 무기"));
+		CowEntity victim = cow(context, 3.5F, 4.0F);
+		List<JsonObject> languages = List.of(language("ko_kr"), language("en_us"));
+		for (String name : List.of("rubber_burst", "bleeding", "emp", "sauce", "sauce_burst", "tenderize", "mince")) {
+			RegistryEntry<DamageType> type = world.getRegistryManager().getOrThrow(RegistryKeys.DAMAGE_TYPE)
+					.getOrThrow(RegistryKey.of(RegistryKeys.DAMAGE_TYPE, FryingPanMod.id(name)));
+			for (ItemStack held : List.of(ItemStack.EMPTY, renamed)) {
+				attacker.setStackInHand(Hand.MAIN_HAND, held);
+				translated(context, languages, new DamageSource(type, attacker).getDeathMessage(victim));
+			}
+			context.assertTrue(languages.get(0).has("death.attack.fryingpan." + name + ".player"), "player: " + name);
+		}
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "alltext")
+	public void everyTooltipAndEnchantHasText(TestContext context) {
+		List<JsonObject> languages = List.of(language("ko_kr"), language("en_us"));
+		int tooltips = 0;
+		for (Item item : Registries.ITEM.stream()
+				.filter(item -> Registries.ITEM.getId(item).getNamespace().equals(FryingPanMod.MOD_ID)).toList()) {
+			List<Text> lines = new ArrayList<>();
+			item.appendTooltip(new ItemStack(item), Item.TooltipContext.DEFAULT, lines, TooltipType.BASIC);
+			context.assertTrue(!lines.isEmpty(), "tooltip: " + item);
+			for (Text line : lines) {
+				translated(context, languages, line);
+				tooltips++;
+			}
+		}
+		context.assertTrue(tooltips > 40, "weapon and food tooltips: " + tooltips);
+		int enchants = 0;
+		for (RegistryKey<Enchantment> key : context.getWorld().getRegistryManager()
+				.getOrThrow(RegistryKeys.ENCHANTMENT).getKeys()) {
+			if (!key.getValue().getNamespace().equals(FryingPanMod.MOD_ID)) {
+				continue;
+			}
+			for (JsonObject language : languages) {
+				context.assertTrue(language.has("enchantment.fryingpan." + key.getValue().getPath() + ".desc"),
+						"description: " + key.getValue());
+			}
+			enchants++;
+		}
+		context.assertTrue(enchants == 40, "enchantments: " + enchants);
+		context.complete();
+	}
+
+	@SuppressWarnings("removal")
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
+	public void joiningUnlocksEveryModRecipe(TestContext context) {
+		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
+		context.assertTrue(recipes.size() == 25, "mod recipes: " + recipes.size());
+		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
+		context.getWorld().getServer().getPlayerManager().remove(player);
+		context.assertTrue(locked == 0, "locked after joining: " + locked);
+		context.complete();
+	}
+
+	@SuppressWarnings("removal")
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "cooldownhud", tickLimit = 120)
+	public void everySpecialAttackReportsItsCooldown(TestContext context) {
+		floor(context);
+		ServerPlayerEntity cook = context.createMockCreativeServerPlayerInWorld();
+		Vec3d pos = context.getAbsolute(new Vec3d(3.5, 2.0, 1.5));
+		cook.refreshPositionAndAngles(pos.x, pos.y, pos.z, 0.0F, 0.0F);
+		cook.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.FRYING_PAN));
+		KitchenTestHooks.special(cook);
+		int pan = SkillCooldowns.remaining(cook, FryingPanMod.FRYING_PAN);
+		context.getWorld().getServer().getPlayerManager().remove(cook);
+		context.assertTrue(pan > 0, "frying pan");
+
+		reports(context, FryingPanMod.ROLLING_PIN, KitchenTestHooks::press);
+		reports(context, FryingPanMod.CULINARY_TORCH, KitchenTestHooks::bomb);
+		reports(context, FryingPanMod.HAND_MIXER, KitchenTestHooks::turbo);
+		reports(context, FryingPanMod.RUBBER_GLOVES, KitchenTestHooks::rush);
+		reports(context, FryingPanMod.CHINESE_CLEAVER, KitchenTestHooks::cleaverStorm);
+		reports(context, FryingPanMod.INDUCTION, KitchenTestHooks::overdrive);
+		reports(context, FryingPanMod.SAUCE_BOTTLES, KitchenTestHooks::flood);
+		reports(context, FryingPanMod.MEAT_TENDERIZER, KitchenTestHooks::hammerRush);
+		cow(context, 3.5F, 3.5F);
+		reports(context, FryingPanMod.KITCHEN_TONGS, player -> {
+			KitchenTestHooks.grab(player);
+			KitchenTestHooks.grab(player); // 내려놓으면 쿨타임 시작
+		});
+		context.waitAndRun(80, context::complete); // 남은 공격이 끝날 때까지
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "inductiondisplay")
+	public void inductionDisplayDoesNotStayLit(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
+		ItemStack induction = new ItemStack(FryingPanMod.INDUCTION);
+		player.setStackInHand(Hand.MAIN_HAND, induction);
+		CowEntity cow = tough(cow(context, 3.5F, 3.5F), 200.0F);
+		chargeAttack(player);
+		player.attack(cow);
+		context.assertTrue(induction.get(DataComponentTypes.CUSTOM_MODEL_DATA) != null, "hit should light the cooktop");
+
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.STICK));
+		induction.inventoryTick(world, player, 1, false);
+		context.assertTrue(induction.get(DataComponentTypes.CUSTOM_MODEL_DATA) == null, "put away: display off");
+		player.setStackInHand(Hand.MAIN_HAND, induction);
+		induction.inventoryTick(world, player, 0, true);
+		context.assertTrue(induction.get(DataComponentTypes.CUSTOM_MODEL_DATA) != null, "held again: power shows");
+
+		PlayerEntity rejoined = player(context, 3.5, 1.5, 0.0F); // 출력 기록이 없는 새 접속
+		rejoined.setStackInHand(Hand.MAIN_HAND, induction);
+		induction.inventoryTick(world, rejoined, 0, true);
+		context.assertTrue(induction.get(DataComponentTypes.CUSTOM_MODEL_DATA) == null, "stale display cleared");
+		context.complete();
+	}
+
+	private static void reports(TestContext context, Item weapon, Consumer<PlayerEntity> skill) {
+		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(weapon));
+		context.assertTrue(SkillCooldowns.remaining(player, weapon) == 0, "ready at first: " + weapon);
+		skill.accept(player);
+		context.assertTrue(SkillCooldowns.remaining(player, weapon) > 0, "cooldown reported: " + weapon);
+	}
+
+	private static JsonObject language(String code) {
+		try (Reader reader = new InputStreamReader(KitchenGameTests.class
+				.getResourceAsStream("/assets/fryingpan/lang/" + code + ".json"), StandardCharsets.UTF_8)) {
+			return JsonParser.parseReader(reader).getAsJsonObject();
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	private static void translated(TestContext context, List<JsonObject> languages, Text text) {
+		context.assertTrue(text.getContent() instanceof TranslatableTextContent, "translatable: " + text);
+		String key = ((TranslatableTextContent) text.getContent()).getKey();
+		for (JsonObject language : languages) {
+			context.assertTrue(language.has(key), "missing text: " + key);
+		}
 	}
 
 	private static void slay(TestContext context, PlayerEntity player, Item weapon,

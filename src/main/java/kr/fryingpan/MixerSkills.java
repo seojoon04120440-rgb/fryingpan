@@ -252,6 +252,7 @@ public final class MixerSkills {
 		state.turboEnd = now + MixerConfig.TURBO_TICKS;
 		state.cooling = KitchenEnchants.level(mixer, KitchenEnchants.COOLING_FAN);
 		state.turboReadyAt = now + MixerConfig.TURBO_COOLDOWN - MixerConfig.COOLING_COOLDOWN * state.cooling;
+		SkillCooldowns.start(player, FryingPanMod.HAND_MIXER, state.turboReadyAt - now, false);
 		setTurboSpeed(player, true);
 		ModelFlag.set(mixer, true);
 		player.sendMessage(Text.translatable("message.fryingpan.turbo").formatted(Formatting.AQUA), true);

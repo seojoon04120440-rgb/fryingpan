@@ -128,6 +128,11 @@ public final class InductionSkills {
 		}
 	}
 
+	/** 손에 든 인덕션만 지금 출력을 보여 주고, 나머지는 꺼진 모습으로 둔다. */
+	static void refreshDisplay(PlayerEntity player, ItemStack stack) {
+		show(stack, player.getMainHandStack() == stack ? power(player) : 0);
+	}
+
 	private static float shockBonus(ItemStack stack) {
 		return InductionConfig.OVERCLOCK_DAMAGE * KitchenEnchants.level(stack, KitchenEnchants.OVERCLOCK);
 	}
@@ -298,6 +303,7 @@ public final class InductionSkills {
 		state.ultAt = now + InductionConfig.ULT_WINDUP;
 		state.ultReadyAt = now + InductionConfig.ULT_COOLDOWN
 				- InductionConfig.CHARGE_ULT * KitchenEnchants.level(stack, KitchenEnchants.FAST_CHARGE);
+		SkillCooldowns.start(player, FryingPanMod.INDUCTION, state.ultReadyAt - now, false);
 		send(player, InductionAnim.ULT, true);
 		play(world, player.getPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 1.4F, 1.6F);
 	}

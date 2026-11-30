@@ -59,6 +59,7 @@ public class SauceBottlesItem extends Item {
 		tooltip.add(Text.translatable("tooltip.fryingpan.mustard").formatted(Formatting.YELLOW));
 		tooltip.add(Text.translatable("tooltip.fryingpan.sweet").formatted(Formatting.GOLD));
 		tooltip.add(Text.translatable("tooltip.fryingpan.flood").formatted(Formatting.LIGHT_PURPLE));
+		tooltip.add(Text.translatable("tooltip.fryingpan.drop.sauce_bottles").formatted(Formatting.GREEN));
 		tooltip.add(Text.translatable("tooltip.fryingpan.unbreakable").formatted(Formatting.AQUA));
 	}
 }

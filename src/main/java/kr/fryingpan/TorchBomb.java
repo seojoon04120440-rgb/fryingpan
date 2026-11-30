@@ -80,6 +80,7 @@ final class TorchBomb {
 		player.stopUsingItem();
 		player.getItemCooldownManager().set(torch, reload);
 		RELOADS.add(new Reload(player, world.getServer().getTicks() + reload));
+		SkillCooldowns.start(player, FryingPanMod.CULINARY_TORCH, reload, false);
 
 		Bomb bomb = new Bomb();
 		bomb.owner = player;

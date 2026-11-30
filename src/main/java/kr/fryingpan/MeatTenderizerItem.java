@@ -77,6 +77,7 @@ public class MeatTenderizerItem extends Item {
 		tooltip.add(Text.translatable("tooltip.fryingpan.tenderize").formatted(Formatting.RED));
 		tooltip.add(Text.translatable("tooltip.fryingpan.quake").formatted(Formatting.YELLOW));
 		tooltip.add(Text.translatable("tooltip.fryingpan.rush100").formatted(Formatting.LIGHT_PURPLE));
+		tooltip.add(Text.translatable("tooltip.fryingpan.drop.meat_tenderizer").formatted(Formatting.GREEN));
 		tooltip.add(Text.translatable("tooltip.fryingpan.unbreakable").formatted(Formatting.AQUA));
 	}
 }

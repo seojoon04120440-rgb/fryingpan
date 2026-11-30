@@ -88,6 +88,7 @@ public final class GloveRush {
 		int cooldown = GloveConfig.RUSH_COOLDOWN - GloveConfig.RUSH_MASTER_TICKS
 				* KitchenEnchants.level(gloves, KitchenEnchants.RUSH_MASTER);
 		READY_AT.put(player.getUuid(), now + cooldown);
+		SkillCooldowns.start(player, FryingPanMod.RUBBER_GLOVES, cooldown, true);
 		player.stopUsingItem();
 		Rush rush = new Rush();
 		rush.player = player;

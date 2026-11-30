@@ -16,6 +16,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.util.Formatting;
 
 /** 모드의 식재료와 완성 요리 */
 public final class KitchenFoods {
@@ -82,17 +83,18 @@ public final class KitchenFoods {
 	}
 
 	private static Item ingredient(String name, int nutrition) {
-		return item(name, settings -> new Item(settings.food(
-				new FoodComponent.Builder().nutrition(nutrition).saturationModifier(0.3F).build())));
+		return item(name, settings -> new KitchenFoodItem(settings.food(
+				new FoodComponent.Builder().nutrition(nutrition).saturationModifier(0.3F).build()),
+				"tooltip.fryingpan." + name, Formatting.GRAY));
 	}
 
 	/** 완성 요리: 배가 불러도 먹을 수 있다. */
 	private static Item dish(String name, int nutrition, float saturation, float seconds, String tooltip,
 			StatusEffectInstance... effects) {
-		return item(name, settings -> new BuffFoodItem(settings.food(
+		return item(name, settings -> new KitchenFoodItem(settings.food(
 				new FoodComponent.Builder().nutrition(nutrition).saturationModifier(saturation).alwaysEdible().build(),
 				ConsumableComponents.food().consumeSeconds(seconds)
-						.consumeEffect(new ApplyEffectsConsumeEffect(List.of(effects))).build()), tooltip));
+						.consumeEffect(new ApplyEffectsConsumeEffect(List.of(effects))).build()), tooltip, Formatting.GOLD));
 	}
 
 	private static Item item(String name, Function<Item.Settings, Item> factory) {

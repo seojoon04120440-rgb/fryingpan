@@ -510,6 +510,7 @@ public final class TongsSkills {
 
 		Timers timers = timers(caster);
 		timers.grabReadyAt = now + TongsConfig.GRAB_COOLDOWN;
+		SkillCooldowns.start(caster, FryingPanMod.KITCHEN_TONGS, TongsConfig.GRAB_COOLDOWN, false);
 		if (reason == End.THROW) {
 			timers.flipReadyAt = now + TongsConfig.FLIP_COOLDOWN; // 누르고 있어도 바로 뒤집지 않게
 		} else {

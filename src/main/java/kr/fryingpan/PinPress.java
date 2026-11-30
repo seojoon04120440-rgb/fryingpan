@@ -69,6 +69,7 @@ final class PinPress {
 			return;
 		}
 		READY_AT.put(player.getUuid(), now + PinConfig.PRESS_COOLDOWN);
+		SkillCooldowns.start(player, FryingPanMod.ROLLING_PIN, PinConfig.PRESS_COOLDOWN, true);
 
 		// 조준한 지점에서 살짝 앞으로 당긴 뒤 바닥을 찾는다.
 		Vec3d aim = player.raycast(PinConfig.PRESS_RANGE, 1.0F, false).getPos()

@@ -78,6 +78,7 @@ public class HandMixerItem extends Item {
 		tooltip.add(Text.translatable("tooltip.fryingpan.combo").formatted(Formatting.GRAY));
 		tooltip.add(Text.translatable("tooltip.fryingpan.vortex").formatted(Formatting.YELLOW));
 		tooltip.add(Text.translatable("tooltip.fryingpan.turbo").formatted(Formatting.GOLD));
+		tooltip.add(Text.translatable("tooltip.fryingpan.drop.hand_mixer").formatted(Formatting.GREEN));
 		tooltip.add(Text.translatable("tooltip.fryingpan.unbreakable").formatted(Formatting.AQUA));
 	}
 }

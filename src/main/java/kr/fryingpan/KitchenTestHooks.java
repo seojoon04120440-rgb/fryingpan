@@ -6,6 +6,10 @@ import net.minecraft.server.world.ServerWorld;
 
 /** 자동 테스트에서 공격을 직접 실행하기 위한 통로 */
 public final class KitchenTestHooks {
+	public static void special(net.minecraft.server.network.ServerPlayerEntity player) {
+		SpecialAttack.tryStart(player);
+	}
+
 	public static void roll(PlayerEntity player) {
 		GiantRoll.tryStart(player);
 	}

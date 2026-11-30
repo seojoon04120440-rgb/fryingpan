@@ -2,6 +2,7 @@ package kr.fryingpan;
 
 import java.util.List;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -38,6 +39,14 @@ public class InductionItem extends Item {
 			InductionSkills.onMeleeHit(world, player, stack, target);
 		}
 		return super.postHit(stack, target, attacker);
+	}
+
+	@Override
+	public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
+		// 다른 아이템으로 바꾼 사이에 출력이 꺼졌거나 다시 접속한 뒤에, 예전 출력 표시가 남지 않게 한다.
+		if (!world.isClient && entity instanceof PlayerEntity player) {
+			InductionSkills.refreshDisplay(player, stack);
+		}
 	}
 
 	@Override

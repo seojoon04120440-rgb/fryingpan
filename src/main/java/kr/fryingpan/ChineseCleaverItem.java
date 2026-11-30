@@ -77,6 +77,7 @@ public class ChineseCleaverItem extends Item {
 		tooltip.add(Text.translatable("tooltip.fryingpan.bleeding").formatted(Formatting.RED));
 		tooltip.add(Text.translatable("tooltip.fryingpan.draw").formatted(Formatting.YELLOW));
 		tooltip.add(Text.translatable("tooltip.fryingpan.storm").formatted(Formatting.LIGHT_PURPLE));
+		tooltip.add(Text.translatable("tooltip.fryingpan.drop.chinese_cleaver").formatted(Formatting.GREEN));
 		tooltip.add(Text.translatable("tooltip.fryingpan.unbreakable").formatted(Formatting.AQUA));
 	}
 }

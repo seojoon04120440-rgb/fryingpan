@@ -65,6 +65,7 @@ final class SpecialAttack {
 			return;
 		}
 		READY_AT.put(player.getUuid(), now + PanConfig.SPECIAL_COOLDOWN);
+		SkillCooldowns.start(player, FryingPanMod.FRYING_PAN, PanConfig.SPECIAL_COOLDOWN, true);
 		ACTIVE.put(player.getUuid(), new Slam());
 
 		player.stopUsingItem();
