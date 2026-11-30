@@ -20,6 +20,12 @@ loom {
 	splitEnvironmentSourceSets()
 
 	runs {
+		clientGametest {
+			client()
+			name "Client Game Test"
+			vmArg "-Dfabric.client.gametest"
+			runDir "build/clientgametest"
+		}
 		// 서버를 띄워 자동 게임 테스트를 돌린다: ./gradlew runGametest
 		gametest {
 			server()

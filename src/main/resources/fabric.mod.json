@@ -13,6 +13,7 @@
 	"icon": "assets/fryingpan/icon.png",
 	"environment": "*",
 	"entrypoints": {
+		"fabric-client-gametest": ["kr.fryingpan.client.test.SmokeTest"],
 		"main": ["kr.fryingpan.FryingPanMod"],
 		"client": ["kr.fryingpan.client.FryingPanClient"],
 		"fabric-gametest": ["kr.fryingpan.test.KitchenGameTests"]
