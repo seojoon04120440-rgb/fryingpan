@@ -66,6 +66,14 @@ public final class KitchenTestHooks {
 		CleaverStorm.tryStart(player);
 	}
 
+	public static void readyAttack(PlayerEntity player) {
+		AttackPace.reset(player);
+	}
+
+	public static void overdrive(PlayerEntity player) {
+		InductionSkills.tryOverdrive(player);
+	}
+
 	public static int giantPins(ServerWorld world) {
 		return world.getEntitiesByType(EntityType.ITEM_DISPLAY,
 				pin -> pin.getCommandTags().contains(GiantPins.TAG)).size();

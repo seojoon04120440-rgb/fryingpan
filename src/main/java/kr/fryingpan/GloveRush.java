@@ -197,10 +197,12 @@ public final class GloveRush {
 		ServerWorld world = rush.world;
 		float damage = GloveConfig.FINISH_DAMAGE + GloveConfig.BURST_FINISH_DAMAGE
 				* KitchenEnchants.level(rush.gloves, KitchenEnchants.COMBO_BURST);
+		HitFeel.shake(player, 2.0F);
 		for (LivingEntity target : targets(rush, GloveConfig.RUSH_RANGE + 1.0, GloveConfig.RUSH_ANGLE + 15.0)) {
 			DamageSource source = GloveFx.burst(world, player);
 			target.timeUntilRegen = 0;
 			if (target.damage(world, source, damage)) {
+				player.heal(GloveConfig.TASTY_HEAL * KitchenEnchants.level(rush.gloves, KitchenEnchants.TASTY_HIT));
 				EnchantmentHelper.onTargetDamaged(world, target, source, rush.gloves);
 				Strikes.knockback(world, player, rush.gloves, target, GloveConfig.FINISH_KNOCKBACK,
 						target.getX() - player.getX(), target.getZ() - player.getZ());

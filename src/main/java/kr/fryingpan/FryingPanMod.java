@@ -30,6 +30,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item KITCHEN_TONGS;
 	public static Item RUBBER_GLOVES;
 	public static Item CHINESE_CLEAVER;
+	public static Item INDUCTION;
 
 	public static Identifier id(String path) {
 		return Identifier.of(MOD_ID, path);
@@ -81,6 +82,12 @@ public class FryingPanMod implements ModInitializer {
 						.enchantable(PanConfig.ENCHANTABILITY)
 						.attributeModifiers(weaponAttributes(CleaverConfig.ATTACK_DAMAGE, CleaverConfig.ATTACK_SPEED))));
 
+		RegistryKey<Item> inductionKey = RegistryKey.of(RegistryKeys.ITEM, id("induction"));
+		INDUCTION = Registry.register(Registries.ITEM, inductionKey,
+				new InductionItem(new Item.Settings().registryKey(inductionKey).maxCount(1)
+						.enchantable(PanConfig.ENCHANTABILITY)
+						.attributeModifiers(weaponAttributes(InductionConfig.ATTACK_DAMAGE, InductionConfig.ATTACK_SPEED))));
+
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
 			entries.add(FRYING_PAN);
 			entries.add(ROLLING_PIN);
@@ -89,13 +96,23 @@ public class FryingPanMod implements ModInitializer {
 			entries.add(KITCHEN_TONGS);
 			entries.add(RUBBER_GLOVES);
 			entries.add(CHINESE_CLEAVER);
+			entries.add(INDUCTION);
 		});
 
 		TongsSkills.register(); // 잡힌 대상의 행동을 막으므로 가장 먼저
+		Stuns.register();
+		AttackPace.register();
+		HitFeel.register();
+		PayloadTypeRegistry.playS2C().register(HitFeelPayload.ID, HitFeelPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(InductionAnimPayload.ID, InductionAnimPayload.CODEC);
+		InductionSkills.register();
 		PayloadTypeRegistry.playS2C().register(GrabStatePayload.ID, GrabStatePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(TongsAnimPayload.ID, TongsAnimPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(GrabInputPayload.ID, GrabInputPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(GrabInputPayload.ID, (payload, context) -> {
+			if (Stuns.isStunned(context.player())) {
+				return;
+			}
 			if (payload.action() == GrabInputPayload.SLAM) {
 				TongsSkills.slam(context.player());
 			} else if (payload.action() == GrabInputPayload.STRUGGLE) {
@@ -106,8 +123,8 @@ public class FryingPanMod implements ModInitializer {
 		PayloadTypeRegistry.playC2S().register(SpecialAttackPayload.ID, SpecialAttackPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(SpecialAttackPayload.ID,
 				(payload, context) -> {
-					if (TongsSkills.isHeld(context.player())) {
-						return; // 집게에 잡혀 있으면 아무것도 못 한다.
+					if (TongsSkills.isHeld(context.player()) || Stuns.isStunned(context.player())) {
+						return; // 집게에 잡혔거나 기절하면 아무것도 못 한다.
 					}
 					// F 키 하나로 들고 있는 무기의 특수공격이 나간다.
 					SpecialAttack.tryStart(context.player());
@@ -117,11 +134,12 @@ public class FryingPanMod implements ModInitializer {
 					TongsSkills.tryGrab(context.player());
 					GloveRush.tryStart(context.player());
 					CleaverStorm.tryStart(context.player());
+					InductionSkills.tryOverdrive(context.player());
 				});
 		PayloadTypeRegistry.playC2S().register(RollPayload.ID, RollPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RollPayload.ID,
 				(payload, context) -> {
-					if (!TongsSkills.isHeld(context.player())) {
+					if (!TongsSkills.isHeld(context.player()) && !Stuns.isStunned(context.player())) {
 						GiantRoll.tryStart(context.player());
 					}
 				});
@@ -129,7 +147,7 @@ public class FryingPanMod implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(GloveAnimPayload.ID, GloveAnimPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(GlovePunchPayload.ID, GlovePunchPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(GlovePunchPayload.ID, (payload, context) -> {
-			if (!TongsSkills.isHeld(context.player())) {
+			if (!TongsSkills.isHeld(context.player()) && !Stuns.isStunned(context.player())) {
 				GloveCombo.punch(context.player(), payload.step());
 			}
 		});
@@ -137,7 +155,7 @@ public class FryingPanMod implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(CleaverAnimPayload.ID, CleaverAnimPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(CleaverSwingPayload.ID, CleaverSwingPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(CleaverSwingPayload.ID, (payload, context) -> {
-			if (!TongsSkills.isHeld(context.player())) {
+			if (!TongsSkills.isHeld(context.player()) && !Stuns.isStunned(context.player())) {
 				CleaverSkills.swing(context.player(), payload.step());
 			}
 		});

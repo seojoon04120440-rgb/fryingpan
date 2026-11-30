@@ -48,6 +48,16 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> QUICK_DRAW = key("quick_draw");
 	public static final RegistryKey<Enchantment> THOUSAND_BLADES = key("thousand_blades");
 
+	// 고무장갑 추가
+	public static final RegistryKey<Enchantment> SHOCKWAVE = key("shockwave");
+	public static final RegistryKey<Enchantment> TASTY_HIT = key("tasty_hit");
+
+	// 인덕션
+	public static final RegistryKey<Enchantment> OVERCLOCK = key("overclock");
+	public static final RegistryKey<Enchantment> WIDE_COIL = key("wide_coil");
+	public static final RegistryKey<Enchantment> RESIDUAL_FIELD = key("residual_field");
+	public static final RegistryKey<Enchantment> FAST_CHARGE = key("fast_charge");
+
 	private static RegistryKey<Enchantment> key(String name) {
 		return RegistryKey.of(RegistryKeys.ENCHANTMENT, FryingPanMod.id(name));
 	}

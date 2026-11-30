@@ -32,8 +32,11 @@ public class FryingPanClient implements ClientModInitializer {
 			return true;
 		});
 
-		ClientPreAttackCallback.EVENT.register(MixerAutoAttack::onAttackKey);
+		// 나머지 주방 무기: 게이지 없이 바로 때리고, 꾹 누르면 이어서 때린다.
+		ClientPreAttackCallback.EVENT.register(KitchenAttackClient::onAttackKey);
+		ScreenShake.register();
 		GloveClient.register();
+		InductionClient.register();
 		CleaverClient.register();
 
 		// 주방 무기를 들고 있을 때는 손 바꾸기 키(기본 F)를 특수공격이 가져간다.

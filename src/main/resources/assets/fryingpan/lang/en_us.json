@@ -81,5 +81,20 @@
 	"enchantment.fryingpan.quick_draw": "Quick Draw",
 	"enchantment.fryingpan.thousand_blades": "Thousand Blades",
 	"death.attack.fryingpan.bleeding": "%1$s bled out",
-	"death.attack.fryingpan.bleeding.player": "%1$s was filleted by %2$s"
+	"death.attack.fryingpan.bleeding.player": "%1$s was filleted by %2$s",
+	"item.fryingpan.induction": "Induction Cooktop",
+	"tooltip.fryingpan.bash": "Left click: magnetic bash (shock + stagger)",
+	"tooltip.fryingpan.power": "Hits raise power; at level 9 they explode",
+	"tooltip.fryingpan.pulse": "Right click: EMP pulse (paralyzes, vaporizes projectiles)",
+	"tooltip.fryingpan.overdrive": "F: EMP Overdrive",
+	"message.fryingpan.power": "Power %s %s",
+	"message.fryingpan.overdrive_wait": "Recharging... %ss",
+	"enchantment.fryingpan.shockwave": "Shockwave",
+	"enchantment.fryingpan.tasty_hit": "Satisfying Hit",
+	"enchantment.fryingpan.overclock": "Overclock",
+	"enchantment.fryingpan.wide_coil": "Wide Coil",
+	"enchantment.fryingpan.residual_field": "Residual Field",
+	"enchantment.fryingpan.fast_charge": "Fast Charge",
+	"death.attack.fryingpan.emp": "%1$s was electrocuted",
+	"death.attack.fryingpan.emp.player": "%1$s was electrocuted by %2$s"
 }

@@ -47,6 +47,10 @@ public final class GloveConfig {
 	public static final int RETURN_CAPACITY = 2;
 	public static final int RUSH_MASTER_TICKS = 60;      // 러시 달인: 재사용 -3초
 
+	public static final double SHOCKWAVE_RANGE = 0.75;   // 충격파 장갑
+	public static final float SHOCKWAVE_DAMAGE = 2.0F;
+	public static final float TASTY_HEAL = 1.0F;         // 찰진 손맛
+
 	private GloveConfig() {
 	}
 }

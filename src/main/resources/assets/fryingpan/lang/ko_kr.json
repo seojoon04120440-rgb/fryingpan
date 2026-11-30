@@ -81,5 +81,20 @@
 	"enchantment.fryingpan.quick_draw": "쾌속 발도",
 	"enchantment.fryingpan.thousand_blades": "천 자루 칼",
 	"death.attack.fryingpan.bleeding": "%1$s이(가) 피를 너무 많이 흘렸습니다",
-	"death.attack.fryingpan.bleeding.player": "%1$s이(가) %2$s의 중식도에 손질당했습니다"
+	"death.attack.fryingpan.bleeding.player": "%1$s이(가) %2$s의 중식도에 손질당했습니다",
+	"item.fryingpan.induction": "1구 인덕션",
+	"tooltip.fryingpan.bash": "좌클릭: 자기장 배쉬 (감전 + 경직)",
+	"tooltip.fryingpan.power": "맞힐 때마다 출력 1단 상승, 9단이면 자기장 폭발",
+	"tooltip.fryingpan.pulse": "우클릭: EMP 펄스 (마비, 투사체 증발)",
+	"tooltip.fryingpan.overdrive": "F: 광역 EMP 오버드라이브",
+	"message.fryingpan.power": "출력 %s단 %s",
+	"message.fryingpan.overdrive_wait": "과부하 충전 중... %s초",
+	"enchantment.fryingpan.shockwave": "충격파 장갑",
+	"enchantment.fryingpan.tasty_hit": "찰진 손맛",
+	"enchantment.fryingpan.overclock": "고출력",
+	"enchantment.fryingpan.wide_coil": "광역 코일",
+	"enchantment.fryingpan.residual_field": "잔류 자기장",
+	"enchantment.fryingpan.fast_charge": "급속 충전",
+	"death.attack.fryingpan.emp": "%1$s이(가) 감전되었습니다",
+	"death.attack.fryingpan.emp.player": "%1$s이(가) %2$s의 인덕션에 감전되었습니다"
 }

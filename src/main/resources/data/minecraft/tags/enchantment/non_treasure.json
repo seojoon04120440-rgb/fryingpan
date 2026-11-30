@@ -25,6 +25,12 @@
 		"fryingpan:deep_cut",
 		"fryingpan:butcher",
 		"fryingpan:quick_draw",
-		"fryingpan:thousand_blades"
+		"fryingpan:thousand_blades",
+		"fryingpan:shockwave",
+		"fryingpan:tasty_hit",
+		"fryingpan:overclock",
+		"fryingpan:wide_coil",
+		"fryingpan:residual_field",
+		"fryingpan:fast_charge"
 	]
 }

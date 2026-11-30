@@ -6,6 +6,7 @@ import kr.fryingpan.ModelFlag;
 import kr.fryingpan.client.CleaverAnimations;
 import kr.fryingpan.client.FryingPanAnimation;
 import kr.fryingpan.client.GloveAnimations;
+import kr.fryingpan.client.InductionClient;
 import kr.fryingpan.client.SpinState;
 import kr.fryingpan.client.TongsAnimState;
 import net.minecraft.client.MinecraftClient;
@@ -52,6 +53,12 @@ public abstract class BipedEntityModelMixin {
 		}
 		if (player.getMainHandStack().isOf(FryingPanMod.CHINESE_CLEAVER)) {
 			if (CleaverAnimations.isPosing(player)) {
+				ci.cancel();
+			}
+			return;
+		}
+		if (player.getMainHandStack().isOf(FryingPanMod.INDUCTION)) {
+			if (InductionClient.isPosing(player)) {
 				ci.cancel();
 			}
 			return;

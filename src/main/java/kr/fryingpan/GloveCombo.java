@@ -157,17 +157,22 @@ public final class GloveCombo {
 			primary.damage(world, GloveFx.burst(world, player), extra);
 			push(world, player, gloves, primary, forward);
 		}
-		Box area = player.getBoundingBox().expand(GloveConfig.COMBO_RANGE + 1.0);
+		player.heal(GloveConfig.TASTY_HEAL * KitchenEnchants.level(gloves, KitchenEnchants.TASTY_HIT));
+		int wave = KitchenEnchants.level(gloves, KitchenEnchants.SHOCKWAVE);
+		double range = GloveConfig.COMBO_RANGE + GloveConfig.SHOCKWAVE_RANGE * wave;
+		float areaDamage = GloveConfig.COMBO_AREA_DAMAGE + GloveConfig.SHOCKWAVE_DAMAGE * wave;
+		Box area = player.getBoundingBox().expand(range + 1.0);
 		for (LivingEntity target : Targets.find(world, player, area, true)) {
-			if (target == primary || !GloveRush.inCone(player, target, GloveConfig.COMBO_RANGE, GloveConfig.COMBO_ANGLE)
+			if (target == primary || !GloveRush.inCone(player, target, range, GloveConfig.COMBO_ANGLE)
 					|| (target instanceof PlayerEntity other && !player.shouldDamagePlayer(other))) {
 				continue;
 			}
 			target.timeUntilRegen = 0;
-			if (Strikes.hit(world, player, gloves, target, GloveConfig.COMBO_AREA_DAMAGE)) {
+			if (Strikes.hit(world, player, gloves, target, areaDamage)) {
 				push(world, player, gloves, target, target.getPos().subtract(player.getPos()));
 			}
 		}
+		HitFeel.shake(player, 1.4F);
 		Vec3d at = primary.getBoundingBox().getCenter();
 		world.spawnParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		world.spawnParticles(GloveFx.PINK, at.x, at.y, at.z, 30, 0.5, 0.5, 0.5, 0.0);

@@ -182,6 +182,7 @@ public final class CleaverSkills {
 				Strikes.knockback(world, player, cleaver, target, 0.7, forward.x, forward.z);
 			}
 		}
+		HitFeel.shake(player, 1.6F);
 		CleaverFx.crack(world, player.getPos(), forward, CleaverConfig.CHOP_RANGE);
 		CleaverFx.play(world, player.getPos(), SoundEvents.BLOCK_ANVIL_LAND, 0.6F, 1.4F);
 		CleaverFx.play(world, player.getPos(), SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.0F, 0.8F);

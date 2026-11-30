@@ -7,12 +7,16 @@ import java.util.List;
 import kr.fryingpan.CleaverBleed;
 import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.GloveRush;
+import kr.fryingpan.InductionSkills;
 import kr.fryingpan.KitchenEnchants;
 import kr.fryingpan.KitchenTestHooks;
 import kr.fryingpan.MixerSkills;
+import kr.fryingpan.Stuns;
 import kr.fryingpan.TongsSkills;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.component.type.CustomModelDataComponent;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EntityType;
@@ -20,7 +24,9 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -708,8 +714,9 @@ public class KitchenGameTests implements FabricGameTest {
 		});
 	}
 
-	/** 테스트용 플레이어는 시간이 흐르지 않으므로 공격 게이지를 직접 채운다. */
+	/** 테스트용 플레이어는 시간이 흐르지 않으므로 공격 게이지와 타격 간격을 직접 푼다. */
 	private static void chargeAttack(PlayerEntity player) {
+		KitchenTestHooks.readyAttack(player);
 		try {
 			Field field = LivingEntity.class.getDeclaredField("lastAttackedTicks");
 			field.setAccessible(true);
@@ -848,6 +855,137 @@ public class KitchenGameTests implements FabricGameTest {
 		}
 		craft(context, FryingPanMod.CHINESE_CLEAVER, Items.DIAMOND, Items.DIAMOND, Items.IRON_BLOCK,
 				Items.DIAMOND, Items.DIAMOND, Items.IRON_BLOCK, Items.STICK, Items.AIR, Items.AIR);
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "gauge")
+	public void kitchenWeaponsHaveNoAttackGauge(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 3.5, 0.0F);
+		for (Item item : List.of(FryingPanMod.FRYING_PAN, FryingPanMod.CULINARY_TORCH, FryingPanMod.HAND_MIXER,
+				FryingPanMod.KITCHEN_TONGS, FryingPanMod.RUBBER_GLOVES, FryingPanMod.CHINESE_CLEAVER, FryingPanMod.INDUCTION)) {
+			player.setStackInHand(Hand.MAIN_HAND, new ItemStack(item));
+			player.resetLastAttackedTicks();
+			context.assertTrue(player.getAttackCooldownProgress(0.0F) == 1.0F, "no gauge: " + item);
+		}
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+		player.resetLastAttackedTicks();
+		context.assertTrue(player.getAttackCooldownProgress(0.0F) < 1.0F, "swords keep the gauge");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "pace", tickLimit = 40)
+	public void attackPaceIgnoresTooFastHits(TestContext context) {
+		floor(context);
+		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.FRYING_PAN));
+		CowEntity cow = tough(cow(context, 3.5F, 3.0F), 200.0F);
+		KitchenTestHooks.readyAttack(player);
+		player.attack(cow);
+		float first = cow.getHealth();
+		context.assertTrue(first < 200.0F, "first hit should land");
+		player.attack(cow);
+		context.assertTrue(cow.getHealth() == first, "instant second hit should be ignored");
+		context.waitAndRun(12, () -> {
+			player.attack(cow); // 간격이 지나면 대상의 무적 시간과 상관없이 들어간다.
+			context.assertTrue(cow.getHealth() < first, "hit after the interval should land");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "inductionbash")
+	public void inductionBashBuildsPowerAndShocks(TestContext context) {
+		floor(context);
+		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
+		ItemStack induction = new ItemStack(FryingPanMod.INDUCTION);
+		player.setStackInHand(Hand.MAIN_HAND, induction);
+		CowEntity cow = tough(cow(context, 3.5F, 3.0F), 400.0F);
+		CowEntity near = tough(cow(context, 5.0F, 3.0F), 400.0F);
+		chargeAttack(player);
+		player.attack(cow);
+		context.assertTrue(InductionSkills.power(player) == 1, "power 1: " + InductionSkills.power(player));
+		context.assertTrue(cow.hasStatusEffect(StatusEffects.SLOWNESS), "bash should stagger");
+		context.assertTrue(near.getHealth() == 400.0F, "no burst at low power");
+		for (int i = 0; i < 10; i++) {
+			chargeAttack(player);
+			player.attack(cow);
+		}
+		context.assertTrue(InductionSkills.power(player) == 9, "power caps at nine");
+		context.assertTrue(near.getHealth() < 400.0F, "full power should burst around");
+		CustomModelDataComponent data = induction.get(DataComponentTypes.CUSTOM_MODEL_DATA);
+		context.assertTrue(data != null && data.getFloat(0) == 9.0F, "model should show nine");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "inductionpulse", tickLimit = 40)
+	public void inductionPulseHitsConeAndEatsArrows(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 1.2, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.INDUCTION));
+		CowEntity front = tough(cow(context, 3.5F, 4.0F), 100.0F);
+		CowEntity back = tough(cow(context, 3.5F, 0.3F), 100.0F);
+		ArrowEntity arrow = context.spawnEntity(EntityType.ARROW, 3.5F, 3.5F, 3.0F);
+		arrow.setVelocity(0.0, 0.0, -0.6);
+		player.getMainHandStack().use(world, player, Hand.MAIN_HAND);
+		context.assertTrue(front.getHealth() <= 94.1F, "pulse should shock: " + front.getHealth());
+		context.assertTrue(front.hasStatusEffect(StatusEffects.SLOWNESS)
+				&& front.hasStatusEffect(StatusEffects.MINING_FATIGUE), "pulse should paralyze");
+		context.assertTrue(back.getHealth() == 100.0F, "target behind is safe");
+		context.assertTrue(arrow.isRemoved(), "arrow should vaporize");
+		context.assertTrue(player.getItemCooldownManager().isCoolingDown(player.getMainHandStack()), "pulse cooldown");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "inductionult", tickLimit = 120)
+	public void inductionOverdriveStunsAndRestores(TestContext context) {
+		floor(context);
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.INDUCTION));
+		CreeperEntity creeper = context.spawnEntity(EntityType.CREEPER, 3.5F, 2.0F, 5.0F);
+		creeper.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(200.0);
+		creeper.setHealth(200.0F);
+		creeper.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 600));
+		creeper.setFuseSpeed(1);
+		KitchenTestHooks.overdrive(player);
+		context.waitAndRun(15, () -> {
+			context.assertTrue(creeper.getHealth() <= 182.1F, "overdrive damage: " + creeper.getHealth());
+			context.assertTrue(Stuns.isStunned(creeper) && creeper.isAiDisabled(), "creeper should be stunned");
+			context.assertTrue(!creeper.hasStatusEffect(StatusEffects.STRENGTH), "buffs should be stripped");
+			context.assertTrue(creeper.getFuseSpeed() < 0, "fuse should reset");
+			context.assertTrue(InductionSkills.power(player) == 9, "overdrive leaves full power");
+		});
+		context.waitAndRun(90, () -> {
+			context.assertTrue(!Stuns.isStunned(creeper) && !creeper.isAiDisabled(), "AI should come back");
+			creeper.discard();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "inductionenchant")
+	public void inductionAndNewGloveEnchants(TestContext context) {
+		ItemStack induction = new ItemStack(FryingPanMod.INDUCTION);
+		ItemStack gloves = new ItemStack(FryingPanMod.RUBBER_GLOVES);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.OVERCLOCK, KitchenEnchants.WIDE_COIL,
+				KitchenEnchants.RESIDUAL_FIELD, KitchenEnchants.FAST_CHARGE)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(induction) && !entry.value().isAcceptableItem(gloves),
+					"induction only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.SHOCKWAVE, KitchenEnchants.TASTY_HIT)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(gloves) && !entry.value().isAcceptableItem(induction),
+					"gloves only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		for (RegistryKey<Enchantment> key : List.of(Enchantments.SHARPNESS, Enchantments.FIRE_ASPECT,
+				Enchantments.KNOCKBACK, Enchantments.LOOTING)) {
+			context.assertTrue(enchantment(context, key).value().isAcceptableItem(induction), "vanilla: " + key.getValue());
+		}
+		Item g = Items.BLACK_STAINED_GLASS;
+		Item d = Items.DIAMOND;
+		craft(context, FryingPanMod.INDUCTION, g, g, g, d, Items.REDSTONE_BLOCK, d, Items.IRON_INGOT,
+				Items.IRON_BLOCK, Items.IRON_INGOT);
 		context.complete();
 	}
 
