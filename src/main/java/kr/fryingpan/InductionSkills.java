@@ -318,7 +318,7 @@ public final class InductionSkills {
 		state.domeFrom = world.getServer().getTicks();
 		state.center = center;
 		HitFeel.shake(player, 2.5F);
-		world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y, center.z, 1, 0.0, 0.0, 0.0, 0.0);
+		world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, center.x, center.y, center.z, 90, 0.8, 0.3, 0.8, 1.2);
 		play(world, center, SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 1.0F, 1.7F);
 		play(world, center, SoundEvents.ENTITY_LIGHTNING_BOLT_IMPACT, 1.5F, 0.8F);
 		play(world, center, SoundEvents.BLOCK_ANVIL_LAND, 0.8F, 0.6F);
