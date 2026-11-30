@@ -191,8 +191,9 @@ public final class CleaverSkills {
 		if (elapsed == CleaverConfig.CHARGE_TICKS) {
 			Vec3d flat = Vec3d.fromPolar(0.0F, player.getYaw());
 			Vec3d side = Vec3d.fromPolar(0.0F, player.getYaw() + 90.0F);
-			Vec3d at = player.getPos().add(flat.multiply(0.5)).add(side.multiply(0.35)).add(0.0, 0.9, 0.0);
-			world.spawnParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 10, 0.1, 0.1, 0.1, 0.06);
+			Vec3d at = player.getPos().add(flat.multiply(0.9)).add(side.multiply(0.55)).add(0.0, 0.75, 0.0);
+			world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 8, 0.12, 0.08, 0.12, 0.25);
+			world.spawnParticles(CleaverFx.SILVER, at.x, at.y, at.z, 5, 0.15, 0.1, 0.15, 0.0);
 			CleaverFx.play(world, player.getPos(), SoundEvents.BLOCK_ANVIL_PLACE, 0.5F, 2.0F);
 			CleaverFx.play(world, player.getPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, 1.2F, 1.8F);
 		}
