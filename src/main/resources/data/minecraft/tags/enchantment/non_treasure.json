@@ -13,6 +13,10 @@
 		"fryingpan:beater_edge",
 		"fryingpan:strong_suction",
 		"fryingpan:high_voltage",
-		"fryingpan:cooling_fan"
+		"fryingpan:cooling_fan",
+		"fryingpan:firm_grip",
+		"fryingpan:long_tongs",
+		"fryingpan:well_done",
+		"fryingpan:power_throw"
 	]
 }

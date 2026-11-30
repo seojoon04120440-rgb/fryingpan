@@ -37,5 +37,21 @@
 	"enchantment.fryingpan.beater_edge": "Sharpened Beaters",
 	"enchantment.fryingpan.strong_suction": "Strong Suction",
 	"enchantment.fryingpan.high_voltage": "High Voltage",
-	"enchantment.fryingpan.cooling_fan": "Cooling Fan"
+	"enchantment.fryingpan.cooling_fan": "Cooling Fan",
+	"item.fryingpan.kitchen_tongs": "Kitchen Tongs",
+	"tooltip.fryingpan.pinch": "Left click: Pinch (brief stun)",
+	"tooltip.fryingpan.flip": "Right click: Flip (burning foes get Well-Done)",
+	"tooltip.fryingpan.grab": "F: Grab, then left click slam / right click throw",
+	"message.fryingpan.well_done": "Well Done!",
+	"message.fryingpan.grab_wait": "Tongs recharging... %ss",
+	"message.fryingpan.grab_none": "Nothing to grab",
+	"message.fryingpan.grabbed": "Grabbed %s!",
+	"message.fryingpan.escaped": "You escaped!",
+	"message.fryingpan.escaped_caster": "Your target escaped!",
+	"hud.fryingpan.escape": "[Mash %s to escape!]",
+	"hud.fryingpan.holding": "Left click: slam   Right click: throw",
+	"enchantment.fryingpan.firm_grip": "Firm Grip",
+	"enchantment.fryingpan.long_tongs": "Long Tongs",
+	"enchantment.fryingpan.well_done": "Well-Done Master",
+	"enchantment.fryingpan.power_throw": "Power Throw"
 }

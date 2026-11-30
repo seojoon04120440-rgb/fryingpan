@@ -34,6 +34,21 @@
 | 우클릭 꾹 | 흡입 소용돌이: 전방 약 7블록의 생물과 아이템을 끌어당기며 0.2초마다 1 피해. 최대 3초, 쿨타임은 쓴 시간의 2배 (최소 1초) |
 | F | 터보 과부하 5초: 공격속도 증가, 때릴 때 감전(방어구 무시 1 피해 + 짧은 둔화). 끝나면 3초 과열(이동속도 감소, 우클릭 불가). 발동부터 20초 뒤 재사용 |
 
+## 주방 집게
+| 조작 | 효과 |
+|---|---|
+| 좌클릭 | 콱! 집기: 9 피해 + 0.3초 경직 |
+| 우클릭 | 뒤집기: 앞 3.5블록의 대상 하나를 높이 띄움. 6 피해 + 화상 2초, 재사용 5초 |
+| F | 붙잡기: 앞 3블록의 대상 하나를 시선 앞에 최대 5초 동안 매달고 다님. 놓은 뒤 10초 재사용. 한 번 더 누르면 내려놓기 |
+| 붙잡은 채 좌클릭 | 바닥에 패대기: 14 피해 |
+| 붙잡은 채 우클릭 | 보는 방향으로 던지기: 6 피해 |
+
+- **웰던:** 이미 불붙은 대상을 뒤집거나 던지면 폭발합니다. 대상에게 10, 주변 2.5블록에 6 추가 피해. 블록은 부서지지 않습니다.
+- **탈출:** 잡힌 플레이어 화면에 게이지가 뜹니다. 점프 키(기본 스페이스)를 연타해 100%를 채우면 풀려나며 뒤로 밀려납니다.
+- 집게를 손에서 바꾸면 바로 놓칩니다.
+- 잡힌 대상은 움직이거나 공격할 수 없습니다. 풀려난 뒤 3초 동안은 다시 잡히지 않습니다.
+- 위더, 엔더 드래곤, 워든, 엘더 가디언은 잡을 수 없습니다. PvP 가 꺼져 있거나 같은 팀인 플레이어도 잡을 수 없습니다.
+
 ## 인챈트
 인챈트 부여대, 모루, 주민 거래, 상자 전리품에서 나올 수 있습니다.
 
@@ -53,6 +68,10 @@
 | 핸드믹서 | 강력 흡입 | II | 소용돌이 사거리 +1.5블록, 더 세게 끌어당김 |
 | 핸드믹서 | 고전압 | III | 감전 피해 +0.4 |
 | 핸드믹서 | 냉각 팬 | III | 과열 -0.75초, 터보 재사용 -2초 |
+| 집게 | 단단한 손아귀 | III | 탈출 게이지가 덜 참, 붙잡는 시간 +0.5초 |
+| 집게 | 긴 집게 | II | 뒤집기·붙잡기 거리 +0.75블록 |
+| 집게 | 웰던 마스터 | III | 웰던 피해 +3, 폭발 반경 +0.5블록 |
+| 집게 | 강속구 | II | 던지는 속도 +30%, 패대기·던지기 피해 +3 |
 
 바닐라 인챈트: 날카로움, 강타, 살충, 발화, 밀치기, 약탈, 소실 저주를 붙일 수 있습니다.
 핸드믹서는 연타 무기라서 발화와 소실 저주만 붙습니다.
@@ -68,7 +87,7 @@
 방법 A: 내 컴퓨터
 1. JDK 25 설치 (빌드용, 공식 Fabric 템플릿의 빌드 설정)
 2. 압축을 푼 폴더에서 `gradlew.bat build` (맥/리눅스는 `sh gradlew build`)
-3. `build/libs/fryingpan-1.5.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
+3. `build/libs/fryingpan-1.6.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
 
 방법 B: GitHub (설치 없이)
 1. 새 저장소에 폴더 내용을 전부 올리기 (`.github` 폴더 포함)
@@ -76,12 +95,12 @@
 
 ## 설치 (친구들도 동일)
 1. 마인크래프트 1.21.4용 Fabric Loader 설치
-2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.5.0.jar` 넣기
+2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.6.0.jar` 넣기
 3. 서버에서 플레이하면 서버와 접속자 모두 설치해야 합니다.
 
 ## 얻기
 - 크리에이티브: 전투 탭
-- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`
+- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`
 - 조합법 (작업대 3x3, `.` 은 빈칸)
 
 ```
@@ -108,12 +127,21 @@ I  .  I
 ```
 B 철 블록, D 다이아몬드, R 레드스톤 블록, I 철 주괴
 
+```
+주방 집게
+I  .  I
+D  .  D
+.  B  .
+```
+I 철 주괴, D 다이아몬드, B 철 블록
+
 ## 수치 바꾸기
 - 공격력·범위·쿨타임: `src/main/java/kr/fryingpan/PanConfig.java`
 - 모션: `src/client/java/kr/fryingpan/client/FryingPanAnimation.java`
 - 밀대 수치: `src/main/java/kr/fryingpan/PinConfig.java`
 - 토치 수치: `src/main/java/kr/fryingpan/TorchConfig.java`
 - 핸드믹서 수치: `src/main/java/kr/fryingpan/MixerConfig.java`
+- 집게 수치: `src/main/java/kr/fryingpan/TongsConfig.java`
 
 ## 자동 테스트
-`./gradlew runGametest`: 네 무기의 공격, 인챈트, 조합법을 서버에서 확인합니다.
+`./gradlew runGametest`: 다섯 무기의 공격, 인챈트, 조합법을 서버에서 확인합니다.

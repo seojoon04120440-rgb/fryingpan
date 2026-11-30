@@ -27,6 +27,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item ROLLING_PIN;
 	public static Item CULINARY_TORCH;
 	public static Item HAND_MIXER;
+	public static Item KITCHEN_TONGS;
 
 	public static Identifier id(String path) {
 		return Identifier.of(MOD_ID, path);
@@ -60,25 +61,52 @@ public class FryingPanMod implements ModInitializer {
 						.enchantable(PanConfig.ENCHANTABILITY)
 						.attributeModifiers(weaponAttributes(MixerConfig.ATTACK_DAMAGE, MixerConfig.ATTACK_SPEED))));
 
+		RegistryKey<Item> tongsKey = RegistryKey.of(RegistryKeys.ITEM, id("kitchen_tongs"));
+		KITCHEN_TONGS = Registry.register(Registries.ITEM, tongsKey,
+				new KitchenTongsItem(new Item.Settings().registryKey(tongsKey).maxCount(1)
+						.enchantable(PanConfig.ENCHANTABILITY)
+						.attributeModifiers(weaponAttributes(TongsConfig.ATTACK_DAMAGE, TongsConfig.ATTACK_SPEED))));
+
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
 			entries.add(FRYING_PAN);
 			entries.add(ROLLING_PIN);
 			entries.add(CULINARY_TORCH);
 			entries.add(HAND_MIXER);
+			entries.add(KITCHEN_TONGS);
+		});
+
+		TongsSkills.register(); // 잡힌 대상의 행동을 막으므로 가장 먼저
+		PayloadTypeRegistry.playS2C().register(GrabStatePayload.ID, GrabStatePayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(TongsAnimPayload.ID, TongsAnimPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(GrabInputPayload.ID, GrabInputPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(GrabInputPayload.ID, (payload, context) -> {
+			if (payload.action() == GrabInputPayload.SLAM) {
+				TongsSkills.slam(context.player());
+			} else if (payload.action() == GrabInputPayload.STRUGGLE) {
+				TongsSkills.struggle(context.player());
+			}
 		});
 
 		PayloadTypeRegistry.playC2S().register(SpecialAttackPayload.ID, SpecialAttackPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(SpecialAttackPayload.ID,
 				(payload, context) -> {
+					if (TongsSkills.isHeld(context.player())) {
+						return; // 집게에 잡혀 있으면 아무것도 못 한다.
+					}
 					// F 키 하나로 들고 있는 무기의 특수공격이 나간다.
 					SpecialAttack.tryStart(context.player());
 					PinPress.tryStart(context.player());
 					TorchBomb.tryStart(context.player());
 					MixerSkills.tryTurbo(context.player());
+					TongsSkills.tryGrab(context.player());
 				});
 		PayloadTypeRegistry.playC2S().register(RollPayload.ID, RollPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RollPayload.ID,
-				(payload, context) -> GiantRoll.tryStart(context.player()));
+				(payload, context) -> {
+					if (!TongsSkills.isHeld(context.player())) {
+						GiantRoll.tryStart(context.player());
+					}
+				});
 
 		PayloadTypeRegistry.playS2C().register(SpinPayload.ID, SpinPayload.CODEC);
 		AttackEntityCallback.EVENT.register(WideSwing::onAttack);

@@ -2,7 +2,6 @@ package kr.fryingpan;
 
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -10,8 +9,6 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.CustomModelDataComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
@@ -256,7 +253,7 @@ public final class MixerSkills {
 		state.cooling = KitchenEnchants.level(mixer, KitchenEnchants.COOLING_FAN);
 		state.turboReadyAt = now + MixerConfig.TURBO_COOLDOWN - MixerConfig.COOLING_COOLDOWN * state.cooling;
 		setTurboSpeed(player, true);
-		markSpinning(mixer, true);
+		ModelFlag.set(mixer, true);
 		player.sendMessage(Text.translatable("message.fryingpan.turbo").formatted(Formatting.AQUA), true);
 		play(world, player, SoundEvents.BLOCK_BEACON_ACTIVATE, 1.0F, 1.8F);
 		world.spawnParticles(ParticleTypes.ELECTRIC_SPARK,
@@ -335,33 +332,19 @@ public final class MixerSkills {
 					player.getX(), player.getY() + 1.1, player.getZ(), 3, 0.3, 0.2, 0.3, 0.01);
 		}
 		boolean spinning = state.turboEnd >= 0 || now < state.spinUntil;
-		if (holding && isMarkedSpinning(held) != spinning) {
-			markSpinning(held, spinning);
+		if (holding && ModelFlag.isSet(held) != spinning) {
+			ModelFlag.set(held, spinning);
 		}
 		return spinning || state.vortexStart >= 0 || now < state.overheatEnd
 				|| now < state.turboReadyAt || now < state.rightReadyAt;
 	}
 
-	// ---- 거품기가 도는 모습 (아이템 모델이 이 표시를 보고 바뀐다) ----
+	// ---- 거품기가 도는 모습 (ModelFlag 표시를 보고 아이템 모델이 바뀐다) ----
 
 	static boolean isSpinning(PlayerEntity player) {
 		State state = STATES.get(player.getUuid());
 		return state != null && state.player == player && player.getServer() != null
 				&& (state.turboEnd >= 0 || player.getServer().getTicks() < state.spinUntil);
-	}
-
-	public static boolean isMarkedSpinning(ItemStack stack) {
-		CustomModelDataComponent data = stack.get(DataComponentTypes.CUSTOM_MODEL_DATA);
-		return data != null && Boolean.TRUE.equals(data.getFlag(0));
-	}
-
-	public static void markSpinning(ItemStack stack, boolean spinning) {
-		if (spinning) {
-			stack.set(DataComponentTypes.CUSTOM_MODEL_DATA,
-					new CustomModelDataComponent(List.of(), List.of(true), List.of(), List.of()));
-		} else {
-			stack.remove(DataComponentTypes.CUSTOM_MODEL_DATA);
-		}
 	}
 
 	private static void play(ServerWorld world, PlayerEntity player, SoundEvent sound, float volume, float pitch) {

@@ -1,0 +1,20 @@
+{
+	"description": {
+		"translate": "enchantment.fryingpan.power_throw"
+	},
+	"supported_items": "#fryingpan:enchantable/kitchen_tongs",
+	"weight": 4,
+	"max_level": 2,
+	"min_cost": {
+		"base": 8,
+		"per_level_above_first": 9
+	},
+	"max_cost": {
+		"base": 45,
+		"per_level_above_first": 9
+	},
+	"anvil_cost": 4,
+	"slots": [
+		"mainhand"
+	]
+}

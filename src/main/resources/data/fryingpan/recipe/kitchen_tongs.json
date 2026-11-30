@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"I I",
+		"D D",
+		" B "
+	],
+	"key": {
+		"I": "minecraft:iron_ingot",
+		"D": "minecraft:diamond",
+		"B": "minecraft:iron_block"
+	},
+	"result": {
+		"id": "fryingpan:kitchen_tongs",
+		"count": 1
+	}
+}

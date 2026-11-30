@@ -8,6 +8,7 @@ import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.KitchenEnchants;
 import kr.fryingpan.KitchenTestHooks;
 import kr.fryingpan.MixerSkills;
+import kr.fryingpan.TongsSkills;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
@@ -23,6 +24,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.registry.RegistryKey;
@@ -268,6 +270,134 @@ public class KitchenGameTests implements FabricGameTest {
 		});
 	}
 
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "pinch", tickLimit = 60)
+	public void tongsPinchStunsAndCloses(TestContext context) {
+		floor(context);
+		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.KITCHEN_TONGS));
+		CowEntity cow = cow(context, 3.5F, 3.0F);
+		chargeAttack(player);
+		player.attack(cow);
+		context.assertTrue(cow.getHealth() < cow.getMaxHealth(), "pinch should hurt");
+		context.assertTrue(cow.hasStatusEffect(StatusEffects.SLOWNESS), "pinch should stun");
+		context.waitAndRun(2, () -> context.assertTrue(KitchenTestHooks.spinning(player.getMainHandStack()),
+				"tongs should close"));
+		context.waitAndRun(20, () -> {
+			context.assertTrue(!KitchenTestHooks.spinning(player.getMainHandStack()), "tongs should open again");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "flip", tickLimit = 60)
+	public void tongsFlipAndWellDone(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
+		player.setPitch(25.0F);
+		ItemStack tongs = new ItemStack(FryingPanMod.KITCHEN_TONGS);
+		player.setStackInHand(Hand.MAIN_HAND, tongs);
+		CowEntity cow = cow(context, 3.5F, 3.5F);
+		tongs.use(world, player, Hand.MAIN_HAND);
+		context.assertTrue(cow.getVelocity().y > 0.5, "cow should fly up, was " + cow.getVelocity());
+		context.assertTrue(cow.isOnFire() && cow.isAlive(), "raw flip only burns");
+		context.assertTrue(player.getItemCooldownManager().isCoolingDown(tongs), "flip cooldown");
+
+		PlayerEntity second = player(context, 1.5, 4.5, -90.0F);
+		second.setPitch(25.0F);
+		ItemStack other = new ItemStack(FryingPanMod.KITCHEN_TONGS);
+		second.setStackInHand(Hand.MAIN_HAND, other);
+		cow.discard();
+		CowEntity burning = cow(context, 3.5F, 4.5F);
+		CowEntity near = cow(context, 5.0F, 4.5F);
+		burning.setOnFireFor(5.0F);
+		other.use(world, second, Hand.MAIN_HAND);
+		context.assertTrue(!burning.isAlive(), "well done should finish a burning cow, was " + burning.getHealth());
+		context.assertTrue(near.getHealth() < near.getMaxHealth() && near.isOnFire(), "blast should reach the neighbour");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "grab", tickLimit = 60)
+	public void tongsGrabDragsAndThrows(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
+		player.setPitch(15.0F);
+		ItemStack tongs = new ItemStack(FryingPanMod.KITCHEN_TONGS);
+		player.setStackInHand(Hand.MAIN_HAND, tongs);
+		CowEntity cow = cow(context, 3.5F, 4.0F);
+		KitchenTestHooks.grab(player);
+		context.assertTrue(TongsSkills.isHeld(cow), "cow should be grabbed");
+		context.assertTrue(cow.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) == 0.0, "held cow cannot walk");
+		CowEntity bystander = cow(context, 1.0F, 5.5F);
+		bystander.damage(world, world.getDamageSources().mobAttack(cow), 4.0F);
+		context.assertTrue(bystander.getHealth() == bystander.getMaxHealth(), "held cow cannot attack");
+		player.setYaw(-90.0F); // 오른쪽을 보면 따라온다
+		context.waitAndRun(3, () -> {
+			Vec3d offset = cow.getPos().subtract(player.getPos());
+			context.assertTrue(offset.x > 1.2 && Math.abs(offset.z) < 0.5, "cow should follow the view, was " + offset);
+			float before = cow.getHealth();
+			tongs.use(world, player, Hand.MAIN_HAND);
+			context.assertTrue(!TongsSkills.isHeld(cow), "throw releases");
+			context.assertTrue(cow.getVelocity().x > 1.0, "thrown along the view, was " + cow.getVelocity());
+			context.assertTrue(cow.getHealth() < before, "throw hurts");
+			context.assertTrue(cow.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) > 0.0, "speed restored");
+			KitchenTestHooks.grab(player);
+			context.assertTrue(!TongsSkills.isHeld(cow), "grab is on cooldown");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "slam", tickLimit = 60)
+	public void tongsSlamHitsHard(TestContext context) {
+		floor(context);
+		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.KITCHEN_TONGS));
+		CowEntity cow = cow(context, 3.5F, 3.5F);
+		cow.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(60.0);
+		cow.setHealth(60.0F);
+		KitchenTestHooks.grab(player);
+		context.waitAndRun(3, () -> {
+			KitchenTestHooks.slam(player);
+			context.assertTrue(!TongsSkills.isHeld(cow), "slam releases");
+			context.assertTrue(cow.getHealth() <= 46.5F, "slam damage, was " + cow.getHealth());
+			context.assertTrue(Math.abs(cow.getY() - context.getAbsolute(new Vec3d(0.0, 2.0, 0.0)).y) < 0.1,
+					"cow should be on the floor, was " + cow.getY());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "escape", tickLimit = 200)
+	public void grabbedPlayerCanStruggleFree(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity caster = player(context, 3.5, 1.5, 0.0F);
+		ServerPlayerEntity victim = context.createMockCreativeServerPlayerInWorld();
+		Vec3d start = context.getAbsolute(new Vec3d(3.5, 2.0, 3.5));
+		victim.requestTeleport(start.x, start.y, start.z);
+		caster.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.KITCHEN_TONGS));
+		KitchenTestHooks.grab(caster);
+		context.assertTrue(TongsSkills.isHeld(victim), "player should be grabbed");
+		for (int tick = 3; tick <= 60; tick += 3) {
+			context.waitAndRun(tick, () -> KitchenTestHooks.struggle(victim));
+		}
+		context.waitAndRun(10, () -> {
+			context.assertTrue(TongsSkills.isHeld(victim), "a few presses are not enough");
+			double distance = victim.getEyePos().distanceTo(caster.getEyePos());
+			context.assertTrue(distance < 2.8, "victim should hang in front, was " + distance);
+		});
+		context.waitAndRun(65, () -> {
+			context.assertTrue(!TongsSkills.isHeld(victim), "mashing should break free");
+			context.assertTrue(victim.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) > 0.0, "speed restored");
+			PlayerEntity another = player(context, 3.5, 1.5, 0.0F);
+			another.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.KITCHEN_TONGS));
+			victim.requestTeleport(start.x, start.y, start.z);
+			KitchenTestHooks.grab(another);
+			context.assertTrue(!TongsSkills.isHeld(victim), "briefly immune after escaping");
+			world.getServer().getPlayerManager().remove(victim);
+			context.complete();
+		});
+	}
+
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "enchant")
 	public void enchantmentsFitTheRightWeapon(TestContext context) {
 		ItemStack pan = new ItemStack(FryingPanMod.FRYING_PAN);
@@ -306,6 +436,16 @@ public class KitchenGameTests implements FabricGameTest {
 		}
 		context.assertTrue(!enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(mixer),
 				"no sharpness on the mixer");
+		ItemStack tongs = new ItemStack(FryingPanMod.KITCHEN_TONGS);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.FIRM_GRIP, KitchenEnchants.LONG_TONGS,
+				KitchenEnchants.WELL_DONE, KitchenEnchants.POWER_THROW)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(tongs) && !entry.value().isAcceptableItem(pan)
+					&& !entry.value().isAcceptableItem(mixer), "tongs only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(tongs),
+				"sharpness on tongs");
 		pan.addEnchantment(enchantment(context, KitchenEnchants.WEIGHT), 3);
 		context.assertTrue(KitchenEnchants.level(pan, KitchenEnchants.WEIGHT) == 3, "weight level should be read");
 		context.complete();
@@ -385,6 +525,7 @@ public class KitchenGameTests implements FabricGameTest {
 		Item i = Items.IRON_INGOT;
 		craft(context, FryingPanMod.CULINARY_TORCH, n, i, Items.FLINT_AND_STEEL, d, b, d, n, i, n);
 		craft(context, FryingPanMod.HAND_MIXER, n, b, n, d, Items.REDSTONE_BLOCK, d, i, n, i);
+		craft(context, FryingPanMod.KITCHEN_TONGS, i, n, i, d, n, d, n, b, n);
 		context.complete();
 	}
 

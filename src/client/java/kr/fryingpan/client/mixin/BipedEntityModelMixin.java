@@ -2,9 +2,10 @@ package kr.fryingpan.client.mixin;
 
 import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.KitchenWeapons;
-import kr.fryingpan.MixerSkills;
+import kr.fryingpan.ModelFlag;
 import kr.fryingpan.client.FryingPanAnimation;
 import kr.fryingpan.client.SpinState;
+import kr.fryingpan.client.TongsAnimState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
@@ -43,7 +44,7 @@ public abstract class BipedEntityModelMixin {
 		boolean mixer = player.getMainHandStack().isOf(FryingPanMod.HAND_MIXER);
 		if (mixer || player.getMainHandStack().isOf(FryingPanMod.CULINARY_TORCH)) {
 			boolean using = player.isUsingItem() && player.getActiveHand() == Hand.MAIN_HAND;
-			boolean grinding = mixer && MixerSkills.isMarkedSpinning(player.getMainHandStack());
+			boolean grinding = mixer && ModelFlag.isSet(player.getMainHandStack());
 			if (using || grinding) {
 				// 팔을 보는 방향으로 뻗는다. (평소 좌클릭은 바닐라 모션)
 				ModelPart arm = player.getMainArm() == Arm.RIGHT ? this.rightArm : this.leftArm;
@@ -56,6 +57,38 @@ public abstract class BipedEntityModelMixin {
 				}
 				ci.cancel();
 			}
+			return;
+		}
+		if (player.getMainHandStack().isOf(FryingPanMod.KITCHEN_TONGS)) {
+			float flip = TongsAnimState.progress(playerState.id);
+			boolean closed = ModelFlag.isSet(player.getMainHandStack());
+			float swing = player.preferredHand == Hand.MAIN_HAND ? state.handSwingProgress : 0.0F;
+			if (flip < 0.0F && !closed && swing <= 0.0F) {
+				return;
+			}
+			boolean right = player.getMainArm() == Arm.RIGHT;
+			ModelPart arm = right ? this.rightArm : this.leftArm;
+			float head = ((BipedEntityModel<?>) (Object) this).head.yaw;
+			float look = player.getPitch() * MathHelper.RADIANS_PER_DEGREE;
+			arm.yaw = head + (right ? -0.1F : 0.1F);
+			arm.roll = 0.0F;
+			if (flip >= 0.0F) {
+				int anim = TongsAnimState.anim(playerState.id);
+				float step = MathHelper.clamp((flip - 0.1F) / 0.5F, 0.0F, 1.0F);
+				if (anim == 0) {
+					arm.pitch = MathHelper.lerp(step, -0.5F, -2.7F);   // 아래에서 위로 젖힘
+				} else if (anim == 1) {
+					arm.pitch = MathHelper.lerp(step, -2.8F, -0.35F);  // 위에서 바닥으로
+				} else {
+					arm.pitch = MathHelper.lerp(step, -2.2F, -1.2F);   // 앞으로 던짐
+				}
+			} else if (closed) {
+				arm.pitch = -MathHelper.HALF_PI + look;                // 겨누고 붙잡기
+			} else {
+				float jab = MathHelper.sin(swing * MathHelper.PI);     // 앞으로 콱
+				arm.pitch = -0.35F - 0.9F * jab;
+			}
+			ci.cancel();
 			return;
 		}
 		float progress = state.handSwingProgress;

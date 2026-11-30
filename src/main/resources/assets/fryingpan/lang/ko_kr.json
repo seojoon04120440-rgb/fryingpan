@@ -37,5 +37,21 @@
 	"enchantment.fryingpan.beater_edge": "날 연마",
 	"enchantment.fryingpan.strong_suction": "강력 흡입",
 	"enchantment.fryingpan.high_voltage": "고전압",
-	"enchantment.fryingpan.cooling_fan": "냉각 팬"
+	"enchantment.fryingpan.cooling_fan": "냉각 팬",
+	"item.fryingpan.kitchen_tongs": "주방 집게",
+	"tooltip.fryingpan.pinch": "좌클릭: 콱! 집기 (짧은 경직)",
+	"tooltip.fryingpan.flip": "우클릭: 뒤집기 (불붙은 적은 웰던 폭발)",
+	"tooltip.fryingpan.grab": "F: 붙잡기 → 좌클릭 패대기 / 우클릭 던지기",
+	"message.fryingpan.well_done": "웰던!",
+	"message.fryingpan.grab_wait": "집게 준비 중... %s초",
+	"message.fryingpan.grab_none": "집을 대상이 없어요",
+	"message.fryingpan.grabbed": "%s 붙잡음!",
+	"message.fryingpan.escaped": "탈출 성공!",
+	"message.fryingpan.escaped_caster": "대상이 탈출했어요!",
+	"hud.fryingpan.escape": "[%s 키 연타하여 탈출!]",
+	"hud.fryingpan.holding": "좌클릭: 패대기   우클릭: 던지기",
+	"enchantment.fryingpan.firm_grip": "단단한 손아귀",
+	"enchantment.fryingpan.long_tongs": "긴 집게",
+	"enchantment.fryingpan.well_done": "웰던 마스터",
+	"enchantment.fryingpan.power_throw": "강속구"
 }

@@ -23,7 +23,19 @@ public final class KitchenTestHooks {
 	}
 
 	public static boolean spinning(net.minecraft.item.ItemStack stack) {
-		return MixerSkills.isMarkedSpinning(stack);
+		return ModelFlag.isSet(stack);
+	}
+
+	public static void grab(PlayerEntity player) {
+		TongsSkills.tryGrab(player);
+	}
+
+	public static void slam(PlayerEntity player) {
+		TongsSkills.slam(player);
+	}
+
+	public static void struggle(net.minecraft.entity.LivingEntity held) {
+		TongsSkills.struggle(held);
 	}
 
 	public static int giantPins(ServerWorld world) {

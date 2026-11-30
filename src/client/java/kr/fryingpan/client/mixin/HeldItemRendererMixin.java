@@ -2,9 +2,11 @@ package kr.fryingpan.client.mixin;
 
 import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.KitchenWeapons;
-import kr.fryingpan.MixerSkills;
+import kr.fryingpan.ModelFlag;
 import kr.fryingpan.client.FryingPanAnimation;
+import kr.fryingpan.client.GrabClient;
 import kr.fryingpan.client.SpinState;
+import kr.fryingpan.client.TongsAnimState;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.HeldItemRenderer;
@@ -41,8 +43,11 @@ public abstract class HeldItemRendererMixin {
 		if (mixer && !blocking && swingProgress <= 0.0F) {
 			return;
 		}
+		boolean tongs = item.isOf(FryingPanMod.KITCHEN_TONGS);
+		float flip = tongs ? TongsAnimState.progress(player.getId()) : -1.0F;
+		boolean closed = tongs && ModelFlag.isSet(item);
 		float spinning = item.isOf(FryingPanMod.ROLLING_PIN) ? SpinState.progress(player.getId()) : -1.0F;
-		if (!blocking && swingProgress <= 0.0F && spinning < 0.0F) {
+		if (!blocking && swingProgress <= 0.0F && spinning < 0.0F && flip < 0.0F && !closed) {
 			return;
 		}
 
@@ -64,7 +69,22 @@ public abstract class HeldItemRendererMixin {
 				matrices.translate(side * (0.56F - 0.16F * jab) + shakeX * jab,
 						-0.52F + 0.08F * jab + shakeY * jab, -0.72F - 0.28F * jab);
 				shown = item.copy();
-				MixerSkills.markSpinning(shown, true);
+				ModelFlag.set(shown, true);
+			}
+		} else if (tongs) {
+			if (flip >= 0.0F) {
+				fryingpan$tongsMove(matrices, side, flip, TongsAnimState.anim(player.getId()));
+			} else {
+				// 콱! 벌린 채 내밀다가 닿는 순간 오므린다.
+				float jab = MathHelper.sin(swingProgress * MathHelper.PI);
+				float grip = swingProgress <= 0.0F && GrabClient.isHolding() ? 1.0F : 0.0F;
+				float shake = grip * MathHelper.sin((player.age + tickDelta) * 1.9F) * 0.006F;
+				matrices.translate(side * (0.56F - 0.26F * jab - 0.12F * grip) + shake,
+						-0.52F + 0.1F * jab - 0.02F * grip, -0.72F - 0.35F * jab - 0.12F * grip);
+				if (swingProgress > 0.25F) {
+					shown = item.copy();
+					ModelFlag.set(shown, true);
+				}
 			}
 		} else if (torch) {
 			// 최종 위치는 culinary_torch_spraying.json 이 정하고, 여기서는 올리는 동작과 떨림만 준다.
@@ -104,6 +124,36 @@ public abstract class HeldItemRendererMixin {
 				!right, matrices, vertexConsumers, light);
 		matrices.pop();
 		ci.cancel();
+	}
+
+	/** 집게 뒤집기(0: 아래에서 위로 젖히기), 패대기(1: 들었다 내리찍기), 던지기(2: 앞으로 뿌리기) */
+	@Unique
+	private static void fryingpan$tongsMove(MatrixStack matrices, int side, float progress, int anim) {
+		float arc = MathHelper.sin(progress * MathHelper.PI);
+		float y = 0.0F;
+		float z = 0.0F;
+		float tilt = 0.0F;
+		float roll = 0.0F;
+		if (anim == 0) {
+			y = -0.12F + 0.42F * arc;
+			z = -0.2F * arc;
+			tilt = 75.0F * arc;
+			roll = 120.0F * MathHelper.clamp((progress - 0.15F) / 0.6F, 0.0F, 1.0F) * arc;
+		} else if (anim == 1) {
+			float up = MathHelper.clamp(progress / 0.25F, 0.0F, 1.0F);
+			float down = MathHelper.clamp((progress - 0.25F) / 0.25F, 0.0F, 1.0F);
+			float back = MathHelper.clamp((progress - 0.7F) / 0.3F, 0.0F, 1.0F);
+			y = (0.3F * up - 0.65F * down) * (1.0F - back);
+			z = -0.25F * down * (1.0F - back);
+			tilt = (35.0F * up - 95.0F * down) * (1.0F - back);
+		} else {
+			y = 0.18F * arc;
+			z = -0.55F * arc;
+			tilt = -25.0F * arc;
+		}
+		matrices.translate(side * (0.56F - 0.22F * arc), -0.52F + y, -0.72F + z);
+		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(tilt));
+		matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * roll));
 	}
 
 	/** 밀대를 눕혀 화면 오른쪽에서 왼쪽으로 크게 휘두른다. */

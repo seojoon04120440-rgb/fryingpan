@@ -62,9 +62,9 @@ public class HandMixerItem extends Item {
 	@Override
 	public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
 		// 손에서 내려놓았거나 서버가 꺼졌다 켜진 뒤에 "도는 중" 표시가 남지 않게 한다.
-		if (!world.isClient && MixerSkills.isMarkedSpinning(stack)
+		if (!world.isClient && ModelFlag.isSet(stack)
 				&& !(selected && entity instanceof PlayerEntity player && MixerSkills.isSpinning(player))) {
-			MixerSkills.markSpinning(stack, false);
+			ModelFlag.set(stack, false);
 		}
 	}
 
