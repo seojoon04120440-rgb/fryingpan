@@ -4,7 +4,7 @@
  1. https://github.com/seojoon04120440-rgb/fryingpan/actions 접속
  2. 초록색 체크가 있고 옆에 main 이라고 적힌 맨 위 항목 클릭
  3. 아래쪽 Artifacts 를 내려받아 압축 풀기
- 4. -sources 가 붙지 않은 jar 를 [2]번 5부터 따라 넣기
+ 4. 아래 [2]번대로 따라 하되, -sources 가 붙지 않은 jar 를 mods 폴더에 넣기
 
 [1] jar 만들기 (직접 만들 때만, 윈도우 기준)
  1. https://adoptium.net 에서 JDK 25 설치
