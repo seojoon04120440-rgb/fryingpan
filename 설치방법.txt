@@ -5,7 +5,7 @@
     설치 화면에서 "Set JAVA_HOME variable" 항목을 켜 주세요.
  2. 받은 zip을 "압축 풀기" 합니다. (zip 안에서 바로 실행하면 안 됨)
  3. fryingpan 폴더의 BUILD.bat 더블클릭 (처음엔 5~15분, 인터넷 필요)
- 4. 성공하면 DONE 폴더가 열리고 fryingpan-1.6.1.jar 가 있습니다.
+ 4. 성공하면 DONE 폴더가 열리고 fryingpan-1.7.0.jar 가 있습니다.
     실패하면 build-log.txt 가 열립니다. 내용을 Claude에게 보내 주세요.
 
 [2] 커스포지에 넣기
@@ -13,7 +13,8 @@
  2. 게임 버전 1.21.4, 모드로더 Fabric (목록의 최신 버전)
  3. 만든 프로필에서 Add More Content > "Fabric API" 설치
  4. 프로필 우클릭(또는 점 세 개 메뉴) > Open Folder > mods 폴더 열기
- 5. fryingpan-1.6.1.jar 를 mods 폴더에 복사
+ 5. fryingpan-1.7.0.jar 를 mods 폴더에 복사
+    (예전 버전 fryingpan jar 는 지워 주세요)
  6. Play
 
 [3] 친구들

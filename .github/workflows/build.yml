@@ -25,6 +25,12 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew build 2>&1 | tee ci.log
+      - name: check bundled playerAnimator
+        run: |
+          set -o pipefail
+          jar=$(ls build/libs/fryingpan-*.jar | grep -v sources)
+          unzip -l "$jar" | grep -o "META-INF/jars/player-animation-lib[^ ]*\.jar" | tee ci.log
+          echo "::notice title=bundled::$(basename "$jar") $(cat ci.log)"
       - name: game tests
         run: |
           set -o pipefail

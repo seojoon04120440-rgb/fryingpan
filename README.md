@@ -49,6 +49,21 @@
 - 잡힌 대상은 움직이거나 공격할 수 없습니다. 풀려난 뒤 3초 동안은 다시 잡히지 않습니다.
 - 위더, 엔더 드래곤, 워든, 엘더 가디언은 잡을 수 없습니다. PvP 가 꺼져 있거나 같은 팀인 플레이어도 잡을 수 없습니다.
 
+## 고무장갑 (주방 복서)
+| 조작 | 효과 |
+|---|---|
+| 좌클릭 (꾹 누르면 자동 연타) | 3단 콤보: 오른손 잽 → 왼손 스트레이트 → 오른손 훅. 한 대 4 피해, 약 0.25초마다 (검의 2.5배 속도) |
+| 3타까지 이어서 맞히기 | 고무 파열: 방어구 무시 6 추가 피해 + 전방 2.5블록에 5 피해 + 강한 넉백 |
+| 우클릭 꾹 | 복싱 가드: 적에게 받는 피해 60% 감소, 회피 45%. 정면에서 날아오는 투사체를 최대 4개 잡음 |
+| 우클릭 떼기 | 잡은 투사체를 보는 방향으로 되던짐 (속도 2배, 피해 1.5배) |
+| F | 고무 난타 러시 2.5초: 전방 3.5블록 부채꼴에 1.5 피해 18연타 + 마지막에 방어구 무시 14 피해와 초대형 넉백. 난타 중 이동 느려짐, 발동부터 20초 뒤 재사용 |
+
+- **위빙 (패시브):** 들고 있으면 근접·원거리 공격을 25% 확률로 완전히 피하고 옆으로 살짝 빠집니다.
+- **고무 절연:** 불·번개·핸드믹서 감전 피해가 80% 줄어듭니다.
+- 콤보는 공격 게이지가 찬 상태로 1타부터 순서대로 맞혀야 이어집니다. 1.5초 쉬면 처음부터입니다.
+- 폭발이나 마법처럼 공격자가 직접 때리지 않는 피해는 피할 수 없습니다. 삼지창은 쳐내기만 하고, 셜커 탄환은 없애기만 합니다.
+- 모션은 playerAnimator 로 만들었고 jar 안에 함께 들어 있습니다. 따로 설치해 둔 것이 있어도 됩니다.
+
 ## 인챈트
 인챈트 부여대, 모루, 주민 거래, 상자 전리품에서 나올 수 있습니다.
 
@@ -72,6 +87,10 @@
 | 집게 | 긴 집게 | II | 뒤집기·붙잡기 거리 +0.75블록 |
 | 집게 | 웰던 마스터 | III | 웰던 피해 +3, 폭발 반경 +0.5블록 |
 | 집게 | 강속구 | II | 던지는 속도 +30%, 패대기·던지기 피해 +3 |
+| 고무장갑 | 콤보 폭발 | III | 3타 파열 피해 +2, 러시 마무리 피해 +3 |
+| 고무장갑 | 위빙 달인 | III | 회피 확률 +5% |
+| 고무장갑 | 되돌려주기 | II | 되던진 피해 +25%, 잡는 개수 +2 |
+| 고무장갑 | 러시 달인 | III | 러시 재사용 -3초 |
 
 바닐라 인챈트: 날카로움, 강타, 살충, 발화, 밀치기, 약탈, 소실 저주를 붙일 수 있습니다.
 핸드믹서는 연타 무기라서 발화와 소실 저주만 붙습니다.
@@ -87,7 +106,7 @@
 방법 A: 내 컴퓨터
 1. JDK 25 설치 (빌드용, 공식 Fabric 템플릿의 빌드 설정)
 2. 압축을 푼 폴더에서 `gradlew.bat build` (맥/리눅스는 `sh gradlew build`)
-3. `build/libs/fryingpan-1.6.1.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
+3. `build/libs/fryingpan-1.7.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
 
 방법 B: GitHub (설치 없이)
 1. 새 저장소에 폴더 내용을 전부 올리기 (`.github` 폴더 포함)
@@ -95,12 +114,12 @@
 
 ## 설치 (친구들도 동일)
 1. 마인크래프트 1.21.4용 Fabric Loader 설치
-2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.6.1.jar` 넣기
+2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.7.0.jar` 넣기
 3. 서버에서 플레이하면 서버와 접속자 모두 설치해야 합니다.
 
 ## 얻기
 - 크리에이티브: 전투 탭
-- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`
+- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`
 - 조합법 (작업대 3x3, `.` 은 빈칸)
 
 ```
@@ -135,6 +154,14 @@ D  .  D
 ```
 I 철 주괴, D 다이아몬드, B 철 블록
 
+```
+고무장갑
+P  .  P
+S  D  S
+D  .  D
+```
+P 분홍색 염료, S 슬라임볼, D 다이아몬드
+
 ## 수치 바꾸기
 - 공격력·범위·쿨타임: `src/main/java/kr/fryingpan/PanConfig.java`
 - 모션: `src/client/java/kr/fryingpan/client/FryingPanAnimation.java`
@@ -142,6 +169,8 @@ I 철 주괴, D 다이아몬드, B 철 블록
 - 토치 수치: `src/main/java/kr/fryingpan/TorchConfig.java`
 - 핸드믹서 수치: `src/main/java/kr/fryingpan/MixerConfig.java`
 - 집게 수치: `src/main/java/kr/fryingpan/TongsConfig.java`
+- 고무장갑 수치: `src/main/java/kr/fryingpan/GloveConfig.java`
+- 고무장갑 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
 
 ## 자동 테스트
-`./gradlew runGametest`: 다섯 무기의 공격, 인챈트, 조합법을 서버에서 확인합니다.
+`./gradlew runGametest`: 여섯 무기의 공격, 인챈트, 조합법을 서버에서 확인합니다.
