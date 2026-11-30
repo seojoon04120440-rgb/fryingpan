@@ -130,10 +130,22 @@
 - **아머 크러시:** 방어력이 있거나 방패를 든 적, 스켈레톤류·거미류·철 골렘을 평타로 치면 방어구를 무시하는 피해 4 추가. 방패로 막아도 들어갑니다.
 - 내리치는 도중 다른 아이템으로 바꾸면 지진과 러시가 취소됩니다.
 
-### 수제 돈까스
-- 육망치를 들고 다 자란 돼지를 잡으면 원래 고기와 별도로 **두드린 생돈까스**가 1개 나옵니다. (약탈 인챈트가 있으면 더 나올 수 있음)
-- 화로, 훈연기, 모닥불에서 굽거나, 바닥에 떨어뜨린 뒤 **주방 토치** 불꽃(우클릭)으로 지지면 **바삭한 수제 돈까스**가 됩니다.
-- 바삭한 수제 돈까스: 허기 10(5칸) + 포만감 16, 30초 동안 "든든한 한 끼"(힘 I + 저항 I). 배가 불러도 먹을 수 있습니다.
+## 주방 요리
+정해진 무기를 손에 들고 다 자란 동물을 잡으면, 원래 전리품에 **더해서** 전용 식재료가 1개 나옵니다. (약탈 인챈트가 붙은 무기는 더 나올 수 있음)
+때린 뒤 화상 같은 지속 피해로 죽어도, 마지막으로 때린 사람이 그 무기를 들고 있으면 나옵니다.
+
+| 무기 | 잡는 동물 | 식재료 | 익히는 방법 | 완성 요리 | 먹으면 |
+|---|---|---|---|---|---|
+| 육망치 | 돼지 | 두드린 생돈까스 | 화로, 훈연기, 모닥불, 토치 | 바삭한 수제 돈까스 | 허기 10, 힘 I + 저항 I (30초) |
+| 중식도 | 소, 무시룸 | 정형된 최고급 안심 | 화로, 훈연기, 모닥불, 토치 | 육즙 가득 큐브 스테이크 | 허기 10, 힘 I + 재생 I (35초) |
+| 프라이팬 | 닭 | 손질된 생닭다리 | 화로, 훈연기, 모닥불, 토치, 1구 인덕션 | 황금 크리스피 치킨 | 허기 8, 신속 II + 점프 강화 I (35초) |
+| 핸드믹서 | 양, 토끼 | 거품 낸 생머랭 반죽 | 화로, 훈연기 | 달콤한 머랭 쿠키 | 허기 6, 성급함 II + 느린 낙하 (30초). 두 배 빨리 먹음 |
+| 케첩 & 머스타드 | 양, 오징어, 발광 오징어, 대구, 연어, 복어, 열대어 | 소스 마리네이드 생꼬치 | 화로, 훈연기, 모닥불, 토치 | 불맛 양념 꼬치구이 | 허기 8, 화염 저항 + 야간 투시 (35초) |
+
+- 완성 요리는 배가 불러도 먹을 수 있습니다.
+- **토치:** 바닥에 떨어진 식재료에 불꽃(우클릭)을 1초 쬐면 익습니다. 가스통 폭발에 닿아도 익습니다.
+- **1구 인덕션:** 바닥에 떨어진 생닭다리를 EMP 펄스(우클릭)나 오버드라이브(F) 범위에 넣으면 바로 익습니다.
+- 머랭 반죽은 작업대에서 **달걀 1개 + 설탕 1개**로도 만들 수 있습니다. (모양 상관없음)
 
 ## 인챈트
 인챈트 부여대, 모루, 주민 거래, 상자 전리품에서 나올 수 있습니다.
@@ -196,7 +208,7 @@
 방법 A: 내 컴퓨터
 1. JDK 25 설치 (빌드용, 공식 Fabric 템플릿의 빌드 설정)
 2. 압축을 푼 폴더에서 `gradlew.bat build` (맥/리눅스는 `sh gradlew build`)
-3. `build/libs/fryingpan-1.11.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
+3. `build/libs/fryingpan-1.12.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
 
 방법 B: GitHub (설치 없이)
 1. 새 저장소에 폴더 내용을 전부 올리기 (`.github` 폴더 포함)
@@ -204,13 +216,14 @@
 
 ## 설치 (친구들도 동일)
 1. 마인크래프트 1.21.4용 Fabric Loader 설치
-2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.11.0.jar` 넣기
+2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.12.0.jar` 넣기
 3. 서버에서 플레이하면 서버와 접속자 모두 설치해야 합니다.
 
 ## 얻기
-- 크리에이티브: 전투 탭
+- 크리에이티브: 전용 탭 **주방 무기 모드** (무기 10종 → 식재료와 요리)
 - 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`, `/give @s fryingpan:meat_tenderizer`
-- 음식: `/give @s fryingpan:raw_pork_cutlet`, `/give @s fryingpan:crispy_tonkatsu` (크리에이티브에서는 음식 탭)
+- 음식 재료: `/give @s fryingpan:raw_pork_cutlet`, `/give @s fryingpan:trimmed_prime_beef`, `/give @s fryingpan:prepped_chicken_drumstick`, `/give @s fryingpan:whipped_meringue_batter`, `/give @s fryingpan:marinated_raw_skewer`
+- 완성 요리: `/give @s fryingpan:crispy_tonkatsu`, `/give @s fryingpan:juicy_cube_steak`, `/give @s fryingpan:golden_crispy_chicken`, `/give @s fryingpan:sweet_meringue_cookie`, `/give @s fryingpan:chargrilled_sauce_skewer`
 - 조합법 (작업대 3x3, `.` 은 빈칸)
 
 ```
@@ -301,4 +314,4 @@ D 다이아몬드, B 철 블록, S 막대기
 - 고무장갑·중식도·인덕션·소스통·육망치 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
 
 ## 자동 테스트
-`./gradlew runGametest`: 열 무기의 공격, 인챈트, 조합법을 서버에서 확인합니다.
+`./gradlew runGametest`: 열 무기의 공격, 인챈트, 조합법과 요리를 서버에서 확인합니다.

@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"minecraft:egg",
+		"minecraft:sugar"
+	],
+	"result": {
+		"id": "fryingpan:whipped_meringue_batter",
+		"count": 1
+	}
+}

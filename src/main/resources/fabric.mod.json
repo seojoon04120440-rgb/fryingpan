@@ -3,7 +3,7 @@
 	"id": "fryingpan",
 	"version": "${version}",
 	"name": "Kitchen Weapons",
-	"description": "3D 주방 무기 모음: 프라이팬, 밀대, 토치, 핸드믹서, 집게, 고무장갑, 중식도, 1구 인덕션, 케첩 & 머스타드, 육망치",
+	"description": "3D 주방 무기 모음: 프라이팬, 밀대, 토치, 핸드믹서, 집게, 고무장갑, 중식도, 1구 인덕션, 케첩 & 머스타드, 육망치와 주방 요리",
 	"license": "CC0-1.0",
 	"icon": "assets/fryingpan/icon.png",
 	"environment": "*",

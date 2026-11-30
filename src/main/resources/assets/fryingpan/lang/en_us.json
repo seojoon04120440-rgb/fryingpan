@@ -123,5 +123,18 @@
 	"tooltip.fryingpan.hearty": "Hearty Meal: Strength I, Resistance I (30s)",
 	"message.fryingpan.mince_wait": "Resting your arm: %ss",
 	"death.attack.fryingpan.tenderize": "%1$s was tenderized by %2$s",
-	"death.attack.fryingpan.mince": "%1$s was minced by %2$s"
+	"death.attack.fryingpan.mince": "%1$s was minced by %2$s",
+	"item.fryingpan.trimmed_prime_beef": "Trimmed Prime Beef",
+	"item.fryingpan.juicy_cube_steak": "Juicy Cube Steak",
+	"item.fryingpan.prepped_chicken_drumstick": "Prepped Chicken Drumstick",
+	"item.fryingpan.golden_crispy_chicken": "Golden Crispy Chicken",
+	"item.fryingpan.whipped_meringue_batter": "Whipped Meringue Batter",
+	"item.fryingpan.sweet_meringue_cookie": "Sweet Meringue Cookie",
+	"item.fryingpan.marinated_raw_skewer": "Marinated Raw Skewer",
+	"item.fryingpan.chargrilled_sauce_skewer": "Chargrilled Sauce Skewer",
+	"tooltip.fryingpan.cube_steak": "Strength I, Regeneration I (35s)",
+	"tooltip.fryingpan.crispy_chicken": "Speed II, Jump Boost I (35s)",
+	"tooltip.fryingpan.meringue": "Quick snack / Haste II, Slow Falling (30s)",
+	"tooltip.fryingpan.skewer": "Fire Resistance, Night Vision (35s)",
+	"itemGroup.fryingpan.kitchen": "Kitchen Weapons"
 }

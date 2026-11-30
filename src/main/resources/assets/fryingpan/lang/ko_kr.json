@@ -123,5 +123,18 @@
 	"tooltip.fryingpan.hearty": "든든한 한 끼: 힘 I, 저항 I (30초)",
 	"message.fryingpan.mince_wait": "팔 쉬는 중: %s초",
 	"death.attack.fryingpan.tenderize": "%1$s이(가) %2$s의 육망치에 다져졌습니다",
-	"death.attack.fryingpan.mince": "%1$s이(가) %2$s의 육망치에 다져졌습니다"
+	"death.attack.fryingpan.mince": "%1$s이(가) %2$s의 육망치에 다져졌습니다",
+	"item.fryingpan.trimmed_prime_beef": "정형된 최고급 안심",
+	"item.fryingpan.juicy_cube_steak": "육즙 가득 큐브 스테이크",
+	"item.fryingpan.prepped_chicken_drumstick": "손질된 생닭다리",
+	"item.fryingpan.golden_crispy_chicken": "황금 크리스피 치킨",
+	"item.fryingpan.whipped_meringue_batter": "거품 낸 생머랭 반죽",
+	"item.fryingpan.sweet_meringue_cookie": "달콤한 머랭 쿠키",
+	"item.fryingpan.marinated_raw_skewer": "소스 마리네이드 생꼬치",
+	"item.fryingpan.chargrilled_sauce_skewer": "불맛 양념 꼬치구이",
+	"tooltip.fryingpan.cube_steak": "힘 I, 재생 I (35초)",
+	"tooltip.fryingpan.crispy_chicken": "신속 II, 점프 강화 I (35초)",
+	"tooltip.fryingpan.meringue": "빨리 먹기 / 성급함 II, 느린 낙하 (30초)",
+	"tooltip.fryingpan.skewer": "화염 저항, 야간 투시 (35초)",
+	"itemGroup.fryingpan.kitchen": "주방 무기 모드"
 }

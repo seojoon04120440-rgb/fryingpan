@@ -1,0 +1,10 @@
+{
+	"type": "minecraft:smelting",
+	"category": "food",
+	"ingredient": "fryingpan:whipped_meringue_batter",
+	"result": {
+		"id": "fryingpan:sweet_meringue_cookie"
+	},
+	"experience": 0.35,
+	"cookingtime": 200
+}

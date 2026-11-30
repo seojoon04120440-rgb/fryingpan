@@ -1,25 +1,25 @@
 package kr.fryingpan.test;
 
-import java.lang.reflect.Field;
-import java.util.Arrays;
-import java.util.List;
-
 import kr.fryingpan.CleaverBleed;
 import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.GloveRush;
 import kr.fryingpan.HammerSkills;
 import kr.fryingpan.InductionSkills;
 import kr.fryingpan.KitchenEnchants;
+import kr.fryingpan.KitchenFoods;
 import kr.fryingpan.KitchenTestHooks;
 import kr.fryingpan.MixerSkills;
 import kr.fryingpan.Stuns;
 import kr.fryingpan.Tenderize;
 import kr.fryingpan.TongsSkills;
+import java.lang.reflect.Field;
+import java.util.Arrays;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.CustomModelDataComponent;
 import net.minecraft.component.type.FoodComponent;
-import net.minecraft.component.DataComponentTypes;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EntityType;
@@ -27,24 +27,27 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.passive.PigEntity;
-import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.EnchantmentTags;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -1152,19 +1155,19 @@ public class KitchenGameTests implements FabricGameTest {
 		pig.setAiDisabled(true);
 		pig.damage(world, world.getDamageSources().playerAttack(player), 100.0F);
 		context.waitAndRun(2, () -> {
-			context.assertTrue(items(context, FryingPanMod.RAW_PORK_CUTLET) == 1, "pig drops a cutlet");
+			context.assertTrue(items(context, KitchenFoods.RAW_PORK_CUTLET) == 1, "pig drops a cutlet");
 			PlayerEntity cook = player(context, 3.5, 1.5, 0.0F);
 			cook.setPitch(31.0F);
 			ItemStack torch = new ItemStack(FryingPanMod.CULINARY_TORCH);
 			cook.setStackInHand(Hand.MAIN_HAND, torch);
 			Vec3d pos = context.getAbsolute(new Vec3d(3.5, 2.1, 4.0));
 			ItemEntity meat = new ItemEntity(world, pos.x, pos.y, pos.z,
-					new ItemStack(FryingPanMod.RAW_PORK_CUTLET, 2), 0.0, 0.0, 0.0);
+					new ItemStack(KitchenFoods.RAW_PORK_CUTLET, 2), 0.0, 0.0, 0.0);
 			world.spawnEntity(meat);
 			for (int tick = 0; tick < 25; tick++) {
 				torch.getItem().usageTick(world, cook, torch, torch.getMaxUseTime(cook) - tick);
 			}
-			context.assertTrue(meat.getStack().isOf(FryingPanMod.CRISPY_TONKATSU) && meat.getStack().getCount() == 2,
+			context.assertTrue(meat.getStack().isOf(KitchenFoods.CRISPY_TONKATSU) && meat.getStack().getCount() == 2,
 					"torch fries the cutlet, was " + meat.getStack());
 			context.complete();
 		});
@@ -1184,13 +1187,13 @@ public class KitchenGameTests implements FabricGameTest {
 		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(hammer), "sharpness");
 		craft(context, FryingPanMod.MEAT_TENDERIZER, Items.DIAMOND, Items.IRON_BLOCK, Items.DIAMOND, Items.DIAMOND,
 				Items.IRON_BLOCK, Items.DIAMOND, Items.AIR, Items.STICK, Items.AIR);
-		SingleStackRecipeInput raw = new SingleStackRecipeInput(new ItemStack(FryingPanMod.RAW_PORK_CUTLET));
+		SingleStackRecipeInput raw = new SingleStackRecipeInput(new ItemStack(KitchenFoods.RAW_PORK_CUTLET));
 		for (var type : List.of(RecipeType.SMELTING, RecipeType.SMOKING, RecipeType.CAMPFIRE_COOKING)) {
 			context.assertTrue(world.getRecipeManager().getFirstMatch(type, raw, world)
 					.map(entry -> entry.value().craft(raw, world.getRegistryManager()))
-					.orElse(ItemStack.EMPTY).isOf(FryingPanMod.CRISPY_TONKATSU), "cooking recipe: " + type);
+					.orElse(ItemStack.EMPTY).isOf(KitchenFoods.CRISPY_TONKATSU), "cooking recipe: " + type);
 		}
-		ItemStack tonkatsu = new ItemStack(FryingPanMod.CRISPY_TONKATSU);
+		ItemStack tonkatsu = new ItemStack(KitchenFoods.CRISPY_TONKATSU);
 		FoodComponent food = tonkatsu.get(DataComponentTypes.FOOD);
 		context.assertTrue(food != null && food.nutrition() == 10, "ten hunger points");
 		PlayerEntity eater = player(context, 3.5, 1.5, 0.0F);
@@ -1198,6 +1201,156 @@ public class KitchenGameTests implements FabricGameTest {
 		context.assertTrue(eater.hasStatusEffect(StatusEffects.STRENGTH) && eater.hasStatusEffect(StatusEffects.RESISTANCE),
 				"hearty meal buff");
 		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "kitchentab")
+	public void kitchenTabListsEverythingInOrder(TestContext context) {
+		ItemGroup group = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
+		context.assertTrue(group != null, "kitchen tab is registered");
+		group.updateEntries(new ItemGroup.DisplayContext(context.getWorld().getEnabledFeatures(), false,
+				context.getWorld().getRegistryManager()));
+		List<Item> shown = group.getDisplayStacks().stream().map(ItemStack::getItem).toList();
+		List<Item> expected = List.of(FryingPanMod.FRYING_PAN, FryingPanMod.ROLLING_PIN, FryingPanMod.CULINARY_TORCH,
+				FryingPanMod.HAND_MIXER, FryingPanMod.KITCHEN_TONGS, FryingPanMod.RUBBER_GLOVES,
+				FryingPanMod.CHINESE_CLEAVER, FryingPanMod.INDUCTION, FryingPanMod.SAUCE_BOTTLES,
+				FryingPanMod.MEAT_TENDERIZER, KitchenFoods.RAW_PORK_CUTLET, KitchenFoods.CRISPY_TONKATSU,
+				KitchenFoods.TRIMMED_PRIME_BEEF, KitchenFoods.JUICY_CUBE_STEAK, KitchenFoods.PREPPED_CHICKEN_DRUMSTICK,
+				KitchenFoods.GOLDEN_CRISPY_CHICKEN, KitchenFoods.WHIPPED_MERINGUE_BATTER,
+				KitchenFoods.SWEET_MERINGUE_COOKIE, KitchenFoods.MARINATED_RAW_SKEWER,
+				KitchenFoods.CHARGRILLED_SAUCE_SKEWER);
+		context.assertTrue(shown.equals(expected), "tab order: " + shown);
+		context.assertTrue(group.getIcon().isOf(FryingPanMod.FRYING_PAN), "tab icon");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "kitchendrops", tickLimit = 40)
+	public void kitchenWeaponKillsDropIngredients(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 1.2, 0.0F);
+		// 맞지 않는 조합은 아무것도 더 나오지 않는다.
+		slay(context, player, FryingPanMod.FRYING_PAN, EntityType.COW);
+		slay(context, player, FryingPanMod.CHINESE_CLEAVER, EntityType.CHICKEN);
+		slay(context, player, Items.DIAMOND_SWORD, EntityType.SHEEP);
+		slay(context, player, FryingPanMod.CHINESE_CLEAVER, EntityType.COW);
+		slay(context, player, FryingPanMod.CHINESE_CLEAVER, EntityType.MOOSHROOM);
+		slay(context, player, FryingPanMod.FRYING_PAN, EntityType.CHICKEN);
+		slay(context, player, FryingPanMod.HAND_MIXER, EntityType.SHEEP);
+		slay(context, player, FryingPanMod.HAND_MIXER, EntityType.RABBIT);
+		slay(context, player, FryingPanMod.SAUCE_BOTTLES, EntityType.SHEEP);
+		slay(context, player, FryingPanMod.SAUCE_BOTTLES, EntityType.SQUID);
+		slay(context, player, FryingPanMod.SAUCE_BOTTLES, EntityType.COD);
+		// 프라이팬으로 때린 뒤 불에 타 죽어도 인정한다.
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.FRYING_PAN));
+		LivingEntity burnt = context.spawnEntity(EntityType.CHICKEN, 3.5F, 2.0F, 4.0F);
+		burnt.damage(world, world.getDamageSources().playerAttack(player), 1.0F);
+		burnt.timeUntilRegen = 0;
+		burnt.damage(world, world.getDamageSources().onFire(), 100.0F);
+		context.waitAndRun(2, () -> {
+			context.assertTrue(count(context, KitchenFoods.TRIMMED_PRIME_BEEF) == 2, "beef from cow and mooshroom");
+			context.assertTrue(count(context, KitchenFoods.PREPPED_CHICKEN_DRUMSTICK) == 2, "drumsticks");
+			context.assertTrue(count(context, KitchenFoods.WHIPPED_MERINGUE_BATTER) == 2, "batter from sheep and rabbit");
+			context.assertTrue(count(context, KitchenFoods.MARINATED_RAW_SKEWER) == 3, "skewers from sheep, squid, cod");
+			context.assertTrue(count(context, Items.BEEF) > 0, "vanilla drops stay");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "kitchenrecipes")
+	public void newFoodsCookInFurnacesAndBatterIsCraftable(TestContext context) {
+		ServerWorld world = context.getWorld();
+		Item[][] dishes = {{KitchenFoods.TRIMMED_PRIME_BEEF, KitchenFoods.JUICY_CUBE_STEAK},
+				{KitchenFoods.PREPPED_CHICKEN_DRUMSTICK, KitchenFoods.GOLDEN_CRISPY_CHICKEN},
+				{KitchenFoods.WHIPPED_MERINGUE_BATTER, KitchenFoods.SWEET_MERINGUE_COOKIE},
+				{KitchenFoods.MARINATED_RAW_SKEWER, KitchenFoods.CHARGRILLED_SAUCE_SKEWER}};
+		for (Item[] dish : dishes) {
+			SingleStackRecipeInput raw = new SingleStackRecipeInput(new ItemStack(dish[0]));
+			for (var type : List.of(RecipeType.SMELTING, RecipeType.SMOKING)) {
+				context.assertTrue(world.getRecipeManager().getFirstMatch(type, raw, world)
+						.map(entry -> entry.value().craft(raw, world.getRegistryManager()))
+						.orElse(ItemStack.EMPTY).isOf(dish[1]), "cooking " + dish[0] + " in " + type);
+			}
+			context.assertTrue(world.getRecipeManager().getFirstMatch(RecipeType.CAMPFIRE_COOKING, raw, world).isPresent()
+					== (dish[0] != KitchenFoods.WHIPPED_MERINGUE_BATTER), "campfire: " + dish[0]);
+		}
+		craft(context, KitchenFoods.WHIPPED_MERINGUE_BATTER, Items.EGG, Items.SUGAR, Items.AIR, Items.AIR, Items.AIR,
+				Items.AIR, Items.AIR, Items.AIR, Items.AIR);
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "kitchenmeals")
+	public void newDishesGiveTheirBuffs(TestContext context) {
+		eat(context, KitchenFoods.JUICY_CUBE_STEAK, 10, 700, StatusEffects.STRENGTH, 0, StatusEffects.REGENERATION, 0);
+		eat(context, KitchenFoods.GOLDEN_CRISPY_CHICKEN, 8, 700, StatusEffects.SPEED, 1, StatusEffects.JUMP_BOOST, 0);
+		eat(context, KitchenFoods.SWEET_MERINGUE_COOKIE, 6, 600, StatusEffects.HASTE, 1, StatusEffects.SLOW_FALLING, 0);
+		eat(context, KitchenFoods.CHARGRILLED_SAUCE_SKEWER, 8, 700, StatusEffects.FIRE_RESISTANCE, 0,
+				StatusEffects.NIGHT_VISION, 0);
+		context.assertTrue(new ItemStack(KitchenFoods.SWEET_MERINGUE_COOKIE).get(DataComponentTypes.CONSUMABLE)
+				.consumeSeconds() == 0.8F, "cookie is eaten twice as fast");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "kitchencook", tickLimit = 60)
+	public void torchAndInductionCookTheirIngredients(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
+		player.setPitch(31.0F);
+		ItemEntity drumstick = drop(context, KitchenFoods.PREPPED_CHICKEN_DRUMSTICK);
+		ItemEntity beef = drop(context, KitchenFoods.TRIMMED_PRIME_BEEF);
+		ItemEntity skewer = drop(context, KitchenFoods.MARINATED_RAW_SKEWER);
+		ItemEntity batter = drop(context, KitchenFoods.WHIPPED_MERINGUE_BATTER);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.INDUCTION));
+		player.getMainHandStack().use(world, player, Hand.MAIN_HAND);
+		context.assertTrue(drumstick.getStack().isOf(KitchenFoods.GOLDEN_CRISPY_CHICKEN), "induction cooks drumsticks");
+		context.assertTrue(beef.getStack().isOf(KitchenFoods.TRIMMED_PRIME_BEEF), "induction leaves beef raw");
+		ItemEntity second = drop(context, KitchenFoods.PREPPED_CHICKEN_DRUMSTICK);
+		ItemStack torch = new ItemStack(FryingPanMod.CULINARY_TORCH);
+		player.setStackInHand(Hand.MAIN_HAND, torch);
+		for (int tick = 0; tick < 25; tick++) {
+			torch.getItem().usageTick(world, player, torch, torch.getMaxUseTime(player) - tick);
+		}
+		context.assertTrue(second.getStack().isOf(KitchenFoods.GOLDEN_CRISPY_CHICKEN), "torch cooks drumsticks");
+		context.assertTrue(beef.getStack().isOf(KitchenFoods.JUICY_CUBE_STEAK), "torch cooks beef");
+		context.assertTrue(skewer.getStack().isOf(KitchenFoods.CHARGRILLED_SAUCE_SKEWER), "torch cooks skewers");
+		context.assertTrue(batter.getStack().isOf(KitchenFoods.WHIPPED_MERINGUE_BATTER), "batter needs an oven");
+		context.complete();
+	}
+
+	private static void slay(TestContext context, PlayerEntity player, Item weapon,
+			EntityType<? extends LivingEntity> type) {
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(weapon));
+		LivingEntity animal = context.spawnEntity(type, 3.5F, 2.0F, 4.0F);
+		animal.damage(context.getWorld(), context.getWorld().getDamageSources().playerAttack(player), 100.0F);
+		context.assertTrue(!animal.isAlive(), "should die: " + type);
+	}
+
+	/** 근처에 떨어진 아이템의 총 개수 */
+	private static int count(TestContext context, Item item) {
+		return context.getWorld().getEntitiesByType(EntityType.ITEM,
+				entity -> entity.getStack().isOf(item)
+						&& entity.squaredDistanceTo(context.getAbsolute(new Vec3d(3.5, 2.0, 4.0))) < 25.0)
+				.stream().mapToInt(entity -> entity.getStack().getCount()).sum();
+	}
+
+	private static ItemEntity drop(TestContext context, Item item) {
+		Vec3d pos = context.getAbsolute(new Vec3d(3.5, 2.1, 4.0));
+		ItemEntity entity = new ItemEntity(context.getWorld(), pos.x, pos.y, pos.z, new ItemStack(item), 0.0, 0.0, 0.0);
+		context.getWorld().spawnEntity(entity);
+		return entity;
+	}
+
+	private static void eat(TestContext context, Item item, int nutrition, int ticks,
+			RegistryEntry<StatusEffect> first, int firstLevel, RegistryEntry<StatusEffect> second, int secondLevel) {
+		ItemStack stack = new ItemStack(item);
+		FoodComponent food = stack.get(DataComponentTypes.FOOD);
+		context.assertTrue(food != null && food.nutrition() == nutrition, "nutrition: " + item);
+		PlayerEntity eater = player(context, 3.5, 1.5, 0.0F);
+		stack.finishUsing(context.getWorld(), eater);
+		StatusEffectInstance a = eater.getStatusEffect(first);
+		StatusEffectInstance b = eater.getStatusEffect(second);
+		context.assertTrue(a != null && a.getAmplifier() == firstLevel && a.getDuration() == ticks, "first buff: " + item);
+		context.assertTrue(b != null && b.getAmplifier() == secondLevel && b.getDuration() == ticks, "second buff: " + item);
 	}
 
 	private static PlayerEntity hammer(TestContext context) {

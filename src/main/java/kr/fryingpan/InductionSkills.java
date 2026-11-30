@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -11,6 +12,7 @@ import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.CustomModelDataComponent;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageType;
@@ -212,6 +214,7 @@ public final class InductionSkills {
 				vaporize(world, projectile);
 			}
 		}
+		cook(world, eye, range + 1.0, item -> inCone(eye, look, range, item.getPos(), 0.5));
 		// 퍼져 나가는 파동 고리
 		Vec3d side = look.crossProduct(new Vec3d(0.0, 1.0, 0.0));
 		side = side.lengthSquared() < 1.0E-4 ? new Vec3d(1.0, 0.0, 0.0) : side.normalize();
@@ -233,6 +236,16 @@ public final class InductionSkills {
 		HitFeel.shake(player, 0.8F);
 		play(world, player.getPos(), SoundEvents.BLOCK_BEACON_DEACTIVATE, 1.0F, 1.9F);
 		play(world, player.getPos(), SoundEvents.ENTITY_LIGHTNING_BOLT_IMPACT, 0.8F, 1.8F);
+	}
+
+	/** 전자기 가열: 범위 안에 떨어진 생닭다리가 바로 익는다. */
+	private static void cook(ServerWorld world, Vec3d center, double radius, Predicate<ItemEntity> inRange) {
+		for (ItemEntity item : world.getEntitiesByClass(ItemEntity.class, new Box(center, center).expand(radius),
+				ItemEntity::isAlive)) {
+			if (item.getStack().isOf(KitchenFoods.PREPPED_CHICKEN_DRUMSTICK) && inRange.test(item)) {
+				TorchFlame.cook(world, item);
+			}
+		}
 	}
 
 	private static boolean inCone(Vec3d eye, Vec3d look, double range, Vec3d pos, double size) {
@@ -314,6 +327,7 @@ public final class InductionSkills {
 		for (ProjectileEntity projectile : projectiles(world, player, new Box(center, center).expand(radius))) {
 			vaporize(world, projectile);
 		}
+		cook(world, center, radius, item -> item.getPos().distanceTo(center) <= radius);
 		setPower(world, state, stack, InductionConfig.MAX_POWER);
 		state.domeFrom = world.getServer().getTicks();
 		state.center = center;

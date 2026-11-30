@@ -3,27 +3,24 @@ package kr.fryingpan;
 import java.util.List;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
-import net.minecraft.component.type.ConsumableComponents;
-import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroups;
-import net.minecraft.item.consume.ApplyEffectsConsumeEffect;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 
@@ -40,8 +37,9 @@ public class FryingPanMod implements ModInitializer {
 	public static Item INDUCTION;
 	public static Item SAUCE_BOTTLES;
 	public static Item MEAT_TENDERIZER;
-	public static Item RAW_PORK_CUTLET;
-	public static Item CRISPY_TONKATSU;
+
+	public static final RegistryKey<ItemGroup> KITCHEN_GROUP =
+			RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.of(MOD_ID, "kitchen"));
 
 	public static Identifier id(String path) {
 		return Identifier.of(MOD_ID, path);
@@ -110,35 +108,19 @@ public class FryingPanMod implements ModInitializer {
 						.enchantable(PanConfig.ENCHANTABILITY)
 						.attributeModifiers(weaponAttributes(HammerConfig.ATTACK_DAMAGE, HammerConfig.ATTACK_SPEED))));
 
-		RegistryKey<Item> cutletKey = RegistryKey.of(RegistryKeys.ITEM, id("raw_pork_cutlet"));
-		RAW_PORK_CUTLET = Registry.register(Registries.ITEM, cutletKey, new Item(new Item.Settings()
-				.registryKey(cutletKey).food(new FoodComponent.Builder().nutrition(3).saturationModifier(0.3F).build())));
-		// 든든한 한 끼: 허기 10, 포만감 16, 30초 동안 힘 I 과 저항 I
-		RegistryKey<Item> tonkatsuKey = RegistryKey.of(RegistryKeys.ITEM, id("crispy_tonkatsu"));
-		CRISPY_TONKATSU = Registry.register(Registries.ITEM, tonkatsuKey, new TonkatsuItem(new Item.Settings()
-				.registryKey(tonkatsuKey).food(
-						new FoodComponent.Builder().nutrition(10).saturationModifier(0.8F).alwaysEdible().build(),
-						ConsumableComponents.food().consumeEffect(new ApplyEffectsConsumeEffect(List.of(
-								new StatusEffectInstance(StatusEffects.STRENGTH, 600, 0),
-								new StatusEffectInstance(StatusEffects.RESISTANCE, 600, 0)))).build())));
+		KitchenFoods.register();
+		KitchenDrops.register();
 
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK).register(entries -> {
-			entries.add(RAW_PORK_CUTLET);
-			entries.add(CRISPY_TONKATSU);
-		});
-
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
-			entries.add(FRYING_PAN);
-			entries.add(ROLLING_PIN);
-			entries.add(CULINARY_TORCH);
-			entries.add(HAND_MIXER);
-			entries.add(KITCHEN_TONGS);
-			entries.add(RUBBER_GLOVES);
-			entries.add(CHINESE_CLEAVER);
-			entries.add(INDUCTION);
-			entries.add(SAUCE_BOTTLES);
-			entries.add(MEAT_TENDERIZER);
-		});
+		// 전용 크리에이티브 탭: 무기 10종 다음에 식재료와 요리
+		Registry.register(Registries.ITEM_GROUP, KITCHEN_GROUP, FabricItemGroup.builder()
+				.displayName(Text.translatable("itemGroup.fryingpan.kitchen"))
+				.icon(() -> new ItemStack(FRYING_PAN))
+				.entries((displayContext, entries) -> {
+					List.of(FRYING_PAN, ROLLING_PIN, CULINARY_TORCH, HAND_MIXER, KITCHEN_TONGS, RUBBER_GLOVES,
+							CHINESE_CLEAVER, INDUCTION, SAUCE_BOTTLES, MEAT_TENDERIZER).forEach(entries::add);
+					KitchenFoods.all().forEach(entries::add);
+				})
+				.build());
 
 		TongsSkills.register(); // 잡힌 대상의 행동을 막으므로 가장 먼저
 		Stuns.register();

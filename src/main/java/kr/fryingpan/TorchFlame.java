@@ -39,7 +39,8 @@ final class TorchFlame {
 
 	/** 익힌 결과. 익힐 수 없는 아이템이면 null */
 	private static Item cooked(Item raw) {
-		return raw == FryingPanMod.RAW_PORK_CUTLET ? FryingPanMod.CRISPY_TONKATSU : COOKED.get(raw);
+		Item own = KitchenFoods.torched(raw);
+		return own != null ? own : COOKED.get(raw);
 	}
 
 	static void tick(ServerWorld world, PlayerEntity player, ItemStack torch, int elapsed) {

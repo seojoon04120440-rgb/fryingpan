@@ -5,17 +5,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageType;
@@ -43,7 +40,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 
-/** 육망치 2연타, 지진 스매시, 100톤 다짐 러시, 돼지에게서 나오는 생돈까스 */
+/** 육망치 2연타, 지진 스매시, 100톤 다짐 러시 */
 public final class HammerSkills {
 	static final RegistryKey<DamageType> TRUE_HIT = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, FryingPanMod.id("tenderize"));
 	static final RegistryKey<DamageType> MINCE = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, FryingPanMod.id("mince"));
@@ -67,16 +64,6 @@ public final class HammerSkills {
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(HammerSkills::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> STATES.clear());
-		// 육망치를 들고 돼지를 잡으면 두드린 생돈까스가 더 나온다.
-		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity.getType() == EntityType.PIG && !entity.isBaby() && entity.getWorld() instanceof ServerWorld world
-					&& source.getAttacker() instanceof PlayerEntity player
-					&& player.getMainHandStack().isOf(FryingPanMod.MEAT_TENDERIZER)) {
-				int looting = KitchenEnchants.level(player.getMainHandStack(), Enchantments.LOOTING);
-				ItemStack cutlet = new ItemStack(FryingPanMod.RAW_PORK_CUTLET, 1 + world.random.nextInt(looting + 1));
-				world.spawnEntity(new ItemEntity(world, entity.getX(), entity.getY() + 0.5, entity.getZ(), cutlet));
-			}
-		});
 	}
 
 	private static State state(PlayerEntity player) {

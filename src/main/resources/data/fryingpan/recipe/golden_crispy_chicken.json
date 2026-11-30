@@ -1,0 +1,10 @@
+{
+	"type": "minecraft:smelting",
+	"category": "food",
+	"ingredient": "fryingpan:prepped_chicken_drumstick",
+	"result": {
+		"id": "fryingpan:golden_crispy_chicken"
+	},
+	"experience": 0.35,
+	"cookingtime": 200
+}

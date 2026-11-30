@@ -1,0 +1,10 @@
+{
+	"type": "minecraft:smoking",
+	"category": "food",
+	"ingredient": "fryingpan:trimmed_prime_beef",
+	"result": {
+		"id": "fryingpan:juicy_cube_steak"
+	},
+	"experience": 0.35,
+	"cookingtime": 100
+}

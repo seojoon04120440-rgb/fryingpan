@@ -1,0 +1,10 @@
+{
+	"type": "minecraft:campfire_cooking",
+	"category": "food",
+	"ingredient": "fryingpan:marinated_raw_skewer",
+	"result": {
+		"id": "fryingpan:chargrilled_sauce_skewer"
+	},
+	"experience": 0.35,
+	"cookingtime": 600
+}
