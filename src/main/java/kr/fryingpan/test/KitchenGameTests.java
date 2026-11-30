@@ -4,6 +4,7 @@ import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.List;
 
+import kr.fryingpan.CleaverBleed;
 import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.GloveRush;
 import kr.fryingpan.KitchenEnchants;
@@ -716,6 +717,145 @@ public class KitchenGameTests implements FabricGameTest {
 		} catch (ReflectiveOperationException e) {
 			throw new AssertionError(e);
 		}
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "cleavercombo")
+	public void cleaverThirdChopHitsInALine(TestContext context) {
+		floor(context);
+		PlayerEntity player = player(context, 3.5, 1.2, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.CHINESE_CLEAVER));
+		CowEntity main = tough(cow(context, 3.5F, 2.8F), 200.0F);
+		CowEntity behind = tough(cow(context, 3.5F, 5.0F), 200.0F);
+		CowEntity side = tough(cow(context, 6.5F, 3.5F), 200.0F);
+		for (int step = 0; step < 2; step++) {
+			cleave(player, main, step);
+		}
+		context.assertTrue(behind.getHealth() == 200.0F, "no line damage before the third chop");
+		float before = main.getHealth();
+		cleave(player, main, 2);
+		context.assertTrue(before - main.getHealth() >= 6.9F, "third chop should add damage: " + (before - main.getHealth()));
+		context.assertTrue(200.0F - behind.getHealth() >= 15.9F, "line should deal 1.6x: " + (200.0F - behind.getHealth()));
+		context.assertTrue(side.getHealth() == 200.0F, "line should not reach aside");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "cleaverguard")
+	public void cleaverThirdChopBreaksGuard(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 1.2, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.CHINESE_CLEAVER));
+		CowEntity cow = tough(cow(context, 3.5F, 2.8F), 200.0F);
+		cleave(player, cow, 0);
+		cleave(player, cow, 1);
+		PlayerEntity guard = player(context, 3.5, 3.0, 180.0F);
+		guard.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.FRYING_PAN));
+		guard.getMainHandStack().use(world, guard, Hand.MAIN_HAND);
+		context.assertTrue(guard.isUsingItem(), "pan should be raised");
+		float health = guard.getHealth();
+		cleave(player, guard, 2);
+		context.assertTrue(!guard.isUsingItem(), "third chop should break the guard");
+		context.assertTrue(guard.getHealth() < health, "third chop should land");
+		context.assertTrue(guard.getItemCooldownManager().isCoolingDown(guard.getMainHandStack()), "guard should be disabled");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "cleaverbleed", tickLimit = 60)
+	public void cleaverBleedStacksTicksAndBursts(TestContext context) {
+		floor(context);
+		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.CHINESE_CLEAVER));
+		player.setHealth(10.0F);
+		CowEntity cow = tough(cow(context, 3.5F, 3.0F), 200.0F);
+		for (int i = 0; i < 5; i++) {
+			cow.timeUntilRegen = 0;
+			chargeAttack(player);
+			player.attack(cow);
+		}
+		context.assertTrue(CleaverBleed.stacks(cow) == 5, "stacks should cap at five: " + CleaverBleed.stacks(cow));
+		float health = cow.getHealth();
+		context.waitAndRun(15, () -> {
+			context.assertTrue(health - cow.getHealth() >= 1.9F, "bleeding should tick: " + (health - cow.getHealth()));
+			float before = cow.getHealth();
+			cow.timeUntilRegen = 0;
+			chargeAttack(player);
+			player.attack(cow);
+			context.assertTrue(before - cow.getHealth() >= 10.9F, "burst should hurt: " + (before - cow.getHealth()));
+			context.assertTrue(CleaverBleed.stacks(cow) == 0, "burst should consume stacks");
+			context.assertTrue(player.getHealth() >= 12.9F, "burst should heal");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "cleaverdash")
+	public void cleaverDrawDashCutsThroughAndProtects(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 0.5, 0.0F);
+		ItemStack cleaver = new ItemStack(FryingPanMod.CHINESE_CLEAVER);
+		player.setStackInHand(Hand.MAIN_HAND, cleaver);
+		CowEntity first = tough(cow(context, 3.5F, 2.5F), 200.0F);
+		CowEntity second = tough(cow(context, 4.0F, 5.0F), 200.0F);
+		int max = cleaver.getMaxUseTime(player);
+		double start = player.getZ();
+		cleaver.getItem().onStoppedUsing(cleaver, world, player, max - 5);
+		context.assertTrue(player.getZ() == start, "short charge should not dash");
+		cleaver.getItem().onStoppedUsing(cleaver, world, player, max - 12);
+		context.assertTrue(player.getZ() - start > 6.0, "should dash forward: " + (player.getZ() - start));
+		for (CowEntity cow : List.of(first, second)) {
+			context.assertTrue(200.0F - cow.getHealth() >= 15.9F, "path target should be cut");
+			context.assertTrue(CleaverBleed.stacks(cow) == 3, "path target should bleed");
+		}
+		float health = player.getHealth();
+		player.damage(world, world.getDamageSources().mobAttack(first), 5.0F);
+		context.assertTrue(player.getHealth() == health, "dash should be invulnerable");
+		context.assertTrue(player.getItemCooldownManager().isCoolingDown(cleaver), "dash cooldown");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "cleaverstorm", tickLimit = 80)
+	public void cleaverStormStrikesAndCleansUp(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 0.5, 0.0F);
+		player.setPitch(11.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.CHINESE_CLEAVER));
+		CowEntity cow = tough(cow(context, 3.5F, 5.0F), 200.0F);
+		KitchenTestHooks.cleaverStorm(player);
+		context.assertTrue(KitchenTestHooks.giantPins(world) == 16, "sixteen blades: " + KitchenTestHooks.giantPins(world));
+		KitchenTestHooks.cleaverStorm(player);
+		context.assertTrue(KitchenTestHooks.giantPins(world) == 16, "no second storm");
+		context.waitAndRun(50, () -> {
+			context.assertTrue(200.0F - cow.getHealth() >= 33.0F, "storm should hit many times: " + (200.0F - cow.getHealth()));
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "blades should be removed");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "cleaverenchant")
+	public void cleaverHasEnchantsAndRecipe(TestContext context) {
+		ItemStack cleaver = new ItemStack(FryingPanMod.CHINESE_CLEAVER);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.DEEP_CUT, KitchenEnchants.BUTCHER,
+				KitchenEnchants.QUICK_DRAW, KitchenEnchants.THOUSAND_BLADES)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(cleaver)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.RUBBER_GLOVES)), "cleaver only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		for (RegistryKey<Enchantment> key : List.of(Enchantments.SHARPNESS, Enchantments.FIRE_ASPECT,
+				Enchantments.KNOCKBACK, Enchantments.LOOTING)) {
+			context.assertTrue(enchantment(context, key).value().isAcceptableItem(cleaver), "vanilla: " + key.getValue());
+		}
+		craft(context, FryingPanMod.CHINESE_CLEAVER, Items.DIAMOND, Items.DIAMOND, Items.IRON_BLOCK,
+				Items.DIAMOND, Items.DIAMOND, Items.IRON_BLOCK, Items.STICK, Items.AIR, Items.AIR);
+		context.complete();
+	}
+
+	private static void cleave(PlayerEntity player, LivingEntity target, int step) {
+		target.timeUntilRegen = 0;
+		KitchenTestHooks.cleaverSwing(player, step);
+		chargeAttack(player);
+		player.attack(target);
 	}
 
 	private static void craft(TestContext context, Item expected, Item... grid) {

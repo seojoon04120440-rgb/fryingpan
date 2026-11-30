@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"DDB",
+		"DDB",
+		"S  "
+	],
+	"key": {
+		"D": "minecraft:diamond",
+		"B": "minecraft:iron_block",
+		"S": "minecraft:stick"
+	},
+	"result": {
+		"id": "fryingpan:chinese_cleaver",
+		"count": 1
+	}
+}

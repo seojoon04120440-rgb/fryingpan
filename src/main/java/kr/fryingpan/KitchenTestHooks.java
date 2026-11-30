@@ -58,6 +58,14 @@ public final class KitchenTestHooks {
 		GloveGuard.forgetDodge(player);
 	}
 
+	public static void cleaverSwing(PlayerEntity player, int step) {
+		CleaverSkills.swing(player, step);
+	}
+
+	public static void cleaverStorm(PlayerEntity player) {
+		CleaverStorm.tryStart(player);
+	}
+
 	public static int giantPins(ServerWorld world) {
 		return world.getEntitiesByType(EntityType.ITEM_DISPLAY,
 				pin -> pin.getCommandTags().contains(GiantPins.TAG)).size();

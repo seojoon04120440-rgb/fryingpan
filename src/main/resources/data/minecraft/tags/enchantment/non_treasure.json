@@ -21,6 +21,10 @@
 		"fryingpan:combo_burst",
 		"fryingpan:weaving",
 		"fryingpan:return_throw",
-		"fryingpan:rush_master"
+		"fryingpan:rush_master",
+		"fryingpan:deep_cut",
+		"fryingpan:butcher",
+		"fryingpan:quick_draw",
+		"fryingpan:thousand_blades"
 	]
 }

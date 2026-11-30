@@ -3,6 +3,7 @@ package kr.fryingpan.client.mixin;
 import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.KitchenWeapons;
 import kr.fryingpan.ModelFlag;
+import kr.fryingpan.client.CleaverAnimations;
 import kr.fryingpan.client.FryingPanAnimation;
 import kr.fryingpan.client.GloveAnimations;
 import kr.fryingpan.client.SpinState;
@@ -45,6 +46,12 @@ public abstract class BipedEntityModelMixin {
 		if (player.getMainHandStack().isOf(FryingPanMod.RUBBER_GLOVES)) {
 			// 복싱 자세는 playerAnimator 가 만든다. 바닐라 휘두르기가 섞이지 않게 막는다.
 			if (GloveAnimations.isPosing(player)) {
+				ci.cancel();
+			}
+			return;
+		}
+		if (player.getMainHandStack().isOf(FryingPanMod.CHINESE_CLEAVER)) {
+			if (CleaverAnimations.isPosing(player)) {
 				ci.cancel();
 			}
 			return;

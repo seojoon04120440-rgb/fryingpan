@@ -67,5 +67,19 @@
 	"enchantment.fryingpan.return_throw": "Return to Sender",
 	"enchantment.fryingpan.rush_master": "Rush Master",
 	"death.attack.fryingpan.rubber_burst": "%1$s was popped by %2$s's rubber gloves",
-	"death.attack.fryingpan.rubber_burst.player": "%1$s was popped by %2$s's rubber gloves"
+	"death.attack.fryingpan.rubber_burst.player": "%1$s was popped by %2$s's rubber gloves",
+	"item.fryingpan.chinese_cleaver": "Chinese Cleaver",
+	"tooltip.fryingpan.chopping": "Left click: 3-hit chop combo (third hit cracks the ground, breaks guards)",
+	"tooltip.fryingpan.bleeding": "Hits stack bleeding; hit again at 5 stacks to finish the prep",
+	"tooltip.fryingpan.draw": "Hold and release right click: quick-draw dash",
+	"tooltip.fryingpan.storm": "F: Chef's Blade Storm",
+	"message.fryingpan.trimmed": "Prep complete!",
+	"message.fryingpan.storm": "Blade storm!",
+	"message.fryingpan.storm_wait": "Sharpening... %ss",
+	"enchantment.fryingpan.deep_cut": "Deep Cut",
+	"enchantment.fryingpan.butcher": "Butcher",
+	"enchantment.fryingpan.quick_draw": "Quick Draw",
+	"enchantment.fryingpan.thousand_blades": "Thousand Blades",
+	"death.attack.fryingpan.bleeding": "%1$s bled out",
+	"death.attack.fryingpan.bleeding.player": "%1$s was filleted by %2$s"
 }

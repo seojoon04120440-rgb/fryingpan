@@ -3,6 +3,7 @@ package kr.fryingpan.client.mixin;
 import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.KitchenWeapons;
 import kr.fryingpan.ModelFlag;
+import kr.fryingpan.client.CleaverFirstPerson;
 import kr.fryingpan.client.FryingPanAnimation;
 import kr.fryingpan.client.GloveFirstPerson;
 import kr.fryingpan.client.GrabClient;
@@ -41,6 +42,20 @@ public abstract class HeldItemRendererMixin {
 			return;
 		}
 		if (hand != Hand.MAIN_HAND || !KitchenWeapons.isWeapon(item) || player.isUsingSpyglass()) {
+			return;
+		}
+		// 중식도는 전용 모션이 있을 때만 직접 그린다.
+		if (item.isOf(FryingPanMod.CHINESE_CLEAVER)) {
+			if (CleaverFirstPerson.isActive(player)) {
+				boolean rightArm = player.getMainArm() == Arm.RIGHT;
+				matrices.push();
+				CleaverFirstPerson.apply(player, tickDelta, rightArm ? 1 : -1, matrices);
+				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
+						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
+						!rightArm, matrices, vertexConsumers, light);
+				matrices.pop();
+				ci.cancel();
+			}
 			return;
 		}
 		boolean blocking = player.isUsingItem() && player.getActiveHand() == hand;

@@ -29,6 +29,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item HAND_MIXER;
 	public static Item KITCHEN_TONGS;
 	public static Item RUBBER_GLOVES;
+	public static Item CHINESE_CLEAVER;
 
 	public static Identifier id(String path) {
 		return Identifier.of(MOD_ID, path);
@@ -74,6 +75,12 @@ public class FryingPanMod implements ModInitializer {
 						.enchantable(PanConfig.ENCHANTABILITY)
 						.attributeModifiers(weaponAttributes(GloveConfig.ATTACK_DAMAGE, GloveConfig.ATTACK_SPEED))));
 
+		RegistryKey<Item> cleaverKey = RegistryKey.of(RegistryKeys.ITEM, id("chinese_cleaver"));
+		CHINESE_CLEAVER = Registry.register(Registries.ITEM, cleaverKey,
+				new ChineseCleaverItem(new Item.Settings().registryKey(cleaverKey).maxCount(1)
+						.enchantable(PanConfig.ENCHANTABILITY)
+						.attributeModifiers(weaponAttributes(CleaverConfig.ATTACK_DAMAGE, CleaverConfig.ATTACK_SPEED))));
+
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
 			entries.add(FRYING_PAN);
 			entries.add(ROLLING_PIN);
@@ -81,6 +88,7 @@ public class FryingPanMod implements ModInitializer {
 			entries.add(HAND_MIXER);
 			entries.add(KITCHEN_TONGS);
 			entries.add(RUBBER_GLOVES);
+			entries.add(CHINESE_CLEAVER);
 		});
 
 		TongsSkills.register(); // 잡힌 대상의 행동을 막으므로 가장 먼저
@@ -108,6 +116,7 @@ public class FryingPanMod implements ModInitializer {
 					MixerSkills.tryTurbo(context.player());
 					TongsSkills.tryGrab(context.player());
 					GloveRush.tryStart(context.player());
+					CleaverStorm.tryStart(context.player());
 				});
 		PayloadTypeRegistry.playC2S().register(RollPayload.ID, RollPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RollPayload.ID,
@@ -122,6 +131,14 @@ public class FryingPanMod implements ModInitializer {
 		ServerPlayNetworking.registerGlobalReceiver(GlovePunchPayload.ID, (payload, context) -> {
 			if (!TongsSkills.isHeld(context.player())) {
 				GloveCombo.punch(context.player(), payload.step());
+			}
+		});
+
+		PayloadTypeRegistry.playS2C().register(CleaverAnimPayload.ID, CleaverAnimPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(CleaverSwingPayload.ID, CleaverSwingPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(CleaverSwingPayload.ID, (payload, context) -> {
+			if (!TongsSkills.isHeld(context.player())) {
+				CleaverSkills.swing(context.player(), payload.step());
 			}
 		});
 
@@ -140,6 +157,9 @@ public class FryingPanMod implements ModInitializer {
 		GloveCombo.register();
 		GloveGuard.register();
 		GloveRush.register();
+		CleaverSkills.register();
+		CleaverBleed.register();
+		CleaverStorm.register();
 		// 토치로 때리면 먼저 불을 붙인다. (한 방에 잡아도 구운 고기가 나오게)
 		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			if (!world.isClient && !player.isSpectator() && player.getMainHandStack().isOf(CULINARY_TORCH)

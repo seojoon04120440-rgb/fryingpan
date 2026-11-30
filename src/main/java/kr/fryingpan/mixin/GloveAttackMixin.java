@@ -1,5 +1,6 @@
 package kr.fryingpan.mixin;
 
+import kr.fryingpan.CleaverSkills;
 import kr.fryingpan.GloveCombo;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -14,5 +15,6 @@ public abstract class GloveAttackMixin {
 	@Inject(method = "attack", at = @At("HEAD"))
 	private void fryingpan$charge(Entity target, CallbackInfo ci) {
 		GloveCombo.beforeAttack((PlayerEntity) (Object) this);
+		CleaverSkills.beforeAttack((PlayerEntity) (Object) this, target);
 	}
 }

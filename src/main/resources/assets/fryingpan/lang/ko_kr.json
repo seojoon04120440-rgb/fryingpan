@@ -67,5 +67,19 @@
 	"enchantment.fryingpan.return_throw": "되돌려주기",
 	"enchantment.fryingpan.rush_master": "러시 달인",
 	"death.attack.fryingpan.rubber_burst": "%1$s이(가) %2$s의 고무장갑에 터졌습니다",
-	"death.attack.fryingpan.rubber_burst.player": "%1$s이(가) %2$s의 고무장갑에 터졌습니다"
+	"death.attack.fryingpan.rubber_burst.player": "%1$s이(가) %2$s의 고무장갑에 터졌습니다",
+	"item.fryingpan.chinese_cleaver": "중식도",
+	"tooltip.fryingpan.chopping": "좌클릭: 3단 난도질 (3타째 지면 분쇄·방패 파괴)",
+	"tooltip.fryingpan.bleeding": "타격: 출혈 중첩 → 5중첩에 다시 베면 손질 완료",
+	"tooltip.fryingpan.draw": "우클릭 모았다 놓기: 발도 일섬",
+	"tooltip.fryingpan.storm": "F: 주방장의 만칼 난무",
+	"message.fryingpan.trimmed": "손질 완료!",
+	"message.fryingpan.storm": "만칼 난무!",
+	"message.fryingpan.storm_wait": "칼 가는 중... %s초",
+	"enchantment.fryingpan.deep_cut": "깊은 칼집",
+	"enchantment.fryingpan.butcher": "발골 장인",
+	"enchantment.fryingpan.quick_draw": "쾌속 발도",
+	"enchantment.fryingpan.thousand_blades": "천 자루 칼",
+	"death.attack.fryingpan.bleeding": "%1$s이(가) 피를 너무 많이 흘렸습니다",
+	"death.attack.fryingpan.bleeding.player": "%1$s이(가) %2$s의 중식도에 손질당했습니다"
 }

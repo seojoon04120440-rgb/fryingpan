@@ -82,6 +82,15 @@ final class GiantPins {
 		accessor.fryingpan$setStartInterpolation(0);
 	}
 
+	/** 아이템 모양을 원하는 방향으로 돌린다. */
+	static void pose(DisplayEntity.ItemDisplayEntity prop, Quaternionf rotation, float size) {
+		DisplayEntityAccessor accessor = (DisplayEntityAccessor) prop;
+		accessor.fryingpan$setTransformation(new AffineTransformation(new Vector3f(), new Quaternionf(rotation),
+				new Vector3f(size, size, size), new Quaternionf()));
+		accessor.fryingpan$setInterpolationDuration(1);
+		accessor.fryingpan$setStartInterpolation(0);
+	}
+
 	static void remove(Entity pin) {
 		LIVE.remove(pin.getUuid());
 		pin.discard();

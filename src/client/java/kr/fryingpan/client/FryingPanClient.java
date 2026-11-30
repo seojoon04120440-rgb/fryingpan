@@ -34,6 +34,7 @@ public class FryingPanClient implements ClientModInitializer {
 
 		ClientPreAttackCallback.EVENT.register(MixerAutoAttack::onAttackKey);
 		GloveClient.register();
+		CleaverClient.register();
 
 		// 주방 무기를 들고 있을 때는 손 바꾸기 키(기본 F)를 특수공격이 가져간다.
 		// 바닐라가 키 입력을 처리하기 전(틱 시작)에 소비해야 왼손으로 넘어가지 않는다.
