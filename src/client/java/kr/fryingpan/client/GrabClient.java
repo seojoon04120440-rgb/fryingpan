@@ -8,9 +8,11 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 
@@ -73,6 +75,10 @@ public final class GrabClient {
 			}
 			return true;
 		});
+
+		// 잡힌 동안은 내 화면에서도 아이템을 쓰지 않는다. (서버와 어긋나지 않게)
+		UseItemCallback.EVENT.register((player, world, hand) ->
+				world.isClient && role() == GrabStatePayload.HELD ? ActionResult.FAIL : ActionResult.PASS);
 
 		HudRenderCallback.EVENT.register((context, tickCounter) -> render(context));
 	}
