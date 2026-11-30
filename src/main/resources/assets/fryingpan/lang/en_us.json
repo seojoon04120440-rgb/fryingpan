@@ -53,5 +53,19 @@
 	"enchantment.fryingpan.firm_grip": "Firm Grip",
 	"enchantment.fryingpan.long_tongs": "Long Tongs",
 	"enchantment.fryingpan.well_done": "Well-Done Master",
-	"enchantment.fryingpan.power_throw": "Power Throw"
+	"enchantment.fryingpan.power_throw": "Power Throw",
+	"item.fryingpan.rubber_gloves": "Kitchen Rubber Gloves",
+	"tooltip.fryingpan.boxing": "Left click: jab, straight, hook (3rd hit bursts)",
+	"tooltip.fryingpan.weaving": "While worn: 25% dodge, 80% less fire and shock damage",
+	"tooltip.fryingpan.guard": "Hold right click: guard and catch projectiles",
+	"tooltip.fryingpan.rush": "F: rubber rush",
+	"message.fryingpan.caught": "Caught %s!",
+	"message.fryingpan.rush": "Rubber rush!",
+	"message.fryingpan.rush_wait": "Rush ready in %ss",
+	"enchantment.fryingpan.combo_burst": "Combo Burst",
+	"enchantment.fryingpan.weaving": "Weaving",
+	"enchantment.fryingpan.return_throw": "Return to Sender",
+	"enchantment.fryingpan.rush_master": "Rush Master",
+	"death.attack.fryingpan.rubber_burst": "%1$s was popped by %2$s's rubber gloves",
+	"death.attack.fryingpan.rubber_burst.player": "%1$s was popped by %2$s's rubber gloves"
 }

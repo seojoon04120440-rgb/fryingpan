@@ -4,6 +4,7 @@ import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.KitchenWeapons;
 import kr.fryingpan.ModelFlag;
 import kr.fryingpan.client.FryingPanAnimation;
+import kr.fryingpan.client.GloveAnimations;
 import kr.fryingpan.client.SpinState;
 import kr.fryingpan.client.TongsAnimState;
 import net.minecraft.client.MinecraftClient;
@@ -39,6 +40,13 @@ public abstract class BipedEntityModelMixin {
 		if (client.world == null || !(state instanceof PlayerEntityRenderState playerState)
 				|| !(client.world.getEntityById(playerState.id) instanceof PlayerEntity player)
 				|| !KitchenWeapons.isWeapon(player.getMainHandStack())) {
+			return;
+		}
+		if (player.getMainHandStack().isOf(FryingPanMod.RUBBER_GLOVES)) {
+			// 복싱 자세는 playerAnimator 가 만든다. 바닐라 휘두르기가 섞이지 않게 막는다.
+			if (GloveAnimations.isPosing(player)) {
+				ci.cancel();
+			}
 			return;
 		}
 		boolean mixer = player.getMainHandStack().isOf(FryingPanMod.HAND_MIXER);

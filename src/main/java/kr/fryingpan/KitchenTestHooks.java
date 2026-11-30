@@ -38,6 +38,26 @@ public final class KitchenTestHooks {
 		TongsSkills.struggle(held);
 	}
 
+	public static void punch(PlayerEntity player, int step) {
+		GloveCombo.punch(player, step);
+	}
+
+	public static void rush(PlayerEntity player) {
+		GloveRush.tryStart(player);
+	}
+
+	public static float dodgeChance(PlayerEntity player) {
+		return GloveGuard.dodgeChance(player);
+	}
+
+	public static int caught(PlayerEntity player) {
+		return GloveGuard.caughtCount(player);
+	}
+
+	public static void forgetDodge(PlayerEntity player) {
+		GloveGuard.forgetDodge(player);
+	}
+
 	public static int giantPins(ServerWorld world) {
 		return world.getEntitiesByType(EntityType.ITEM_DISPLAY,
 				pin -> pin.getCommandTags().contains(GiantPins.TAG)).size();

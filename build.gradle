@@ -9,6 +9,11 @@ repositories {
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
 	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
 	// for more information about repositories.
+	maven {
+		name = 'KosmX'
+		url = 'https://maven.kosmx.dev/'
+		content { includeGroup 'dev.kosmx.player-anim' }
+	}
 }
 
 loom {
@@ -40,6 +45,9 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// playerAnimator (MIT). 모드 jar 안에 함께 들어가므로 따로 설치하지 않아도 된다.
+	include modImplementation("dev.kosmx.player-anim:player-animation-lib-fabric:${project.player_animator_version}")
 }
 
 processResources {

@@ -4,6 +4,7 @@ import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.KitchenWeapons;
 import kr.fryingpan.ModelFlag;
 import kr.fryingpan.client.FryingPanAnimation;
+import kr.fryingpan.client.GloveFirstPerson;
 import kr.fryingpan.client.GrabClient;
 import kr.fryingpan.client.SpinState;
 import kr.fryingpan.client.TongsAnimState;
@@ -31,6 +32,14 @@ public abstract class HeldItemRendererMixin {
 	private void fryingpan$render(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand,
 			float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices,
 			VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
+		// 고무장갑은 양팔을 한꺼번에 직접 그린다. 왼손 아이템은 그리지 않는다.
+		if (player.getMainHandStack().isOf(FryingPanMod.RUBBER_GLOVES) && !player.isUsingSpyglass()) {
+			if (hand == Hand.MAIN_HAND) {
+				GloveFirstPerson.render(player, tickDelta, swingProgress, matrices, vertexConsumers, light);
+			}
+			ci.cancel();
+			return;
+		}
 		if (hand != Hand.MAIN_HAND || !KitchenWeapons.isWeapon(item) || player.isUsingSpyglass()) {
 			return;
 		}

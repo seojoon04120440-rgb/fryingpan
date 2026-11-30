@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import kr.fryingpan.FryingPanMod;
+import kr.fryingpan.GloveRush;
 import kr.fryingpan.KitchenEnchants;
 import kr.fryingpan.KitchenTestHooks;
 import kr.fryingpan.MixerSkills;
@@ -20,6 +21,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.CowEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -444,6 +446,18 @@ public class KitchenGameTests implements FabricGameTest {
 		}
 		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(tongs),
 				"sharpness on tongs");
+		ItemStack gloves = new ItemStack(FryingPanMod.RUBBER_GLOVES);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.COMBO_BURST, KitchenEnchants.WEAVING,
+				KitchenEnchants.RETURN_THROW, KitchenEnchants.RUSH_MASTER)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(gloves) && !entry.value().isAcceptableItem(pan)
+					&& !entry.value().isAcceptableItem(tongs), "gloves only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		for (RegistryKey<Enchantment> key : List.of(Enchantments.SHARPNESS, Enchantments.FIRE_ASPECT,
+				Enchantments.KNOCKBACK, Enchantments.LOOTING)) {
+			context.assertTrue(enchantment(context, key).value().isAcceptableItem(gloves), "vanilla on gloves: " + key.getValue());
+		}
 		pan.addEnchantment(enchantment(context, KitchenEnchants.WEIGHT), 3);
 		context.assertTrue(KitchenEnchants.level(pan, KitchenEnchants.WEIGHT) == 3, "weight level should be read");
 		context.complete();
@@ -524,7 +538,173 @@ public class KitchenGameTests implements FabricGameTest {
 		craft(context, FryingPanMod.CULINARY_TORCH, n, i, Items.FLINT_AND_STEEL, d, b, d, n, i, n);
 		craft(context, FryingPanMod.HAND_MIXER, n, b, n, d, Items.REDSTONE_BLOCK, d, i, n, i);
 		craft(context, FryingPanMod.KITCHEN_TONGS, i, n, i, d, n, d, n, b, n);
+		Item p2 = Items.PINK_DYE;
+		Item sl = Items.SLIME_BALL;
+		craft(context, FryingPanMod.RUBBER_GLOVES, p2, n, p2, sl, d, sl, d, n, d);
 		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "glovecombo", tickLimit = 40)
+	public void gloveThirdPunchBurstsThroughAndPushes(TestContext context) {
+		floor(context);
+		PlayerEntity player = player(context, 3.5, 2.5, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.RUBBER_GLOVES));
+		CowEntity main = tough(cow(context, 3.5F, 4.0F), 100.0F);
+		CowEntity side = tough(cow(context, 5.0F, 4.0F), 100.0F);
+		CowEntity back = tough(cow(context, 3.5F, 0.8F), 100.0F);
+		for (int step = 0; step < 2; step++) {
+			KitchenTestHooks.punch(player, step);
+			chargeAttack(player);
+			player.attack(main);
+		}
+		context.assertTrue(main.getHealth() < 100.0F, "jab and straight should hurt");
+		context.assertTrue(main.getVelocity().horizontalLength() < 0.05, "first two punches should not push");
+		context.assertTrue(side.getHealth() == 100.0F, "no area damage before the third punch");
+		float before = main.getHealth();
+		KitchenTestHooks.punch(player, 2);
+		chargeAttack(player);
+		player.attack(main);
+		context.assertTrue(before - main.getHealth() >= 6.9F, "third punch should add burst damage: " + (before - main.getHealth()));
+		context.assertTrue(main.getVelocity().z > 0.5, "third punch should push hard");
+		context.assertTrue(side.getHealth() < 100.0F, "burst should reach a target beside");
+		context.assertTrue(back.getHealth() == 100.0F, "burst should not reach behind");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "gloveorder", tickLimit = 40)
+	public void gloveComboNeedsTheRightOrder(TestContext context) {
+		floor(context);
+		PlayerEntity player = player(context, 3.5, 2.5, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.RUBBER_GLOVES));
+		CowEntity main = tough(cow(context, 3.5F, 4.0F), 100.0F);
+		CowEntity side = tough(cow(context, 5.0F, 4.0F), 100.0F);
+		for (int step : new int[] {0, 2, 2}) {
+			KitchenTestHooks.punch(player, step);
+			chargeAttack(player);
+			player.attack(main);
+		}
+		context.assertTrue(side.getHealth() == 100.0F, "skipping a punch should not burst");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "gloveweave")
+	public void gloveWeavingDodgesSometimes(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 3.5, 0.0F);
+		PlayerEntity enemy = player(context, 3.5, 5.5, 180.0F);
+		ItemStack gloves = new ItemStack(FryingPanMod.RUBBER_GLOVES);
+		player.setStackInHand(Hand.MAIN_HAND, gloves);
+		context.assertTrue(Math.abs(KitchenTestHooks.dodgeChance(player) - 0.25F) < 0.001F, "idle dodge 25%");
+
+		int dodged = 0;
+		for (int i = 0; i < 600; i++) {
+			player.setHealth(player.getMaxHealth());
+			player.timeUntilRegen = 0;
+			KitchenTestHooks.forgetDodge(player);
+			player.damage(world, world.getDamageSources().playerAttack(enemy), 2.0F);
+			if (player.getHealth() == player.getMaxHealth()) {
+				dodged++;
+			}
+		}
+		context.assertTrue(dodged > 90 && dodged < 210, "about a quarter should be dodged: " + dodged);
+
+		gloves.use(world, player, Hand.MAIN_HAND);
+		context.assertTrue(player.isUsingItem(), "right click should guard");
+		context.assertTrue(Math.abs(KitchenTestHooks.dodgeChance(player) - 0.45F) < 0.001F, "guard dodge 45%");
+		float taken = 0.0F;
+		for (int i = 0; i < 100 && taken == 0.0F; i++) {
+			player.setHealth(player.getMaxHealth());
+			player.timeUntilRegen = 0;
+			KitchenTestHooks.forgetDodge(player);
+			player.damage(world, world.getDamageSources().playerAttack(enemy), 10.0F);
+			taken = player.getMaxHealth() - player.getHealth();
+		}
+		context.assertTrue(Math.abs(taken - 4.0F) < 0.01F, "guard should cut damage by 60%: " + taken);
+
+		player.stopUsingItem();
+		gloves.addEnchantment(enchantment(context, KitchenEnchants.WEAVING), 3);
+		context.assertTrue(Math.abs(KitchenTestHooks.dodgeChance(player) - 0.40F) < 0.001F, "weaving enchant");
+
+		player.setHealth(player.getMaxHealth());
+		player.timeUntilRegen = 0;
+		player.damage(world, world.getDamageSources().onFire(), 5.0F);
+		context.assertTrue(Math.abs(player.getMaxHealth() - player.getHealth() - 1.0F) < 0.01F, "fire cut by 80%");
+		player.setHealth(player.getMaxHealth());
+		player.timeUntilRegen = 0;
+		player.damage(world, world.getDamageSources().lightningBolt(), 10.0F);
+		context.assertTrue(Math.abs(player.getMaxHealth() - player.getHealth() - 2.0F) < 0.01F, "shock cut by 80%");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "glovecatch", tickLimit = 40)
+	public void gloveCatchesAndThrowsBackArrows(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
+		ItemStack gloves = new ItemStack(FryingPanMod.RUBBER_GLOVES);
+		player.setStackInHand(Hand.MAIN_HAND, gloves);
+		gloves.use(world, player, Hand.MAIN_HAND);
+		ArrowEntity arrow = new ArrowEntity(world, player.getX(), player.getY() + 1.2, player.getZ() + 2.0,
+				new ItemStack(Items.ARROW), null);
+		arrow.setVelocity(0.0, 0.0, -1.0);
+		world.spawnEntity(arrow);
+		gloves.getItem().usageTick(world, player, gloves, gloves.getMaxUseTime(player));
+		context.assertTrue(arrow.isRemoved(), "guard should grab the arrow");
+		context.assertTrue(KitchenTestHooks.caught(player) == 1, "one arrow should be held");
+		player.stopUsingItem();
+		context.waitAndRun(2, () -> {
+			context.assertTrue(KitchenTestHooks.caught(player) == 0, "release should throw it");
+			List<? extends ArrowEntity> thrown = world.getEntitiesByType(EntityType.ARROW,
+					entity -> entity.getOwner() == player);
+			context.assertTrue(thrown.size() == 1, "thrown arrow should belong to the player");
+			context.assertTrue(thrown.get(0).getVelocity().z > 1.5, "thrown arrow should fly twice as fast forward");
+			thrown.get(0).discard();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "glovebehind", tickLimit = 40)
+	public void gloveCannotCatchFromBehind(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 3.5, 3.5, 0.0F);
+		ItemStack gloves = new ItemStack(FryingPanMod.RUBBER_GLOVES);
+		player.setStackInHand(Hand.MAIN_HAND, gloves);
+		gloves.use(world, player, Hand.MAIN_HAND);
+		ArrowEntity arrow = new ArrowEntity(world, player.getX(), player.getY() + 1.2, player.getZ() - 2.0,
+				new ItemStack(Items.ARROW), null);
+		arrow.setVelocity(0.0, 0.0, 1.0);
+		world.spawnEntity(arrow);
+		gloves.getItem().usageTick(world, player, gloves, gloves.getMaxUseTime(player));
+		context.assertTrue(!arrow.isRemoved(), "arrows from behind are not caught");
+		arrow.discard();
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "gloverush", tickLimit = 90)
+	public void gloveRushHitsRepeatedlyThenBursts(TestContext context) {
+		floor(context);
+		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.RUBBER_GLOVES));
+		CowEntity front = tough(cow(context, 3.5F, 3.5F), 200.0F);
+		CowEntity back = tough(cow(context, 3.5F, 0.4F), 200.0F);
+		KitchenTestHooks.rush(player);
+		context.assertTrue(GloveRush.isRushing(player), "F should start the rush");
+		context.waitAndRun(25, () -> {
+			context.assertTrue(front.getHealth() < 190.0F, "barrage should keep hitting: " + front.getHealth());
+			context.assertTrue(front.getVelocity().horizontalLength() < 0.05, "barrage should hold the target in place");
+		});
+		context.waitAndRun(60, () -> {
+			context.assertTrue(200.0F - front.getHealth() >= 40.0F, "18 hits and a finisher: " + front.getHealth());
+			context.assertTrue(back.getHealth() == 200.0F, "target behind is safe");
+			context.assertTrue(front.getVelocity().z > 0.8, "finisher should launch the target");
+			context.assertTrue(!GloveRush.isRushing(player), "rush should end");
+			context.assertTrue(KitchenTestHooks.giantPins(context.getWorld()) == 0, "fists should be cleaned up");
+			KitchenTestHooks.rush(player);
+			context.assertTrue(!GloveRush.isRushing(player), "cooldown should block a second rush");
+			context.complete();
+		});
 	}
 
 	/** 테스트용 플레이어는 시간이 흐르지 않으므로 공격 게이지를 직접 채운다. */

@@ -53,5 +53,19 @@
 	"enchantment.fryingpan.firm_grip": "단단한 손아귀",
 	"enchantment.fryingpan.long_tongs": "긴 집게",
 	"enchantment.fryingpan.well_done": "웰던 마스터",
-	"enchantment.fryingpan.power_throw": "강속구"
+	"enchantment.fryingpan.power_throw": "강속구",
+	"item.fryingpan.rubber_gloves": "주방 고무장갑",
+	"tooltip.fryingpan.boxing": "좌클릭: 잽 → 스트레이트 → 훅 (3타째 고무 폭발)",
+	"tooltip.fryingpan.weaving": "착용 중: 25% 회피, 불·전기 피해 80% 감소",
+	"tooltip.fryingpan.guard": "우클릭 꾹: 가드 + 투사체 잡아 되던지기",
+	"tooltip.fryingpan.rush": "F: 고무 난타 러시",
+	"message.fryingpan.caught": "투사체 %s개 잡음!",
+	"message.fryingpan.rush": "고무 난타!",
+	"message.fryingpan.rush_wait": "난타 준비 중... %s초",
+	"enchantment.fryingpan.combo_burst": "콤보 폭발",
+	"enchantment.fryingpan.weaving": "위빙 달인",
+	"enchantment.fryingpan.return_throw": "되돌려주기",
+	"enchantment.fryingpan.rush_master": "러시 달인",
+	"death.attack.fryingpan.rubber_burst": "%1$s이(가) %2$s의 고무장갑에 터졌습니다",
+	"death.attack.fryingpan.rubber_burst.player": "%1$s이(가) %2$s의 고무장갑에 터졌습니다"
 }

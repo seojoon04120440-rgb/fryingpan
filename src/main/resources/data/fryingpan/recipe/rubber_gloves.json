@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"P P",
+		"SDS",
+		"D D"
+	],
+	"key": {
+		"P": "minecraft:pink_dye",
+		"S": "minecraft:slime_ball",
+		"D": "minecraft:diamond"
+	},
+	"result": {
+		"id": "fryingpan:rubber_gloves",
+		"count": 1
+	}
+}
