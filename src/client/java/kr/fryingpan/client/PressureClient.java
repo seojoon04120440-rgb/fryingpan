@@ -230,7 +230,7 @@ public final class PressureClient {
 
 	private static void play(int entityId, int anim) {
 		MinecraftClient client = MinecraftClient.getInstance();
-		if (client.world == null || anim < PressureAnim.SLASH_HORIZONTAL || anim > PressureAnim.OVERDRIVE) {
+		if (client.world == null || anim < PressureAnim.BASH_SIDE || anim > PressureAnim.OVERDRIVE) {
 			return;
 		}
 		PLAYS.put(entityId, new Play(anim, Util.getMeasuringTimeMs()));
