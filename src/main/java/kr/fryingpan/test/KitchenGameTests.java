@@ -1,5 +1,8 @@
 package kr.fryingpan.test;
 
+import kr.fryingpan.MeatHookConfig;
+import kr.fryingpan.MeatHookMath;
+import kr.fryingpan.MeatHookSkills;
 import kr.fryingpan.ModelFlag;
 import kr.fryingpan.Orders;
 import kr.fryingpan.CustomerEntity;
@@ -1260,7 +1263,7 @@ public class KitchenGameTests implements FabricGameTest {
 				FryingPanMod.HAND_MIXER, FryingPanMod.KITCHEN_TONGS, FryingPanMod.RUBBER_GLOVES,
 				FryingPanMod.CHINESE_CLEAVER, FryingPanMod.INDUCTION, FryingPanMod.SAUCE_BOTTLES,
 				FryingPanMod.MEAT_TENDERIZER, FryingPanMod.TOASTER_LAUNCHER, FryingPanMod.KITCHEN_SHEARS,
-				FryingPanMod.MICROWAVE_CANNON, FryingPanMod.CHEESE_GRATER));
+				FryingPanMod.MICROWAVE_CANNON, FryingPanMod.CHEESE_GRATER, FryingPanMod.MEAT_HOOK));
 		expected.addAll(KitchenMaterials.all());
 		expected.addAll(List.of(KitchenFoods.RAW_PORK_CUTLET, KitchenFoods.CRISPY_TONKATSU,
 				KitchenFoods.TRIMMED_PRIME_BEEF, KitchenFoods.JUICY_CUBE_STEAK, KitchenFoods.PREPPED_CHICKEN_DRUMSTICK,
@@ -1416,7 +1419,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 56, "enchantments: " + enchants);
+		context.assertTrue(enchants == 60, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1424,7 +1427,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 52, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 53, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1457,6 +1460,8 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.KITCHEN_SHEARS, KitchenTestHooks::finale);
 		reports(context, FryingPanMod.MICROWAVE_CANNON, KitchenTestHooks::microwaveFoil);
 		reports(context, FryingPanMod.CHEESE_GRATER, KitchenTestHooks::graterBlizzard);
+		husk(context, 3.5F, 5.5F); // 갈고리 필살기는 낚아챌 적이 있어야 나간다.
+		reports(context, FryingPanMod.MEAT_HOOK, KitchenTestHooks::hookFinale);
 		cow(context, 3.5F, 3.5F);
 		reports(context, FryingPanMod.KITCHEN_TONGS, player -> {
 			KitchenTestHooks.grab(player);
@@ -1876,6 +1881,152 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(target.isOnFire() && target.hasStatusEffect(StatusEffects.SLOWNESS), "melted cheese");
 			context.complete();
 		});
+	}
+
+	private static PlayerEntity hook(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.5, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.MEAT_HOOK));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hookwhip", tickLimit = 60)
+	public void hookWhipMarksBleedsAndRuptures(TestContext context) {
+		floor(context);
+		PlayerEntity player = hook(context);
+		HuskEntity target = husk(context, 3.5F, 4.4F);
+		target.setAiDisabled(true);
+		target.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(20.0);
+		KitchenTestHooks.hookAttack(player);
+		context.assertTrue(ModelFlag.isSet(player.getMainHandStack()), "hook leaves the handle");
+		context.assertTrue(target.getHealth() == 300.0F, "chain needs time to reach");
+		context.waitAndRun(7, () -> {
+			context.assertTrue(target.getHealth() < 300.0F, "reaches past a sword");
+			context.assertTrue(MeatHookSkills.isMarked(target), "marked");
+			context.assertTrue(CleaverBleed.stacks(target) == 1, "bleeding");
+			context.assertTrue(target.hasStatusEffect(StatusEffects.SLOWNESS), "slowed");
+			context.assertTrue(!player.hasStatusEffect(StatusEffects.SPEED), "no rupture yet");
+		});
+		float[] before = new float[1];
+		context.waitAndRun(16, () -> {
+			context.assertTrue(!ModelFlag.isSet(player.getMainHandStack()), "hook is back");
+			before[0] = target.getHealth();
+			KitchenTestHooks.hookAttack(player);
+		});
+		context.waitAndRun(22, () -> {
+			float dealt = before[0] - target.getHealth();
+			context.assertTrue(dealt > MeatHookConfig.RUPTURE_DAMAGE, "rupture ignores armor: " + dealt);
+			context.assertTrue(!MeatHookSkills.isMarked(target), "mark torn out");
+			context.assertTrue(player.hasStatusEffect(StatusEffects.SPEED), "speed up");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hookpull", tickLimit = 60)
+	public void hookGrabPullsTheEnemyClose(TestContext context) {
+		floor(context);
+		PlayerEntity player = hook(context);
+		HuskEntity target = husk(context, 3.5F, 7.0F);
+		context.assertTrue(KitchenTestHooks.hookThrow(player), "thrown");
+		context.assertTrue(!KitchenTestHooks.hookThrow(player), "one hook at a time");
+		boolean[] stunned = new boolean[1];
+		for (int tick = 1; tick <= 24; tick++) {
+			context.waitAndRun(tick, () -> stunned[0] |= Stuns.isStunned(target));
+		}
+		context.waitAndRun(25, () -> {
+			context.assertTrue(target.distanceTo(player) < 3.0F, "dragged close: " + target.distanceTo(player));
+			context.assertTrue(stunned[0], "held in place");
+			context.assertTrue(target.getHealth() < 300.0F && MeatHookSkills.isMarked(target), "hurt and marked");
+			context.assertTrue(!ModelFlag.isSet(player.getMainHandStack()), "hook is back");
+			context.assertTrue(!KitchenTestHooks.hookThrow(player), "cooldown");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hookwire", tickLimit = 80)
+	public void hookWireFliesToTerrainWithoutFallDamage(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		for (int x = 2; x <= 4; x++) {
+			for (int y = 2; y <= 5; y++) {
+				context.setBlockState(x, y, 7, Blocks.STONE);
+			}
+		}
+		PlayerEntity player = hook(context);
+		Vec3d start = player.getPos().add(0.0, 0.9, 0.0);
+		Vec3d wall = start.add(0.0, 2.0, 6.0);
+		Vec3d velocity = MeatHookMath.reel(start, wall, 5, false, false);
+		context.assertTrue(velocity.z > 1.0 && velocity.y > 0.3
+				&& velocity.length() <= MeatHookConfig.REEL_SPEED + 0.001, "flies toward the anchor: " + velocity);
+		context.assertTrue(KitchenTestHooks.hookThrow(player), "thrown");
+		context.waitAndRun(4, () -> {
+			context.assertTrue(KitchenTestHooks.hookReeling(player), "stuck in the wall");
+			float health = player.getHealth();
+			player.damage(world, world.getDamageSources().fall(), 8.0F);
+			context.assertTrue(player.getHealth() == health, "no fall damage on the wire");
+		});
+		context.waitAndRun(40, () -> {
+			context.assertTrue(!KitchenTestHooks.hookReeling(player), "wire released");
+			context.assertTrue(KitchenTestHooks.hookFallSafe(player), "safe until landing");
+			context.assertTrue(!ModelFlag.isSet(player.getMainHandStack()), "hook is back");
+		});
+		context.waitAndRun(60, () -> {
+			// 다른 아이템으로 바꾸면 날아가던 갈고리는 거둬진다.
+			context.assertTrue(KitchenTestHooks.hookThrow(player), "again");
+			ItemStack stack = player.getMainHandStack();
+			player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+			context.waitAndRun(3, () -> {
+				context.assertTrue(!KitchenTestHooks.hookReeling(player) && !ModelFlag.isSet(stack), "cancelled");
+				context.complete();
+			});
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hookfinale", tickLimit = 80)
+	public void hookFinaleHoistsAndSlams(TestContext context) {
+		floor(context);
+		PlayerEntity player = player(context, 1.5, 1.5, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.MEAT_HOOK));
+		HuskEntity near = husk(context, 4.5F, 1.5F);
+		HuskEntity behind = husk(context, 1.5F, 4.5F);
+		HuskEntity far = husk(context, 7.5F, 7.5F);
+		double ground = near.getY();
+		double[] highest = new double[1];
+		KitchenTestHooks.hookFinale(player);
+		KitchenTestHooks.hookAttack(player); // 시전 중에는 못 때린다.
+		for (int tick = 1; tick <= 9; tick++) {
+			context.waitAndRun(tick, () -> highest[0] = Math.max(highest[0], near.getY() - ground));
+		}
+		context.waitAndRun(21, () -> {
+			context.assertTrue(highest[0] > 2.0, "hoisted: " + highest[0]);
+			context.assertTrue(near.getY() - ground < 1.0, "slammed down: " + (near.getY() - ground));
+			for (HuskEntity target : List.of(near, behind)) {
+				float dealt = 300.0F - target.getHealth();
+				context.assertTrue(dealt >= MeatHookConfig.FINALE_PIERCE + 5.0F, "slam damage: " + dealt);
+				context.assertTrue(MeatHookSkills.isMarked(target), "marked");
+				context.assertTrue(Stuns.isStunned(target), "stunned");
+			}
+			context.assertTrue(far.getHealth() == 300.0F, "out of reach");
+			KitchenTestHooks.hookFinale(player); // 재사용 대기
+			context.assertTrue(!ModelFlag.isSet(player.getMainHandStack()), "chains gone");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hookextras", tickLimit = 20)
+	public void hookHasEnchantsAndRecipe(TestContext context) {
+		ItemStack hook = new ItemStack(FryingPanMod.MEAT_HOOK);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.RIP_MASTER, KitchenEnchants.LONG_CHAIN,
+				KitchenEnchants.FAST_WINCH, KitchenEnchants.SLAUGHTERHOUSE)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(hook)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.CHEESE_GRATER)), "hook only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(hook), "sharpness");
+		craft(context, FryingPanMod.MEAT_HOOK, Items.IRON_INGOT, KitchenMaterials.CHROME_INGOT, KitchenMaterials.CHROME_INGOT,
+				Items.AIR, Items.CHAIN, KitchenMaterials.CHROME_INGOT,
+				KitchenMaterials.KITCHEN_CORE, Items.CHAIN, Items.AIR);
+		context.complete();
 	}
 
 	private static PlayerEntity microwave(TestContext context) {

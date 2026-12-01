@@ -93,6 +93,10 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> SPIKED_GUARD = key("spiked_guard");
 	public static final RegistryKey<Enchantment> BULLDOZER = key("bulldozer");
 	public static final RegistryKey<Enchantment> AGED_CHEESE = key("aged_cheese");
+	public static final RegistryKey<Enchantment> RIP_MASTER = key("rip_master");
+	public static final RegistryKey<Enchantment> LONG_CHAIN = key("long_chain");
+	public static final RegistryKey<Enchantment> FAST_WINCH = key("fast_winch");
+	public static final RegistryKey<Enchantment> SLAUGHTERHOUSE = key("slaughterhouse");
 
 	private static RegistryKey<Enchantment> key(String name) {
 		return RegistryKey.of(RegistryKeys.ENCHANTMENT, FryingPanMod.id(name));

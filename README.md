@@ -303,6 +303,21 @@
 - 보스는 둔화·실명·기절에 걸리지 않거나 마비만 걸립니다. 출혈이 남은 적은 주방 가위 **상처 벌리기**로 이어집니다.
 - 바닐라 인챈트는 날카로움, 강타, 살충, 발화, 밀치기, 약탈, 소실 저주를 씁니다.
 
+## 사슬 고기 갈고리 (사슬 채찍 & 와이어 그랩)
+| 조작 | 효과 |
+|---|---|
+| 좌클릭 (꾹 누르면 연속) | 사슬 채찍, 0.6초마다. 앞쪽 4.5블록 부채꼴을 후려쳐 8 피해 + 0.3초 경직 + 정육점 표식 |
+| 우클릭 (적에게) | 갈고리를 18블록까지 던져 꽂은 적을 눈앞으로 끌어옴: 5 피해 + 표식 + 1초 기절. 재사용 4초 |
+| 우클릭 (지형에) | 갈고리가 박힌 곳으로 와이어를 타고 날아감. 착지할 때까지 낙하 피해 없음. 웅크려도 똑같이 작동 |
+| F | 도살장의 낚아채기: 둘레 6블록의 적을 약 3블록 띄웠다가 0.4초 뒤 내리꽂음. 12 + 방어구 무시 8 피해 + 넉백 + 기절 1.5초 + 둔화. 재사용 22초 |
+
+- **정육점 표식 (4초):** 출혈 1중첩 + 둔화 I. 표식이 있는 적을 **채찍으로 다시 치면** 갈고리를 뜯어내 방어구 무시 7 추가 피해 + 나에게 신속 II 3초.
+- 헛치면 우클릭 대기는 1초입니다. 갈고리가 나가 있는 동안은 채찍을 쓸 수 없고, 다른 아이템으로 바꾸면 거둬집니다.
+- 위더·엔더 드래곤·워든·엘더 가디언·미치광이 셰프·대왕 호박은 끌려오거나 뜨지 않고 피해와 표식(와 마비)만 받습니다.
+- F는 둘레에 적이 없으면 나가지 않고 재사용 대기도 생기지 않습니다. 블록은 부수지 않습니다.
+- 출혈이 남은 적은 주방 가위 **상처 벌리기**로 이어집니다.
+- 바닐라 인챈트는 날카로움, 강타, 살충, 발화, 밀치기, 약탈, 소실 저주를 씁니다.
+
 ## 주방 요리
 정해진 무기를 손에 들고 다 자란 동물을 잡으면, 원래 전리품에 **더해서** 전용 식재료가 1개 나옵니다. (약탈 인챈트가 붙은 무기는 더 나올 수 있음)
 때린 뒤 화상 같은 지속 피해로 죽어도, 마지막으로 때린 사람이 그 무기를 들고 있으면 나옵니다.
@@ -378,6 +393,10 @@
 | 치즈 그레이터 | 가시 방패 | III | 방어 반사 피해 +2 |
 | 치즈 그레이터 | 불도저 | II | 실드 배시 거리 +1블록, 재사용 -1초 |
 | 치즈 그레이터 | 숙성 파마산 | III | 눈보라 거리 +1블록, F 재사용 -2초 |
+| 사슬 갈고리 | 뜯어내기 장인 | III | 표식 파열 피해 +2 |
+| 사슬 갈고리 | 긴 사슬 | III | 채찍 거리 +0.5블록, 와이어 거리 +3블록 |
+| 사슬 갈고리 | 고속 윈치 | II | 우클릭 재사용 -0.5초 |
+| 사슬 갈고리 | 도살장 주인 | III | 내리꽂기 방어구 무시 피해 +3, F 재사용 -2초 |
 | 육망치 | 묵직한 망치머리 | III | 평타·지진·러시 마무리 피해 +2 |
 | 육망치 | 연육 장인 | III | 연육 지속 +2초, 아머 크러시 피해 +1 |
 | 육망치 | 대지진 | III | 지진 직선 거리 +1블록, 반경 +0.5블록 |
@@ -399,7 +418,7 @@
 방법 A: 내 컴퓨터
 1. JDK 25 설치 (빌드용, 공식 Fabric 템플릿의 빌드 설정)
 2. 압축을 푼 폴더에서 `gradlew.bat build` (맥/리눅스는 `sh gradlew build`)
-3. `build/libs/fryingpan-1.19.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
+3. `build/libs/fryingpan-1.20.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
 
 방법 B: GitHub (설치 없이)
 1. 새 저장소에 폴더 내용을 전부 올리기 (`.github` 폴더 포함)
@@ -407,12 +426,12 @@
 
 ## 설치 (친구들도 동일)
 1. 마인크래프트 1.21.4용 Fabric Loader 설치
-2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.19.0.jar` 넣기
+2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.20.0.jar` 넣기
 3. 서버에서 플레이하면 서버와 접속자 모두 설치해야 합니다.
 
 ## 얻기
-- 크리에이티브: 전용 탭 **주방 무기 모드** (무기 14종 → 광석·재료·방어구 → 식재료와 요리 → 바구니·벨·코인)
-- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`, `/give @s fryingpan:meat_tenderizer`, `/give @s fryingpan:toaster_launcher`, `/give @s fryingpan:kitchen_shears`, `/give @s fryingpan:microwave_cannon`, `/give @s fryingpan:cheese_grater`
+- 크리에이티브: 전용 탭 **주방 무기 모드** (무기 15종 → 광석·재료·방어구 → 식재료와 요리 → 바구니·벨·코인)
+- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`, `/give @s fryingpan:meat_tenderizer`, `/give @s fryingpan:toaster_launcher`, `/give @s fryingpan:kitchen_shears`, `/give @s fryingpan:microwave_cannon`, `/give @s fryingpan:cheese_grater`, `/give @s fryingpan:meat_hook`
 - 음식 재료: `/give @s fryingpan:raw_pork_cutlet`, `/give @s fryingpan:trimmed_prime_beef`, `/give @s fryingpan:prepped_chicken_drumstick`, `/give @s fryingpan:whipped_meringue_batter`, `/give @s fryingpan:marinated_raw_skewer`
 - 완성 요리: `/give @s fryingpan:crispy_tonkatsu`, `/give @s fryingpan:juicy_cube_steak`, `/give @s fryingpan:golden_crispy_chicken`, `/give @s fryingpan:sweet_meringue_cookie`, `/give @s fryingpan:chargrilled_sauce_skewer`, `/give @s fryingpan:crispy_golden_toast`
 - 조합법 (작업대 3x3, `.` 은 빈칸)
@@ -482,6 +501,14 @@ C  I  C
 I 철 주괴
 
 ```
+사슬 고기 갈고리
+I  C  C
+.  N  C
+K  N  .
+```
+I 철 주괴, N 사슬
+
+```
 식재료 미끼 바구니    서빙 벨
 .  B  .             .  I  .
 C  A  P             G  G  G
@@ -518,8 +545,9 @@ E 화염석 결정, W 흰색 양털, L 가죽, P 종이
 - 주방 가위 수치: `src/main/java/kr/fryingpan/ShearsConfig.java`
 - 전자레인지 캐논 수치: `src/main/java/kr/fryingpan/MicrowaveConfig.java`
 - 치즈 그레이터 수치: `src/main/java/kr/fryingpan/GraterConfig.java`
+- 사슬 갈고리 수치: `src/main/java/kr/fryingpan/MeatHookConfig.java`
 - 타격 간격: `src/main/java/kr/fryingpan/AttackPace.java`
-- 고무장갑·중식도·인덕션·소스통·육망치·토스터기·주방 가위·전자레인지 캐논·치즈 그레이터 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
+- 고무장갑·중식도·인덕션·소스통·육망치·토스터기·주방 가위·전자레인지 캐논·치즈 그레이터·사슬 갈고리 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
 
 ## 자동 테스트
-`./gradlew runGametest`: 열네 무기의 공격, 인챈트, 조합법과 요리, 안내 문구, 광석·방어구·구조물·보스·시너지·습격·의뢰를 서버에서 확인합니다.
+`./gradlew runGametest`: 열다섯 무기의 공격, 인챈트, 조합법과 요리, 안내 문구, 광석·방어구·구조물·보스·시너지·습격·의뢰를 서버에서 확인합니다.

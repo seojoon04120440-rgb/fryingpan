@@ -10,6 +10,7 @@ import kr.fryingpan.client.HammerClient;
 import kr.fryingpan.client.InductionClient;
 import kr.fryingpan.client.MicrowaveClient;
 import kr.fryingpan.client.GraterClient;
+import kr.fryingpan.client.MeatHookClient;
 import kr.fryingpan.client.SauceClient;
 import kr.fryingpan.client.ShearClient;
 import kr.fryingpan.client.GrabClient;
@@ -116,6 +117,20 @@ public abstract class HeldItemRendererMixin {
 				boolean rightArm = player.getMainArm() == Arm.RIGHT;
 				matrices.push();
 				GraterClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
+				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
+						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
+						!rightArm, matrices, vertexConsumers, light);
+				matrices.pop();
+				ci.cancel();
+			}
+			return;
+		}
+		// 사슬 갈고리도 전용 모션이 있을 때만 직접 그린다.
+		if (item.isOf(FryingPanMod.MEAT_HOOK)) {
+			if (MeatHookClient.isActive(player)) {
+				boolean rightArm = player.getMainArm() == Arm.RIGHT;
+				matrices.push();
+				MeatHookClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
 				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
 						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
 						!rightArm, matrices, vertexConsumers, light);

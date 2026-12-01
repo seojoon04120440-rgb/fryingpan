@@ -174,6 +174,26 @@ public final class KitchenTestHooks {
 		GraterSkills.deflectScan((net.minecraft.server.world.ServerWorld) player.getWorld(), player);
 	}
 
+	public static void hookAttack(PlayerEntity player) {
+		MeatHookSkills.attack(player);
+	}
+
+	public static boolean hookThrow(PlayerEntity player) {
+		return MeatHookSkills.throwHook(player);
+	}
+
+	public static void hookFinale(PlayerEntity player) {
+		MeatHookFinale.tryStart(player);
+	}
+
+	public static boolean hookReeling(PlayerEntity player) {
+		return MeatHookSkills.isReeling(player);
+	}
+
+	public static boolean hookFallSafe(PlayerEntity player) {
+		return MeatHookSkills.isFallSafe(player);
+	}
+
 	public static void graterBlizzard(PlayerEntity player) {
 		GraterBlizzard.tryStart(player);
 	}
