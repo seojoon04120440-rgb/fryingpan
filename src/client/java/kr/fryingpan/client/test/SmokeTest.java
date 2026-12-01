@@ -1,17 +1,16 @@
 package kr.fryingpan.client.test;
 
 import java.lang.reflect.Field;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 import kr.fryingpan.FryingPanMod;
-import kr.fryingpan.KitchenMaterials;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ChestBlock;
+import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.util.math.Direction;
 import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.registry.Registries;
@@ -20,7 +19,6 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 
 /** 임시 확인용: 실제 클라이언트에서 한 번 실행해 본다. 배포본에는 넣지 않는다. */
@@ -47,18 +45,11 @@ public class SmokeTest implements FabricClientGameTest {
 			server.runCommand("gamerule doMobSpawning false");
 			server.runCommand("difficulty normal");
 
-			// 자연 생성 확인: 광석 개수
-			server.runOnServer(s -> count(s.getOverworld(), -64, 80, Map.of(
-					"chrome", new Block[] {KitchenMaterials.CHROME_ORE, KitchenMaterials.DEEPSLATE_CHROME_ORE},
-					"coal", new Block[] {Blocks.COAL_ORE, Blocks.DEEPSLATE_COAL_ORE},
-					"diamond", new Block[] {Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE})));
-			server.runOnServer(s -> count(s.getWorld(World.NETHER), 0, 127, Map.of(
-					"ember", new Block[] {KitchenMaterials.EMBERSTONE_ORE},
-					"quartz", new Block[] {Blocks.NETHER_QUARTZ_ORE})));
-
 			// 평평한 무대
 			server.runCommand("gamemode creative @a");
-			server.runCommand("tp @a 0 200 0 0 12");
+			server.runCommand("forceload add -16 -16 16 24");
+			server.runCommand("tp @a 0 202 0 0 12");
+			context.waitTicks(100);
 			server.runCommand("fill -14 199 -8 14 199 18 smooth_stone");
 			server.runCommand("tp @a 0.5 200 0.5 0 12");
 			context.waitTicks(40);
@@ -154,31 +145,6 @@ public class SmokeTest implements FabricClientGameTest {
 		server.runCommand("item replace entity @a armor.feet with fryingpan:chef_boots");
 	}
 
-	private static void count(ServerWorld world, int minY, int maxY, Map<String, Block[]> kinds) {
-		Map<String, Integer> found = new LinkedHashMap<>();
-		BlockPos.Mutable pos = new BlockPos.Mutable();
-		for (int cx = 20; cx < 26; cx++) {
-			for (int cz = 20; cz < 26; cz++) {
-				world.getChunk(cx, cz);
-				for (int x = 0; x < 16; x++) {
-					for (int z = 0; z < 16; z++) {
-						for (int y = minY; y <= maxY; y++) {
-							Block block = world.getBlockState(pos.set(cx * 16 + x, y, cz * 16 + z)).getBlock();
-							kinds.forEach((name, blocks) -> {
-								for (Block kind : blocks) {
-									if (block == kind) {
-										found.merge(name, 1, Integer::sum);
-									}
-								}
-							});
-						}
-					}
-				}
-			}
-		}
-		System.out.println("SMOKE ores in 36 chunks " + world.getRegistryKey().getValue() + ": " + found);
-	}
-
 	private static void visit(ClientGameTestContext context, TestSingleplayerContext world,
 			RegistryKey<World> dimension, String name, String shot) {
 		TestServerContext server = world.getServer();
@@ -189,36 +155,58 @@ public class SmokeTest implements FabricClientGameTest {
 					.getEntry(FryingPanMod.id(name)).orElseThrow();
 			var result = level.getChunkManager().getChunkGenerator().locateStructure(
 					level, RegistryEntryList.of(entry), BlockPos.ORIGIN, 100, false);
-			if (result == null) {
-				System.out.println("SMOKE locate failed " + name);
-				return;
+			if (result != null) {
+				found[0] = result.getFirst();
 			}
-			BlockPos at = result.getFirst();
-			level.getChunk(at.getX() >> 4, at.getZ() >> 4);
-			int y = dimension == World.NETHER ? 33
-					: level.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, at.getX() + 5, at.getZ() + 5);
-			found[0] = new BlockPos(at.getX(), y, at.getZ());
-			System.out.println("SMOKE located " + name + " at " + found[0].toShortString());
 		});
 		if (found[0] == null) {
+			System.out.println("SMOKE locate failed " + name);
 			return;
 		}
-		BlockPos at = found[0];
 		String in = "execute in " + dimension.getValue() + " run tp @a ";
-		if (dimension == World.NETHER) {
-			server.runCommand(in + (at.getX() + 2) + " " + (at.getY() + 3) + " " + (at.getZ() + 2) + " -45 15");
-		} else {
-			server.runCommand(in + (at.getX() - 8) + " " + (at.getY() + 12) + " " + (at.getZ() - 8) + " -45 30");
-		}
+		server.runCommand(in + found[0].getX() + " 100 " + found[0].getZ());
 		context.waitTicks(100);
+		// 상자를 찾아 그 위치를 기준으로 찍는다.
+		BlockPos[] chest = new BlockPos[1];
+		Direction[] facing = new Direction[1];
+		server.runOnServer(s -> {
+			ServerWorld level = s.getWorld(dimension);
+			for (int cx = -2; cx <= 2; cx++) {
+				for (int cz = -2; cz <= 2; cz++) {
+					level.getChunk((found[0].getX() >> 4) + cx, (found[0].getZ() >> 4) + cz);
+				}
+			}
+			for (BlockPos pos : BlockPos.iterate(found[0].add(-28, 0, -28).withY(25), found[0].add(28, 0, 28).withY(160))) {
+				var state = level.getBlockState(pos);
+				if (state.isOf(Blocks.CHEST) && level.getBlockEntity(pos) instanceof ChestBlockEntity box
+						&& box.getLootTable() != null && box.getLootTable().getValue().getNamespace().equals("fryingpan")) {
+					chest[0] = pos.toImmutable();
+					facing[0] = state.get(ChestBlock.FACING);
+					System.out.println("SMOKE chest " + name + " " + pos.toShortString() + " " + facing[0]);
+					return;
+				}
+			}
+			System.out.println("SMOKE no chest " + name + " near " + found[0].toShortString());
+		});
+		if (chest[0] == null) {
+			return;
+		}
+		BlockPos at = chest[0];
+		Direction front = facing[0];
+		int far = name.equals("abandoned_kitchen") ? 5 : 8;
+		BlockPos stand = at.offset(front, far);
+		server.runCommand(in + (stand.getX() + 0.5) + " " + (stand.getY() + 0.4) + " " + (stand.getZ() + 0.5)
+				+ " " + front.getOpposite().getPositiveHorizontalDegrees() + " 8");
+		context.waitTicks(40);
 		world.getClientWorld().waitForChunksRender();
-		context.waitTicks(20);
-		context.takeScreenshot(shot + "_outside");
+		context.takeScreenshot(shot + "_inside");
 		if (dimension != World.NETHER) {
-			// 안쪽: 문 앞에서
-			server.runCommand(in + (at.getX() + 5) + " " + (at.getY() + 1) + " " + (at.getZ() + 3) + " -30 10");
-			context.waitTicks(30);
-			context.takeScreenshot(shot + "_inside");
+			BlockPos eye = at.offset(front, 22);
+			server.runCommand(in + eye.getX() + " " + (eye.getY() + 15) + " " + eye.getZ()
+					+ " " + front.getOpposite().getPositiveHorizontalDegrees() + " 32");
+			context.waitTicks(40);
+			world.getClientWorld().waitForChunksRender();
+			context.takeScreenshot(shot + "_outside");
 		}
 	}
 }
