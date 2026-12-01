@@ -2840,7 +2840,9 @@ public class KitchenGameTests implements FabricGameTest {
 	public void espressoOverdoseBuffsAlliesThenCrashes(TestContext context) {
 		floor(context);
 		PlayerEntity player = barista(context);
-		PlayerEntity ally = player(context, 5.0, 1.5, 0.0F);
+		ServerPlayerEntity ally = context.createMockCreativeServerPlayerInWorld(); // 세상에 들어와 있는 동료
+		Vec3d allyPos = context.getAbsolute(new Vec3d(5.0, 2.0, 1.5));
+		ally.refreshPositionAndAngles(allyPos.x, allyPos.y, allyPos.z, 0.0F, 0.0F);
 		KitchenTestHooks.espressoOverdose(player);
 		context.assertTrue(EspressoOverdose.isActive(player), "active");
 		context.assertTrue(KitchenTestHooks.espressoCaffeine(player) == EspressoConfig.MAX_CAFFEINE, "full");
@@ -2851,6 +2853,7 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(!EspressoOverdose.isActive(player), "over");
 			context.assertTrue(player.hasStatusEffect(StatusEffects.SLOWNESS) && player.hasStatusEffect(StatusEffects.WEAKNESS), "crash");
 			context.assertTrue(KitchenTestHooks.espressoCaffeine(player) == 0, "empty");
+			context.getWorld().getServer().getPlayerManager().remove(ally);
 			KitchenTestHooks.espressoClear();
 			context.complete();
 		});
