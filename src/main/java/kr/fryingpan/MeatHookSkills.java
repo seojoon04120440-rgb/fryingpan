@@ -338,6 +338,7 @@ public final class MeatHookSkills {
 			return;
 		}
 		target.stopRiding();
+		Stuns.free(target); // 기절해서 AI 가 멈춘 몹은 움직이지 않으므로 먼저 풀어 준다.
 		state.phase = Phase.PULLING;
 		state.target = target;
 		state.age = 0;

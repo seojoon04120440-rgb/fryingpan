@@ -1926,12 +1926,15 @@ public class KitchenGameTests implements FabricGameTest {
 		floor(context);
 		PlayerEntity player = hook(context);
 		HuskEntity target = husk(context, 3.5F, 7.0F);
+		target.setAiDisabled(false);
 		context.assertTrue(KitchenTestHooks.hookThrow(player), "thrown");
 		context.assertTrue(!KitchenTestHooks.hookThrow(player), "one hook at a time");
 		boolean[] stunned = new boolean[1];
 		for (int tick = 1; tick <= 24; tick++) {
 			context.waitAndRun(tick, () -> stunned[0] |= Stuns.isStunned(target));
 		}
+		context.waitAndRun(8, () -> context.assertTrue(target.distanceTo(player) < 3.5F,
+				"yanked fast: " + target.distanceTo(player)));
 		context.waitAndRun(25, () -> {
 			context.assertTrue(target.distanceTo(player) < 3.0F, "dragged close: " + target.distanceTo(player));
 			context.assertTrue(stunned[0], "held in place");
@@ -1942,7 +1945,7 @@ public class KitchenGameTests implements FabricGameTest {
 		});
 	}
 
-	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hookwire", tickLimit = 80)
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hookwire", tickLimit = 130)
 	public void hookWireFliesToTerrainWithoutFallDamage(TestContext context) {
 		floor(context);
 		ServerWorld world = context.getWorld();
@@ -1969,7 +1972,7 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(KitchenTestHooks.hookFallSafe(player), "safe until landing");
 			context.assertTrue(!ModelFlag.isSet(player.getMainHandStack()), "hook is back");
 		});
-		context.waitAndRun(60, () -> {
+		context.waitAndRun(MeatHookConfig.WIRE_COOLDOWN + 5, () -> {
 			// 다른 아이템으로 바꾸면 날아가던 갈고리는 거둬진다.
 			context.assertTrue(KitchenTestHooks.hookThrow(player), "again");
 			ItemStack stack = player.getMainHandStack();
@@ -1989,6 +1992,8 @@ public class KitchenGameTests implements FabricGameTest {
 		HuskEntity near = husk(context, 4.5F, 1.5F);
 		HuskEntity behind = husk(context, 1.5F, 4.5F);
 		HuskEntity far = husk(context, 7.5F, 7.5F);
+		near.setAiDisabled(false);
+		behind.setAiDisabled(false);
 		double ground = near.getY();
 		double[] highest = new double[1];
 		KitchenTestHooks.hookFinale(player);
