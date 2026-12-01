@@ -210,7 +210,10 @@ public final class Synergy {
 	}
 
 	private static List<LivingEntity> around(ServerWorld world, PlayerEntity player, LivingEntity center, double radius) {
-		return Targets.find(world, player, center.getBoundingBox().expand(radius), false);
+		// PvP 가 꺼져 있으면 다른 플레이어에게 불, 둔화, 넉백도 주지 않는다.
+		return Targets.find(world, player, center.getBoundingBox().expand(radius), false).stream()
+				.filter(target -> !(target instanceof PlayerEntity other) || player.shouldDamagePlayer(other))
+				.toList();
 	}
 
 	private static void announce(PlayerEntity player, String key, Formatting color) {
