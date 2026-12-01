@@ -1,0 +1,150 @@
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503) [?:?]
+	at knot/net.minecraft.resource.SimpleResourceReload.method_18365(SimpleResourceReload.java:68) [minecraft-common-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.util.thread.ThreadExecutor.executeTask(ThreadExecutor.java:164) [minecraft-common-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.util.thread.ReentrantThreadExecutor.executeTask(ReentrantThreadExecutor.java:23) [minecraft-common-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.util.thread.ThreadExecutor.runTask(ThreadExecutor.java:138) [minecraft-common-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.util.thread.ThreadExecutor.runTasks(ThreadExecutor.java:123) [minecraft-common-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.MinecraftClient.render(MinecraftClient.java:1296) [minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.MinecraftClient.run$mixinextras$wrapped$275(MinecraftClient.java:922) [minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.MinecraftClient.mixinextras$bridge$run$mixinextras$wrapped$275$276(MinecraftClient.java) [minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.MinecraftClient.wrapMethod$zob000$fabric-client-gametest-api-v1$onRun(MinecraftClient.java:6601) [minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.MinecraftClient.run(MinecraftClient.java) [minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.main.Main.main(Main.java:267) [minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86) [dev-launch-injector-0.2.1+build.8.jar:?]
+[07:52:17] [Render thread/INFO] (Minecraft) Created: 1024x1024x4 minecraft:textures/atlas/blocks.png-atlas
+[07:52:17] [Render thread/INFO] (Minecraft) Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[07:52:17] [Render thread/INFO] (Minecraft) Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[07:52:17] [Render thread/INFO] (Minecraft) Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[07:52:17] [Render thread/INFO] (Minecraft) Created: 2048x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[07:52:17] [Render thread/INFO] (Minecraft) Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[07:52:17] [Render thread/INFO] (Minecraft) Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[07:52:17] [Render thread/INFO] (Minecraft) Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[07:52:17] [Render thread/INFO] (Minecraft) Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[07:52:17] [Render thread/INFO] (Minecraft) Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[07:52:17] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[07:52:17] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[07:52:17] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[07:52:17] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[07:52:19] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, fabric, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-blockrenderlayer-v1, fabric-client-gametest-api-v1, fabric-client-tags-api-v1, fabric-command-api-v1, fabric-command-api-v2, fabric-commands-v0, fabric-content-registries-v0, fabric-
+[07:52:19] [Worker-Main-3/INFO] (Minecraft) Found unifont_all_no_pua-16.0.01.hex, loading
+[07:52:19] [Worker-Main-2/INFO] (Minecraft) Found unifont_jp_patch-16.0.01.hex, loading
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[07:52:21] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at knot/net.minecraft.client.sound.SoundEngine.openDeviceOrFallback(SoundEngine.java:302) ~[minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.sound.SoundEngine.init(SoundEngine.java:154) ~[minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.sound.SoundSystem.start(SoundSystem.java:116) [minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.sound.SoundSystem.reloadSounds(SoundSystem.java:106) [minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.sound.SoundManager.apply(SoundManager.java:125) [minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.sound.SoundManager.apply(SoundManager.java:43) [minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.resource.SinglePreparationResourceReloader.method_18790(SinglePreparationResourceReloader.java:14) [minecraft-common-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:739) [?:?]
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503) [?:?]
+	at knot/net.minecraft.resource.SimpleResourceReload.method_18365(SimpleResourceReload.java:68) [minecraft-common-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.util.thread.ThreadExecutor.executeTask(ThreadExecutor.java:164) [minecraft-common-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.util.thread.ReentrantThreadExecutor.executeTask(ReentrantThreadExecutor.java:23) [minecraft-common-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.util.thread.ThreadExecutor.runTask(ThreadExecutor.java:138) [minecraft-common-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.util.thread.ThreadExecutor.runTasks(ThreadExecutor.java:123) [minecraft-common-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.MinecraftClient.render(MinecraftClient.java:1296) [minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.MinecraftClient.run$mixinextras$wrapped$275(MinecraftClient.java:922) [minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.MinecraftClient.mixinextras$bridge$run$mixinextras$wrapped$275$276(MinecraftClient.java) [minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.MinecraftClient.wrapMethod$zob000$fabric-client-gametest-api-v1$onRun(MinecraftClient.java:6601) [minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.MinecraftClient.run(MinecraftClient.java) [minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at knot/net.minecraft.client.main.Main.main(Main.java:267) [minecraft-clientOnly-b60bb39f4c-1.21.4-net.fabricmc.yarn.1_21_4.1.21.4+build.8-v2.jar:?]
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86) [dev-launch-injector-0.2.1+build.8.jar:?]
+[07:52:21] [Render thread/INFO] (Minecraft) Created: 1024x1024x4 minecraft:textures/atlas/blocks.png-atlas
+[07:52:21] [Render thread/INFO] (Minecraft) Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[07:52:21] [Render thread/INFO] (Minecraft) Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[07:52:21] [Render thread/INFO] (Minecraft) Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[07:52:21] [Render thread/INFO] (Minecraft) Created: 2048x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[07:52:21] [Render thread/INFO] (Minecraft) Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[07:52:21] [Render thread/INFO] (Minecraft) Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[07:52:21] [Render thread/INFO] (Minecraft) Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[07:52:21] [Render thread/INFO] (Minecraft) Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[07:52:21] [Render thread/INFO] (Minecraft) Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[07:52:21] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[07:52:21] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[07:52:21] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[07:52:21] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[07:52:25] [Render thread/INFO] (Minecraft) Loaded 1410 recipes
+[07:52:25] [Render thread/INFO] (Minecraft) Loaded 1481 advancements
+[07:52:26] [Render thread/INFO] (BiomeModificationImpl) Applied 59 biome modifications to 59 of 65 new biomes in 9.749 ms
+[07:52:26] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.4
+[07:52:26] [Server thread/INFO] (Minecraft) Generating keypair
+[07:52:31] [Server thread/INFO] (Minecraft) Preparing start region for dimension minecraft:overworld
+[07:52:35] [Server thread/WARN] (TranslationConventionLogWarnings) 
+	Dev warning - Untranslated Item Tags detected. Please translate your item tags so other mods such as recipe viewers can properly display your tag's name.
+	The format desired is tag.item.<namespace>.<path> for the translation key with slashes in path turned into periods.
+	To disable this message, set this system property in your runs: `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=SILENCED`.
+	To see individual untranslated item tags found, set the system property to `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE`.
+	Default is `SHORT`.
+
+[07:52:35] [Server thread/INFO] (Minecraft) Changing view distance to 4, from 10
+[07:52:35] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[07:52:36] [Render thread/INFO] (Minecraft) 스폰 영역 준비 중: 2%
+[07:52:36] [Render thread/INFO] (Minecraft) Time elapsed: 2 ms
+[07:52:37] [Server thread/INFO] (Minecraft) Player679[local:E:f2a358a9] logged in with entity id 31 at (13.5, 68.0, -43.5)
+[07:52:37] [Server thread/INFO] (Minecraft) Player679이(가) 게임에 참여했습니다
+[07:52:37] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[07:52:38] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2026ms or 40 ticks behind
+[07:52:54] [Server thread/INFO] (Minecraft) 시간을 6000(으)로 설정했습니다
+[07:52:54] [Server thread/INFO] (Minecraft) 날씨를 맑음으로 설정했습니다
+[07:52:54] [Server thread/INFO] (Minecraft) doDaylightCycle 게임 규칙을 false(으)로 설정했습니다
+[07:52:54] [Server thread/INFO] (Minecraft) doMobSpawning 게임 규칙을 false(으)로 설정했습니다
+[07:52:54] [Server thread/INFO] (Minecraft) 난이도가 바뀌지 않았습니다. 이미 normal으로 설정되어 있습니다
+[07:52:54] [Server thread/INFO] (Minecraft) Player679의 게임 모드를 관전 모드로 설정했습니다
+[07:52:54] [Server thread/INFO] (Minecraft) Player679을(를) -383.500000, 100.000000, 32.500000(으)로 순간이동시켰습니다
+[07:52:54] [Render thread/INFO] (Minecraft) [System] [CHAT] 게임 모드가 관전 모드로 갱신되었습니다
+[07:53:01] [Server thread/INFO] (Minecraft) [STDOUT]: SMOKE chest mad_chef_restaurant -394, 71, 13 south
+[07:53:01] [Server thread/INFO] (Minecraft) Player679을(를) -393.500000, 71.400000, 21.500000(으)로 순간이동시켰습니다
+[07:53:01] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8843ms or 176 ticks behind
+[07:53:11] [Server thread/INFO] (Minecraft) Player679을(를) -393.500000, 86.000000, 35.500000(으)로 순간이동시켰습니다
+[07:53:19] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3011ms or 60 ticks behind
+[07:53:20] [Server thread/INFO] (Minecraft) Player679이(가) [더 깊은 곳으로] 발전 과제를 달성했습니다
+[07:53:20] [Server thread/INFO] (Minecraft) Player679을(를) 96.500000, 100.000000, 160.500000(으)로 순간이동시켰습니다
+[07:53:21] [Render thread/INFO] (Minecraft) [System] [CHAT] Player679이(가) [더 깊은 곳으로] 발전 과제를 달성했습니다
+[07:53:21] [Render thread/INFO] (Minecraft) Loaded 30 advancements
+[07:53:24] [Render thread/INFO] (Minecraft) Loaded 30 advancements
+[07:53:28] [Server thread/INFO] (Minecraft) [STDOUT]: SMOKE chest infernal_furnace 106, 33, 162 south
+[07:53:28] [Server thread/INFO] (Minecraft) Player679을(를) 106.500000, 33.400000, 170.500000(으)로 순간이동시켰습니다
+[07:53:36] [Server thread/INFO] (Minecraft) Player679 lost connection: 연결 끊김
+[07:53:36] [Server thread/INFO] (Minecraft) Player679이(가) 게임을 떠났습니다
+[07:53:36] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[07:53:37] [Server thread/INFO] (Minecraft) Stopping server
+[07:53:37] [Server thread/INFO] (Minecraft) Saving players
+[07:53:37] [Server thread/INFO] (Minecraft) Saving worlds
+[07:53:38] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[새로운 세계]'/minecraft:overworld
+[07:53:39] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[새로운 세계]'/minecraft:the_end
+[07:53:39] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[새로운 세계]'/minecraft:the_nether
+[07:53:39] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (새로운 세계): All chunks are saved
+[07:53:39] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[07:53:39] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[07:53:39] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[07:53:39] [Render thread/INFO] (Minecraft) Stopping!
+
+[Incubating] Problems report is available at: file:///home/runner/work/fryingpan/fryingpan/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 2m 48s
+9 actionable tasks: 9 executed
+Configuration cache entry stored.
