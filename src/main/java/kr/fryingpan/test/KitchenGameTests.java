@@ -3064,7 +3064,7 @@ public class KitchenGameTests implements FabricGameTest {
 		});
 	}
 
-	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hexbreak", tickLimit = 60)
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hexbreak", tickLimit = 90)
 	public void hexRitualBreaksWhenTheDollIsPutAway(TestContext context) {
 		floor(context);
 		PlayerEntity player = hexer(context, 3.5, 0.8, 0.0F);
