@@ -37,6 +37,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item INDUCTION;
 	public static Item SAUCE_BOTTLES;
 	public static Item MEAT_TENDERIZER;
+	public static Item TOASTER_LAUNCHER;
 
 	public static final RegistryKey<ItemGroup> KITCHEN_GROUP =
 			RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.of(MOD_ID, "kitchen"));
@@ -108,18 +109,24 @@ public class FryingPanMod implements ModInitializer {
 						.enchantable(PanConfig.ENCHANTABILITY)
 						.attributeModifiers(weaponAttributes(HammerConfig.ATTACK_DAMAGE, HammerConfig.ATTACK_SPEED))));
 
+		RegistryKey<Item> toasterKey = RegistryKey.of(RegistryKeys.ITEM, id("toaster_launcher"));
+		TOASTER_LAUNCHER = Registry.register(Registries.ITEM, toasterKey,
+				new ToasterItem(new Item.Settings().registryKey(toasterKey).maxCount(1)
+						.enchantable(PanConfig.ENCHANTABILITY)));
+
 		KitchenMaterials.register();
 		KitchenFoods.register();
 		KitchenDrops.register();
 		KitchenBoss.register();
 
-		// 전용 크리에이티브 탭: 무기 10종, 광석·재료·방어구, 식재료와 요리
+		// 전용 크리에이티브 탭: 무기 11종, 광석·재료·방어구, 식재료와 요리
 		Registry.register(Registries.ITEM_GROUP, KITCHEN_GROUP, FabricItemGroup.builder()
 				.displayName(Text.translatable("itemGroup.fryingpan.kitchen"))
 				.icon(() -> new ItemStack(FRYING_PAN))
 				.entries((displayContext, entries) -> {
 					List.of(FRYING_PAN, ROLLING_PIN, CULINARY_TORCH, HAND_MIXER, KITCHEN_TONGS, RUBBER_GLOVES,
-							CHINESE_CLEAVER, INDUCTION, SAUCE_BOTTLES, MEAT_TENDERIZER).forEach(entries::add);
+							CHINESE_CLEAVER, INDUCTION, SAUCE_BOTTLES, MEAT_TENDERIZER,
+							TOASTER_LAUNCHER).forEach(entries::add);
 					KitchenMaterials.all().forEach(entries::add);
 					KitchenFoods.all().forEach(entries::add);
 				})
@@ -137,6 +144,11 @@ public class FryingPanMod implements ModInitializer {
 		ServerPlayNetworking.registerGlobalReceiver(KetchupPayload.ID,
 				(payload, context) -> SauceSkills.ketchup(context.player()));
 		SauceSkills.register();
+		PayloadTypeRegistry.playS2C().register(ToastAnimPayload.ID, ToastAnimPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(ToastShotPayload.ID, ToastShotPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ToastShotPayload.ID,
+				(payload, context) -> ToastSkills.shoot(context.player()));
+		ToastSkills.register();
 		PayloadTypeRegistry.playS2C().register(HammerAnimPayload.ID, HammerAnimPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(HammerSwingPayload.ID, HammerSwingPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(HammerSwingPayload.ID, (payload, context) -> {
@@ -177,6 +189,7 @@ public class FryingPanMod implements ModInitializer {
 					InductionSkills.tryOverdrive(context.player());
 					SauceSkills.tryFlood(context.player());
 					HammerSkills.tryRush(context.player());
+					ToastSkills.tryRain(context.player());
 				});
 		PayloadTypeRegistry.playC2S().register(RollPayload.ID, RollPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RollPayload.ID,

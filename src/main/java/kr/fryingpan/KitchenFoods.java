@@ -33,6 +33,7 @@ public final class KitchenFoods {
 	public static Item SWEET_MERINGUE_COOKIE;
 	public static Item MARINATED_RAW_SKEWER;
 	public static Item CHARGRILLED_SAUCE_SKEWER;
+	public static Item CRISPY_GOLDEN_TOAST;
 
 	private KitchenFoods() {
 	}
@@ -58,6 +59,9 @@ public final class KitchenFoods {
 		MARINATED_RAW_SKEWER = ingredient("marinated_raw_skewer", 3);
 		CHARGRILLED_SAUCE_SKEWER = dish("chargrilled_sauce_skewer", 8, 0.6F, 1.6F, "tooltip.fryingpan.skewer",
 				effect(StatusEffects.FIRE_RESISTANCE, 35, 0), effect(StatusEffects.NIGHT_VISION, 35, 0));
+		// 토스터기: 허기 6, 20초 신속 I
+		CRISPY_GOLDEN_TOAST = dish("crispy_golden_toast", 6, 0.6F, 1.6F, "tooltip.fryingpan.golden_toast",
+				effect(StatusEffects.SPEED, 20, 0));
 	}
 
 	public static List<Item> all() {

@@ -10,7 +10,7 @@ public final class KitchenWeapons {
 				|| stack.isOf(FryingPanMod.KITCHEN_TONGS) || stack.isOf(FryingPanMod.RUBBER_GLOVES)
 				|| stack.isOf(FryingPanMod.CHINESE_CLEAVER) || stack.isOf(FryingPanMod.INDUCTION)
 				|| stack.isOf(FryingPanMod.SAUCE_BOTTLES)
-				|| stack.isOf(FryingPanMod.MEAT_TENDERIZER);
+				|| stack.isOf(FryingPanMod.MEAT_TENDERIZER) || stack.isOf(FryingPanMod.TOASTER_LAUNCHER);
 	}
 
 	private KitchenWeapons() {

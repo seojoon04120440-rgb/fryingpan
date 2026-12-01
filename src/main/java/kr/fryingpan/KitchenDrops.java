@@ -30,6 +30,12 @@ final class KitchenDrops {
 			if (!(killer instanceof PlayerEntity player)) {
 				return;
 			}
+			// 토스트 폭발로 쓰러뜨리면 가끔 구운 식빵이 나온다. (그때 무엇을 들고 있든)
+			if (source.isOf(ToastSkills.TOAST) && !(entity instanceof PlayerEntity)
+					&& world.random.nextFloat() < ToastConfig.TOAST_DROP_CHANCE) {
+				world.spawnEntity(new ItemEntity(world, entity.getX(), entity.getY() + 0.5, entity.getZ(),
+						new ItemStack(KitchenFoods.CRISPY_GOLDEN_TOAST)));
+			}
 			ItemStack weapon = player.getMainHandStack();
 			Item drop = drop(weapon, entity.getType());
 			if (drop != null) {

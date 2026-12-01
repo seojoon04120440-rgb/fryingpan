@@ -86,6 +86,19 @@ public final class KitchenTestHooks {
 		SauceSkills.tryFlood(player);
 	}
 
+	public static void toastShot(PlayerEntity player) {
+		ToastSkills.shoot(player);
+	}
+
+	public static void toastBurst(PlayerEntity player) {
+		ToastSkills.burst((net.minecraft.server.world.ServerWorld) player.getWorld(), player, player.getMainHandStack(),
+				ToastConfig.CHARGE_TICKS);
+	}
+
+	public static void toastRain(PlayerEntity player) {
+		ToastSkills.tryRain(player);
+	}
+
 	public static void hammerSwing(PlayerEntity player, int step) {
 		HammerSkills.swing(player, step);
 	}

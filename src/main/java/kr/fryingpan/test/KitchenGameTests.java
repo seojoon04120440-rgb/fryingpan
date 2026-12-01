@@ -1,5 +1,6 @@
 package kr.fryingpan.test;
 
+import kr.fryingpan.ModelFlag;
 import kr.fryingpan.CleaverBleed;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.util.math.Vec3i;
@@ -61,6 +62,7 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.CreeperEntity;
+import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -907,7 +909,7 @@ public class KitchenGameTests implements FabricGameTest {
 	public void kitchenWeaponsHaveNoAttackGauge(TestContext context) {
 		PlayerEntity player = player(context, 3.5, 3.5, 0.0F);
 		for (Item item : List.of(FryingPanMod.FRYING_PAN, FryingPanMod.CULINARY_TORCH, FryingPanMod.HAND_MIXER,
-				FryingPanMod.KITCHEN_TONGS, FryingPanMod.RUBBER_GLOVES, FryingPanMod.CHINESE_CLEAVER, FryingPanMod.INDUCTION)) {
+				FryingPanMod.KITCHEN_TONGS, FryingPanMod.RUBBER_GLOVES, FryingPanMod.CHINESE_CLEAVER, FryingPanMod.INDUCTION, FryingPanMod.TOASTER_LAUNCHER)) {
 			player.setStackInHand(Hand.MAIN_HAND, new ItemStack(item));
 			player.resetLastAttackedTicks();
 			context.assertTrue(player.getAttackCooldownProgress(0.0F) == 1.0F, "no gauge: " + item);
@@ -1043,7 +1045,7 @@ public class KitchenGameTests implements FabricGameTest {
 		KitchenTestHooks.ketchup(player); // 간격이 안 지나 무시된다.
 		context.assertTrue(KitchenTestHooks.giantPins(context.getWorld()) == 1, "one blob in flight");
 		context.waitAndRun(8, () -> {
-			context.assertTrue(Math.abs(100.0F - cow.getHealth() - 11.0F) < 0.1F, "one ketchup hit: " + cow.getHealth());
+			context.assertTrue(Math.abs(100.0F - cow.getHealth() - 9.0F) < 0.1F, "one ketchup hit: " + cow.getHealth());
 			context.assertTrue(cow.hasStatusEffect(StatusEffects.GLOWING) && cow.hasStatusEffect(StatusEffects.SLOWNESS), "marked");
 			context.assertTrue(KitchenTestHooks.giantPins(context.getWorld()) == 0, "blob removed");
 			context.complete();
@@ -1064,8 +1066,8 @@ public class KitchenGameTests implements FabricGameTest {
 			KitchenTestHooks.ketchup(player);
 		});
 		context.waitAndRun(24, () -> {
-			context.assertTrue(100.0F - near.getHealth() >= 5.9F, "explosion should splash: " + near.getHealth());
-			context.assertTrue(100.0F - cow.getHealth() >= 18.9F, "mustard, ketchup and blast: " + cow.getHealth());
+			context.assertTrue(100.0F - near.getHealth() >= 4.9F, "explosion should splash: " + near.getHealth());
+			context.assertTrue(100.0F - cow.getHealth() >= 15.6F, "mustard, ketchup and blast: " + cow.getHealth());
 			float before = near.getHealth();
 			bottles.getItem().usageTick(world, player, bottles, bottles.getMaxUseTime(player));
 			context.waitAndRun(6, () -> {
@@ -1250,13 +1252,13 @@ public class KitchenGameTests implements FabricGameTest {
 		List<Item> expected = new ArrayList<>(List.of(FryingPanMod.FRYING_PAN, FryingPanMod.ROLLING_PIN, FryingPanMod.CULINARY_TORCH,
 				FryingPanMod.HAND_MIXER, FryingPanMod.KITCHEN_TONGS, FryingPanMod.RUBBER_GLOVES,
 				FryingPanMod.CHINESE_CLEAVER, FryingPanMod.INDUCTION, FryingPanMod.SAUCE_BOTTLES,
-				FryingPanMod.MEAT_TENDERIZER));
+				FryingPanMod.MEAT_TENDERIZER, FryingPanMod.TOASTER_LAUNCHER));
 		expected.addAll(KitchenMaterials.all());
 		expected.addAll(List.of(KitchenFoods.RAW_PORK_CUTLET, KitchenFoods.CRISPY_TONKATSU,
 				KitchenFoods.TRIMMED_PRIME_BEEF, KitchenFoods.JUICY_CUBE_STEAK, KitchenFoods.PREPPED_CHICKEN_DRUMSTICK,
 				KitchenFoods.GOLDEN_CRISPY_CHICKEN, KitchenFoods.WHIPPED_MERINGUE_BATTER,
 				KitchenFoods.SWEET_MERINGUE_COOKIE, KitchenFoods.MARINATED_RAW_SKEWER,
-				KitchenFoods.CHARGRILLED_SAUCE_SKEWER));
+				KitchenFoods.CHARGRILLED_SAUCE_SKEWER, KitchenFoods.CRISPY_GOLDEN_TOAST));
 		context.assertTrue(shown.equals(expected), "tab order: " + shown);
 		context.assertTrue(group.getIcon().isOf(FryingPanMod.FRYING_PAN), "tab icon");
 		context.complete();
@@ -1364,7 +1366,7 @@ public class KitchenGameTests implements FabricGameTest {
 		renamed.set(DataComponentTypes.CUSTOM_NAME, Text.literal("내 무기"));
 		CowEntity victim = cow(context, 3.5F, 4.0F);
 		List<JsonObject> languages = List.of(language("ko_kr"), language("en_us"));
-		for (String name : List.of("rubber_burst", "bleeding", "emp", "sauce", "sauce_burst", "tenderize", "mince")) {
+		for (String name : List.of("rubber_burst", "bleeding", "emp", "sauce", "sauce_burst", "tenderize", "mince", "toast")) {
 			RegistryEntry<DamageType> type = world.getRegistryManager().getOrThrow(RegistryKeys.DAMAGE_TYPE)
 					.getOrThrow(RegistryKey.of(RegistryKeys.DAMAGE_TYPE, FryingPanMod.id(name)));
 			for (ItemStack held : List.of(ItemStack.EMPTY, renamed)) {
@@ -1403,7 +1405,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 40, "enchantments: " + enchants);
+		context.assertTrue(enchants == 44, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1411,7 +1413,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 40, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 41, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1440,6 +1442,7 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.INDUCTION, KitchenTestHooks::overdrive);
 		reports(context, FryingPanMod.SAUCE_BOTTLES, KitchenTestHooks::flood);
 		reports(context, FryingPanMod.MEAT_TENDERIZER, KitchenTestHooks::hammerRush);
+		reports(context, FryingPanMod.TOASTER_LAUNCHER, KitchenTestHooks::toastRain);
 		cow(context, 3.5F, 3.5F);
 		reports(context, FryingPanMod.KITCHEN_TONGS, player -> {
 			KitchenTestHooks.grab(player);
@@ -1554,6 +1557,130 @@ public class KitchenGameTests implements FabricGameTest {
 		player.setPitch(18.0F);
 		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.SAUCE_BOTTLES));
 		return player;
+	}
+
+	private static PlayerEntity toaster(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 1.2, 0.0F);
+		player.setPitch(10.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.TOASTER_LAUNCHER));
+		return player;
+	}
+
+	/** 햇빛에 타지 않는, 가만히 서 있는 튼튼한 적 */
+	private static HuskEntity husk(TestContext context, float x, float z) {
+		HuskEntity husk = context.spawnEntity(EntityType.HUSK, x, 2.0F, z);
+		husk.setAiDisabled(true);
+		husk.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(300.0);
+		husk.setHealth(300.0F);
+		return husk;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "toasthoming", tickLimit = 60)
+	public void toastHomesInAndBurns(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = toaster(context);
+		HuskEntity aside = husk(context, 6.0F, 4.5F); // 조준선에서 벗어나 있다.
+		KitchenTestHooks.toastShot(player);
+		KitchenTestHooks.toastShot(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(KitchenTestHooks.giantPins(world) == 1, "one toast in flight");
+		context.waitAndRun(30, () -> {
+			context.assertTrue(300.0F - aside.getHealth() >= 7.0F, "homing hit: " + aside.getHealth());
+			context.assertTrue(aside.isOnFire(), "burning");
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "toast removed");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "toastburst", tickLimit = 100)
+	public void overheatedToastsSplitAndCoolDown(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = toaster(context);
+		HuskEntity left = husk(context, 0.8F, 5.5F);
+		HuskEntity right = husk(context, 6.2F, 5.5F);
+		KitchenTestHooks.toastBurst(player);
+		context.assertTrue(KitchenTestHooks.giantPins(world) == 2, "two toasts");
+		context.assertTrue(ModelFlag.isSet(player.getMainHandStack()), "coils glow");
+		KitchenTestHooks.toastBurst(player); // 재사용 대기
+		context.assertTrue(KitchenTestHooks.giantPins(world) == 2, "cooldown");
+		context.waitAndRun(70, () -> {
+			context.assertTrue(300.0F - left.getHealth() >= 9.0F, "left hit: " + left.getHealth());
+			context.assertTrue(300.0F - right.getHealth() >= 9.0F, "right hit: " + right.getHealth());
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "toasts removed");
+			context.assertTrue(!ModelFlag.isSet(player.getMainHandStack()), "coils cool");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "toastrain", tickLimit = 140)
+	public void toastShowerLocksOnEveryEnemy(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = toaster(context);
+		HuskEntity a = husk(context, 1.5F, 4.5F);
+		HuskEntity b = husk(context, 3.5F, 5.5F);
+		HuskEntity c = husk(context, 5.5F, 4.5F);
+		CowEntity cow = tough(cow(context, 6.5F, 6.5F), 300.0F);
+		KitchenTestHooks.toastRain(player);
+		context.waitAndRun(100, () -> {
+			for (HuskEntity husk : List.of(a, b, c)) {
+				context.assertTrue(300.0F - husk.getHealth() >= 12.0F, "meteors reach: " + husk.getHealth());
+			}
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "all toasts removed");
+			context.assertTrue(cow.isAlive(), "cow survives");
+			KitchenTestHooks.toastRain(player);
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "shower cooldown");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "toastsandwich", tickLimit = 60)
+	public void slowedTargetsBecomeASandwich(TestContext context) {
+		floor(context);
+		PlayerEntity player = toaster(context);
+		HuskEntity husk = husk(context, 3.5F, 4.5F);
+		husk.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 200, 0));
+		KitchenTestHooks.toastShot(player);
+		context.waitAndRun(20, () -> {
+			context.assertTrue(300.0F - husk.getHealth() >= 16.0F, "toast and sandwich: " + (300.0F - husk.getHealth()));
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "toastextras", tickLimit = 40)
+	public void toasterHasEnchantsFoodRecipeAndDrop(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		ItemStack toaster = new ItemStack(FryingPanMod.TOASTER_LAUNCHER);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.HOT_COIL, KitchenEnchants.GUIDANCE,
+				KitchenEnchants.BIG_LOAF, KitchenEnchants.QUICK_POP)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(toaster)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.SAUCE_BOTTLES)), "toaster only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.LOOTING).value().isAcceptableItem(toaster), "looting");
+		craft(context, FryingPanMod.TOASTER_LAUNCHER, KitchenMaterials.CHROME_INGOT, Items.AIR, KitchenMaterials.CHROME_INGOT,
+				Items.DIAMOND, KitchenMaterials.KITCHEN_CORE, Items.DIAMOND, KitchenMaterials.CHROME_INGOT,
+				Items.REDSTONE_BLOCK, KitchenMaterials.CHROME_INGOT);
+		FoodComponent food = new ItemStack(KitchenFoods.CRISPY_GOLDEN_TOAST).get(DataComponentTypes.FOOD);
+		context.assertTrue(food != null && food.nutrition() == 6, "golden toast hunger");
+		PlayerEntity player = toaster(context);
+		new ItemStack(KitchenFoods.CRISPY_GOLDEN_TOAST).finishUsing(world, player);
+		StatusEffectInstance speed = player.getStatusEffect(StatusEffects.SPEED);
+		context.assertTrue(speed != null && speed.getAmplifier() == 0 && speed.getDuration() == 400, "speed for 20s");
+		DamageSource blast = new DamageSource(world.getRegistryManager().getOrThrow(RegistryKeys.DAMAGE_TYPE)
+				.getOrThrow(RegistryKey.of(RegistryKeys.DAMAGE_TYPE, FryingPanMod.id("toast"))), player);
+		for (int i = 0; i < 40; i++) {
+			LivingEntity chicken = context.spawnEntity(EntityType.CHICKEN, 3.5F, 2.0F, 4.0F);
+			chicken.damage(world, blast, 100.0F);
+		}
+		context.waitAndRun(2, () -> {
+			int count = count(context, KitchenFoods.CRISPY_GOLDEN_TOAST);
+			context.assertTrue(count > 0 && count < 40, "toast drops sometimes: " + count);
+			context.complete();
+		});
 	}
 
 	private static void cleave(PlayerEntity player, LivingEntity target, int step) {

@@ -70,6 +70,12 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> EARTHQUAKE = key("earthquake");
 	public static final RegistryKey<Enchantment> MINCE_GOD = key("mince_god");
 
+	// 토스터기 유탄발사기
+	public static final RegistryKey<Enchantment> HOT_COIL = key("hot_coil");
+	public static final RegistryKey<Enchantment> GUIDANCE = key("guidance");
+	public static final RegistryKey<Enchantment> BIG_LOAF = key("big_loaf");
+	public static final RegistryKey<Enchantment> QUICK_POP = key("quick_pop");
+
 	private static RegistryKey<Enchantment> key(String name) {
 		return RegistryKey.of(RegistryKeys.ENCHANTMENT, FryingPanMod.id(name));
 	}

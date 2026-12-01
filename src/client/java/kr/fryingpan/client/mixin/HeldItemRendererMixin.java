@@ -11,6 +11,7 @@ import kr.fryingpan.client.InductionClient;
 import kr.fryingpan.client.SauceClient;
 import kr.fryingpan.client.GrabClient;
 import kr.fryingpan.client.SpinState;
+import kr.fryingpan.client.ToasterClient;
 import kr.fryingpan.client.TongsAnimState;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -89,6 +90,20 @@ public abstract class HeldItemRendererMixin {
 				boolean rightArm = player.getMainArm() == Arm.RIGHT;
 				matrices.push();
 				HammerClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
+				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
+						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
+						!rightArm, matrices, vertexConsumers, light);
+				matrices.pop();
+				ci.cancel();
+			}
+			return;
+		}
+		// 토스터기도 전용 모션이 있을 때만 직접 그린다.
+		if (item.isOf(FryingPanMod.TOASTER_LAUNCHER)) {
+			if (ToasterClient.isActive(player)) {
+				boolean rightArm = player.getMainArm() == Arm.RIGHT;
+				matrices.push();
+				ToasterClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
 				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
 						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
 						!rightArm, matrices, vertexConsumers, light);

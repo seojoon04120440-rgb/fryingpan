@@ -77,6 +77,7 @@
 | 대왕 밀대 (밀가루) | 토치 | **분진 폭발:** 반경 3.5블록 8 피해 + 넉백 |
 | 케첩 & 머스타드, 물, 비 (젖음) | 1구 인덕션 | **합선:** 8 피해, 주변 3명에게 5 피해와 둔화 |
 | 불타는 적 | 케첩 & 머스타드 | **수증기 폭발:** 반경 3블록 5 피해 + 둔화·실명, 불은 꺼짐 |
+| 케첩 & 머스타드·프라이팬 (소스·기름), 둔화된 적 | 토스터기 유탄발사기 | **바삭한 토스트 샌드위치:** 반경 2.5블록 방어구 무시 폭발 10(주변 6) + 화상 4초 |
 | 집게·육망치 (띄움) | 대왕 밀대·고무장갑 (적이 공중일 때) | **공중 콤보:** 7 추가 피해 + 바닥에 내리꽂기 |
 | 육망치 (연육) | 중식도 | **칼집 내기:** 6 추가 피해 + 체력 회복 |
 | 기름·밀가루·젖음 | 핸드믹서 | **휘젓기:** 표식을 주변 적에게 퍼뜨림 |
@@ -182,11 +183,11 @@
 ## 케첩 & 머스타드 (원거리 쌍권총)
 | 조작 | 효과 |
 |---|---|
-| 좌클릭 (꾹 누르면 연사) | 왼손 케첩 저격: 11 피해 + 5초 케첩 표식 + 둔화 II·발광. 0.7초마다, 사거리 40블록 |
-| 우클릭 꾹 | 오른손 머스타드 연사: 0.15초마다 2 피해 + 5초 머스타드 표식, 사거리 28블록 |
+| 좌클릭 (꾹 누르면 연사) | 왼손 케첩 저격: 9 피해 + 5초 케첩 표식 + 둔화 II·발광. 0.7초마다, 사거리 40블록 |
+| 우클릭 꾹 | 오른손 머스타드 연사: 0.15초마다 1.7 피해 + 5초 머스타드 표식, 사거리 28블록 |
 | F | 소스 대홍수 2.5초: 전방 부채꼴 난사(발당 3 피해). 조준한 바닥(12블록 이내)에 반경 6블록 장판 5초: 둔화 III + 1초마다 방어구 무시 4 피해. 재사용 20초 |
 
-- **스위트 머스타드 폭발:** 한 소스의 표식이 있는 적을 다른 소스로 맞히면 반경 2.5블록에 방어구 무시 6 피해 + 2초 강한 둔화. 케첩 표식이 남아 있는 동안 머스타드를 계속 맞히면 0.6초마다 다시 터집니다.
+- **스위트 머스타드 폭발:** 한 소스의 표식이 있는 적을 다른 소스로 맞히면 반경 2.5블록에 방어구 무시 5 피해 + 2초 강한 둔화. 케첩 표식이 남아 있는 동안 머스타드를 계속 맞히면 0.6초마다 다시 터집니다.
 - 우클릭으로 머스타드를 쏘면서 좌클릭으로 케첩도 같이 쏠 수 있고, 연사 중에도 걸음이 느려지지 않습니다.
 - 왼손 칸에 다른 아이템이 있으면 3인칭에서 겨누는 자세와 케첩통이 보이지 않습니다.
 
@@ -200,6 +201,17 @@
 - **연육(방어구 파쇄):** 타격마다 1중첩(최대 4), 6초 유지. 중첩당 방어력 -15%, 받는 모든 피해 +8%.
 - **아머 크러시:** 방어력이 있거나 방패를 든 적, 스켈레톤류·거미류·철 골렘을 평타로 치면 방어구를 무시하는 피해 4 추가. 방패로 막아도 들어갑니다.
 - 내리치는 도중 다른 아이템으로 바꾸면 지진과 러시가 취소됩니다.
+
+## 토스터기 유탄발사기 (열선 유도 유탄 포격기)
+| 조작 | 효과 |
+|---|---|
+| 좌클릭 (꾹 누르면 연사) | 포물선 토스트 유탄 1장, 0.8초마다. 근처의 적을 쫓아감. 폭발 반경 2.2블록 9 피해 + 화상 3초 + 강한 넉백 |
+| 우클릭 꾹 눌렀다 떼기 | 레버를 눌러 최대 0.6초 모은 뒤 "팅!" 과열 유탄 2발이 좌우로 갈라져 추적. 반경 3.8블록 12 피해(덜 모으면 약해짐) + 바닥에 2초 잔불. 재사용 5초 |
+| F | 식빵 유성우: 12장을 하늘로 쏘아 올리고 0.6초 뒤 조준한 곳 반경 7블록에 쏟아짐. 각각 적을 락온, 발당 반경 2.5블록 6 피해 (같은 적은 5발 이후 40%). 재사용 20초 |
+
+- **자동 유도:** 반경 8블록 안의 적대적인 몹, 나를 노리는 몹, 내가 방금 때린 상대를 쫓아갑니다. 조준해서 쏘면 그 대상부터 쫓아갑니다. 가만히 있는 동물과 친구는 쫓지 않습니다. (직접 맞히거나 폭발에 휘말리면 피해는 입습니다.)
+- 폭발은 블록을 부수지 않고, 쏜 사람은 다치지 않습니다. PvP 가 꺼진 서버에서는 친구에게 피해가 없습니다.
+- 토스트 폭발로 몬스터나 동물을 처치하면 35% 확률로 **노릇노릇 구운 식빵**(허기 6, 신속 I 20초)이 나옵니다.
 
 ## 주방 요리
 정해진 무기를 손에 들고 다 자란 동물을 잡으면, 원래 전리품에 **더해서** 전용 식재료가 1개 나옵니다. (약탈 인챈트가 붙은 무기는 더 나올 수 있음)
@@ -259,6 +271,10 @@
 | 케첩 & 머스타드 | 달콤한 대폭발 | III | 폭발 피해 +2, 반경 +0.5블록, 장판 폭발 피해 +1 |
 | 케첩 & 머스타드 | 끈적끈적 | III | 표식·둔화 시간 +1초 |
 | 케첩 & 머스타드 | 쥐어짜기 달인 | III | 케첩 간격 -0.1초, 대홍수 재사용 -2.5초 |
+| 토스터기 발사기 | 고화력 열선 | III | 토스트 피해 +2 (유성우는 +1) |
+| 토스터기 발사기 | 정밀 유도 | II | 추적 거리 +2블록, 더 급하게 꺾음 |
+| 토스터기 발사기 | 대용량 식빵 | III | 폭발 반경 +0.35블록 |
+| 토스터기 발사기 | 빠른 팝업 | III | 좌클릭 간격 -0.1초, F 재사용 -2초 |
 | 육망치 | 묵직한 망치머리 | III | 평타·지진·러시 마무리 피해 +2 |
 | 육망치 | 연육 장인 | III | 연육 지속 +2초, 아머 크러시 피해 +1 |
 | 육망치 | 대지진 | III | 지진 직선 거리 +1블록, 반경 +0.5블록 |
@@ -267,6 +283,7 @@
 바닐라 인챈트: 날카로움, 강타, 살충, 발화, 밀치기, 약탈, 소실 저주를 붙일 수 있습니다.
 핸드믹서는 연타 무기라서 발화와 소실 저주만 붙습니다.
 케첩 & 머스타드는 원거리 무기라서 날카로움·발화는 붙지 않고, 밀치기(케첩에 적용)·약탈·소실 저주를 씁니다.
+토스터기 발사기도 원거리 무기라서 밀치기(폭발에 적용)·약탈·소실 저주를 씁니다.
 휩쓸기는 부여대에 나올 수 있지만 주방 무기에서는 효과가 없습니다. 내구도가 없어서 내구성·수선은 붙지 않습니다.
 
 ## 공통
@@ -279,7 +296,7 @@
 방법 A: 내 컴퓨터
 1. JDK 25 설치 (빌드용, 공식 Fabric 템플릿의 빌드 설정)
 2. 압축을 푼 폴더에서 `gradlew.bat build` (맥/리눅스는 `sh gradlew build`)
-3. `build/libs/fryingpan-1.14.1.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
+3. `build/libs/fryingpan-1.15.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
 
 방법 B: GitHub (설치 없이)
 1. 새 저장소에 폴더 내용을 전부 올리기 (`.github` 폴더 포함)
@@ -287,14 +304,14 @@
 
 ## 설치 (친구들도 동일)
 1. 마인크래프트 1.21.4용 Fabric Loader 설치
-2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.14.1.jar` 넣기
+2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.15.0.jar` 넣기
 3. 서버에서 플레이하면 서버와 접속자 모두 설치해야 합니다.
 
 ## 얻기
-- 크리에이티브: 전용 탭 **주방 무기 모드** (무기 10종 → 광석·재료·방어구 → 식재료와 요리)
-- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`, `/give @s fryingpan:meat_tenderizer`
+- 크리에이티브: 전용 탭 **주방 무기 모드** (무기 11종 → 광석·재료·방어구 → 식재료와 요리)
+- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`, `/give @s fryingpan:meat_tenderizer`, `/give @s fryingpan:toaster_launcher`
 - 음식 재료: `/give @s fryingpan:raw_pork_cutlet`, `/give @s fryingpan:trimmed_prime_beef`, `/give @s fryingpan:prepped_chicken_drumstick`, `/give @s fryingpan:whipped_meringue_batter`, `/give @s fryingpan:marinated_raw_skewer`
-- 완성 요리: `/give @s fryingpan:crispy_tonkatsu`, `/give @s fryingpan:juicy_cube_steak`, `/give @s fryingpan:golden_crispy_chicken`, `/give @s fryingpan:sweet_meringue_cookie`, `/give @s fryingpan:chargrilled_sauce_skewer`
+- 완성 요리: `/give @s fryingpan:crispy_tonkatsu`, `/give @s fryingpan:juicy_cube_steak`, `/give @s fryingpan:golden_crispy_chicken`, `/give @s fryingpan:sweet_meringue_cookie`, `/give @s fryingpan:chargrilled_sauce_skewer`, `/give @s fryingpan:crispy_golden_toast`
 - 조합법 (작업대 3x3, `.` 은 빈칸)
 
 ```
@@ -330,6 +347,14 @@ C  K  C             .  S  .
 R 빨간색 염료, Y 노란색 염료, S 슬라임볼(육망치의 S는 막대기)
 
 ```
+토스터기 유탄발사기
+C  .  C
+D  K  D
+C  R  C
+```
+R 레드스톤 블록
+
+```
 주방 코어           셰프 모자           조리복
 .  C  .             W  W  W             C  .  C
 E  D  E             C  .  C             W  K  W
@@ -354,8 +379,9 @@ E 화염석 결정, W 흰색 양털, L 가죽, P 종이
 - 1구 인덕션 수치: `src/main/java/kr/fryingpan/InductionConfig.java`
 - 케첩 & 머스타드 수치: `src/main/java/kr/fryingpan/SauceConfig.java`
 - 육망치 수치: `src/main/java/kr/fryingpan/HammerConfig.java`
+- 토스터기 발사기 수치: `src/main/java/kr/fryingpan/ToastConfig.java`
 - 타격 간격: `src/main/java/kr/fryingpan/AttackPace.java`
-- 고무장갑·중식도·인덕션·소스통·육망치 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
+- 고무장갑·중식도·인덕션·소스통·육망치·토스터기 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
 
 ## 자동 테스트
 `./gradlew runGametest`: 열 무기의 공격, 인챈트, 조합법과 요리, 안내 문구, 광석·방어구·구조물·보스·시너지를 서버에서 확인합니다.

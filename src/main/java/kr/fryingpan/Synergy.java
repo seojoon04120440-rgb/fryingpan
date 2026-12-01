@@ -143,6 +143,7 @@ public final class Synergy {
 			case "fryingpan:emp" -> FryingPanMod.INDUCTION;
 			case "fryingpan:rubber_burst" -> FryingPanMod.RUBBER_GLOVES;
 			case "fryingpan:tenderize", "fryingpan:mince" -> FryingPanMod.MEAT_TENDERIZER;
+			case "fryingpan:toast" -> FryingPanMod.TOASTER_LAUNCHER;
 			default -> held;
 		};
 	}
@@ -152,7 +153,9 @@ public final class Synergy {
 		State state = STATES.get(target.getUuid());
 		boolean ready = state == null || state.target != target || world.getServer().getTicks() >= state.readyAt;
 
-		if (weapon == FryingPanMod.CULINARY_TORCH && ready) {
+		if (weapon == FryingPanMod.TOASTER_LAUNCHER && ready && sandwichReady(target)) {
+			react(world, target, () -> sandwich(world, player, target));
+		} else if (weapon == FryingPanMod.CULINARY_TORCH && ready) {
 			if (consume(target, Mark.OIL)) {
 				react(world, target, () -> greaseFire(world, player, target));
 			} else if (consume(target, Mark.FLOUR)) {
@@ -224,6 +227,23 @@ public final class Synergy {
 			SoundEvent sound, float pitch) {
 		world.spawnParticles(particle, at.getX(), at.getBodyY(0.5), at.getZ(), count, spread, 0.5, spread, 0.05);
 		world.playSound(null, at.getX(), at.getY(), at.getZ(), sound, SoundCategory.PLAYERS, 1.0F, pitch);
+	}
+
+	/** 소스나 기름이 묻었거나 느려진 적. 묻은 표식은 써 버린다. */
+	private static boolean sandwichReady(LivingEntity target) {
+		boolean wet = consume(target, Mark.WET);
+		boolean oil = consume(target, Mark.OIL);
+		return wet || oil || target.hasStatusEffect(StatusEffects.SLOWNESS);
+	}
+
+	private static void sandwich(ServerWorld world, PlayerEntity player, LivingEntity center) {
+		announce(player, "sandwich", Formatting.GOLD);
+		effect(world, center, ParticleTypes.EXPLOSION, 4, 0.8, SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), 1.6F);
+		effect(world, center, ParticleTypes.FLAME, 40, 1.0, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1.4F);
+		for (LivingEntity target : around(world, player, center, 2.5)) {
+			target.setOnFireFor(4);
+			damage(world, player, target, target == center ? 10.0F : 6.0F);
+		}
 	}
 
 	private static void greaseFire(ServerWorld world, PlayerEntity player, LivingEntity center) {
