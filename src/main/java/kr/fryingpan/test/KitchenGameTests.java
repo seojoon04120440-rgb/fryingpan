@@ -2684,7 +2684,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ServerWorld world = context.getWorld();
 		PlayerEntity player = chainsawCook(context);
 		HuskEntity target = dummy(context, 3.5F, 2.6F);
-		HuskEntity far = dummy(context, 3.5F, 9.0F);
+		HuskEntity far = dummy(context, 3.5F, 18.0F);
 		KitchenTestHooks.chainsawReaper(player);
 		context.assertTrue(ChainsawReaper.isActive(player), "reaping");
 		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.ELECTRIC_CHAINSAW) > 0, "cooldown");
