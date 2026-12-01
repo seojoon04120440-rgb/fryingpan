@@ -5,7 +5,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -201,16 +200,13 @@ public final class HexSkills {
 		Vec3d end = eye.add(player.getRotationVector().multiply(range));
 		LivingEntity best = null;
 		double bestDistance = Double.MAX_VALUE;
+		// 벽 가림 검사(canSee)는 비싸므로, 조준선에 걸리고 지금까지보다 가까운 대상만 검사한다.
 		for (LivingEntity target : Targets.find(world, player,
-				player.getBoundingBox().stretch(end.subtract(eye)).expand(1.0), true)) {
-			if (!ShearSkills.mayHit(player, target)) {
-				continue;
-			}
+				player.getBoundingBox().stretch(end.subtract(eye)).expand(1.0), false)) {
 			Box box = target.getBoundingBox().expand(0.35);
-			Optional<Vec3d> hit = box.raycast(eye, end);
 			double distance = box.contains(eye) ? 0.0
-					: hit.map(eye::squaredDistanceTo).orElse(Double.MAX_VALUE);
-			if (distance < bestDistance) {
+					: box.raycast(eye, end).map(eye::squaredDistanceTo).orElse(Double.MAX_VALUE);
+			if (distance < bestDistance && ShearSkills.mayHit(player, target) && player.canSee(target)) {
 				best = target;
 				bestDistance = distance;
 			}
@@ -311,7 +307,7 @@ public final class HexSkills {
 	/** 저주의 실: 두 점을 잇는 입자 */
 	static void chain(ServerWorld world, Vec3d from, Vec3d to, ParticleEffect particle) {
 		Vec3d line = to.subtract(from);
-		int steps = Math.max(2, (int) (line.length() * 2.0));
+		int steps = Math.max(2, (int) (line.length() * 1.5)); // 점마다 패킷이 하나씩 나간다.
 		for (int i = 0; i <= steps; i++) {
 			double t = (double) i / steps;
 			double sag = Math.sin(t * Math.PI * 3.0) * 0.12;

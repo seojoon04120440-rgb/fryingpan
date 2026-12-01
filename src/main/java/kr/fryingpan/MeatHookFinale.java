@@ -211,7 +211,7 @@ public final class MeatHookFinale {
 		}
 		Vec3d center = cast.origin;
 		for (int ring = 1; ring <= 6; ring++) { // 붉은 충격파
-			int points = ring * 14;
+			int points = ring * 9; // 점마다 패킷이 하나씩이라 너무 촘촘하지 않게
 			for (int i = 0; i < points; i++) {
 				double angle = Math.PI * 2.0 * i / points;
 				world.spawnParticles(MeatHookSkills.BLOOD, center.x + Math.cos(angle) * ring, center.y + 0.15,

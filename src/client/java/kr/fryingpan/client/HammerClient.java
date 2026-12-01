@@ -3,6 +3,7 @@ package kr.fryingpan.client;
 import java.util.HashMap;
 import java.util.Map;
 
+import kr.fryingpan.motion.Keyframes;
 import kr.fryingpan.HammerAnim;
 import kr.fryingpan.HammerAnimPayload;
 import kr.fryingpan.HammerConfig;
