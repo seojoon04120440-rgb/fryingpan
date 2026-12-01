@@ -18,6 +18,8 @@
 		"fryingpan:hook_rupture",
 		"fryingpan:hook_slam",
 		"fryingpan:pizza_slice",
-		"fryingpan:knife_pierce"
+		"fryingpan:knife_pierce",
+		"fryingpan:wok_flame",
+		"fryingpan:wok_tornado"
 	]
 }

@@ -195,6 +195,22 @@ public final class KitchenTestHooks {
 		return MeatHookSkills.isFallSafe(player);
 	}
 
+	public static void wokSmash(PlayerEntity player) {
+		WokSkills.smash(player);
+	}
+
+	public static boolean wokSpray(PlayerEntity player, int elapsed) {
+		return WokSkills.spray((ServerWorld) player.getWorld(), player, player.getMainHandStack(), elapsed);
+	}
+
+	public static void wokStorm(PlayerEntity player) {
+		WokStorm.tryStart(player);
+	}
+
+	public static Vec3d wokStormCenter(PlayerEntity player) {
+		return WokStorm.center(player);
+	}
+
 	public static void knifeAttack(PlayerEntity player) {
 		KnifeSkills.attack(player);
 	}

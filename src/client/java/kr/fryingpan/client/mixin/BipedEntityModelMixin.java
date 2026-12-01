@@ -15,6 +15,7 @@ import kr.fryingpan.client.KnifeClient;
 import kr.fryingpan.client.SauceClient;
 import kr.fryingpan.client.ShearClient;
 import kr.fryingpan.client.ToasterClient;
+import kr.fryingpan.client.WokClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
@@ -98,6 +99,12 @@ public abstract class BipedEntityModelMixin {
 		}
 		if (player.getMainHandStack().isOf(FryingPanMod.KNIFE_BLOCK)) {
 			if (KnifeClient.isPosing(player)) {
+				ci.cancel();
+			}
+			return;
+		}
+		if (player.getMainHandStack().isOf(FryingPanMod.WOK_BURNER)) {
+			if (WokClient.isPosing(player)) {
 				ci.cancel();
 			}
 			return;

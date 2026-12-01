@@ -19,6 +19,7 @@ import kr.fryingpan.client.GrabClient;
 import kr.fryingpan.client.SpinState;
 import kr.fryingpan.client.ToasterClient;
 import kr.fryingpan.client.TongsAnimState;
+import kr.fryingpan.client.WokClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.HeldItemRenderer;
@@ -159,6 +160,20 @@ public abstract class HeldItemRendererMixin {
 		if (item.isOf(FryingPanMod.KNIFE_BLOCK)) {
 			if (player.getOffHandStack().isEmpty()) {
 				KnifeClient.renderFirstPerson(player, equipProgress, matrices, vertexConsumers, light);
+				ci.cancel();
+			}
+			return;
+		}
+		// 화구 캐논: 후려치기, 화염 방사, 용오름 동안에만 직접 그린다.
+		if (item.isOf(FryingPanMod.WOK_BURNER)) {
+			if (WokClient.isActive(player)) {
+				boolean rightArm = player.getMainArm() == Arm.RIGHT;
+				matrices.push();
+				WokClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
+				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
+						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
+						!rightArm, matrices, vertexConsumers, light);
+				matrices.pop();
 				ci.cancel();
 			}
 			return;

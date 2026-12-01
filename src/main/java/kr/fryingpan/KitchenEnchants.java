@@ -110,6 +110,12 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> SWIFT_RESTOCK = key("swift_restock");
 	public static final RegistryKey<Enchantment> BLADE_STORM = key("blade_storm");
 
+	// 업소용 중화 화구 캐논
+	public static final RegistryKey<Enchantment> WOK_HEI = key("wok_hei");
+	public static final RegistryKey<Enchantment> BLUE_FLAME = key("blue_flame");
+	public static final RegistryKey<Enchantment> PRESSURE_VALVE = key("pressure_valve");
+	public static final RegistryKey<Enchantment> STORM_MASTER = key("storm_master");
+
 	private static RegistryKey<Enchantment> key(String name) {
 		return RegistryKey.of(RegistryKeys.ENCHANTMENT, FryingPanMod.id(name));
 	}

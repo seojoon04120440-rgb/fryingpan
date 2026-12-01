@@ -53,6 +53,9 @@ import kr.fryingpan.SkillCooldowns;
 import kr.fryingpan.Stuns;
 import kr.fryingpan.Tenderize;
 import kr.fryingpan.TongsSkills;
+import kr.fryingpan.WokConfig;
+import kr.fryingpan.WokHeat;
+import kr.fryingpan.WokSkills;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -1280,8 +1283,8 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 17, "every item once: " + shown.size());
-		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 17, "weapons");
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 18, "every item once: " + shown.size());
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 18, "weapons");
 		// 화면 배치: 구역마다 빈 배너 줄 하나, 그다음 줄부터 그 구역의 아이템
 		List<ItemStack> arranged = KitchenTabLayout.arrange(List.copyOf(group.getDisplayStacks()));
 		int at = 0;
@@ -1318,7 +1321,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 17 * 9, "seventeen full rows: " + shown.size());
+		context.assertTrue(shown.size() == 18 * 9, "eighteen full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1488,7 +1491,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 68, "enchantments: " + enchants);
+		context.assertTrue(enchants == 72, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1496,7 +1499,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 55, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 56, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1535,6 +1538,10 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.KNIFE_BLOCK, player -> {
 			KitchenTestHooks.knifeRain(player);
 			player.setHealth(0.0F); // 다음 시험에 칼비가 남지 않게
+		});
+		reports(context, FryingPanMod.WOK_BURNER, player -> {
+			KitchenTestHooks.wokStorm(player);
+			player.setHealth(0.0F); // 다음 시험에 용오름이 남지 않게
 		});
 		cow(context, 3.5F, 3.5F);
 		reports(context, FryingPanMod.KITCHEN_TONGS, player -> {
@@ -2401,6 +2408,150 @@ public class KitchenGameTests implements FabricGameTest {
 		craft(context, FryingPanMod.KNIFE_BLOCK, KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT,
 				KitchenMaterials.CHROME_INGOT, Items.OAK_LOG, KitchenMaterials.KITCHEN_CORE, Items.SPRUCE_LOG,
 				Items.OAK_LOG, Items.OAK_LOG, Items.OAK_LOG);
+		context.complete();
+	}
+
+	private static PlayerEntity wokCook(TestContext context, double z) {
+		PlayerEntity player = player(context, 3.5, z, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.WOK_BURNER));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "woksmash", tickLimit = 60)
+	public void wokSmashBurnsAndDetonatesMarks(TestContext context) {
+		floor(context);
+		PlayerEntity player = wokCook(context, 1.5);
+		HuskEntity target = dummy(context, 3.5F, 3.5F);
+		float[] dealt = new float[2];
+		float[] before = new float[1];
+		KitchenTestHooks.wokSmash(player);
+		context.assertTrue(target.getHealth() == 300.0F, "the head needs a moment");
+		context.assertTrue(ModelFlag.isSet(player.getMainHandStack()), "lit while swinging");
+		context.waitAndRun(WokConfig.SMASH_DELAY + 1, () -> {
+			dealt[0] = 300.0F - target.getHealth();
+			context.assertTrue(dealt[0] >= 10.0F, "head and flame: " + dealt[0]);
+			context.assertTrue(WokHeat.marks(target) == 1, "marked: " + WokHeat.marks(target));
+			context.assertTrue(target.getVelocity().z > 0.0, "knocked back: " + target.getVelocity());
+			context.assertTrue(target.isOnFire(), "burning");
+		});
+		context.waitAndRun(WokConfig.SMASH_DELAY + 3, () -> {
+			KitchenTestHooks.wokSmash(player); // 간격이 안 지나 무시된다.
+		});
+		context.waitAndRun(20, () -> {
+			context.assertTrue(WokHeat.marks(target) == 1, "too soon to swing again");
+			context.assertTrue(!ModelFlag.isSet(player.getMainHandStack()), "flame out");
+			before[0] = target.getHealth();
+			KitchenTestHooks.wokSmash(player);
+		});
+		context.waitAndRun(20 + WokConfig.SMASH_DELAY + 1, () -> {
+			dealt[1] = before[0] - target.getHealth();
+			context.assertTrue(dealt[1] >= dealt[0] + WokConfig.SMASH_MARK_BONUS - 0.1F,
+					"marked foes take more: " + dealt[0] + " / " + dealt[1]);
+			context.assertTrue(WokHeat.marks(target) == 2, "two marks");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "wokspray", tickLimit = 80)
+	public void wokSprayStacksHeatUntilItBursts(TestContext context) {
+		floor(context);
+		PlayerEntity player = wokCook(context, 0.5);
+		HuskEntity target = dummy(context, 3.5F, 4.5F);
+		target.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(20.0);
+		HuskEntity beside = dummy(context, 6.2F, 4.5F); // 불기둥 밖, 폭발 안
+		HuskEntity hidden = dummy(context, 3.5F, 7.3F);
+		for (int x = 2; x <= 4; x++) {
+			for (int y = 2; y <= 4; y++) {
+				context.setBlockState(x, y, 6, Blocks.STONE);
+			}
+		}
+		context.assertTrue(KitchenTestHooks.wokSpray(player, 0), "ignition");
+		context.assertTrue(target.getHealth() == 300.0F, "not lit yet");
+		context.assertTrue(KitchenTestHooks.wokSpray(player, WokConfig.IGNITE_TICKS), "firing");
+		context.assertTrue(target.getHealth() < 300.0F && target.isOnFire(), "burned: " + target.getHealth());
+		context.assertTrue(WokHeat.marks(target) == 1, "one mark");
+		context.assertTrue(target.getAttributeValue(EntityAttributes.ARMOR) < 19.0, "armor softened");
+		for (int i = 1; i < WokConfig.MAX_MARKS; i++) {
+			int elapsed = WokConfig.IGNITE_TICKS + WokConfig.SPRAY_INTERVAL * i;
+			context.waitAndRun(i * 2, () -> KitchenTestHooks.wokSpray(player, elapsed));
+		}
+		context.waitAndRun(WokConfig.MAX_MARKS * 2 + 2, () -> {
+			context.assertTrue(WokHeat.marks(target) == 0, "burst: " + WokHeat.marks(target));
+			context.assertTrue(target.getAttributeValue(EntityAttributes.ARMOR) == 20.0, "armor back");
+			context.assertTrue(300.0F - beside.getHealth() >= 4.0F, "splash: " + beside.getHealth());
+			context.assertTrue(hidden.getHealth() == 300.0F, "behind a wall: " + hidden.getHealth());
+			KitchenTestHooks.wokSpray(player, WokConfig.IGNITE_TICKS);
+			context.assertTrue(WokHeat.marks(target) == 0, "cooling off");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "wokmark", tickLimit = 160)
+	public void wokHeatMarkBurnsThenFades(TestContext context) {
+		floor(context);
+		PlayerEntity player = wokCook(context, 0.5);
+		HuskEntity target = dummy(context, 3.5F, 4.5F);
+		float[] after = new float[1];
+		KitchenTestHooks.wokSpray(player, WokConfig.IGNITE_TICKS);
+		target.extinguish(); // 불붙은 피해와 섞이지 않게
+		after[0] = target.getHealth();
+		context.waitAndRun(WokConfig.MARK_BURN_INTERVAL + 5, () -> context.assertTrue(
+				target.getHealth() < after[0], "the mark burns: " + target.getHealth()));
+		context.waitAndRun(WokConfig.MARK_TICKS + 5, () -> {
+			context.assertTrue(WokHeat.marks(target) == 0, "faded");
+			context.assertTrue(target.getAttributeValue(EntityAttributes.ARMOR) == 2.0,
+					"armor back: " + target.getAttributeValue(EntityAttributes.ARMOR));
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "wokstorm", tickLimit = 110)
+	public void wokStormLiftsBurnsAndBlastsAway(TestContext context) {
+		floor(context);
+		PlayerEntity player = wokCook(context, 0.5);
+		HuskEntity target = dummy(context, 3.5F, 5.5F);
+		HuskEntity far = dummy(context, 0.5F, 0.5F);
+		KitchenTestHooks.wokStorm(player);
+		Vec3d center = KitchenTestHooks.wokStormCenter(player);
+		context.assertTrue(center != null, "spinning");
+		Vec3d expected = context.getAbsolute(new Vec3d(3.5, 2.0, 7.5));
+		context.assertTrue(center.distanceTo(expected) < 0.2, "on the ground ahead: " + center);
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.WOK_BURNER) > 0, "cooldown");
+		context.waitAndRun(4, () -> {
+			context.assertTrue(target.getVelocity().y > 0.1, "lifted: " + target.getVelocity());
+			context.assertTrue(target.getVelocity().horizontalLength() > 0.1, "spun: " + target.getVelocity());
+			player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY); // 손에서 놓아도 계속 돈다.
+		});
+		context.waitAndRun(WokConfig.STORM_TICKS - 5, () -> {
+			context.assertTrue(300.0F - target.getHealth() >= 18.0F, "burning: " + target.getHealth());
+			context.assertTrue(KitchenTestHooks.wokStormCenter(player) != null, "still spinning");
+		});
+		context.waitAndRun(WokConfig.STORM_TICKS + 1, () -> {
+			context.assertTrue(KitchenTestHooks.wokStormCenter(player) == null, "over");
+			context.assertTrue(300.0F - target.getHealth() >= 30.0F, "blast: " + target.getHealth());
+			context.assertTrue(target.getVelocity().z < -0.8, "thrown outward: " + target.getVelocity());
+			context.assertTrue(far.getHealth() == 300.0F, "out of range");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "wokextras", tickLimit = 20)
+	public void wokBurnerHasEnchantsAndRecipe(TestContext context) {
+		ItemStack burner = new ItemStack(FryingPanMod.WOK_BURNER);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.WOK_HEI, KitchenEnchants.BLUE_FLAME,
+				KitchenEnchants.PRESSURE_VALVE, KitchenEnchants.STORM_MASTER)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(burner)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.KNIFE_BLOCK)), "burner only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(burner), "sharpness");
+		context.assertTrue(WokSkills.smashInterval(burner) == WokConfig.SMASH_INTERVAL, "interval");
+		burner.addEnchantment(enchantment(context, KitchenEnchants.PRESSURE_VALVE), 3);
+		context.assertTrue(WokSkills.smashInterval(burner) == WokConfig.SMASH_INTERVAL - 3, "pressure valve");
+		craft(context, FryingPanMod.WOK_BURNER, KitchenMaterials.CHROME_INGOT, KitchenMaterials.EMBER_CRYSTAL,
+				KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT, KitchenMaterials.KITCHEN_CORE, Items.IRON_INGOT,
+				Items.AIR, Items.BLAZE_ROD, Items.AIR);
 		context.complete();
 	}
 

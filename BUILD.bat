@@ -11,7 +11,7 @@ echo Please do not close this window.
 call gradlew.bat build > build-log.txt 2>&1
 if errorlevel 1 goto failed
 if not exist DONE mkdir DONE
-copy /y "build\libs\fryingpan-1.23.0.jar" "DONE\" >nul
+copy /y "build\libs\fryingpan-1.24.0.jar" "DONE\" >nul
 if errorlevel 1 goto failed
 echo.
 echo SUCCESS! Your mod is in the DONE folder.
