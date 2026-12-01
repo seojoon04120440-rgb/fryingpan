@@ -250,6 +250,10 @@ public final class LadleSkills {
 	}
 
 	/** 남은 웅덩이와 화상을 모두 치운다. (시험이 끝날 때 다음 시험으로 번지지 않게) */
+	public static String zones() {
+		return POOLS.size() + " pools " + SCALDS.size() + " scalds";
+	}
+
 	static void clearZones() {
 		POOLS.clear();
 		SCALDS.clear();
