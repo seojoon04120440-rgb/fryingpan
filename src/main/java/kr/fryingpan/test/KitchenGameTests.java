@@ -44,6 +44,8 @@ import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.CustomModelDataComponent;
 import net.minecraft.component.type.FoodComponent;
@@ -1677,12 +1679,12 @@ public class KitchenGameTests implements FabricGameTest {
 		floor(context);
 		ServerWorld world = context.getWorld();
 		MadChefEntity boss = context.spawnEntity(KitchenBoss.MAD_CHEF, new BlockPos(3, 2, 3));
-		context.assertTrue(boss.getMaxHealth() == 400.0F, "boss health: " + boss.getMaxHealth());
+		context.assertTrue(boss.getMaxHealth() == 1000.0F, "boss health: " + boss.getMaxHealth());
 		CowEntity cow = tough(cow(context, 3.5F, 5.5F), 200.0F);
-		boss.setHealth(150.0F);
+		boss.setHealth(500.0F);
 		boss.setTarget(cow);
 		context.waitAndRun(5, () -> {
-			context.assertTrue(boss.isEnraged(), "enraged under half health");
+			context.assertTrue(boss.isEnraged() && boss.phase() == 2, "second phase under 60%: " + boss.phase());
 			context.assertTrue(boss.getMainHandStack().isOf(FryingPanMod.CHINESE_CLEAVER), "holds a cleaver");
 			for (MadChefEntity.Attack attack : MadChefEntity.Attack.values()) {
 				boss.cast(world, attack);
@@ -1701,6 +1703,97 @@ public class KitchenGameTests implements FabricGameTest {
 			world.getEntitiesByClass(ItemEntity.class, near, item -> true).forEach(Entity::discard);
 			context.complete();
 		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "boss_burst", tickLimit = 40)
+	public void bossResistsBurstAndControl(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		MadChefEntity boss = context.spawnEntity(KitchenBoss.MAD_CHEF, new BlockPos(2, 2, 3));
+		float before = boss.getHealth();
+		for (int i = 0; i < 5; i++) {
+			boss.timeUntilRegen = 0;
+			boss.damage(world, world.getDamageSources().magic(), 100.0F);
+		}
+		float lost = before - boss.getHealth();
+		context.assertTrue(lost > 70.0F && lost < 85.0F, "500 burst damage is limited: " + lost);
+		boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 100, 3));
+		context.assertTrue(!boss.hasStatusEffect(StatusEffects.SLOWNESS), "cannot be slowed");
+		Vec3d start = boss.getPos();
+		boss.setVelocity(2.0, 0.95, 0.0);
+		context.waitAndRun(2, () -> {
+			double flat = boss.getX() - start.x;
+			double lift = boss.getY() - start.y;
+			context.assertTrue(flat < 1.0 && lift < 1.1, "hardly pushed: " + flat + " / " + lift);
+			boss.discard();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "boss_phase", tickLimit = 120)
+	public void bossPhasesCannotBeSkipped(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		MadChefEntity boss = context.spawnEntity(KitchenBoss.MAD_CHEF, new BlockPos(3, 2, 3));
+		boss.setHealth(620.0F);
+		boss.damage(world, world.getDamageSources().magic(), 100.0F);
+		context.assertTrue(Math.abs(boss.getHealth() - 600.0F) < 0.1F, "stops at the gate: " + boss.getHealth());
+		context.waitAndRun(5, () -> {
+			context.assertTrue(boss.phase() == 2, "phase: " + boss.phase());
+			boss.timeUntilRegen = 0;
+			boss.damage(world, world.getDamageSources().magic(), 100.0F);
+			context.assertTrue(Math.abs(boss.getHealth() - 600.0F) < 0.1F, "shielded: " + boss.getHealth());
+		});
+		context.waitAndRun(80, () -> {
+			boss.timeUntilRegen = 0;
+			boss.damage(world, world.getDamageSources().magic(), 10.0F);
+			context.assertTrue(boss.getHealth() < 599.0F, "shield ends: " + boss.getHealth());
+			world.getEntitiesByClass(ZombieEntity.class, boss.getBoundingBox().expand(12.0),
+					zombie -> zombie.hasCustomName()).forEach(Entity::discard);
+			boss.discard();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "boss_leap", tickLimit = 60)
+	public void bossLeapsToDistantTarget(TestContext context) {
+		floor(context);
+		context.setBlockState(6, 2, 6, Blocks.STONE);
+		context.setBlockState(6, 3, 6, Blocks.STONE);
+		ServerWorld world = context.getWorld();
+		MadChefEntity boss = context.spawnEntity(KitchenBoss.MAD_CHEF, new BlockPos(1, 2, 1));
+		CowEntity cow = context.spawnEntity(EntityType.COW, 6.5F, 4.0F, 6.5F);
+		cow.setAiDisabled(true);
+		tough(cow, 200.0F);
+		context.waitAndRun(2, () -> {
+			boss.setTarget(cow);
+			boss.cast(world, MadChefEntity.Attack.LEAP);
+		});
+		context.waitAndRun(24, () -> {
+			double flat = Math.hypot(boss.getX() - cow.getX(), boss.getZ() - cow.getZ());
+			context.assertTrue(boss.getY() >= cow.getY() - 0.4 && flat < 1.5,
+					"leapt onto the pillar: " + (boss.getY() - cow.getY()) + " / " + flat);
+			boss.discard();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "boss_old")
+	public void bossFromOldSaveIsUpgraded(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		MadChefEntity old = context.spawnEntity(KitchenBoss.MAD_CHEF, new BlockPos(3, 2, 3));
+		old.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(400.0);
+		old.setHealth(300.0F);
+		NbtCompound saved = old.writeNbt(new NbtCompound());
+		saved.remove("Phase");
+		saved.putBoolean("Enraged", false);
+		old.discard();
+		MadChefEntity loaded = KitchenBoss.MAD_CHEF.create(world, SpawnReason.LOAD);
+		loaded.readNbt(saved);
+		context.assertTrue(loaded.getMaxHealth() == 1000.0F, "new max health: " + loaded.getMaxHealth());
+		context.assertTrue(Math.abs(loaded.getHealth() - 750.0F) < 0.1F, "keeps the ratio: " + loaded.getHealth());
+		context.complete();
 	}
 
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "synergy", tickLimit = 60)
