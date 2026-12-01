@@ -2664,7 +2664,7 @@ public class KitchenGameTests implements FabricGameTest {
 		floor(context);
 		PlayerEntity player = ladleCook(context);
 		HuskEntity target = dummy(context, 3.5F, 4.6F);
-		HuskEntity far = dummy(context, 3.5F, 9.0F);
+		HuskEntity far = dummy(context, 3.5F, 7.0F);
 		float[] health = new float[2];
 		KitchenTestHooks.ladleAttack(player);
 		KitchenTestHooks.ladleAttack(player); // 간격이 안 지나 무시된다.
@@ -2672,7 +2672,7 @@ public class KitchenGameTests implements FabricGameTest {
 		context.waitAndRun(LadleConfig.HIT_DELAY + 1, () -> {
 			health[0] = target.getHealth();
 			context.assertTrue(health[0] < 300.0F, "reached across 4 blocks");
-			context.assertTrue(far.getHealth() == 300.0F, "limited reach: " + far.getHealth() + " " + KitchenTestHooks.ladleZones() + " fireTicks " + far.getFireTicks() + " target " + (300.0F - target.getHealth()));
+			context.assertTrue(far.getHealth() == 300.0F, "limited reach");
 			context.assertTrue(KitchenTestHooks.ladleBroth(player) == 1, "scooped: " + KitchenTestHooks.ladleBroth(player));
 			context.assertTrue(KitchenTestHooks.ladleScalds(target) == 1, "scalded");
 			context.assertTrue(BoneLadleItem.look(player.getMainHandStack()) == BoneLadleItem.FILLED, "steaming");
