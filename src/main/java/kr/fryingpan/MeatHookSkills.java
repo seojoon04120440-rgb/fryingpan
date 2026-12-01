@@ -1,5 +1,6 @@
 package kr.fryingpan;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -70,6 +71,10 @@ public final class MeatHookSkills {
 	private record Mark(LivingEntity target, int until) {
 	}
 
+	/** 땅에 닿으면 기절시킬 대상 */
+	private record Daze(LivingEntity target, int from, int latest, int ticks) {
+	}
+
 	/** 낙하 피해를 막아 주는 중인 사람 */
 	private static final class Safe {
 		PlayerEntity player;
@@ -80,6 +85,7 @@ public final class MeatHookSkills {
 	private static final Map<UUID, State> STATES = new HashMap<>();
 	private static final Map<UUID, Mark> MARKS = new HashMap<>();
 	private static final Map<UUID, Safe> SAFE = new HashMap<>();
+	private static final List<Daze> DAZES = new ArrayList<>();
 
 	private MeatHookSkills() {
 	}
@@ -100,6 +106,7 @@ public final class MeatHookSkills {
 			STATES.clear();
 			MARKS.clear();
 			SAFE.clear();
+			DAZES.clear();
 		});
 	}
 
@@ -145,6 +152,15 @@ public final class MeatHookSkills {
 		return type == EntityType.WITHER || type == EntityType.ENDER_DRAGON || type == EntityType.WARDEN
 				|| type == EntityType.ELDER_GUARDIAN || type == KitchenBoss.MAD_CHEF
 				|| type == FoodMonsters.type(FoodMonsters.Kind.PUMPKIN);
+	}
+
+	/**
+	 * delay 틱 뒤, 땅에 닿는 순간 기절시킨다.
+	 * (기절한 몹은 AI 가 멈춰 떨어지지 않으므로, 공중에서 걸면 떠 있게 된다. 오래 안 떨어지면 그냥 건다.)
+	 */
+	static void daze(ServerWorld world, LivingEntity target, int delay, int ticks) {
+		int now = world.getServer().getTicks();
+		DAZES.add(new Daze(target, now + delay, now + delay + 20, ticks));
 	}
 
 	// ------------------------------------------------------------ 정육점 표식
@@ -360,7 +376,7 @@ public final class MeatHookSkills {
 				|| ++state.age > MeatHookConfig.PULL_LIMIT) {
 			target.setVelocity(0.0, Math.min(target.getVelocity().y, 0.0), 0.0);
 			target.velocityModified = true;
-			Stuns.stun(state.world, target, MeatHookConfig.WIRE_STUN);
+			daze(state.world, target, 1, MeatHookConfig.WIRE_STUN);
 			finish(state);
 			return;
 		}
@@ -469,6 +485,14 @@ public final class MeatHookSkills {
 			safe.grounded = landed ? safe.grounded + 1 : 0;
 			return now >= safe.until || safe.grounded > 5 || safe.player.isRemoved() || !safe.player.isAlive();
 		});
+		for (Daze daze : List.copyOf(DAZES)) {
+			if (now >= daze.from() && (daze.target().isOnGround() || now >= daze.latest())) {
+				DAZES.remove(daze);
+				if (daze.target().isAlive() && daze.target().getWorld() instanceof ServerWorld world) {
+					Stuns.stun(world, daze.target(), daze.ticks());
+				}
+			}
+		}
 		for (State state : List.copyOf(STATES.values())) {
 			PlayerEntity player = state.player;
 			if (player.isRemoved() || !player.isAlive() || !(player.getWorld() instanceof ServerWorld world)) {

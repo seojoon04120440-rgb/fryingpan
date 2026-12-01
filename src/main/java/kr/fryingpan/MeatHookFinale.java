@@ -41,13 +41,8 @@ public final class MeatHookFinale {
 		final List<LivingEntity> hooked = new ArrayList<>();
 	}
 
-	/** 밀려난 다음에 기절시킬 대상 */
-	private record Daze(LivingEntity target, int at) {
-	}
-
 	private static final Map<UUID, Cast> CASTS = new HashMap<>();
 	private static final Map<UUID, Integer> READY = new HashMap<>();
-	private static final List<Daze> DAZES = new ArrayList<>();
 
 	private MeatHookFinale() {
 	}
@@ -58,7 +53,6 @@ public final class MeatHookFinale {
 			CASTS.values().forEach(cast -> ModelFlag.set(cast.stack, false));
 			CASTS.clear();
 			READY.clear();
-			DAZES.clear();
 		});
 	}
 
@@ -136,20 +130,11 @@ public final class MeatHookFinale {
 	}
 
 	private static void tick(MinecraftServer server) {
-		int now = server.getTicks();
 		for (Cast cast : List.copyOf(CASTS.values())) {
 			PlayerEntity owner = cast.owner;
 			if (owner.isRemoved() || !owner.isAlive() || owner.getWorld() != cast.world
 					|| owner.getMainHandStack() != cast.stack || !update(cast)) {
 				end(cast);
-			}
-		}
-		for (Daze daze : List.copyOf(DAZES)) {
-			if (now >= daze.at()) {
-				DAZES.remove(daze);
-				if (daze.target().isAlive() && daze.target().getWorld() instanceof ServerWorld world) {
-					Stuns.stun(world, daze.target(), MeatHookConfig.FINALE_STUN);
-				}
 			}
 		}
 	}
@@ -199,7 +184,6 @@ public final class MeatHookFinale {
 				+ MeatHookConfig.SLAUGHTER_DAMAGE * KitchenEnchants.level(stack, KitchenEnchants.SLAUGHTERHOUSE);
 		Set<LivingEntity> victims = new LinkedHashSet<>(around(world, owner, cast.origin, false));
 		cast.hooked.stream().filter(target -> target.isAlive() && target.getWorld() == world).forEach(victims::add);
-		int now = world.getServer().getTicks();
 		for (LivingEntity target : victims) {
 			target.onLanding();
 			target.timeUntilRegen = 0;
@@ -218,9 +202,11 @@ public final class MeatHookFinale {
 				MeatHookSkills.mark(world, owner, target);
 				Strikes.knockback(world, owner, stack, target, MeatHookConfig.FINALE_KNOCKBACK,
 						target.getX() - cast.origin.x, target.getZ() - cast.origin.z);
-				target.addVelocity(0.0, 0.2, 0.0);
+				// 옆으로 밀되, 높이 튀지는 않게 한다.
+				Vec3d pushed = target.getVelocity();
+				target.setVelocity(pushed.x, Math.min(pushed.y, 0.22), pushed.z);
 				target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, MeatHookConfig.FINALE_SLOW, 2));
-				DAZES.add(new Daze(target, now + MeatHookConfig.FINALE_STUN_DELAY));
+				MeatHookSkills.daze(world, target, MeatHookConfig.FINALE_STUN_DELAY, MeatHookConfig.FINALE_STUN);
 			}
 		}
 		Vec3d center = cast.origin;
