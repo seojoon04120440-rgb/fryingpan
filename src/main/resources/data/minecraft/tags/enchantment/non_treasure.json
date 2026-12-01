@@ -91,6 +91,10 @@
 		"fryingpan:razor_chain",
 		"fryingpan:overheated_motor",
 		"fryingpan:deep_laceration",
-		"fryingpan:reaper_master"
+		"fryingpan:reaper_master",
+		"fryingpan:heavy_lid",
+		"fryingpan:high_gauge",
+		"fryingpan:steam_whistle",
+		"fryingpan:safety_override"
 	]
 }

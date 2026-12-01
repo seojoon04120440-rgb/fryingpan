@@ -139,6 +139,12 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> DEEP_LACERATION = key("deep_laceration");
 	public static final RegistryKey<Enchantment> REAPER_MASTER = key("reaper_master");
 
+	// 업소용 압력솥
+	public static final RegistryKey<Enchantment> HEAVY_LID = key("heavy_lid");
+	public static final RegistryKey<Enchantment> HIGH_GAUGE = key("high_gauge");
+	public static final RegistryKey<Enchantment> STEAM_WHISTLE = key("steam_whistle");
+	public static final RegistryKey<Enchantment> SAFETY_OVERRIDE = key("safety_override");
+
 	// 심연의 저주인형
 	public static final RegistryKey<Enchantment> DEEP_GRUDGE = key("deep_grudge");
 	public static final RegistryKey<Enchantment> LONG_CURSE = key("long_curse");

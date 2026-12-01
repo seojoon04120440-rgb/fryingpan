@@ -225,6 +225,30 @@ public final class KitchenTestHooks {
 		return WheelSkills.stacks(player);
 	}
 
+	public static void pressureAttack(PlayerEntity player) {
+		PressureSkills.attack(player);
+	}
+
+	public static boolean pressureCharge(ServerWorld world, PlayerEntity player, int elapsed) {
+		return PressureSkills.charge(world, player, player.getMainHandStack(), elapsed);
+	}
+
+	public static void pressureRelease(ServerWorld world, PlayerEntity player, int elapsed) {
+		PressureSkills.chargeEnd(world, player, player.getMainHandStack(), elapsed);
+	}
+
+	public static int pressure(PlayerEntity player) {
+		return PressureSkills.pressure(player);
+	}
+
+	public static void pressureRaise(PlayerEntity player, int amount) {
+		PressureSkills.raise(player, player.getMainHandStack(), amount);
+	}
+
+	public static void pressureOverdrive(PlayerEntity player) {
+		PressureOverdrive.tryStart(player);
+	}
+
 	public static void chainsawAttack(PlayerEntity player) {
 		ChainsawSkills.attack(player);
 	}

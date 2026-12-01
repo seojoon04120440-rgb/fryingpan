@@ -47,6 +47,10 @@ import kr.fryingpan.MadChefEntity;
 import kr.fryingpan.KitchenMaterials;
 import kr.fryingpan.KitchenBoss;
 import kr.fryingpan.FryingPanMod;
+import kr.fryingpan.PressureCookerItem;
+import kr.fryingpan.PressureOverdrive;
+import kr.fryingpan.PressureSkills;
+import kr.fryingpan.PressureConfig;
 import kr.fryingpan.ElectricChainsawItem;
 import kr.fryingpan.ChainsawReaper;
 import kr.fryingpan.ChainsawSkills;
@@ -1315,8 +1319,8 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 23, "every item once: " + shown.size());
-		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 22, "weapons");
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 24, "every item once: " + shown.size());
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 23, "weapons");
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
 				.equals(List.of(FryingPanMod.HEX_DOLL)), "legendary weapons");
 		context.assertTrue(KitchenTabLayout.Section.LEGENDARY.ordinal()
@@ -1460,7 +1464,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 23 * 9, "twenty-three full rows: " + shown.size());
+		context.assertTrue(shown.size() == 24 * 9, "twenty-four full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1630,7 +1634,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 92, "enchantments: " + enchants);
+		context.assertTrue(enchants == 96, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1638,7 +1642,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 62, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 63, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1697,6 +1701,10 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.ELECTRIC_CHAINSAW, player -> {
 			KitchenTestHooks.chainsawReaper(player);
 			player.setHealth(0.0F); // 다음 시험에 돌진이 남지 않게
+		});
+		reports(context, FryingPanMod.PRESSURE_COOKER, player -> {
+			KitchenTestHooks.pressureOverdrive(player);
+			player.setHealth(0.0F); // 다음 시험에 폭발이 남지 않게
 		});
 		reports(context, FryingPanMod.HEX_DOLL, player -> {
 			KitchenTestHooks.hexFinish(player);
@@ -2633,6 +2641,150 @@ public class KitchenGameTests implements FabricGameTest {
 			throw new IllegalStateException(e);
 		}
 		context.assertTrue(bad.isEmpty(), "invalid item models: " + bad);
+		context.complete();
+	}
+
+	private static PlayerEntity pressureCook(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.PRESSURE_COOKER));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "pressurebash", tickLimit = 320)
+	public void pressureBashScaldsWithPressure(TestContext context) {
+		floor(context);
+		PlayerEntity player = pressureCook(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		HuskEntity far = dummy(context, 3.5F, 7.0F);
+		float[] dealt = new float[2];
+		KitchenTestHooks.pressureAttack(player);
+		KitchenTestHooks.pressureAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the swing takes a moment");
+		context.waitAndRun(PressureConfig.HIT_DELAY + 1, () -> {
+			dealt[0] = 300.0F - target.getHealth();
+			context.assertTrue(dealt[0] > 0.0F, "bashed");
+			context.assertTrue(far.getHealth() == 300.0F, "short reach");
+			context.assertTrue(KitchenTestHooks.pressure(player) == 1, "pressure: " + KitchenTestHooks.pressure(player));
+			context.assertTrue(!target.isOnFire(), "cold pot does not burn");
+			KitchenTestHooks.pressureRaise(player, 5);
+			target.setHealth(300.0F);
+		});
+		context.waitAndRun(20, () -> KitchenTestHooks.pressureAttack(player));
+		context.waitAndRun(20 + PressureConfig.HIT_DELAY + 1, () -> {
+			dealt[1] = 300.0F - target.getHealth();
+			context.assertTrue(dealt[1] >= dealt[0] + 6 * PressureConfig.SCALD_PIERCE - 0.01F,
+					"scalded: " + dealt[0] + " " + dealt[1]);
+			context.assertTrue(target.isOnFire(), "red-hot pot burns");
+			context.assertTrue(PressureCookerItem.look(player.getMainHandStack()) == PressureCookerItem.HOT, "glowing");
+		});
+		context.waitAndRun(30 + PressureConfig.HOLD_TICKS + PressureConfig.COOL_EVERY * 12, () -> {
+			context.assertTrue(KitchenTestHooks.pressure(player) == 0, "cooled: " + KitchenTestHooks.pressure(player));
+			context.assertTrue(PressureCookerItem.look(player.getMainHandStack()) == PressureCookerItem.COLD, "cold again");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "pressurerelease", tickLimit = 90)
+	public void pressureChargeThenVent(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = pressureCook(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		HuskEntity far = dummy(context, 3.5F, 11.0F);
+		for (int tick = 0; tick <= 40; tick++) {
+			int elapsed = tick;
+			context.waitAndRun(tick, () -> {
+				context.assertTrue(KitchenTestHooks.pressureCharge(world, player, elapsed), "keeps charging");
+			});
+		}
+		context.waitAndRun(42, () -> {
+			context.assertTrue(KitchenTestHooks.pressure(player) == 5, "charged: " + KitchenTestHooks.pressure(player));
+			context.assertTrue(player.hasStatusEffect(StatusEffects.RESISTANCE), "braced");
+			context.assertTrue(target.getHealth() == 300.0F, "nothing until released");
+			KitchenTestHooks.pressureRelease(world, player, 42);
+		});
+		context.waitAndRun(44, () -> {
+			float expected = PressureConfig.RELEASE_DAMAGE + PressureConfig.RELEASE_STEP * 5;
+			context.assertTrue(300.0F - target.getHealth() >= expected * 0.8F,
+					"vented: " + (300.0F - target.getHealth()));
+			context.assertTrue(far.getHealth() == 300.0F, "short reach");
+			context.assertTrue(KitchenTestHooks.pressure(player) == 0, "pressure spent");
+			context.assertTrue(target.isOnFire(), "hot steam");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "pressuretap", tickLimit = 40)
+	public void pressureTapDoesNotVent(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = pressureCook(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		KitchenTestHooks.pressureRaise(player, 3);
+		KitchenTestHooks.pressureRelease(world, player, 4);
+		context.assertTrue(target.getHealth() == 300.0F && KitchenTestHooks.pressure(player) == 3, "a short press keeps the pressure");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "pressureoverdrive", tickLimit = 60)
+	public void pressureOverdriveLaunchesEveryoneNearby(TestContext context) {
+		floor(context);
+		PlayerEntity player = pressureCook(context);
+		HuskEntity near = dummy(context, 3.5F, 3.4F);
+		HuskEntity behind = dummy(context, 6.5F, 0.8F);
+		HuskEntity far = dummy(context, 3.5F, 14.0F);
+		KitchenTestHooks.pressureOverdrive(player);
+		context.assertTrue(PressureOverdrive.isActive(player), "venting");
+		context.assertTrue(KitchenTestHooks.pressure(player) == PressureConfig.MAX_PRESSURE, "full pressure");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.PRESSURE_COOKER) > 0, "cooldown");
+		context.waitAndRun(PressureConfig.OVERDRIVE_DELAY - 3, () -> {
+			context.assertTrue(near.getHealth() == 300.0F, "still building");
+		});
+		context.waitAndRun(PressureConfig.OVERDRIVE_DELAY + 3, () -> {
+			context.assertTrue(!PressureOverdrive.isActive(player), "over");
+			float expected = PressureConfig.OVERDRIVE_DAMAGE + PressureConfig.OVERDRIVE_STEP * PressureConfig.MAX_PRESSURE;
+			for (HuskEntity target : List.of(near, behind)) {
+				context.assertTrue(300.0F - target.getHealth() >= expected * 0.8F, "damage: " + (300.0F - target.getHealth()));
+				context.assertTrue(target.getVelocity().y > 0.5, "launched: " + target.getVelocity());
+				context.assertTrue(target.isOnFire(), "burning");
+			}
+			context.assertTrue(far.getHealth() == 300.0F, "out of reach");
+			context.assertTrue(KitchenTestHooks.pressure(player) == 0, "pressure spent");
+			context.assertTrue(player.hasStatusEffect(StatusEffects.SLOWNESS), "venting slows you");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "pressurecancel", tickLimit = 60)
+	public void pressureOverdriveStopsWhenPutAway(TestContext context) {
+		floor(context);
+		PlayerEntity player = pressureCook(context);
+		ItemStack stack = player.getMainHandStack();
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		KitchenTestHooks.pressureOverdrive(player);
+		context.waitAndRun(5, () -> player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY));
+		context.waitAndRun(PressureConfig.OVERDRIVE_DELAY + 4, () -> {
+			context.assertTrue(!PressureOverdrive.isActive(player), "stopped");
+			context.assertTrue(target.getHealth() == 300.0F, "no burst: " + target.getHealth());
+			context.assertTrue(PressureCookerItem.look(stack) == PressureCookerItem.COLD, "cooled");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "pressureextras", tickLimit = 20)
+	public void pressureHasEnchantsAndRecipe(TestContext context) {
+		ItemStack pot = new ItemStack(FryingPanMod.PRESSURE_COOKER);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.HEAVY_LID, KitchenEnchants.HIGH_GAUGE,
+				KitchenEnchants.STEAM_WHISTLE, KitchenEnchants.SAFETY_OVERRIDE)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(pot)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.ELECTRIC_CHAINSAW)), "pot only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(pot), "sharpness");
+		craft(context, FryingPanMod.PRESSURE_COOKER, KitchenMaterials.CHROME_INGOT, KitchenMaterials.CHROME_INGOT,
+				KitchenMaterials.CHROME_INGOT, KitchenMaterials.CHROME_INGOT, KitchenMaterials.KITCHEN_CORE,
+				KitchenMaterials.CHROME_INGOT, Items.AIR, Items.IRON_INGOT, Items.AIR);
 		context.complete();
 	}
 

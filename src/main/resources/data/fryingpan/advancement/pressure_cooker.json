@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:electric_chainsaw",
+	"display": {
+		"icon": {
+			"id": "fryingpan:pressure_cooker"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.pressure_cooker"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.pressure_cooker.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:pressure_cooker"
+					}
+				]
+			}
+		}
+	}
+}

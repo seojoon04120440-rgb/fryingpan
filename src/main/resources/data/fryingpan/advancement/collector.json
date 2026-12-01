@@ -235,6 +235,16 @@
 				]
 			}
 		},
+		"pressure_cooker": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:pressure_cooker"
+					}
+				]
+			}
+		},
 		"hex_doll": {
 			"trigger": "minecraft:inventory_changed",
 			"conditions": {

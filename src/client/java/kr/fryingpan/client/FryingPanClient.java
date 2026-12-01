@@ -61,6 +61,7 @@ public class FryingPanClient implements ClientModInitializer {
 		IronWokClient.register();
 		FridgeClient.register();
 		ChainsawClient.register();
+		PressureClient.register();
 		HexDollClient.register();
 		KitchenMotionClient.register();
 		KitchenTabClient.register();
