@@ -249,6 +249,14 @@ public final class LadleSkills {
 		}
 	}
 
+	/** 예약된 후려치기를 바로 멈춘다. */
+	static void cancel(PlayerEntity player) {
+		State state = STATES.get(player.getUuid());
+		if (state != null && state.player == player) {
+			state.hitAt = -1;
+		}
+	}
+
 	// ------------------------------------------------------------ 우클릭: 국물 뿌리기
 
 	/** 조준한 곳(없으면 사거리 끝)을 바닥으로 내린 자리 */
