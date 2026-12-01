@@ -99,6 +99,10 @@
 		"fryingpan:thick_stock",
 		"fryingpan:deep_bowl",
 		"fryingpan:long_throw",
-		"fryingpan:boiling_geyser"
+		"fryingpan:boiling_geyser",
+		"fryingpan:double_shot",
+		"fryingpan:big_boiler",
+		"fryingpan:steam_pressure",
+		"fryingpan:barista_master"
 	]
 }

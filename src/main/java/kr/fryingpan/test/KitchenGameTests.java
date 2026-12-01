@@ -48,6 +48,9 @@ import kr.fryingpan.KitchenMaterials;
 import kr.fryingpan.KitchenBoss;
 import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.BoneLadleItem;
+import kr.fryingpan.EspressoConfig;
+import kr.fryingpan.EspressoMachineItem;
+import kr.fryingpan.EspressoOverdose;
 import kr.fryingpan.LadleGeyser;
 import kr.fryingpan.LadleSkills;
 import kr.fryingpan.LadleConfig;
@@ -1323,8 +1326,8 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 25, "every item once: " + shown.size());
-		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 24, "weapons");
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 26, "every item once: " + shown.size());
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 25, "weapons");
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
 				.equals(List.of(FryingPanMod.HEX_DOLL)), "legendary weapons");
 		context.assertTrue(KitchenTabLayout.Section.LEGENDARY.ordinal()
@@ -1468,7 +1471,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 25 * 9, "twenty-five full rows: " + shown.size());
+		context.assertTrue(shown.size() == 26 * 9, "twenty-six full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1638,7 +1641,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 100, "enchantments: " + enchants);
+		context.assertTrue(enchants == 104, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1646,7 +1649,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 64, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 65, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1714,6 +1717,10 @@ public class KitchenGameTests implements FabricGameTest {
 			KitchenTestHooks.ladleFill(player, 3);
 			KitchenTestHooks.ladleGeyser(player);
 			player.setHealth(0.0F); // 다음 시험에 간헐천이 남지 않게
+		});
+		reports(context, FryingPanMod.ESPRESSO_MACHINE, player -> {
+			KitchenTestHooks.espressoOverdose(player);
+			player.setHealth(0.0F); // 다음 시험에 과다 섭취가 남지 않게
 		});
 		reports(context, FryingPanMod.HEX_DOLL, player -> {
 			KitchenTestHooks.hexFinish(player);
@@ -2777,6 +2784,90 @@ public class KitchenGameTests implements FabricGameTest {
 		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(ladle), "sharpness");
 		craft(context, FryingPanMod.BONE_LADLE, Items.AIR, KitchenMaterials.CHROME_INGOT, KitchenMaterials.CHROME_INGOT,
 				Items.AIR, KitchenMaterials.KITCHEN_CORE, Items.BONE, Items.STICK, Items.AIR, Items.AIR);
+		context.complete();
+	}
+
+	private static PlayerEntity barista(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.ESPRESSO_MACHINE));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "espressoshot", tickLimit = 320)
+	public void espressoShotHitsTheFirstTargetAndBuildsCaffeine(TestContext context) {
+		floor(context);
+		PlayerEntity player = barista(context);
+		HuskEntity target = dummy(context, 3.5F, 4.6F);
+		HuskEntity behind = dummy(context, 3.5F, 7.0F);
+		KitchenTestHooks.espressoAttack(player);
+		KitchenTestHooks.espressoAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() < 300.0F, "shot lands: " + target.getHealth());
+		context.assertTrue(behind.getHealth() == 300.0F, "stops at the first target");
+		context.assertTrue(target.hasStatusEffect(StatusEffects.GLOWING), "glowing");
+		context.assertTrue(KitchenTestHooks.espressoCaffeine(player) == 1, "one shot, one caffeine: " + KitchenTestHooks.espressoCaffeine(player));
+		context.assertTrue(EspressoMachineItem.look(player.getMainHandStack()) == EspressoMachineItem.BREWING, "brewing");
+		context.waitAndRun(10, () -> KitchenTestHooks.espressoAttack(player));
+		context.waitAndRun(12, () -> context.assertTrue(KitchenTestHooks.espressoCaffeine(player) == 2, "second shot: " + KitchenTestHooks.espressoCaffeine(player)));
+		context.waitAndRun(12 + EspressoConfig.HOLD_TICKS + EspressoConfig.COOL_EVERY * 4, () -> {
+			context.assertTrue(KitchenTestHooks.espressoCaffeine(player) == 0, "cooled: " + KitchenTestHooks.espressoCaffeine(player));
+			context.assertTrue(EspressoMachineItem.look(player.getMainHandStack()) == EspressoMachineItem.COLD, "cold again");
+			KitchenTestHooks.espressoClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "espressowand", tickLimit = 80)
+	public void espressoSteamWandScaldsSlowsAndHeals(TestContext context) {
+		floor(context);
+		PlayerEntity player = barista(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		player.setHealth(10.0F);
+		for (int tick = 1; tick <= 24; tick++) {
+			int elapsed = tick;
+			context.waitAndRun(tick, () -> context.assertTrue(KitchenTestHooks.espressoWand(player, elapsed), "keeps spraying"));
+		}
+		context.waitAndRun(26, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - EspressoConfig.WAND_DAMAGE, "scalded: " + target.getHealth());
+			context.assertTrue(target.hasStatusEffect(StatusEffects.SLOWNESS), "slowed");
+			context.assertTrue(player.getHealth() > 10.0F, "healed: " + player.getHealth());
+			context.assertTrue(KitchenTestHooks.espressoCaffeine(player) >= 2, "caffeine: " + KitchenTestHooks.espressoCaffeine(player));
+			KitchenTestHooks.espressoClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "espressoover", tickLimit = 300)
+	public void espressoOverdoseBuffsAlliesThenCrashes(TestContext context) {
+		floor(context);
+		PlayerEntity player = barista(context);
+		PlayerEntity ally = player(context, 5.0, 1.5, 0.0F);
+		KitchenTestHooks.espressoOverdose(player);
+		context.assertTrue(EspressoOverdose.isActive(player), "active");
+		context.assertTrue(KitchenTestHooks.espressoCaffeine(player) == EspressoConfig.MAX_CAFFEINE, "full");
+		context.assertTrue(player.hasStatusEffect(StatusEffects.SPEED) && ally.hasStatusEffect(StatusEffects.SPEED), "speed for both");
+		context.assertTrue(ally.hasStatusEffect(StatusEffects.HASTE) && ally.hasStatusEffect(StatusEffects.JUMP_BOOST), "haste and jump");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.ESPRESSO_MACHINE) > 0, "cooldown");
+		context.waitAndRun(EspressoConfig.OVERDOSE_TICKS + 6, () -> {
+			context.assertTrue(!EspressoOverdose.isActive(player), "over");
+			context.assertTrue(player.hasStatusEffect(StatusEffects.SLOWNESS) && player.hasStatusEffect(StatusEffects.WEAKNESS), "crash");
+			context.assertTrue(KitchenTestHooks.espressoCaffeine(player) == 0, "empty");
+			KitchenTestHooks.espressoClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "espressoextras", tickLimit = 20)
+	public void espressoHasEnchantsAndRecipe(TestContext context) {
+		ItemStack machine = new ItemStack(FryingPanMod.ESPRESSO_MACHINE);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.DOUBLE_SHOT, KitchenEnchants.BIG_BOILER,
+				KitchenEnchants.STEAM_PRESSURE, KitchenEnchants.BARISTA_MASTER)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(machine)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.BONE_LADLE)), "machine only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		craft(context, FryingPanMod.ESPRESSO_MACHINE, Items.AIR, KitchenMaterials.CHROME_INGOT, KitchenMaterials.CHROME_INGOT,
+				Items.REDSTONE, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT, Items.AIR, Items.AIR);
 		context.complete();
 	}
 

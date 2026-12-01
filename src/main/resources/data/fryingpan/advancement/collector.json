@@ -255,6 +255,16 @@
 				]
 			}
 		},
+		"espresso_machine": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:espresso_machine"
+					}
+				]
+			}
+		},
 		"hex_doll": {
 			"trigger": "minecraft:inventory_changed",
 			"conditions": {

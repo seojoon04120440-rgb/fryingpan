@@ -253,6 +253,31 @@ public final class KitchenTestHooks {
 		return LadleSkills.scalds(target);
 	}
 
+	public static void espressoAttack(PlayerEntity player) {
+		EspressoSkills.attack(player);
+	}
+
+	public static boolean espressoWand(PlayerEntity player, int elapsed) {
+		return EspressoSkills.wand((ServerWorld) player.getWorld(), player, player.getMainHandStack(), elapsed);
+	}
+
+	public static int espressoCaffeine(PlayerEntity player) {
+		return EspressoSkills.caffeine(player);
+	}
+
+	public static void espressoSet(PlayerEntity player, int value) {
+		EspressoSkills.setCaffeine(player, player.getMainHandStack(), value);
+	}
+
+	public static void espressoOverdose(PlayerEntity player) {
+		EspressoOverdose.tryStart(player);
+	}
+
+	public static void espressoClear() {
+		EspressoSkills.clear();
+		EspressoOverdose.clear();
+	}
+
 	public static void ladleGeyser(PlayerEntity player) {
 		LadleGeyser.tryStart(player);
 	}

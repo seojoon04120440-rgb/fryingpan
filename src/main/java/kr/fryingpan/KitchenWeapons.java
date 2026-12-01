@@ -21,6 +21,7 @@ public final class KitchenWeapons {
 				|| stack.isOf(FryingPanMod.ELECTRIC_CHAINSAW)
 				|| stack.isOf(FryingPanMod.PRESSURE_COOKER)
 				|| stack.isOf(FryingPanMod.BONE_LADLE)
+				|| stack.isOf(FryingPanMod.ESPRESSO_MACHINE)
 				|| stack.isOf(FryingPanMod.HEX_DOLL);
 	}
 

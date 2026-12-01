@@ -151,6 +151,12 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> LONG_THROW = key("long_throw");
 	public static final RegistryKey<Enchantment> BOILING_GEYSER = key("boiling_geyser");
 
+	// 에스프레소 머신
+	public static final RegistryKey<Enchantment> DOUBLE_SHOT = key("double_shot");
+	public static final RegistryKey<Enchantment> BIG_BOILER = key("big_boiler");
+	public static final RegistryKey<Enchantment> STEAM_PRESSURE = key("steam_pressure");
+	public static final RegistryKey<Enchantment> BARISTA_MASTER = key("barista_master");
+
 	// 심연의 저주인형
 	public static final RegistryKey<Enchantment> DEEP_GRUDGE = key("deep_grudge");
 	public static final RegistryKey<Enchantment> LONG_CURSE = key("long_curse");
