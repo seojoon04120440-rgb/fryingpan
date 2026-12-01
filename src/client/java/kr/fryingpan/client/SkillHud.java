@@ -11,8 +11,10 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.option.AttackIndicator;
 import net.minecraft.item.Item;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Arm;
 import net.minecraft.util.math.MathHelper;
@@ -21,6 +23,9 @@ import net.minecraft.util.math.MathHelper;
 final class SkillHud {
 	/** 다 찼을 때 잠깐 밝게 보여 주는 시간(틱) */
 	private static final int FLASH_TICKS = 20;
+
+	/** 이보다 짧은 재사용 대기시간은 소리로 알리지 않는다. */
+	private static final int CHIME_TICKS = 100;
 
 	private record Cooldown(long end, int total) {
 	}
@@ -45,9 +50,22 @@ final class SkillHud {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (!client.isPaused()) {
 				now++;
+				chime(client);
 			}
 		});
 		HudRenderCallback.EVENT.register((context, tickCounter) -> render(context));
+	}
+
+	/** 들고 있는 무기의 긴 특수공격이 다시 차는 순간 작게 알려 준다. */
+	private static void chime(MinecraftClient client) {
+		if (client.player == null || client.player.isSpectator()) {
+			return;
+		}
+		Cooldown cooldown = COOLDOWNS.get(client.player.getMainHandStack().getItem());
+		if (cooldown != null && cooldown.end() == now && cooldown.total() >= CHIME_TICKS) {
+			client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP,
+					1.5F, 0.2F));
+		}
 	}
 
 	private static void render(DrawContext context) {

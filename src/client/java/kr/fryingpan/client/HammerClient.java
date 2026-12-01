@@ -3,6 +3,7 @@ package kr.fryingpan.client;
 import java.util.HashMap;
 import java.util.Map;
 
+import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.motion.Keyframes;
 import kr.fryingpan.HammerAnim;
 import kr.fryingpan.HammerAnimPayload;
@@ -101,15 +102,20 @@ public final class HammerClient {
 		return HammerAnimations.isPosing(player);
 	}
 
+	/** 보조 손의 음식을 먹는 것은 모으기가 아니다. */
+	private static boolean charging(AbstractClientPlayerEntity player) {
+		return player.isUsingItem() && player.getActiveItem().isOf(FryingPanMod.MEAT_TENDERIZER);
+	}
+
 	/** 지금 1인칭 동작. 평소 자세면 null */
 	static Object motionKey(AbstractClientPlayerEntity player) {
-		return player.isUsingItem() ? "charge" : get(player.getId());
+		return charging(player) ? "charge" : get(player.getId());
 	}
 
 	static float[] firstPerson(AbstractClientPlayerEntity player, float tickDelta) {
 		float[] pose = new float[6];
 		Play play = get(player.getId());
-		if (player.isUsingItem()) { // 머리 위로 치켜들기
+		if (charging(player)) { // 머리 위로 치켜들기
 			float time = player.getItemUseTime() + tickDelta;
 			float pull = MathHelper.clamp(time / HammerConfig.CHARGE_TICKS, 0.0F, 1.0F);
 			pull = 1.0F - (1.0F - pull) * (1.0F - pull);

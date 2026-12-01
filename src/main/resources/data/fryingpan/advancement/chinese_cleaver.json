@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:rubber_gloves",
+	"display": {
+		"icon": {
+			"id": "fryingpan:chinese_cleaver"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.chinese_cleaver"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.chinese_cleaver.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:chinese_cleaver"
+					}
+				]
+			}
+		}
+	}
+}

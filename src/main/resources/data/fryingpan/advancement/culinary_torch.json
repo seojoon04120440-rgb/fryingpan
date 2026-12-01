@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:hand_mixer",
+	"display": {
+		"icon": {
+			"id": "fryingpan:culinary_torch"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.culinary_torch"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.culinary_torch.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:culinary_torch"
+					}
+				]
+			}
+		}
+	}
+}

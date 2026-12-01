@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:rolling_pin",
+	"display": {
+		"icon": {
+			"id": "fryingpan:hand_mixer"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.hand_mixer"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.hand_mixer.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:hand_mixer"
+					}
+				]
+			}
+		}
+	}
+}

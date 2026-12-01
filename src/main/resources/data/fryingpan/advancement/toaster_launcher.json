@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:induction",
+	"display": {
+		"icon": {
+			"id": "fryingpan:toaster_launcher"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.toaster_launcher"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.toaster_launcher.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:toaster_launcher"
+					}
+				]
+			}
+		}
+	}
+}

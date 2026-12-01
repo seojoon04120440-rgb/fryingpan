@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:culinary_torch",
+	"display": {
+		"icon": {
+			"id": "fryingpan:kitchen_tongs"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.kitchen_tongs"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.kitchen_tongs.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:kitchen_tongs"
+					}
+				]
+			}
+		}
+	}
+}

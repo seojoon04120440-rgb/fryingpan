@@ -1,0 +1,33 @@
+{
+	"parent": "fryingpan:root",
+	"display": {
+		"icon": {
+			"id": "fryingpan:mad_chef_core"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.mad_chef"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.mad_chef.desc"
+		},
+		"frame": "goal",
+		"show_toast": true,
+		"announce_to_chat": true
+	},
+	"criteria": {
+		"kill": {
+			"trigger": "minecraft:player_killed_entity",
+			"conditions": {
+				"entity": [
+					{
+						"condition": "minecraft:entity_properties",
+						"entity": "this",
+						"predicate": {
+							"type": "fryingpan:mad_chef"
+						}
+					}
+				]
+			}
+		}
+	}
+}

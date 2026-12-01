@@ -1,0 +1,22 @@
+{
+	"display": {
+		"icon": {
+			"id": "fryingpan:frying_pan"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.root"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.root.desc"
+		},
+		"frame": "task",
+		"show_toast": false,
+		"announce_to_chat": false,
+		"background": "minecraft:textures/block/polished_andesite.png"
+	},
+	"criteria": {
+		"start": {
+			"trigger": "minecraft:tick"
+		}
+	}
+}

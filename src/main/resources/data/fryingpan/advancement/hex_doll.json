@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:cursed_wheat",
+	"display": {
+		"icon": {
+			"id": "fryingpan:hex_doll"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.hex_doll"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.hex_doll.desc"
+		},
+		"frame": "challenge",
+		"show_toast": true,
+		"announce_to_chat": true
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:hex_doll"
+					}
+				]
+			}
+		}
+	}
+}

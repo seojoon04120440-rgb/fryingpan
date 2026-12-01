@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:microwave_cannon",
+	"display": {
+		"icon": {
+			"id": "fryingpan:wok_burner"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.wok_burner"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.wok_burner.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:wok_burner"
+					}
+				]
+			}
+		}
+	}
+}

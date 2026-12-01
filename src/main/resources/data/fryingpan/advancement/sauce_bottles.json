@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:root",
+	"display": {
+		"icon": {
+			"id": "fryingpan:sauce_bottles"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.sauce_bottles"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.sauce_bottles.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:sauce_bottles"
+					}
+				]
+			}
+		}
+	}
+}

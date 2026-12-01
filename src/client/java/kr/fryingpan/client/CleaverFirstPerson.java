@@ -1,5 +1,6 @@
 package kr.fryingpan.client;
 
+import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.CleaverAnim;
 import kr.fryingpan.CleaverConfig;
 import kr.fryingpan.motion.Keyframes;
@@ -37,15 +38,20 @@ public final class CleaverFirstPerson {
 	private CleaverFirstPerson() {
 	}
 
+	/** 보조 손의 음식을 먹는 것은 모으기가 아니다. */
+	private static boolean charging(AbstractClientPlayerEntity player) {
+		return player.isUsingItem() && player.getActiveItem().isOf(FryingPanMod.CHINESE_CLEAVER);
+	}
+
 	/** 지금 1인칭 동작. 평소 자세면 null */
 	static Object motionKey(AbstractClientPlayerEntity player) {
-		return player.isUsingItem() ? "charge" : CleaverAnimState.get(player.getId());
+		return charging(player) ? "charge" : CleaverAnimState.get(player.getId());
 	}
 
 	static float[] firstPerson(AbstractClientPlayerEntity player, float tickDelta) {
 		float[] pose = REST.clone();
 		CleaverAnimState.Play play = CleaverAnimState.get(player.getId());
-		if (player.isUsingItem()) { // 허리춤으로 당겨 모으기
+		if (charging(player)) { // 허리춤으로 당겨 모으기
 			float time = player.getItemUseTime() + tickDelta;
 			float pull = MathHelper.clamp(time / CleaverConfig.CHARGE_TICKS, 0.0F, 1.0F);
 			pull = 1.0F - (1.0F - pull) * (1.0F - pull);

@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:chinese_cleaver",
+	"display": {
+		"icon": {
+			"id": "fryingpan:knife_block"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.knife_block"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.knife_block.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:knife_block"
+					}
+				]
+			}
+		}
+	}
+}

@@ -5,6 +5,7 @@ import kr.fryingpan.motion.PoseBlender;
 import kr.fryingpan.KitchenMotion;
 import kr.fryingpan.KitchenTabLayout;
 import kr.fryingpan.EnchantTab;
+import net.minecraft.util.Identifier;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.item.ItemGroups;
 import java.nio.file.Files;
@@ -1338,6 +1339,26 @@ public class KitchenGameTests implements FabricGameTest {
 		}
 		context.assertTrue(KitchenMotion.ALL.containsAll(KitchenMotion.SKILLS), "skill motions");
 		context.assertTrue(group.getIcon().isOf(FryingPanMod.FRYING_PAN), "tab icon");
+		context.complete();
+	}
+
+	/** 발전 과제 파일이 모두 읽히고, 무기마다 하나씩 있다. */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "advancements")
+	public void advancementsLoadForEveryWeapon(TestContext context) {
+		var loader = context.getWorld().getServer().getAdvancementLoader();
+		for (String name : new String[] { "root", "cursed_wheat", "mad_chef", "collector" }) {
+			context.assertTrue(loader.get(FryingPanMod.id(name)) != null, "missing advancement " + name);
+		}
+		int weapons = 0;
+		for (var item : Registries.ITEM) {
+			if (KitchenWeapons.isWeapon(item.getDefaultStack())) {
+				Identifier id = Registries.ITEM.getId(item);
+				context.assertTrue(loader.get(id) != null, "missing advancement for " + id);
+				weapons++;
+			}
+		}
+		context.assertTrue(loader.get(FryingPanMod.id("collector")).value().criteria().size() == weapons,
+				"collector must ask for every weapon");
 		context.complete();
 	}
 
