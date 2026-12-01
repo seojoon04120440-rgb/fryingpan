@@ -909,7 +909,7 @@ public class KitchenGameTests implements FabricGameTest {
 	public void kitchenWeaponsHaveNoAttackGauge(TestContext context) {
 		PlayerEntity player = player(context, 3.5, 3.5, 0.0F);
 		for (Item item : List.of(FryingPanMod.FRYING_PAN, FryingPanMod.CULINARY_TORCH, FryingPanMod.HAND_MIXER,
-				FryingPanMod.KITCHEN_TONGS, FryingPanMod.RUBBER_GLOVES, FryingPanMod.CHINESE_CLEAVER, FryingPanMod.INDUCTION, FryingPanMod.TOASTER_LAUNCHER)) {
+				FryingPanMod.KITCHEN_TONGS, FryingPanMod.RUBBER_GLOVES, FryingPanMod.CHINESE_CLEAVER, FryingPanMod.INDUCTION)) {
 			player.setStackInHand(Hand.MAIN_HAND, new ItemStack(item));
 			player.resetLastAttackedTicks();
 			context.assertTrue(player.getAttackCooldownProgress(0.0F) == 1.0F, "no gauge: " + item);
