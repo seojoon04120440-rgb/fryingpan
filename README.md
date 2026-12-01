@@ -125,6 +125,7 @@
 | 집게·육망치 (띄움) | 대왕 밀대·고무장갑 (적이 공중일 때) | **공중 콤보:** 7 추가 피해 + 바닥에 내리꽂기 |
 | 육망치 (연육) | 중식도 | **칼집 내기:** 6 추가 피해 + 체력 회복 |
 | 중식도 (출혈) | 주방 가위 | **상처 벌리기:** 3 + 출혈 중첩만큼 추가 피해 + 체력 회복 |
+| 케첩 & 머스타드 (젖음) | 전자레인지 캐논 | **끓어 넘침:** 반경 2.5블록 6 피해 + 과열 2중첩 |
 | 기름·밀가루·젖음 | 핸드믹서 | **휘젓기:** 표식을 주변 적에게 퍼뜨림 |
 
 표식은 8초(띄움은 3.5초) 동안 유지되고, 같은 적에게는 1.5초에 한 번 터집니다.
@@ -272,6 +273,20 @@
 - 우클릭 반격은 동물이나 주민이 붙어 있어도 나가니 주의하세요.
 - 시너지: 중식도 출혈이 남은 적을 가위로 베면 **상처 벌리기**(출혈 중첩만큼 더 큰 추가 피해 + 체력 회복)
 
+## 전자레인지 캐논 (마이크로파 관통 빔 & 은박지 과열 폭발)
+| 조작 | 효과 |
+|---|---|
+| 좌클릭 (꾹 누르면 연사) | 마이크로파 펄스 샷, 0.5초마다. 빠른 열파 고리를 직선 24블록까지 발사. 5 + 방어구 무시 2 피해, 과열 1중첩 |
+| 우클릭 꾹 | 관통 빔: 앞 14블록의 모든 적을 꿰뚫음. 0.2초마다 1.5 피해 + 과열 1중첩. 벽은 뚫지 못함 |
+| F | 은박지 투입: 은박지를 넣고 "삐-삐-삐-!!" 뒤 약 1.5초에 플라즈마 구체 발사. 적이나 지형에 닿으면 반경 6.5블록에 12 피해 + 차례로 과열 폭발(8, 방어구 무시) + 기절 2초 + 둔화 4초 + 실명 3초. 블록은 부수지 않음. 재사용 22초 |
+
+- **내부 과열:** 캐논에 맞으면 중첩이 쌓입니다(최대 5, 5초 유지). 중첩당 이동속도 -8%.
+- **과열 스파크 폭발:** 5중첩이 되면 방어구·보호 인챈트를 무시하는 8 피해 + 불. 주변 2.5블록에 4 피해 + 과열 1중첩이 옮겨 붙어 연쇄될 수 있습니다. 터진 직후 0.5초는 중첩이 안 쌓입니다.
+- 보스는 느려지지 않고, F의 기절 대신 마비만 걸립니다.
+- F를 넣는 중에 다른 아이템으로 바꾸면 취소됩니다. (재사용 대기는 그대로)
+- 시너지: 소스에 젖은 적을 맞히면 **끓어 넘침**
+- 바닐라 인챈트는 밀치기(펄스에 적용)·약탈·소실 저주를 씁니다.
+
 ## 주방 요리
 정해진 무기를 손에 들고 다 자란 동물을 잡으면, 원래 전리품에 **더해서** 전용 식재료가 1개 나옵니다. (약탈 인챈트가 붙은 무기는 더 나올 수 있음)
 때린 뒤 화상 같은 지속 피해로 죽어도, 마지막으로 때린 사람이 그 무기를 들고 있으면 나옵니다.
@@ -339,6 +354,10 @@
 | 주방 가위 | 깔끔한 마무리 | III | 마무리 손질 배율 +0.15 |
 | 주방 가위 | 빠른 가위질 | II | 좌클릭 간격 -0.05초, 패링 대기 -0.4초 |
 | 주방 가위 | 대재단 | III | F 피해 +3, 재사용 -2초 |
+| 전자레인지 캐논 | 고출력 마그네트론 | III | 펄스 +1, 빔 +0.3, F 폭발 +2 피해 |
+| 전자레인지 캐논 | 도파관 연장 | III | 펄스와 빔의 거리 +2블록 |
+| 전자레인지 캐논 | 열전도 | III | 과열 폭발 +2 피해, 스파크 범위 +0.4블록 |
+| 전자레인지 캐논 | 급속 해동 | III | 좌클릭 간격 -0.05초, F 재사용 -2초 |
 | 육망치 | 묵직한 망치머리 | III | 평타·지진·러시 마무리 피해 +2 |
 | 육망치 | 연육 장인 | III | 연육 지속 +2초, 아머 크러시 피해 +1 |
 | 육망치 | 대지진 | III | 지진 직선 거리 +1블록, 반경 +0.5블록 |
@@ -360,7 +379,7 @@
 방법 A: 내 컴퓨터
 1. JDK 25 설치 (빌드용, 공식 Fabric 템플릿의 빌드 설정)
 2. 압축을 푼 폴더에서 `gradlew.bat build` (맥/리눅스는 `sh gradlew build`)
-3. `build/libs/fryingpan-1.17.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
+3. `build/libs/fryingpan-1.18.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
 
 방법 B: GitHub (설치 없이)
 1. 새 저장소에 폴더 내용을 전부 올리기 (`.github` 폴더 포함)
@@ -368,12 +387,12 @@
 
 ## 설치 (친구들도 동일)
 1. 마인크래프트 1.21.4용 Fabric Loader 설치
-2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.17.0.jar` 넣기
+2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.18.0.jar` 넣기
 3. 서버에서 플레이하면 서버와 접속자 모두 설치해야 합니다.
 
 ## 얻기
-- 크리에이티브: 전용 탭 **주방 무기 모드** (무기 12종 → 광석·재료·방어구 → 식재료와 요리 → 바구니·벨·코인)
-- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`, `/give @s fryingpan:meat_tenderizer`, `/give @s fryingpan:toaster_launcher`, `/give @s fryingpan:kitchen_shears`
+- 크리에이티브: 전용 탭 **주방 무기 모드** (무기 13종 → 광석·재료·방어구 → 식재료와 요리 → 바구니·벨·코인)
+- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`, `/give @s fryingpan:meat_tenderizer`, `/give @s fryingpan:toaster_launcher`, `/give @s fryingpan:kitchen_shears`, `/give @s fryingpan:microwave_cannon`
 - 음식 재료: `/give @s fryingpan:raw_pork_cutlet`, `/give @s fryingpan:trimmed_prime_beef`, `/give @s fryingpan:prepped_chicken_drumstick`, `/give @s fryingpan:whipped_meringue_batter`, `/give @s fryingpan:marinated_raw_skewer`
 - 완성 요리: `/give @s fryingpan:crispy_tonkatsu`, `/give @s fryingpan:juicy_cube_steak`, `/give @s fryingpan:golden_crispy_chicken`, `/give @s fryingpan:sweet_meringue_cookie`, `/give @s fryingpan:chargrilled_sauce_skewer`, `/give @s fryingpan:crispy_golden_toast`
 - 조합법 (작업대 3x3, `.` 은 빈칸)
@@ -427,6 +446,14 @@ E  .  E
 E 화염석 결정
 
 ```
+전자레인지 캐논
+C  C  C
+G  K  E
+C  R  C
+```
+G 유리, E 화염석 결정, R 레드스톤 블록
+
+```
 식재료 미끼 바구니    서빙 벨
 .  B  .             .  I  .
 C  A  P             G  G  G
@@ -460,8 +487,10 @@ E 화염석 결정, W 흰색 양털, L 가죽, P 종이
 - 케첩 & 머스타드 수치: `src/main/java/kr/fryingpan/SauceConfig.java`
 - 육망치 수치: `src/main/java/kr/fryingpan/HammerConfig.java`
 - 토스터기 발사기 수치: `src/main/java/kr/fryingpan/ToastConfig.java`
+- 주방 가위 수치: `src/main/java/kr/fryingpan/ShearsConfig.java`
+- 전자레인지 캐논 수치: `src/main/java/kr/fryingpan/MicrowaveConfig.java`
 - 타격 간격: `src/main/java/kr/fryingpan/AttackPace.java`
-- 고무장갑·중식도·인덕션·소스통·육망치·토스터기·주방 가위 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
+- 고무장갑·중식도·인덕션·소스통·육망치·토스터기·주방 가위·전자레인지 캐논 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
 
 ## 자동 테스트
-`./gradlew runGametest`: 열두 무기의 공격, 인챈트, 조합법과 요리, 안내 문구, 광석·방어구·구조물·보스·시너지·습격·의뢰를 서버에서 확인합니다.
+`./gradlew runGametest`: 열세 무기의 공격, 인챈트, 조합법과 요리, 안내 문구, 광석·방어구·구조물·보스·시너지·습격·의뢰를 서버에서 확인합니다.

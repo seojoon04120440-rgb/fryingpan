@@ -206,7 +206,8 @@ public final class MicrowaveSkills {
 		ring.maxSize = maxSize;
 		// 쏜 사람의 눈앞을 가리지 않게 조금 앞에서부터 보여 준다.
 		Vec3d shown = from.add(velocity.normalize().multiply(1.2)).add(0.0, -0.15, 0.0);
-		ring.prop = GiantPins.spawnProp(world, shown, owner.getYaw(), prop(PROP_RING), size);
+		// 디스플레이는 엔티티 방향만큼 한 번 더 돌아가므로 yaw 는 0 으로 두고 pose 로만 돌린다.
+		ring.prop = GiantPins.spawnProp(world, shown, 0.0F, prop(PROP_RING), size);
 		GiantPins.pose(ring.prop, facing(velocity), size);
 		RINGS.add(ring);
 	}
@@ -301,7 +302,7 @@ public final class MicrowaveSkills {
 			beam = new Beam();
 			beam.owner = player;
 			beam.world = world;
-			beam.prop = GiantPins.spawnProp(world, muzzle(player), player.getYaw(), prop(PROP_BEAM), 0.1F);
+			beam.prop = GiantPins.spawnProp(world, muzzle(player), 0.0F, prop(PROP_BEAM), 0.1F);
 			BEAMS.put(player.getUuid(), beam);
 			play(world, player.getPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 0.8F, 1.7F);
 		}
