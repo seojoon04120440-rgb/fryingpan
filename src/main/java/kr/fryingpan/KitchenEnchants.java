@@ -122,6 +122,12 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> QUICK_STEP = key("quick_step");
 	public static final RegistryKey<Enchantment> SHRED_MASTER = key("shred_master");
 
+	// 무쇠 웍
+	public static final RegistryKey<Enchantment> SEASONED_IRON = key("seasoned_iron");
+	public static final RegistryKey<Enchantment> HEAT_RETENTION = key("heat_retention");
+	public static final RegistryKey<Enchantment> IRON_REBOUND = key("iron_rebound");
+	public static final RegistryKey<Enchantment> FIRE_FEAST = key("fire_feast");
+
 	private static RegistryKey<Enchantment> key(String name) {
 		return RegistryKey.of(RegistryKeys.ENCHANTMENT, FryingPanMod.id(name));
 	}

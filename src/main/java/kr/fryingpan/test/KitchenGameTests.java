@@ -45,6 +45,9 @@ import kr.fryingpan.GloveRush;
 import kr.fryingpan.HammerSkills;
 import kr.fryingpan.InductionSkills;
 import kr.fryingpan.KitchenEnchants;
+import kr.fryingpan.IronWokBlast;
+import kr.fryingpan.IronWokConfig;
+import kr.fryingpan.IronWokItem;
 import kr.fryingpan.KitchenFoods;
 import kr.fryingpan.KitchenTestHooks;
 import kr.fryingpan.MixerSkills;
@@ -1287,8 +1290,8 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 19, "every item once: " + shown.size());
-		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 19, "weapons");
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 20, "every item once: " + shown.size());
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 20, "weapons");
 		// 화면 배치: 구역마다 빈 배너 줄 하나, 그다음 줄부터 그 구역의 아이템
 		List<ItemStack> arranged = KitchenTabLayout.arrange(List.copyOf(group.getDisplayStacks()));
 		int at = 0;
@@ -1325,7 +1328,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 19 * 9, "nineteen full rows: " + shown.size());
+		context.assertTrue(shown.size() == 20 * 9, "twenty full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1495,7 +1498,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 76, "enchantments: " + enchants);
+		context.assertTrue(enchants == 80, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1503,7 +1506,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 57, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 58, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1550,6 +1553,10 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.PIZZA_WHEEL, player -> {
 			KitchenTestHooks.wheelShred(player);
 			player.setHealth(0.0F); // 다음 시험에 도는 휠이 남지 않게
+		});
+		reports(context, FryingPanMod.CAST_IRON_WOK, player -> {
+			KitchenTestHooks.ironWokBlast(player);
+			player.setHealth(0.0F); // 다음 시험에 폭발이 남지 않게
 		});
 		cow(context, 3.5F, 3.5F);
 		reports(context, FryingPanMod.KITCHEN_TONGS, player -> {
@@ -2443,6 +2450,177 @@ public class KitchenGameTests implements FabricGameTest {
 		craft(context, FryingPanMod.PIZZA_WHEEL, Items.AIR, KitchenMaterials.CHROME_INGOT, Items.AIR,
 				KitchenMaterials.CHROME_INGOT, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.CHROME_INGOT,
 				Items.AIR, Items.IRON_INGOT, Items.AIR);
+		context.complete();
+	}
+
+	private static PlayerEntity ironCook(TestContext context, double z) {
+		PlayerEntity player = player(context, 3.5, z, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.CAST_IRON_WOK));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "ironwokscoop", tickLimit = 80)
+	public void ironWokScoopGrowsWithHeat(TestContext context) {
+		floor(context);
+		PlayerEntity player = ironCook(context, 0.8);
+		HuskEntity target = dummy(context, 3.5F, 3.2F);
+		HuskEntity near = dummy(context, 3.5F, 5.4F); // 닿지 않지만 불꽃이 튀는 거리
+		float[] dealt = new float[2];
+		KitchenTestHooks.ironWokAttack(player);
+		KitchenTestHooks.ironWokAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the scoop needs a moment");
+		context.waitAndRun(IronWokConfig.HIT_DELAY + 1, () -> {
+			dealt[0] = 300.0F - target.getHealth();
+			context.assertTrue(dealt[0] > 5.0F, "scooped: " + dealt[0]);
+			context.assertTrue(target.getVelocity().y > 0.3, "lifted: " + target.getVelocity());
+			context.assertTrue(target.getVelocity().z > 0.0, "knocked back: " + target.getVelocity());
+			context.assertTrue(KitchenTestHooks.ironWokHeat(player) == 1, "heat: " + KitchenTestHooks.ironWokHeat(player));
+			context.assertTrue(near.getHealth() == 300.0F, "cold wok does not splash");
+			context.assertTrue(!target.isOnFire(), "not hot yet");
+			KitchenTestHooks.ironWokHeatUp(player, 100);
+			context.assertTrue(KitchenTestHooks.ironWokHeat(player) == IronWokConfig.MAX_HEAT, "capped");
+			context.assertTrue(IronWokItem.look(player.getMainHandStack()) == IronWokItem.COLD
+					|| IronWokItem.look(player.getMainHandStack()) == IronWokItem.HOT, "look");
+		});
+		context.waitAndRun(30, () -> {
+			target.setHealth(300.0F);
+			KitchenTestHooks.ironWokAttack(player);
+		});
+		context.waitAndRun(30 + IronWokConfig.HIT_DELAY + 1, () -> {
+			dealt[1] = 300.0F - target.getHealth();
+			context.assertTrue(dealt[1] >= dealt[0] + IronWokConfig.HEAT_FLAME * IronWokConfig.MAX_HEAT - 0.5F,
+					"hotter hits harder: " + dealt[0] + " " + dealt[1]);
+			context.assertTrue(near.getHealth() < 300.0F, "flame splash");
+			context.assertTrue(target.isOnFire(), "burning");
+			context.assertTrue(target.getAttributeValue(EntityAttributes.ARMOR) < 1.9,
+					"armor softened: " + target.getAttributeValue(EntityAttributes.ARMOR));
+		});
+		context.waitAndRun(40 + IronWokConfig.SEAR_TICKS, () -> {
+			context.assertTrue(target.getAttributeValue(EntityAttributes.ARMOR) == 2.0, "armor back");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "ironwokparry", tickLimit = 60)
+	public void ironWokDeflectsAndShoves(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = ironCook(context, 1.5);
+		HuskEntity front = dummy(context, 4.8F, 3.0F);
+		HuskEntity back = dummy(context, 3.5F, 0.45F);
+		ArrowEntity coming = flyingArrow(context, 3.6, -0.8);
+		ArrowEntity behind = flyingArrow(context, 0.1, 0.8);
+		context.assertTrue(KitchenTestHooks.ironWokParry(player), "parry");
+		context.assertTrue(coming.getVelocity().z > 0.2, "bounced back: " + coming.getVelocity());
+		context.assertTrue(coming.getOwner() == player, "now ours");
+		context.assertTrue(behind.getVelocity().z > 0.7, "arrow from behind keeps flying");
+		coming.discard();
+		behind.discard();
+		context.assertTrue(IronWokItem.look(player.getMainHandStack()) == IronWokItem.GUARD, "wok raised");
+		context.assertTrue(player.hasStatusEffect(StatusEffects.RESISTANCE)
+				&& player.hasStatusEffect(StatusEffects.SPEED), "rewarded");
+		float health = player.getHealth();
+		player.damage(world, world.getDamageSources().mobAttack(front), 8.0F);
+		context.assertTrue(player.getHealth() == health, "blocked in front");
+		context.assertTrue(KitchenTestHooks.ironWokHeat(player) == IronWokConfig.PARRY_HEAT,
+				"once per parry: " + KitchenTestHooks.ironWokHeat(player));
+		context.assertTrue(!KitchenTestHooks.ironWokParry(player), "cooldown");
+		context.waitAndRun(IronWokConfig.PUSH_DELAY + 1, () -> {
+			context.assertTrue(front.getHealth() < 300.0F, "shoved");
+			context.assertTrue(front.getVelocity().z > 0.5, "pushed away: " + front.getVelocity());
+			context.assertTrue(back.getHealth() == 300.0F, "only the front");
+		});
+		context.waitAndRun(IronWokConfig.PARRY_TICKS + 12, () -> {
+			context.assertTrue(IronWokItem.look(player.getMainHandStack()) == IronWokItem.COLD, "lowered");
+			player.timeUntilRegen = 0;
+			float before = player.getHealth();
+			int heat = KitchenTestHooks.ironWokHeat(player);
+			player.damage(world, world.getDamageSources().mobAttack(front), 4.0F);
+			context.assertTrue(player.getHealth() < before, "open again");
+			context.assertTrue(KitchenTestHooks.ironWokHeat(player) == heat + 1, "being hit heats the wok");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "ironwokcool", tickLimit = 260)
+	public void ironWokCoolsDownSlowly(TestContext context) {
+		floor(context);
+		PlayerEntity player = ironCook(context, 1.5);
+		KitchenTestHooks.ironWokHeatUp(player, 6);
+		context.waitAndRun(IronWokConfig.COOL_DELAY - 10, () -> context.assertTrue(
+				KitchenTestHooks.ironWokHeat(player) == 6, "still hot"));
+		context.waitAndRun(IronWokConfig.COOL_DELAY + IronWokConfig.COOL_INTERVAL + 5, () -> {
+			context.assertTrue(KitchenTestHooks.ironWokHeat(player) == 4,
+					"cooling: " + KitchenTestHooks.ironWokHeat(player));
+			context.assertTrue(IronWokItem.look(player.getMainHandStack()) == IronWokItem.COLD, "dark again");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "ironwokblast", tickLimit = 60)
+	public void ironWokBlastSpendsHeatForAWiderFire(TestContext context) {
+		floor(context);
+		PlayerEntity player = ironCook(context, 0.5);
+		HuskEntity target = dummy(context, 3.5F, 3.5F);
+		HuskEntity edge = dummy(context, 3.5F, 7.5F); // 축열이 있어야 닿는 거리
+		KitchenTestHooks.ironWokHeatUp(player, IronWokConfig.MAX_HEAT);
+		KitchenTestHooks.ironWokBlast(player);
+		context.assertTrue(IronWokBlast.isActive(player), "casting");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.CAST_IRON_WOK) > 0, "cooldown");
+		context.assertTrue(IronWokItem.look(player.getMainHandStack()) == IronWokItem.BLAZE, "ablaze");
+		context.assertTrue(!KitchenTestHooks.ironWokParry(player), "busy");
+		context.waitAndRun(IronWokConfig.BLAST_TICK - 4, () -> context.assertTrue(target.getHealth() == 300.0F,
+				"still raising"));
+		context.waitAndRun(IronWokConfig.BLAST_TICK + 2, () -> {
+			context.assertTrue(300.0F - target.getHealth() >= 24.0F, "blast: " + (300.0F - target.getHealth()));
+			context.assertTrue(edge.getHealth() < 300.0F, "wider with heat");
+			context.assertTrue(target.isOnFire(), "burning");
+			context.assertTrue(target.getVelocity().z > 0.5 && target.getVelocity().y > 0.3,
+					"thrown: " + target.getVelocity());
+			context.assertTrue(KitchenTestHooks.ironWokHeat(player) == 0, "heat spent");
+		});
+		context.waitAndRun(IronWokConfig.BLAST_END + 2, () -> {
+			context.assertTrue(!IronWokBlast.isActive(player), "over");
+			context.assertTrue(IronWokItem.look(player.getMainHandStack()) == IronWokItem.COLD, "cold");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "ironwokcancel", tickLimit = 40)
+	public void ironWokBlastStopsWhenPutAway(TestContext context) {
+		floor(context);
+		PlayerEntity player = ironCook(context, 0.5);
+		ItemStack stack = player.getMainHandStack();
+		HuskEntity target = dummy(context, 3.5F, 3.5F);
+		KitchenTestHooks.ironWokBlast(player);
+		context.waitAndRun(5, () -> player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY));
+		context.waitAndRun(IronWokConfig.BLAST_TICK + 3, () -> {
+			context.assertTrue(!IronWokBlast.isActive(player), "stopped");
+			context.assertTrue(target.getHealth() == 300.0F, "no blast");
+			context.assertTrue(IronWokItem.look(stack) == IronWokItem.COLD, "cold");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "ironwokextras", tickLimit = 20)
+	public void ironWokHasEnchantsAndRecipe(TestContext context) {
+		ItemStack wok = new ItemStack(FryingPanMod.CAST_IRON_WOK);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.SEASONED_IRON, KitchenEnchants.HEAT_RETENTION,
+				KitchenEnchants.IRON_REBOUND, KitchenEnchants.FIRE_FEAST)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(wok)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.WOK_BURNER)), "wok only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(wok), "sharpness");
+		PlayerEntity player = ironCook(context, 0.5);
+		player.getMainHandStack().addEnchantment(enchantment(context, KitchenEnchants.HEAT_RETENTION), 2);
+		KitchenTestHooks.ironWokHeatUp(player, 100);
+		context.assertTrue(KitchenTestHooks.ironWokHeat(player) == IronWokConfig.MAX_HEAT
+				+ 2 * IronWokConfig.RETENTION_HEAT, "deeper heat: " + KitchenTestHooks.ironWokHeat(player));
+		craft(context, FryingPanMod.CAST_IRON_WOK, KitchenMaterials.CHROME_INGOT, Items.AIR,
+				KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT, KitchenMaterials.KITCHEN_CORE, Items.IRON_INGOT,
+				Items.AIR, Items.IRON_BLOCK, Items.AIR);
 		context.complete();
 	}
 

@@ -7,6 +7,7 @@ import kr.fryingpan.client.CleaverAnimations;
 import kr.fryingpan.client.GloveAnimations;
 import kr.fryingpan.client.HammerClient;
 import kr.fryingpan.client.InductionClient;
+import kr.fryingpan.client.IronWokClient;
 import kr.fryingpan.client.MicrowaveClient;
 import kr.fryingpan.client.GraterClient;
 import kr.fryingpan.client.MeatHookClient;
@@ -112,6 +113,12 @@ public abstract class BipedEntityModelMixin {
 		}
 		if (player.getMainHandStack().isOf(FryingPanMod.PIZZA_WHEEL)) {
 			if (WheelClient.isPosing(player)) {
+				ci.cancel();
+			}
+			return;
+		}
+		if (player.getMainHandStack().isOf(FryingPanMod.CAST_IRON_WOK)) {
+			if (IronWokClient.isPosing(player)) {
 				ci.cancel();
 			}
 			return;

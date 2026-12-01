@@ -227,6 +227,26 @@ public final class KitchenTestHooks {
 		WheelShredder.tryStart(player);
 	}
 
+	public static void ironWokAttack(PlayerEntity player) {
+		IronWokSkills.attack(player);
+	}
+
+	public static boolean ironWokParry(PlayerEntity player) {
+		return IronWokSkills.parry(player);
+	}
+
+	public static void ironWokBlast(PlayerEntity player) {
+		IronWokBlast.tryStart(player);
+	}
+
+	public static int ironWokHeat(PlayerEntity player) {
+		return IronWokSkills.heat(player);
+	}
+
+	public static void ironWokHeatUp(PlayerEntity player, int amount) {
+		IronWokSkills.heatUp(player, player.getMainHandStack(), amount);
+	}
+
 	public static void knifeAttack(PlayerEntity player) {
 		KnifeSkills.attack(player);
 	}

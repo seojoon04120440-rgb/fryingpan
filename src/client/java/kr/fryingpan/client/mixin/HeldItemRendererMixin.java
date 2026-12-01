@@ -8,6 +8,7 @@ import kr.fryingpan.client.FryingPanAnimation;
 import kr.fryingpan.client.GloveFirstPerson;
 import kr.fryingpan.client.HammerClient;
 import kr.fryingpan.client.InductionClient;
+import kr.fryingpan.client.IronWokClient;
 import kr.fryingpan.client.MicrowaveClient;
 import kr.fryingpan.client.GraterClient;
 import kr.fryingpan.client.MeatHookClient;
@@ -171,6 +172,20 @@ public abstract class HeldItemRendererMixin {
 				boolean rightArm = player.getMainArm() == Arm.RIGHT;
 				matrices.push();
 				WheelClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
+				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
+						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
+						!rightArm, matrices, vertexConsumers, light);
+				matrices.pop();
+				ci.cancel();
+			}
+			return;
+		}
+		// 무쇠 웍: 퍼 올리기, 튕겨내기, 화염 폭발 동안에만 직접 그린다.
+		if (item.isOf(FryingPanMod.CAST_IRON_WOK)) {
+			if (IronWokClient.isActive(player)) {
+				boolean rightArm = player.getMainArm() == Arm.RIGHT;
+				matrices.push();
+				IronWokClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
 				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
 						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
 						!rightArm, matrices, vertexConsumers, light);
