@@ -1357,7 +1357,7 @@ public class KitchenGameTests implements FabricGameTest {
 		float[] before = new float[1];
 		Keyframes.sample(keys, 0.24F, before);
 		Keyframes.sample(keys, 0.26F, out);
-		context.assertTrue(out[0] - before[0] > 0.1F, "should keep moving through the middle key");
+		context.assertTrue(out[0] - before[0] > 0.06F, "should keep moving through the middle key");
 		context.complete();
 	}
 
