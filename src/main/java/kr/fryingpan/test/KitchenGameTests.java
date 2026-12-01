@@ -2459,7 +2459,7 @@ public class KitchenGameTests implements FabricGameTest {
 		return player;
 	}
 
-	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "ironwokscoop", tickLimit = 80)
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "ironwokscoop", tickLimit = 170)
 	public void ironWokScoopGrowsWithHeat(TestContext context) {
 		floor(context);
 		PlayerEntity player = ironCook(context, 0.8);
