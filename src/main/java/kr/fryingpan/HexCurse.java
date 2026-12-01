@@ -209,7 +209,9 @@ public final class HexCurse {
 		int now = server.getTicks();
 		for (Hex hex : List.copyOf(HEXES.values())) {
 			LivingEntity target = hex.target;
-			if (target.isRemoved() || !target.isAlive() || !(target.getWorld() instanceof ServerWorld world)) {
+			// 저주를 건 사람이 나가거나 다시 태어나면 저주도 풀린다.
+			if (target.isRemoved() || !target.isAlive() || hex.owner.isRemoved()
+					|| !(target.getWorld() instanceof ServerWorld world)) {
 				strip(target);
 				HEXES.remove(target.getUuid(), hex);
 				continue;
