@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"D D",
+		"CKC",
+		"E E"
+	],
+	"key": {
+		"D": "minecraft:diamond",
+		"C": "fryingpan:chrome_ingot",
+		"K": "fryingpan:kitchen_core",
+		"E": "fryingpan:ember_crystal"
+	},
+	"result": {
+		"id": "fryingpan:kitchen_shears",
+		"count": 1
+	}
+}

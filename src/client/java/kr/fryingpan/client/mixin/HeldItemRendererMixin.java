@@ -9,6 +9,7 @@ import kr.fryingpan.client.GloveFirstPerson;
 import kr.fryingpan.client.HammerClient;
 import kr.fryingpan.client.InductionClient;
 import kr.fryingpan.client.SauceClient;
+import kr.fryingpan.client.ShearClient;
 import kr.fryingpan.client.GrabClient;
 import kr.fryingpan.client.SpinState;
 import kr.fryingpan.client.ToasterClient;
@@ -94,6 +95,15 @@ public abstract class HeldItemRendererMixin {
 						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
 						!rightArm, matrices, vertexConsumers, light);
 				matrices.pop();
+				ci.cancel();
+			}
+			return;
+		}
+		// 주방 가위는 모션 중에 두 날을 따로 그린다.
+		if (item.isOf(FryingPanMod.KITCHEN_SHEARS)) {
+			if (ShearClient.isActive(player)) {
+				ShearClient.renderFirstPerson((HeldItemRenderer) (Object) this, player, item,
+						player.getMainArm() == Arm.RIGHT ? 1 : -1, matrices, vertexConsumers, light);
 				ci.cancel();
 			}
 			return;

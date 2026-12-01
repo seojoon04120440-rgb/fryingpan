@@ -76,6 +76,12 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> BIG_LOAF = key("big_loaf");
 	public static final RegistryKey<Enchantment> QUICK_POP = key("quick_pop");
 
+	// 주방 가위
+	public static final RegistryKey<Enchantment> RAZOR_EDGE = key("razor_edge");
+	public static final RegistryKey<Enchantment> CLEAN_FINISH = key("clean_finish");
+	public static final RegistryKey<Enchantment> QUICK_SNIP = key("quick_snip");
+	public static final RegistryKey<Enchantment> GRAND_CUT = key("grand_cut");
+
 	private static RegistryKey<Enchantment> key(String name) {
 		return RegistryKey.of(RegistryKeys.ENCHANTMENT, FryingPanMod.id(name));
 	}

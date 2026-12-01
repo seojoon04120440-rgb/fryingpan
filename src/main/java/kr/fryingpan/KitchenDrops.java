@@ -11,6 +11,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.random.Random;
 
 /** 주방 무기를 들고 동물을 잡으면 원래 전리품에 더해 전용 식재료가 나온다. */
 final class KitchenDrops {
@@ -37,13 +38,36 @@ final class KitchenDrops {
 						new ItemStack(KitchenFoods.CRISPY_GOLDEN_TOAST)));
 			}
 			ItemStack weapon = player.getMainHandStack();
-			Item drop = drop(weapon, entity.getType());
+			boolean shears = weapon.isOf(FryingPanMod.KITCHEN_SHEARS);
+			Item drop = shears ? snipped(entity.getType(), world.random) : drop(weapon, entity.getType());
 			if (drop != null) {
 				int looting = KitchenEnchants.level(weapon, Enchantments.LOOTING);
-				ItemStack stack = new ItemStack(drop, 1 + world.random.nextInt(looting + 1));
+				// 주방 가위는 손질이 꼼꼼해서 하나가 더 나올 때가 있다.
+				int extra = shears && world.random.nextFloat() < ShearsConfig.BONUS_DROP_CHANCE ? 1 : 0;
+				ItemStack stack = new ItemStack(drop, 1 + world.random.nextInt(looting + 1) + extra);
 				world.spawnEntity(new ItemEntity(world, entity.getX(), entity.getY() + 0.5, entity.getZ(), stack));
 			}
 		});
+	}
+
+	/** 주방 가위는 다른 무기가 손질하는 동물을 모두 손질한다. 양은 둘 중 하나. */
+	private static Item snipped(EntityType<?> type, Random random) {
+		if (type == EntityType.PIG) {
+			return KitchenFoods.RAW_PORK_CUTLET;
+		}
+		if (type == EntityType.COW || type == EntityType.MOOSHROOM) {
+			return KitchenFoods.TRIMMED_PRIME_BEEF;
+		}
+		if (type == EntityType.CHICKEN) {
+			return KitchenFoods.PREPPED_CHICKEN_DRUMSTICK;
+		}
+		if (type == EntityType.SHEEP) {
+			return random.nextBoolean() ? KitchenFoods.WHIPPED_MERINGUE_BATTER : KitchenFoods.MARINATED_RAW_SKEWER;
+		}
+		if (type == EntityType.RABBIT) {
+			return KitchenFoods.WHIPPED_MERINGUE_BATTER;
+		}
+		return SEAFOOD.contains(type) ? KitchenFoods.MARINATED_RAW_SKEWER : null;
 	}
 
 	private static Item drop(ItemStack weapon, EntityType<?> type) {

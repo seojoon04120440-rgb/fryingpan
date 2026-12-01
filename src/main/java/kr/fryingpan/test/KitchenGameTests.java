@@ -7,6 +7,7 @@ import kr.fryingpan.FoodMonsters;
 import kr.fryingpan.FoodMonsterEntity;
 import kr.fryingpan.KitchenRewards;
 import kr.fryingpan.CleaverBleed;
+import kr.fryingpan.ShearSkills;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.math.Box;
@@ -1257,7 +1258,7 @@ public class KitchenGameTests implements FabricGameTest {
 		List<Item> expected = new ArrayList<>(List.of(FryingPanMod.FRYING_PAN, FryingPanMod.ROLLING_PIN, FryingPanMod.CULINARY_TORCH,
 				FryingPanMod.HAND_MIXER, FryingPanMod.KITCHEN_TONGS, FryingPanMod.RUBBER_GLOVES,
 				FryingPanMod.CHINESE_CLEAVER, FryingPanMod.INDUCTION, FryingPanMod.SAUCE_BOTTLES,
-				FryingPanMod.MEAT_TENDERIZER, FryingPanMod.TOASTER_LAUNCHER));
+				FryingPanMod.MEAT_TENDERIZER, FryingPanMod.TOASTER_LAUNCHER, FryingPanMod.KITCHEN_SHEARS));
 		expected.addAll(KitchenMaterials.all());
 		expected.addAll(List.of(KitchenFoods.RAW_PORK_CUTLET, KitchenFoods.CRISPY_TONKATSU,
 				KitchenFoods.TRIMMED_PRIME_BEEF, KitchenFoods.JUICY_CUBE_STEAK, KitchenFoods.PREPPED_CHICKEN_DRUMSTICK,
@@ -1413,7 +1414,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 44, "enchantments: " + enchants);
+		context.assertTrue(enchants == 48, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1421,7 +1422,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 49, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 50, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1451,6 +1452,7 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.SAUCE_BOTTLES, KitchenTestHooks::flood);
 		reports(context, FryingPanMod.MEAT_TENDERIZER, KitchenTestHooks::hammerRush);
 		reports(context, FryingPanMod.TOASTER_LAUNCHER, KitchenTestHooks::toastRain);
+		reports(context, FryingPanMod.KITCHEN_SHEARS, KitchenTestHooks::finale);
 		cow(context, 3.5F, 3.5F);
 		reports(context, FryingPanMod.KITCHEN_TONGS, player -> {
 			KitchenTestHooks.grab(player);
@@ -1565,6 +1567,151 @@ public class KitchenGameTests implements FabricGameTest {
 		player.setPitch(18.0F);
 		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.SAUCE_BOTTLES));
 		return player;
+	}
+
+	private static PlayerEntity shears(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 1.2, 0.0F);
+		player.setPitch(10.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.KITCHEN_SHEARS));
+		return player;
+	}
+
+	/** 멈춰 있는 화살. 속도를 주면 그 방향으로 날아오는 것으로 친다. */
+	private static ArrowEntity flyingArrow(TestContext context, double z, double speed) {
+		ArrowEntity arrow = context.spawnEntity(EntityType.ARROW, 3.5F, 3.0F, (float) z);
+		arrow.setNoGravity(true);
+		arrow.setVelocity(0.0, 0.0, speed);
+		return arrow;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "shearsnip", tickLimit = 80)
+	public void shearsSnipTwiceBleedAndFinishTheWeak(TestContext context) {
+		floor(context);
+		PlayerEntity player = shears(context);
+		HuskEntity fresh = husk(context, 2.8F, 3.2F);
+		HuskEntity weak = husk(context, 4.2F, 3.2F);
+		weak.setHealth(100.0F); // 40% 이하
+		KitchenTestHooks.snip(player);
+		float first = 300.0F - fresh.getHealth();
+		float finished = 100.0F - weak.getHealth();
+		context.assertTrue(first >= 5.5F, "first snip: " + first);
+		context.assertTrue(finished >= first * 1.35F, "finishing cut: " + finished + " / " + first);
+		context.assertTrue(ShearSkills.isBleeding(fresh), "bleeding");
+		KitchenTestHooks.snip(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(300.0F - fresh.getHealth() == first, "interval");
+		context.waitAndRun(8, () -> context.assertTrue(300.0F - fresh.getHealth() >= first * 1.9F,
+				"second snip: " + (300.0F - fresh.getHealth())));
+		context.waitAndRun(70, () -> {
+			context.assertTrue(300.0F - fresh.getHealth() >= first * 2.0F + 4.0F,
+					"bleed damage: " + (300.0F - fresh.getHealth()));
+			context.assertTrue(!ShearSkills.isBleeding(fresh), "bleed ends");
+			context.assertTrue(KitchenTestHooks.giantPins(context.getWorld()) == 0, "scissor effect removed");
+			context.assertTrue(!player.getMainHandStack().contains(DataComponentTypes.CUSTOM_MODEL_DATA), "closed again");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "shearparry", tickLimit = 40)
+	public void shearParryCutsProjectilesFromTheFront(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = shears(context);
+		ItemStack stack = player.getMainHandStack();
+		ArrowEntity front = flyingArrow(context, 3.6, -0.8);
+		context.assertTrue(KitchenTestHooks.parry(player), "parry starts");
+		context.assertTrue(front.isRemoved(), "front arrow cut");
+		context.assertTrue(!player.getItemCooldownManager().isCoolingDown(stack), "cooldown reset");
+		ArrowEntity behind = flyingArrow(context, 0.1, 0.8);
+		KitchenTestHooks.parry(player);
+		context.assertTrue(!behind.isRemoved(), "arrow from behind stays");
+		context.assertTrue(player.getItemCooldownManager().isCoolingDown(stack), "cooldown after a miss");
+		behind.discard();
+		// 코앞까지 와서 맞는 순간에도 막는다.
+		ArrowEntity hitting = flyingArrow(context, 2.0, 0.0);
+		float health = player.getHealth();
+		player.damage(world, world.getDamageSources().arrow(hitting, null), 6.0F);
+		context.assertTrue(player.getHealth() == health && hitting.isRemoved(), "blocked on contact");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "shearcounter", tickLimit = 40)
+	public void shearParryCountersMeleeThroughArmor(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = shears(context);
+		HuskEntity far = husk(context, 3.5F, 5.8F); // 바로 베기에는 멀다.
+		KitchenTestHooks.parry(player);
+		context.assertTrue(far.getHealth() == 300.0F, "out of reach");
+		float health = player.getHealth();
+		player.damage(world, world.getDamageSources().mobAttack(far), 6.0F);
+		context.assertTrue(player.getHealth() == health, "attack parried");
+		context.waitAndRun(12, () -> {
+			context.assertTrue(300.0F - far.getHealth() >= 14.0F, "timed counter: " + (300.0F - far.getHealth()));
+			far.discard();
+			HuskEntity near = husk(context, 3.5F, 3.0F);
+			near.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(20.0);
+			KitchenTestHooks.parry(player);
+			context.assertTrue(Math.abs(300.0F - near.getHealth() - 8.0F) < 0.01F,
+					"counter ignores armor: " + (300.0F - near.getHealth()));
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "shearfinale", tickLimit = 80)
+	public void giantShearsCutEveryoneAhead(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = shears(context);
+		HuskEntity a = husk(context, 1.8F, 4.0F);
+		HuskEntity b = husk(context, 5.0F, 6.0F);
+		HuskEntity behind = husk(context, 3.5F, 0.2F);
+		a.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(20.0);
+		KitchenTestHooks.finale(player);
+		context.assertTrue(KitchenTestHooks.giantPins(world) == 2, "two giant blades");
+		KitchenTestHooks.snip(player); // 시전 중에는 가위질을 못 한다.
+		context.assertTrue(a.getHealth() == 300.0F, "busy");
+		context.waitAndRun(23, () -> {
+			context.assertTrue(Math.abs(300.0F - a.getHealth() - 26.0F) < 0.01F, "fixed damage: " + (300.0F - a.getHealth()));
+			context.assertTrue(300.0F - b.getHealth() >= 26.0F, "far target: " + (300.0F - b.getHealth()));
+			context.assertTrue(Stuns.isStunned(a) && a.hasStatusEffect(StatusEffects.SLOWNESS), "stunned and slowed");
+			context.assertTrue(behind.getHealth() == 300.0F, "behind is safe");
+		});
+		context.waitAndRun(50, () -> {
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "blades removed");
+			KitchenTestHooks.finale(player);
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "cooldown");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "shearextras", tickLimit = 40)
+	public void shearsHaveEnchantsRecipeAndExtraIngredients(TestContext context) {
+		floor(context);
+		ItemStack shears = new ItemStack(FryingPanMod.KITCHEN_SHEARS);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.RAZOR_EDGE, KitchenEnchants.CLEAN_FINISH,
+				KitchenEnchants.QUICK_SNIP, KitchenEnchants.GRAND_CUT)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(shears)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.TOASTER_LAUNCHER)), "shears only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(shears), "sharpness");
+		craft(context, FryingPanMod.KITCHEN_SHEARS, Items.DIAMOND, Items.AIR, Items.DIAMOND,
+				KitchenMaterials.CHROME_INGOT, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.CHROME_INGOT,
+				KitchenMaterials.EMBER_CRYSTAL, Items.AIR, KitchenMaterials.EMBER_CRYSTAL);
+		PlayerEntity player = shears(context);
+		for (int i = 0; i < 30; i++) {
+			slay(context, player, FryingPanMod.KITCHEN_SHEARS, EntityType.PIG);
+		}
+		slay(context, player, FryingPanMod.KITCHEN_SHEARS, EntityType.COW);
+		slay(context, player, FryingPanMod.KITCHEN_SHEARS, EntityType.CHICKEN);
+		context.waitAndRun(2, () -> {
+			int pork = count(context, KitchenFoods.RAW_PORK_CUTLET);
+			context.assertTrue(pork > 30 && pork <= 60, "bonus cutlets: " + pork);
+			context.assertTrue(count(context, KitchenFoods.TRIMMED_PRIME_BEEF) >= 1, "beef");
+			context.assertTrue(count(context, KitchenFoods.PREPPED_CHICKEN_DRUMSTICK) >= 1, "drumstick");
+			context.complete();
+		});
 	}
 
 	private static PlayerEntity toaster(TestContext context) {

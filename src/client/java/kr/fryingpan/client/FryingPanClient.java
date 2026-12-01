@@ -41,6 +41,7 @@ public class FryingPanClient implements ClientModInitializer {
 		CleaverClient.register();
 		HammerClient.register();
 		ToasterClient.register();
+		ShearClient.register();
 		SkillHud.register();
 		EnchantTooltips.register();
 		KitchenTooltips.register();

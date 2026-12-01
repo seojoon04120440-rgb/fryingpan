@@ -124,6 +124,7 @@
 | 케첩 & 머스타드·프라이팬 (소스·기름), 둔화된 적 | 토스터기 유탄발사기 | **바삭한 토스트 샌드위치:** 반경 2.5블록 방어구 무시 폭발 10(주변 6) + 화상 4초 |
 | 집게·육망치 (띄움) | 대왕 밀대·고무장갑 (적이 공중일 때) | **공중 콤보:** 7 추가 피해 + 바닥에 내리꽂기 |
 | 육망치 (연육) | 중식도 | **칼집 내기:** 6 추가 피해 + 체력 회복 |
+| 중식도 (출혈) | 주방 가위 | **상처 벌리기:** 3 + 출혈 중첩만큼 추가 피해 + 체력 회복 |
 | 기름·밀가루·젖음 | 핸드믹서 | **휘젓기:** 표식을 주변 적에게 퍼뜨림 |
 
 표식은 8초(띄움은 3.5초) 동안 유지되고, 같은 적에게는 1.5초에 한 번 터집니다.
@@ -257,6 +258,20 @@
 - 폭발은 블록을 부수지 않고, 쏜 사람은 다치지 않습니다. PvP 가 꺼진 서버에서는 친구에게 피해가 없습니다.
 - 토스트 폭발로 몬스터나 동물을 처치하면 35% 확률로 **노릇노릇 구운 식빵**(허기 6, 신속 I 20초)이 나옵니다.
 
+## 주방 가위 (거대 가위 썰기 & 투사체 절단)
+| 조작 | 효과 |
+|---|---|
+| 좌클릭 (꾹 누르면 연속) | 교차 2연속 가위질, 0.55초마다. 앞쪽 4블록 부채꼴의 적을 X 자로 두 번 벱니다. 한 번에 4.5 + 방어구 무시 2 피해, 3초 출혈(0.5초마다 1) |
+| 우클릭 | 싹둑 패링(0.4초): 앞에서 날아오는 화살·삼지창·화염구 같은 투사체를 두 동강 냅니다. **자르면 대기 시간이 바로 초기화**, 못 자르면 2초 |
+| 우클릭 (적이 붙어 있을 때 / 공격을 받아칠 때) | 가까운 적은 바로 8, 패링 중 들어온 근접 공격은 막고 14로 반격 (둘 다 방어구 무시) |
+| F | 거대 가위 일섬: 5블록짜리 가위가 180도로 벌어져 앞 6블록의 적을 모은 뒤 한 번에 절단. 방어구·보호 인챈트 무시 26 피해 + 기절 1.5초 + 둔화 4초. 재사용 20초 |
+
+- **마무리 손질:** 체력이 40% 이하인 적에게는 가위의 모든 피해가 1.5배입니다.
+- **식재료:** 돼지·소·무시룸·닭·양·토끼·해산물을 잡으면 다른 무기의 전용 식재료가 나오고, 절반 확률로 하나가 더 나옵니다. (양은 머랭 반죽과 꼬치 중 하나)
+- 주울 수 있는 삼지창은 없어지지 않고 그 자리에 떨어집니다. 뒤에서 오는 투사체와 친구 팀의 투사체는 자르지 않습니다.
+- 우클릭 반격은 동물이나 주민이 붙어 있어도 나가니 주의하세요.
+- 시너지: 중식도 출혈이 남은 적을 가위로 베면 **상처 벌리기**(출혈 중첩만큼 더 큰 추가 피해 + 체력 회복)
+
 ## 주방 요리
 정해진 무기를 손에 들고 다 자란 동물을 잡으면, 원래 전리품에 **더해서** 전용 식재료가 1개 나옵니다. (약탈 인챈트가 붙은 무기는 더 나올 수 있음)
 때린 뒤 화상 같은 지속 피해로 죽어도, 마지막으로 때린 사람이 그 무기를 들고 있으면 나옵니다.
@@ -320,6 +335,10 @@
 | 토스터기 발사기 | 정밀 유도 | II | 추적 거리 +2블록, 더 급하게 꺾음 |
 | 토스터기 발사기 | 대용량 식빵 | III | 폭발 반경 +0.35블록 |
 | 토스터기 발사기 | 빠른 팝업 | III | 좌클릭 간격 -0.1초, F 재사용 -2초 |
+| 주방 가위 | 예리한 날 | III | 방어구 무시 절단 피해 +1 |
+| 주방 가위 | 깔끔한 마무리 | III | 마무리 손질 배율 +0.15 |
+| 주방 가위 | 빠른 가위질 | II | 좌클릭 간격 -0.05초, 패링 대기 -0.4초 |
+| 주방 가위 | 대재단 | III | F 피해 +3, 재사용 -2초 |
 | 육망치 | 묵직한 망치머리 | III | 평타·지진·러시 마무리 피해 +2 |
 | 육망치 | 연육 장인 | III | 연육 지속 +2초, 아머 크러시 피해 +1 |
 | 육망치 | 대지진 | III | 지진 직선 거리 +1블록, 반경 +0.5블록 |
@@ -341,7 +360,7 @@
 방법 A: 내 컴퓨터
 1. JDK 25 설치 (빌드용, 공식 Fabric 템플릿의 빌드 설정)
 2. 압축을 푼 폴더에서 `gradlew.bat build` (맥/리눅스는 `sh gradlew build`)
-3. `build/libs/fryingpan-1.16.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
+3. `build/libs/fryingpan-1.17.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
 
 방법 B: GitHub (설치 없이)
 1. 새 저장소에 폴더 내용을 전부 올리기 (`.github` 폴더 포함)
@@ -349,12 +368,12 @@
 
 ## 설치 (친구들도 동일)
 1. 마인크래프트 1.21.4용 Fabric Loader 설치
-2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.16.0.jar` 넣기
+2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.17.0.jar` 넣기
 3. 서버에서 플레이하면 서버와 접속자 모두 설치해야 합니다.
 
 ## 얻기
-- 크리에이티브: 전용 탭 **주방 무기 모드** (무기 11종 → 광석·재료·방어구 → 식재료와 요리 → 바구니·벨·코인)
-- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`, `/give @s fryingpan:meat_tenderizer`, `/give @s fryingpan:toaster_launcher`
+- 크리에이티브: 전용 탭 **주방 무기 모드** (무기 12종 → 광석·재료·방어구 → 식재료와 요리 → 바구니·벨·코인)
+- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`, `/give @s fryingpan:meat_tenderizer`, `/give @s fryingpan:toaster_launcher`, `/give @s fryingpan:kitchen_shears`
 - 음식 재료: `/give @s fryingpan:raw_pork_cutlet`, `/give @s fryingpan:trimmed_prime_beef`, `/give @s fryingpan:prepped_chicken_drumstick`, `/give @s fryingpan:whipped_meringue_batter`, `/give @s fryingpan:marinated_raw_skewer`
 - 완성 요리: `/give @s fryingpan:crispy_tonkatsu`, `/give @s fryingpan:juicy_cube_steak`, `/give @s fryingpan:golden_crispy_chicken`, `/give @s fryingpan:sweet_meringue_cookie`, `/give @s fryingpan:chargrilled_sauce_skewer`, `/give @s fryingpan:crispy_golden_toast`
 - 조합법 (작업대 3x3, `.` 은 빈칸)
@@ -400,6 +419,14 @@ C  R  C
 R 레드스톤 블록
 
 ```
+주방 가위
+D  .  D
+C  K  C
+E  .  E
+```
+E 화염석 결정
+
+```
 식재료 미끼 바구니    서빙 벨
 .  B  .             .  I  .
 C  A  P             G  G  G
@@ -434,7 +461,7 @@ E 화염석 결정, W 흰색 양털, L 가죽, P 종이
 - 육망치 수치: `src/main/java/kr/fryingpan/HammerConfig.java`
 - 토스터기 발사기 수치: `src/main/java/kr/fryingpan/ToastConfig.java`
 - 타격 간격: `src/main/java/kr/fryingpan/AttackPace.java`
-- 고무장갑·중식도·인덕션·소스통·육망치·토스터기 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
+- 고무장갑·중식도·인덕션·소스통·육망치·토스터기·주방 가위 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
 
 ## 자동 테스트
-`./gradlew runGametest`: 열한 무기의 공격, 인챈트, 조합법과 요리, 안내 문구, 광석·방어구·구조물·보스·시너지·습격·의뢰를 서버에서 확인합니다.
+`./gradlew runGametest`: 열두 무기의 공격, 인챈트, 조합법과 요리, 안내 문구, 광석·방어구·구조물·보스·시너지·습격·의뢰를 서버에서 확인합니다.

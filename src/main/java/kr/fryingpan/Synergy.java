@@ -144,6 +144,7 @@ public final class Synergy {
 			case "fryingpan:rubber_burst" -> FryingPanMod.RUBBER_GLOVES;
 			case "fryingpan:tenderize", "fryingpan:mince" -> FryingPanMod.MEAT_TENDERIZER;
 			case "fryingpan:toast" -> FryingPanMod.TOASTER_LAUNCHER;
+			case "fryingpan:snip", "fryingpan:guillotine" -> FryingPanMod.KITCHEN_SHEARS;
 			default -> held;
 		};
 	}
@@ -171,6 +172,8 @@ public final class Synergy {
 			react(world, target, () -> airCombo(world, player, target));
 		} else if (weapon == FryingPanMod.CHINESE_CLEAVER && ready && Tenderize.stacks(target) > 0) {
 			react(world, target, () -> scored(world, player, target));
+		} else if (weapon == FryingPanMod.KITCHEN_SHEARS && ready && CleaverBleed.stacks(target) > 0) {
+			react(world, target, () -> reopen(world, player, target));
 		} else if (weapon == FryingPanMod.HAND_MIXER && ready && state != null && state.target == target
 				&& state.marks.keySet().stream().anyMatch(mark -> mark != Mark.AIR)) {
 			react(world, target, () -> whisk(world, player, target));
@@ -303,6 +306,14 @@ public final class Synergy {
 		announce(player, "cut", Formatting.RED);
 		effect(world, target, ParticleTypes.SWEEP_ATTACK, 3, 0.4, SoundEvents.ITEM_AXE_STRIP, 1.4F);
 		damage(world, player, target, 6.0F);
+		player.heal(1.0F);
+	}
+
+	/** 중식도가 남긴 상처를 가위로 벌린다. 출혈이 많이 쌓였을수록 크게. */
+	private static void reopen(ServerWorld world, PlayerEntity player, LivingEntity target) {
+		announce(player, "reopen", Formatting.DARK_RED);
+		effect(world, target, ParticleTypes.CRIT, 25, 0.4, SoundEvents.ENTITY_SHEEP_SHEAR, 0.5F);
+		damage(world, player, target, 3.0F + CleaverBleed.stacks(target));
 		player.heal(1.0F);
 	}
 

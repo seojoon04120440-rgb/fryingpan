@@ -9,6 +9,7 @@ import kr.fryingpan.client.GloveAnimations;
 import kr.fryingpan.client.HammerClient;
 import kr.fryingpan.client.InductionClient;
 import kr.fryingpan.client.SauceClient;
+import kr.fryingpan.client.ShearClient;
 import kr.fryingpan.client.ToasterClient;
 import kr.fryingpan.client.SpinState;
 import kr.fryingpan.client.TongsAnimState;
@@ -68,6 +69,12 @@ public abstract class BipedEntityModelMixin {
 		}
 		if (player.getMainHandStack().isOf(FryingPanMod.SAUCE_BOTTLES)) {
 			if (SauceClient.isPosing(player)) {
+				ci.cancel();
+			}
+			return;
+		}
+		if (player.getMainHandStack().isOf(FryingPanMod.KITCHEN_SHEARS)) {
+			if (ShearClient.isPosing(player)) {
 				ci.cancel();
 			}
 			return;

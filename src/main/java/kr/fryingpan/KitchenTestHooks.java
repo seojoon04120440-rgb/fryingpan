@@ -124,6 +124,18 @@ public final class KitchenTestHooks {
 		ToastSkills.tryRain(player);
 	}
 
+	public static void snip(PlayerEntity player) {
+		ShearSkills.snip(player);
+	}
+
+	public static boolean parry(PlayerEntity player) {
+		return ShearSkills.startParry(player);
+	}
+
+	public static void finale(PlayerEntity player) {
+		ShearFinale.tryStart(player);
+	}
+
 	public static void hammerSwing(PlayerEntity player, int step) {
 		HammerSkills.swing(player, step);
 	}

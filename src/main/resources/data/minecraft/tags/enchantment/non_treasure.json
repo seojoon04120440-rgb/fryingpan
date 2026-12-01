@@ -43,6 +43,10 @@
 		"fryingpan:hot_coil",
 		"fryingpan:guidance",
 		"fryingpan:big_loaf",
-		"fryingpan:quick_pop"
+		"fryingpan:quick_pop",
+		"fryingpan:razor_edge",
+		"fryingpan:clean_finish",
+		"fryingpan:quick_snip",
+		"fryingpan:grand_cut"
 	]
 }

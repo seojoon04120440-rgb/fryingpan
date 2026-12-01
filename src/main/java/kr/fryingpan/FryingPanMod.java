@@ -38,6 +38,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item SAUCE_BOTTLES;
 	public static Item MEAT_TENDERIZER;
 	public static Item TOASTER_LAUNCHER;
+	public static Item KITCHEN_SHEARS;
 
 	public static final RegistryKey<ItemGroup> KITCHEN_GROUP =
 			RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.of(MOD_ID, "kitchen"));
@@ -114,6 +115,11 @@ public class FryingPanMod implements ModInitializer {
 				new ToasterItem(new Item.Settings().registryKey(toasterKey).maxCount(1)
 						.enchantable(PanConfig.ENCHANTABILITY)));
 
+		RegistryKey<Item> shearsKey = RegistryKey.of(RegistryKeys.ITEM, id("kitchen_shears"));
+		KITCHEN_SHEARS = Registry.register(Registries.ITEM, shearsKey,
+				new ShearsItem(new Item.Settings().registryKey(shearsKey).maxCount(1)
+						.enchantable(PanConfig.ENCHANTABILITY)));
+
 		KitchenMaterials.register();
 		KitchenFoods.register();
 		KitchenDrops.register();
@@ -123,14 +129,14 @@ public class FryingPanMod implements ModInitializer {
 		Orders.register();
 		Raids.register();
 
-		// 전용 크리에이티브 탭: 무기 11종, 광석·재료·방어구, 식재료와 요리, 습격·의뢰
+		// 전용 크리에이티브 탭: 무기 12종, 광석·재료·방어구, 식재료와 요리, 습격·의뢰
 		Registry.register(Registries.ITEM_GROUP, KITCHEN_GROUP, FabricItemGroup.builder()
 				.displayName(Text.translatable("itemGroup.fryingpan.kitchen"))
 				.icon(() -> new ItemStack(FRYING_PAN))
 				.entries((displayContext, entries) -> {
 					List.of(FRYING_PAN, ROLLING_PIN, CULINARY_TORCH, HAND_MIXER, KITCHEN_TONGS, RUBBER_GLOVES,
 							CHINESE_CLEAVER, INDUCTION, SAUCE_BOTTLES, MEAT_TENDERIZER,
-							TOASTER_LAUNCHER).forEach(entries::add);
+							TOASTER_LAUNCHER, KITCHEN_SHEARS).forEach(entries::add);
 					KitchenMaterials.all().forEach(entries::add);
 					KitchenFoods.all().forEach(entries::add);
 					KitchenRewards.all().forEach(entries::add);
@@ -154,6 +160,13 @@ public class FryingPanMod implements ModInitializer {
 		ServerPlayNetworking.registerGlobalReceiver(ToastShotPayload.ID,
 				(payload, context) -> ToastSkills.shoot(context.player()));
 		ToastSkills.register();
+		PayloadTypeRegistry.playS2C().register(ShearAnimPayload.ID, ShearAnimPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(ShearSnipPayload.ID, ShearSnipPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ShearSnipPayload.ID,
+				(payload, context) -> ShearSkills.snip(context.player()));
+		ShearProps.register();
+		ShearSkills.register();
+		ShearFinale.register();
 		PayloadTypeRegistry.playS2C().register(HammerAnimPayload.ID, HammerAnimPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(HammerSwingPayload.ID, HammerSwingPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(HammerSwingPayload.ID, (payload, context) -> {
@@ -195,6 +208,7 @@ public class FryingPanMod implements ModInitializer {
 					SauceSkills.tryFlood(context.player());
 					HammerSkills.tryRush(context.player());
 					ToastSkills.tryRain(context.player());
+					ShearFinale.tryStart(context.player());
 				});
 		PayloadTypeRegistry.playC2S().register(RollPayload.ID, RollPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RollPayload.ID,
@@ -222,9 +236,10 @@ public class FryingPanMod implements ModInitializer {
 
 		PayloadTypeRegistry.playS2C().register(SpinPayload.ID, SpinPayload.CODEC);
 		AttackEntityCallback.EVENT.register(WideSwing::onAttack);
-		// 밀대는 직접 때리지 않고, 굴러가는 대왕 밀대만 피해를 준다.
+		// 밀대와 주방 가위는 직접 때리지 않고, 전용 공격만 피해를 준다.
 		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) ->
-				player.getMainHandStack().isOf(ROLLING_PIN) ? ActionResult.FAIL : ActionResult.PASS);
+				player.getMainHandStack().isOf(ROLLING_PIN) || player.getMainHandStack().isOf(KITCHEN_SHEARS)
+						? ActionResult.FAIL : ActionResult.PASS);
 		ShieldBlock.register();
 		GiantPins.register();
 		GiantRoll.register();
