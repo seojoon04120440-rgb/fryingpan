@@ -88,6 +88,7 @@ public final class MixerSkills {
 		if (state == null || state.player != player) {
 			state = new State();
 			state.player = player;
+			state.turboReadyAt = SkillCooldowns.readyAt(player, FryingPanMod.HAND_MIXER);
 			STATES.put(player.getUuid(), state);
 		}
 		return state;
@@ -252,9 +253,10 @@ public final class MixerSkills {
 		state.turboEnd = now + MixerConfig.TURBO_TICKS;
 		state.cooling = KitchenEnchants.level(mixer, KitchenEnchants.COOLING_FAN);
 		state.turboReadyAt = now + MixerConfig.TURBO_COOLDOWN - MixerConfig.COOLING_COOLDOWN * state.cooling;
-		SkillCooldowns.start(player, FryingPanMod.HAND_MIXER, state.turboReadyAt - now, false);
+		SkillCooldowns.start(player, FryingPanMod.HAND_MIXER, state.turboReadyAt - now);
 		setTurboSpeed(player, true);
 		ModelFlag.set(mixer, true);
+		KitchenMotion.send(player, KitchenMotion.MIXER_TURBO);
 		player.sendMessage(Text.translatable("message.fryingpan.turbo").formatted(Formatting.AQUA), true);
 		play(world, player, SoundEvents.BLOCK_BEACON_ACTIVATE, 1.0F, 1.8F);
 		world.spawnParticles(ParticleTypes.ELECTRIC_SPARK,

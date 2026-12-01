@@ -97,7 +97,7 @@ public final class MicrowaveFinale {
 		int cooldown = MicrowaveConfig.FOIL_COOLDOWN
 				- MicrowaveConfig.DEFROST_COOLDOWN * KitchenEnchants.level(stack, KitchenEnchants.QUICK_DEFROST);
 		READY.put(player.getUuid(), now + cooldown);
-		SkillCooldowns.start(player, FryingPanMod.MICROWAVE_CANNON, cooldown, true);
+		SkillCooldowns.start(player, FryingPanMod.MICROWAVE_CANNON, cooldown);
 		player.stopUsingItem();
 		MicrowaveSkills.stopBeam(player);
 
@@ -273,17 +273,17 @@ public final class MicrowaveFinale {
 		int age = ++storm.age;
 		ServerWorld world = storm.world;
 		if (age % 2 == 0) {
-			for (int bolt = 0; bolt < 3; bolt++) {
+			for (int bolt = 0; bolt < 2; bolt++) {
 				double angle = world.random.nextDouble() * Math.PI * 2.0;
 				double reach = Math.sqrt(world.random.nextDouble()) * MicrowaveConfig.BLAST_RADIUS;
 				double x = storm.center.x + Math.cos(angle) * reach;
 				double z = storm.center.z + Math.sin(angle) * reach;
 				// 지그재그로 내리치는 번개
-				for (double y = 0.0; y < 4.0; y += 0.25) {
-					x += (world.random.nextDouble() - 0.5) * 0.22;
-					z += (world.random.nextDouble() - 0.5) * 0.22;
-					world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, x, storm.center.y - 0.5 + y, z, 2,
-							0.02, 0.05, 0.02, 0.0);
+				for (double y = 0.0; y < 4.0; y += 0.5) {
+					x += (world.random.nextDouble() - 0.5) * 0.4;
+					z += (world.random.nextDouble() - 0.5) * 0.4;
+					world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, x, storm.center.y - 0.5 + y, z, 4,
+							0.03, 0.14, 0.03, 0.0);
 				}
 			}
 		}

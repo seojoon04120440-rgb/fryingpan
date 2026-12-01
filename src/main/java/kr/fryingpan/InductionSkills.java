@@ -69,6 +69,7 @@ public final class InductionSkills {
 		if (state == null || state.player != player) {
 			state = new State();
 			state.player = player;
+			state.ultReadyAt = SkillCooldowns.readyAt(player, FryingPanMod.INDUCTION);
 			STATES.put(player.getUuid(), state);
 		}
 		return state;
@@ -303,7 +304,7 @@ public final class InductionSkills {
 		state.ultAt = now + InductionConfig.ULT_WINDUP;
 		state.ultReadyAt = now + InductionConfig.ULT_COOLDOWN
 				- InductionConfig.CHARGE_ULT * KitchenEnchants.level(stack, KitchenEnchants.FAST_CHARGE);
-		SkillCooldowns.start(player, FryingPanMod.INDUCTION, state.ultReadyAt - now, false);
+		SkillCooldowns.start(player, FryingPanMod.INDUCTION, state.ultReadyAt - now);
 		send(player, InductionAnim.ULT, true);
 		play(world, player.getPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 1.4F, 1.6F);
 	}

@@ -141,6 +141,7 @@ public final class ToastSkills {
 		if (state == null || state.player != player) {
 			state = new State();
 			state.player = player;
+			state.rainReadyAt = SkillCooldowns.readyAt(player, FryingPanMod.TOASTER_LAUNCHER);
 			STATES.put(player.getUuid(), state);
 		}
 		return state;
@@ -241,7 +242,7 @@ public final class ToastSkills {
 		ItemStack stack = player.getMainHandStack();
 		state.rainReadyAt = now + ToastConfig.RAIN_COOLDOWN
 				- ToastConfig.POP_COOLDOWN * KitchenEnchants.level(stack, KitchenEnchants.QUICK_POP);
-		SkillCooldowns.start(player, FryingPanMod.TOASTER_LAUNCHER, state.rainReadyAt - now, false);
+		SkillCooldowns.start(player, FryingPanMod.TOASTER_LAUNCHER, state.rainReadyAt - now);
 		Rain rain = new Rain();
 		rain.world = world;
 		rain.owner = player;

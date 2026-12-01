@@ -11,15 +11,6 @@ public final class FryingPanAnimation {
 			{1F, 0F, 0F, 0F, 0F, 0F, 0F}
 	};
 
-	/** 3인칭 오른팔: 진행도, 적용 비율, pitch, yaw, roll(라디안), 왼팔 pitch */
-	public static final float[][] THIRD_PERSON = {
-			{0F, 0F, -0.314F, 0F, 0F, 0F},
-			{0.3F, 1F, -3.05F, -0.12F, 0.08F, -0.35F},
-			{0.52F, 1F, -0.45F, -0.18F, 0F, 0.35F},
-			{0.66F, 1F, 0.08F, -0.18F, 0F, 0.35F},
-			{1F, 0F, -0.314F, 0F, 0F, 0F}
-	};
-
 	/** 밀대 1인칭: 진행도, 눕히는 비율, 밀대 중심의 화면 위치 x/y/z */
 	public static final float[][] PIN_FIRST_PERSON = {
 			{0.0F, 0.0F, 0.0F, 0.0F, 0.0F},
@@ -27,15 +18,6 @@ public final class FryingPanAnimation {
 			{0.55F, 1.0F, 0.0F, -0.5F, -1.35F},
 			{0.68F, 1.0F, 0.0F, -0.52F, -1.4F},
 			{1.0F, 0.0F, 0.0F, 0.0F, 0.0F}
-	};
-
-	/** 밀대 3인칭 양팔: 진행도, 적용 비율, pitch, 안쪽으로 모으는 yaw */
-	public static final float[][] PIN_THIRD_PERSON = {
-			{0.0F, 0.0F, -0.314F, 0.0F},
-			{0.25F, 1.0F, -1.9F, 0.12F},
-			{0.55F, 1.0F, -0.85F, 0.12F},
-			{0.68F, 1.0F, -0.7F, 0.12F},
-			{1.0F, 0.0F, -0.314F, 0.0F}
 	};
 
 	private FryingPanAnimation() {

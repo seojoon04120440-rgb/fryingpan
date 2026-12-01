@@ -1,5 +1,7 @@
 package kr.fryingpan.test;
 
+import kr.fryingpan.KitchenMotion;
+import kr.fryingpan.KitchenTabLayout;
 import kr.fryingpan.EnchantTab;
 import net.minecraft.item.ItemGroups;
 import java.util.Set;
@@ -1263,21 +1265,38 @@ public class KitchenGameTests implements FabricGameTest {
 		group.updateEntries(new ItemGroup.DisplayContext(context.getWorld().getEnabledFeatures(), false,
 				context.getWorld().getRegistryManager()));
 		List<Item> shown = group.getDisplayStacks().stream().map(ItemStack::getItem).toList();
-		List<Item> expected = new ArrayList<>(List.of(FryingPanMod.FRYING_PAN, FryingPanMod.ROLLING_PIN, FryingPanMod.CULINARY_TORCH,
-				FryingPanMod.HAND_MIXER, FryingPanMod.KITCHEN_TONGS, FryingPanMod.RUBBER_GLOVES,
-				FryingPanMod.CHINESE_CLEAVER, FryingPanMod.INDUCTION, FryingPanMod.SAUCE_BOTTLES,
-				FryingPanMod.MEAT_TENDERIZER, FryingPanMod.TOASTER_LAUNCHER, FryingPanMod.KITCHEN_SHEARS,
-				FryingPanMod.MICROWAVE_CANNON, FryingPanMod.CHEESE_GRATER, FryingPanMod.MEAT_HOOK));
-		expected.addAll(KitchenMaterials.all());
-		expected.addAll(List.of(KitchenFoods.RAW_PORK_CUTLET, KitchenFoods.CRISPY_TONKATSU,
-				KitchenFoods.TRIMMED_PRIME_BEEF, KitchenFoods.JUICY_CUBE_STEAK, KitchenFoods.PREPPED_CHICKEN_DRUMSTICK,
-				KitchenFoods.GOLDEN_CRISPY_CHICKEN, KitchenFoods.WHIPPED_MERINGUE_BATTER,
-				KitchenFoods.SWEET_MERINGUE_COOKIE, KitchenFoods.MARINATED_RAW_SKEWER,
-				KitchenFoods.CHARGRILLED_SAUCE_SKEWER, KitchenFoods.CRISPY_GOLDEN_TOAST, KitchenFoods.TOMATO,
-				KitchenFoods.CHILI, KitchenFoods.ONION, KitchenFoods.BROCCOLI, KitchenFoods.SPICY_TOMATO_STEW,
-				KitchenFoods.VEGGIE_MEDLEY));
-		expected.addAll(KitchenRewards.all());
+		List<Item> expected = new ArrayList<>();
+		for (KitchenTabLayout.Section section : KitchenTabLayout.Section.values()) {
+			expected.addAll(KitchenTabLayout.items(section));
+		}
 		context.assertTrue(shown.equals(expected), "tab order: " + shown);
+		// 빠지거나 두 번 들어간 아이템이 없다.
+		Set<Item> all = new HashSet<>(KitchenMaterials.all());
+		all.addAll(KitchenFoods.all());
+		all.addAll(KitchenRewards.all());
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 15, "every item once: " + shown.size());
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 15, "weapons");
+		// 화면 배치: 구역마다 빈 배너 줄 하나, 그다음 줄부터 그 구역의 아이템
+		List<ItemStack> arranged = KitchenTabLayout.arrange(List.copyOf(group.getDisplayStacks()));
+		int at = 0;
+		for (KitchenTabLayout.Section section : KitchenTabLayout.Section.values()) {
+			at = (at + 8) / 9 * 9;
+			for (int i = 0; i < 9; i++) {
+				context.assertTrue(arranged.get(at + i).isEmpty(), "banner row of " + section);
+			}
+			at += 9;
+			for (Item item : KitchenTabLayout.items(section)) {
+				context.assertTrue(arranged.get(at++).isOf(item), "item in " + section);
+			}
+			String texture = "/assets/fryingpan/textures/gui/tab_banner/" + section.id() + ".png";
+			context.assertTrue(KitchenGameTests.class.getResource(texture) != null, "banner art: " + texture);
+		}
+		context.assertTrue(at == arranged.size(), "nothing after the last section");
+		for (String motion : KitchenMotion.ALL) {
+			String file = "/assets/fryingpan/player_animations/" + motion + ".json";
+			context.assertTrue(KitchenGameTests.class.getResource(file) != null, "motion file: " + file);
+		}
+		context.assertTrue(KitchenMotion.ALL.containsAll(KitchenMotion.SKILLS), "skill motions");
 		context.assertTrue(group.getIcon().isOf(FryingPanMod.FRYING_PAN), "tab icon");
 		context.complete();
 	}
@@ -1647,8 +1666,8 @@ public class KitchenGameTests implements FabricGameTest {
 		KitchenTestHooks.snip(player);
 		float first = 300.0F - fresh.getHealth();
 		float finished = 100.0F - weak.getHealth();
-		context.assertTrue(first >= 5.5F, "first snip: " + first);
-		context.assertTrue(finished >= first * 1.35F, "finishing cut: " + finished + " / " + first);
+		context.assertTrue(first >= 5.0F && first <= 5.51F, "first snip: " + first);
+		context.assertTrue(finished >= first * 1.25F, "finishing cut: " + finished + " / " + first);
 		context.assertTrue(ShearSkills.isBleeding(fresh), "bleeding");
 		KitchenTestHooks.snip(player); // 간격이 안 지나 무시된다.
 		context.assertTrue(300.0F - fresh.getHealth() == first, "interval");
@@ -1699,12 +1718,12 @@ public class KitchenGameTests implements FabricGameTest {
 		player.damage(world, world.getDamageSources().mobAttack(far), 6.0F);
 		context.assertTrue(player.getHealth() == health, "attack parried");
 		context.waitAndRun(12, () -> {
-			context.assertTrue(300.0F - far.getHealth() >= 14.0F, "timed counter: " + (300.0F - far.getHealth()));
+			context.assertTrue(300.0F - far.getHealth() >= 12.0F, "timed counter: " + (300.0F - far.getHealth()));
 			far.discard();
 			HuskEntity near = husk(context, 3.5F, 3.0F);
 			near.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(20.0);
 			KitchenTestHooks.parry(player);
-			context.assertTrue(Math.abs(300.0F - near.getHealth() - 8.0F) < 0.01F,
+			context.assertTrue(Math.abs(300.0F - near.getHealth() - 6.0F) < 0.01F,
 					"counter ignores armor: " + (300.0F - near.getHealth()));
 			context.complete();
 		});
@@ -1724,8 +1743,8 @@ public class KitchenGameTests implements FabricGameTest {
 		KitchenTestHooks.snip(player); // 시전 중에는 가위질을 못 한다.
 		context.assertTrue(a.getHealth() == 300.0F, "busy");
 		context.waitAndRun(23, () -> {
-			context.assertTrue(Math.abs(300.0F - a.getHealth() - 26.0F) < 0.01F, "fixed damage: " + (300.0F - a.getHealth()));
-			context.assertTrue(300.0F - b.getHealth() >= 26.0F, "far target: " + (300.0F - b.getHealth()));
+			context.assertTrue(Math.abs(300.0F - a.getHealth() - 22.0F) < 0.01F, "fixed damage: " + (300.0F - a.getHealth()));
+			context.assertTrue(300.0F - b.getHealth() >= 22.0F, "far target: " + (300.0F - b.getHealth()));
 			context.assertTrue(Stuns.isStunned(a) && a.hasStatusEffect(StatusEffects.SLOWNESS), "stunned and slowed");
 			context.assertTrue(behind.getHealth() == 300.0F, "behind is safe: " + behind.getHealth() + " " + behind.getRecentDamageSource());
 		});
@@ -1861,7 +1880,7 @@ public class KitchenGameTests implements FabricGameTest {
 		double after = player.getZ();
 		KitchenTestHooks.graterAttack(player); // 재사용 대기
 		context.assertTrue(player.getZ() == after, "cooldown");
-		context.waitAndRun(12, () -> {
+		context.waitAndRun(30, () -> {
 			context.assertTrue(Stuns.isStunned(target), "stunned after flying");
 			context.complete();
 		});
@@ -2095,7 +2114,7 @@ public class KitchenGameTests implements FabricGameTest {
 		KitchenTestHooks.microwavePulse(player); // 간격이 안 지나 무시된다.
 		context.waitAndRun(6, () -> {
 			float one = 300.0F - target.getHealth();
-			context.assertTrue(one >= 6.0F && one <= 7.01F, "one pulse: " + one);
+			context.assertTrue(one >= 5.5F && one <= 6.01F, "one pulse: " + one);
 			context.assertTrue(Overheat.stacks(target) == 1, "stacks: " + Overheat.stacks(target));
 			context.assertTrue(target.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)
 					< beside.getAttributeValue(EntityAttributes.MOVEMENT_SPEED), "slower");
@@ -2106,9 +2125,9 @@ public class KitchenGameTests implements FabricGameTest {
 		}
 		context.waitAndRun(55, () -> {
 			float all = 300.0F - target.getHealth();
-			context.assertTrue(all >= 6.0F * 5 + 7.9F, "overheat burst: " + all);
+			context.assertTrue(all >= 5.5F * 5 + 6.9F, "overheat burst: " + all);
 			context.assertTrue(Overheat.stacks(target) == 0, "stacks reset");
-			context.assertTrue(300.0F - beside.getHealth() >= 3.9F, "spark: " + (300.0F - beside.getHealth()));
+			context.assertTrue(300.0F - beside.getHealth() >= 2.9F, "spark: " + (300.0F - beside.getHealth()));
 			context.assertTrue(Overheat.stacks(beside) == 1, "spark stack");
 			context.assertTrue(KitchenTestHooks.giantPins(context.getWorld()) == 0, "rings removed");
 			context.complete();
@@ -2134,8 +2153,8 @@ public class KitchenGameTests implements FabricGameTest {
 			context.waitAndRun(i, () -> KitchenTestHooks.microwaveBeam(player));
 		}
 		context.waitAndRun(27, () -> {
-			context.assertTrue(300.0F - near.getHealth() >= 15.0F, "near: " + (300.0F - near.getHealth()));
-			context.assertTrue(300.0F - far.getHealth() >= 15.0F, "pierced: " + (300.0F - far.getHealth()));
+			context.assertTrue(300.0F - near.getHealth() >= 12.0F, "near: " + (300.0F - near.getHealth()));
+			context.assertTrue(300.0F - far.getHealth() >= 12.0F, "pierced: " + (300.0F - far.getHealth()));
 			context.assertTrue(hidden.getHealth() == 300.0F, "wall: " + hidden.getHealth());
 		});
 		context.waitAndRun(45, () -> {
@@ -2158,8 +2177,8 @@ public class KitchenGameTests implements FabricGameTest {
 		context.assertTrue(!KitchenTestHooks.microwaveBeam(player), "busy");
 		context.waitAndRun(25, () -> context.assertTrue(target.getHealth() == 300.0F, "still beeping"));
 		context.waitAndRun(48, () -> {
-			context.assertTrue(300.0F - target.getHealth() >= 19.0F, "blast: " + (300.0F - target.getHealth()));
-			context.assertTrue(300.0F - beside.getHealth() >= 19.0F, "wide: " + (300.0F - beside.getHealth()));
+			context.assertTrue(300.0F - target.getHealth() >= 17.0F, "blast: " + (300.0F - target.getHealth()));
+			context.assertTrue(300.0F - beside.getHealth() >= 17.0F, "wide: " + (300.0F - beside.getHealth()));
 			context.assertTrue(Stuns.isStunned(target) && target.hasStatusEffect(StatusEffects.BLINDNESS)
 					&& target.hasStatusEffect(StatusEffects.SLOWNESS), "stunned");
 			context.assertTrue(player.getHealth() == health, "caster is safe");

@@ -186,10 +186,10 @@ public final class ShearSkills {
 	static void cross(ServerWorld world, Vec3d center, float yaw, double size, int side) {
 		Vec3d right = Vec3d.fromPolar(0.0F, yaw + 90.0F);
 		for (int line : side == 0 ? new int[] {1, -1} : new int[] {side}) {
-			for (int i = -8; i <= 8; i++) {
-				double t = i / 8.0 * size;
+			for (int i = -5; i <= 5; i++) {
+				double t = i / 5.0 * size;
 				Vec3d at = center.add(right.multiply(t * line)).add(0.0, -t * 0.75, 0.0);
-				world.spawnParticles(SILVER, at.x, at.y, at.z, 1, 0.02, 0.02, 0.02, 0.0);
+				world.spawnParticles(SILVER, at.x, at.y, at.z, 2, 0.06, 0.05, 0.06, 0.0);
 				if (i % 4 == 0) {
 					world.spawnParticles(EDGE, at.x, at.y + 0.12, at.z, 1, 0.02, 0.02, 0.02, 0.0);
 				}

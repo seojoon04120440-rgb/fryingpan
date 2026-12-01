@@ -83,7 +83,7 @@ public final class CleaverStorm {
 		int enchant = KitchenEnchants.level(cleaver, KitchenEnchants.THOUSAND_BLADES);
 		int cooldown = CleaverConfig.STORM_COOLDOWN - CleaverConfig.THOUSAND_TICKS * enchant;
 		READY.put(player.getUuid(), now + cooldown);
-		SkillCooldowns.start(player, FryingPanMod.CHINESE_CLEAVER, cooldown, true);
+		SkillCooldowns.start(player, FryingPanMod.CHINESE_CLEAVER, cooldown);
 		player.stopUsingItem();
 
 		Storm storm = new Storm();

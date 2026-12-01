@@ -1,5 +1,7 @@
 package kr.fryingpan;
 
+import java.util.List;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -43,6 +45,12 @@ public final class Stuns {
 	}
 
 	private static final Map<UUID, State> STATES = new HashMap<>();
+	/** 착지를 기다렸다가 거는 기절 */
+	private record Landing(LivingEntity target, int from, int latest, int ticks) {
+	}
+
+	private static final List<Landing> LANDINGS = new ArrayList<>();
+	private static final int LANDING_WAIT = 20;
 
 	private Stuns() {
 	}
@@ -64,10 +72,12 @@ public final class Stuns {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			int now = server.getTicks();
 			STATES.values().removeIf(state -> !update(state, now));
+			land(now);
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			STATES.values().forEach(Stuns::release);
 			STATES.clear();
+			LANDINGS.clear();
 		});
 	}
 
@@ -126,6 +136,26 @@ public final class Stuns {
 			mob.setAiDisabled(true);
 		}
 		calm(target);
+	}
+
+	/**
+	 * delay 틱이 지나고 대상이 땅에 닿으면 기절시킨다. (최대 1초 더 기다린다)
+	 * 밀치거나 띄운 직후에 기절시키면 AI 가 꺼져 공중에 멈추기 때문이다.
+	 */
+	static void stunOnLanding(ServerWorld world, LivingEntity target, int delay, int ticks) {
+		int now = world.getServer().getTicks();
+		LANDINGS.add(new Landing(target, now + delay, now + delay + LANDING_WAIT, ticks));
+	}
+
+	private static void land(int now) {
+		for (Landing landing : List.copyOf(LANDINGS)) {
+			if (now >= landing.from() && (landing.target().isOnGround() || now >= landing.latest())) {
+				LANDINGS.remove(landing);
+				if (landing.target().isAlive() && landing.target().getWorld() instanceof ServerWorld world) {
+					stun(world, landing.target(), landing.ticks());
+				}
+			}
+		}
 	}
 
 	/** 기절을 바로 푼다. */

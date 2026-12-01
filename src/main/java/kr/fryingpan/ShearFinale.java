@@ -78,7 +78,7 @@ public final class ShearFinale {
 		int cooldown = ShearsConfig.FINALE_COOLDOWN
 				- ShearsConfig.GRAND_COOLDOWN * KitchenEnchants.level(shears, KitchenEnchants.GRAND_CUT);
 		READY.put(player.getUuid(), now + cooldown);
-		SkillCooldowns.start(player, FryingPanMod.KITCHEN_SHEARS, cooldown, true);
+		SkillCooldowns.start(player, FryingPanMod.KITCHEN_SHEARS, cooldown);
 		player.stopUsingItem();
 
 		Cast cast = new Cast();

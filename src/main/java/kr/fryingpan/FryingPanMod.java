@@ -51,7 +51,7 @@ public class FryingPanMod implements ModInitializer {
 	}
 
 	/** 크리에이티브 탭에 보여 주는 순서의 무기 목록 */
-	private static List<Item> weapons() {
+	static List<Item> weapons() {
 		return List.of(FRYING_PAN, ROLLING_PIN, CULINARY_TORCH, HAND_MIXER, KITCHEN_TONGS, RUBBER_GLOVES,
 				CHINESE_CLEAVER, INDUCTION, SAUCE_BOTTLES, MEAT_TENDERIZER, TOASTER_LAUNCHER, KITCHEN_SHEARS,
 				MICROWAVE_CANNON, CHEESE_GRATER, MEAT_HOOK);
@@ -154,15 +154,14 @@ public class FryingPanMod implements ModInitializer {
 		Orders.register();
 		Raids.register();
 
-		// 전용 크리에이티브 탭: 무기 15종, 광석·재료·방어구, 식재료와 요리, 습격·의뢰
+		// 전용 크리에이티브 탭: 무기, 방어구, 광석·재료, 식재료, 요리, 습격·의뢰 순서. 화면에서는 구역마다 배너가 붙는다.
 		Registry.register(Registries.ITEM_GROUP, KITCHEN_GROUP, FabricItemGroup.builder()
 				.displayName(Text.translatable("itemGroup.fryingpan.kitchen"))
 				.icon(() -> new ItemStack(FRYING_PAN))
 				.entries((displayContext, entries) -> {
-					weapons().forEach(entries::add);
-					KitchenMaterials.all().forEach(entries::add);
-					KitchenFoods.all().forEach(entries::add);
-					KitchenRewards.all().forEach(entries::add);
+					for (KitchenTabLayout.Section section : KitchenTabLayout.Section.values()) {
+						KitchenTabLayout.items(section).forEach(entries::add);
+					}
 				})
 				.build());
 
@@ -284,6 +283,7 @@ public class FryingPanMod implements ModInitializer {
 		});
 
 		PayloadTypeRegistry.playS2C().register(SpinPayload.ID, SpinPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(KitchenMotionPayload.ID, KitchenMotionPayload.CODEC);
 		AttackEntityCallback.EVENT.register(WideSwing::onAttack);
 		// 밀대와 주방 가위는 직접 때리지 않고, 전용 공격만 피해를 준다.
 		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) ->

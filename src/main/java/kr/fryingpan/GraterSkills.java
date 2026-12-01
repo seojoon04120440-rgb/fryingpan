@@ -59,12 +59,7 @@ public final class GraterSkills {
 		final Map<UUID, Integer> reflected = new HashMap<>();
 	}
 
-	/** 밀려난 다음에 기절시킬 대상 */
-	private record Daze(LivingEntity target, int at) {
-	}
-
 	private static final Map<UUID, State> STATES = new HashMap<>();
-	private static final List<Daze> DAZES = new ArrayList<>();
 	/** 피해 처리 도중에는 반사하지 않고 틱 끝에 실행한다. */
 	private static final List<Runnable> PENDING = new ArrayList<>();
 
@@ -86,7 +81,6 @@ public final class GraterSkills {
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			STATES.clear();
-			DAZES.clear();
 			PENDING.clear();
 		});
 	}
@@ -397,7 +391,7 @@ public final class GraterSkills {
 				Strikes.knockback(world, player, stack, target, GraterConfig.BASH_KNOCKBACK, forward.x, forward.z);
 				target.addVelocity(0.0, 0.2, 0.0);
 				target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, GraterConfig.BASH_SLOW, 2));
-				DAZES.add(new Daze(target, now + GraterConfig.BASH_STUN_DELAY));
+				Stuns.stunOnLanding(world, target, GraterConfig.BASH_STUN_DELAY, GraterConfig.BASH_STUN);
 			}
 			shavings(world, target.getBoundingBox().getCenter(), 16);
 		}
@@ -429,14 +423,6 @@ public final class GraterSkills {
 			List<Runnable> run = new ArrayList<>(PENDING);
 			PENDING.clear();
 			run.forEach(Runnable::run);
-		}
-		for (Daze daze : List.copyOf(DAZES)) {
-			if (now >= daze.at()) {
-				DAZES.remove(daze);
-				if (daze.target().isAlive() && daze.target().getWorld() instanceof ServerWorld world) {
-					Stuns.stun(world, daze.target(), GraterConfig.BASH_STUN);
-				}
-			}
 		}
 	}
 

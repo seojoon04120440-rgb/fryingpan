@@ -15,10 +15,19 @@ public class FryingPanClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		ClientPlayNetworking.registerGlobalReceiver(SpinPayload.ID,
-				(payload, context) -> SpinState.start(payload.entityId()));
+				(payload, context) -> {
+					SpinState.start(payload.entityId());
+					KitchenMotionClient.skill(payload.entityId(), "pin_spin", 11);
+				});
 
 		ClientPlayNetworking.registerGlobalReceiver(TongsAnimPayload.ID,
-				(payload, context) -> TongsAnimState.start(payload.entityId(), payload.anim()));
+				(payload, context) -> {
+					TongsAnimState.start(payload.entityId(), payload.anim());
+					String[] motions = {"tongs_flip", "tongs_slam", "tongs_throw"};
+					if (payload.anim() >= 0 && payload.anim() < motions.length) {
+						KitchenMotionClient.skill(payload.entityId(), motions[payload.anim()], 10);
+					}
+				});
 		GrabClient.register(); // 잡힌 상태의 입력을 막으므로 다른 좌클릭 처리보다 먼저
 
 		// 밀대를 든 좌클릭은 바닐라 공격·블록 부수기 대신 "굴리기" 요청을 보낸다.
@@ -45,6 +54,8 @@ public class FryingPanClient implements ClientModInitializer {
 		MicrowaveClient.register();
 		GraterClient.register();
 		MeatHookClient.register();
+		KitchenMotionClient.register();
+		KitchenTabClient.register();
 		SkillHud.register();
 		EnchantTooltips.register();
 		KitchenTooltips.register();

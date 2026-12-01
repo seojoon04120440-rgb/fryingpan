@@ -65,10 +65,11 @@ final class SpecialAttack {
 			return;
 		}
 		READY_AT.put(player.getUuid(), now + PanConfig.SPECIAL_COOLDOWN);
-		SkillCooldowns.start(player, FryingPanMod.FRYING_PAN, PanConfig.SPECIAL_COOLDOWN, true);
+		SkillCooldowns.start(player, FryingPanMod.FRYING_PAN, PanConfig.SPECIAL_COOLDOWN);
 		ACTIVE.put(player.getUuid(), new Slam());
 
 		player.stopUsingItem();
+		KitchenMotion.send(player, KitchenMotion.PAN_RISE);
 		Vec3d look = player.getRotationVector(0.0F, player.getYaw());
 		launch(player, look.x * 0.7, 0.9, look.z * 0.7);
 		play(player, SoundEvents.ITEM_FIRECHARGE_USE, 1.0F, 0.8F);
@@ -102,6 +103,7 @@ final class SpecialAttack {
 			if (slam.age == DIVE_AT && !player.isOnGround()) {
 				Vec3d look = player.getRotationVector(0.0F, player.getYaw());
 				player.swingHand(Hand.MAIN_HAND, true); // 내려찍기 모션
+				KitchenMotion.send(player, KitchenMotion.PAN_CRASH);
 				launch(player, look.x * 0.45, -1.5, look.z * 0.45);
 			}
 
@@ -110,6 +112,7 @@ final class SpecialAttack {
 			if (landed || neverJumped || slam.age >= TIMEOUT) {
 				if (slam.age < DIVE_AT || !slam.leftGround) {
 					player.swingHand(Hand.MAIN_HAND, true);
+					KitchenMotion.send(player, KitchenMotion.PAN_CRASH);
 				}
 				impact(world, player);
 				slam.graceLeft = FALL_GRACE;

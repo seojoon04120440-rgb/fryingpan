@@ -83,7 +83,7 @@ final class TorchFlame {
 		Vec3d direction = eye.add(look.multiply(range)).subtract(nozzle).normalize();
 		Random random = player.getRandom();
 		double speed = range * 0.065;
-		for (int i = 0; i < 5; i++) {
+		for (int i = 0; i < 4; i++) {
 			// 개수 0 으로 보내면 뒤의 세 값이 날아가는 방향이 된다.
 			world.spawnParticles(ParticleTypes.FLAME, nozzle.x, nozzle.y, nozzle.z, 0,
 					direction.x + random.nextGaussian() * 0.16,
@@ -91,7 +91,7 @@ final class TorchFlame {
 					direction.z + random.nextGaussian() * 0.16,
 					speed * (0.7 + random.nextDouble() * 0.5));
 		}
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < 1; i++) {
 			world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, nozzle.x, nozzle.y, nozzle.z, 0,
 					direction.x + random.nextGaussian() * 0.05,
 					direction.y + random.nextGaussian() * 0.05,

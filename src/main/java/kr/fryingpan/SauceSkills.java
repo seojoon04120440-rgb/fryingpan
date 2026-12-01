@@ -110,6 +110,7 @@ public final class SauceSkills {
 		if (state == null || state.player != player) {
 			state = new State();
 			state.player = player;
+			state.floodReadyAt = SkillCooldowns.readyAt(player, FryingPanMod.SAUCE_BOTTLES);
 			STATES.put(player.getUuid(), state);
 		}
 		return state;
@@ -350,7 +351,7 @@ public final class SauceSkills {
 		state.floodUntil = now + SauceConfig.FLOOD_TICKS;
 		state.floodReadyAt = now + SauceConfig.FLOOD_COOLDOWN
 				- SauceConfig.SQUEEZE_COOLDOWN * KitchenEnchants.level(stack, KitchenEnchants.SQUEEZE_MASTER);
-		SkillCooldowns.start(player, FryingPanMod.SAUCE_BOTTLES, state.floodReadyAt - now, false);
+		SkillCooldowns.start(player, FryingPanMod.SAUCE_BOTTLES, state.floodReadyAt - now);
 		Puddle puddle = new Puddle();
 		puddle.world = world;
 		puddle.owner = player;

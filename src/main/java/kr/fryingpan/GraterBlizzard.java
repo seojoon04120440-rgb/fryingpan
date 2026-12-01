@@ -77,7 +77,7 @@ public final class GraterBlizzard {
 		int cooldown = GraterConfig.BLIZZARD_COOLDOWN
 				- GraterConfig.AGED_COOLDOWN * KitchenEnchants.level(stack, KitchenEnchants.AGED_CHEESE);
 		READY.put(player.getUuid(), now + cooldown);
-		SkillCooldowns.start(player, FryingPanMod.CHEESE_GRATER, cooldown, true);
+		SkillCooldowns.start(player, FryingPanMod.CHEESE_GRATER, cooldown);
 		player.stopUsingItem();
 
 		Cast cast = new Cast();
@@ -157,7 +157,7 @@ public final class GraterBlizzard {
 		int time = cast.age - GraterConfig.BLIZZARD_WINDUP;
 		double range = range(cast);
 		// 눈보라: 강판에서 뿜어 나와 부채꼴로 퍼지는 가루
-		for (int i = 0; i < 26; i++) {
+		for (int i = 0; i < 12; i++) { // 입자 하나가 패킷 하나라 수를 아낀다.
 			float yaw = owner.getYaw() + (float) ((world.random.nextDouble() - 0.5) * 2.0 * GraterConfig.BLIZZARD_ANGLE);
 			Vec3d dir = Vec3d.fromPolar((float) ((world.random.nextDouble() - 0.5) * 16.0), yaw);
 			double reach = world.random.nextDouble() * (range - 1.5);

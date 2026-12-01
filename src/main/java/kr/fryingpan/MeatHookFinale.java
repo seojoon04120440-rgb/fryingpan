@@ -83,7 +83,7 @@ public final class MeatHookFinale {
 		int cooldown = MeatHookConfig.FINALE_COOLDOWN
 				- MeatHookConfig.SLAUGHTER_COOLDOWN * KitchenEnchants.level(stack, KitchenEnchants.SLAUGHTERHOUSE);
 		READY.put(player.getUuid(), now + cooldown);
-		SkillCooldowns.start(player, FryingPanMod.MEAT_HOOK, cooldown, true);
+		SkillCooldowns.start(player, FryingPanMod.MEAT_HOOK, cooldown);
 		MeatHookSkills.cancel(player);
 		player.stopUsingItem();
 
@@ -206,7 +206,7 @@ public final class MeatHookFinale {
 				Vec3d pushed = target.getVelocity();
 				target.setVelocity(pushed.x, Math.min(pushed.y, 0.22), pushed.z);
 				target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, MeatHookConfig.FINALE_SLOW, 2));
-				MeatHookSkills.daze(world, target, MeatHookConfig.FINALE_STUN_DELAY, MeatHookConfig.FINALE_STUN);
+				Stuns.stunOnLanding(world, target, MeatHookConfig.FINALE_STUN_DELAY, MeatHookConfig.FINALE_STUN);
 			}
 		}
 		Vec3d center = cast.origin;
