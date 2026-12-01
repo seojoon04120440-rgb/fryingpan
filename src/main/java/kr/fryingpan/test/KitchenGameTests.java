@@ -1746,8 +1746,10 @@ public class KitchenGameTests implements FabricGameTest {
 		});
 		context.waitAndRun(80, () -> {
 			boss.timeUntilRegen = 0;
+			// 상대가 없는 보스는 조금씩 회복하므로 때리기 직전의 체력과 비교한다.
+			float before = boss.getHealth();
 			boss.damage(world, world.getDamageSources().magic(), 10.0F);
-			context.assertTrue(boss.getHealth() < 599.0F, "shield ends: " + boss.getHealth());
+			context.assertTrue(before - boss.getHealth() > 9.0F, "shield ends: " + before + " -> " + boss.getHealth());
 			world.getEntitiesByClass(ZombieEntity.class, boss.getBoundingBox().expand(12.0),
 					zombie -> zombie.hasCustomName()).forEach(Entity::discard);
 			boss.discard();
