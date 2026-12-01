@@ -285,19 +285,19 @@ public final class MeatHookClient {
 		return CHAINS.containsKey(key(ownerId, 0));
 	}
 
-	/** 지금 1인칭 전용 자세를 그려야 하는지 */
-	public static boolean isActive(AbstractClientPlayerEntity player) {
-		return wired(player.getId()) || get(player.getId()) != null;
-	}
-
 	/** from 에서 to 사이를 0 → 1 로 부드럽게 */
 	private static float ramp(float t, float from, float to) {
 		float s = MathHelper.clamp((t - from) / (to - from), 0.0F, 1.0F);
 		return s * s * (3.0F - 2.0F * s);
 	}
 
-	public static void applyFirstPerson(AbstractClientPlayerEntity player, float tickDelta, int side,
-			MatrixStack matrices) {
+	/** 지금 1인칭 동작. 평소 자세면 null */
+	static Object motionKey(AbstractClientPlayerEntity player) {
+		Play play = get(player.getId());
+		return play != null ? play : wired(player.getId()) ? "wired" : null;
+	}
+
+	static float[] firstPerson(AbstractClientPlayerEntity player, float tickDelta) {
 		float x = 0.0F;
 		float y = 0.0F;
 		float z = 0.0F;
@@ -342,10 +342,7 @@ public final class MeatHookClient {
 			z = -0.25F;
 			pitch = -30.0F;
 		}
-		matrices.translate(side * (0.56F + x), -0.52F + y, -0.72F + z);
-		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * yaw));
-		matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * roll));
-		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch));
+		return new float[] {x, y, z, pitch, yaw, roll};
 	}
 
 	// ------------------------------------------------------------ 3D 사슬

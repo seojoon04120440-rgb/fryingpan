@@ -335,14 +335,17 @@ public final class HexSkills {
 		state.hitAt = now + HexDollConfig.HIT_DELAY;
 		state.swingStack = player.getMainHandStack();
 		send(player, HexAnim.STRIKE);
-		ShearSkills.play(world, player.getPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 0.6F);
-		ShearSkills.play(world, player.getPos(), SoundEvents.ENTITY_PHANTOM_SWOOP, 0.6F, 0.7F);
+		ShearSkills.play(world, player.getPos(), SoundEvents.ITEM_TRIDENT_RETURN, 0.4F, 1.8F); // 압정을 뽑아 드는 소리
 	}
 
 	private static void strike(ServerWorld world, State state) {
 		PlayerEntity player = state.player;
 		ItemStack stack = state.swingStack;
 		int now = world.getServer().getTicks();
+		// 손에 든 인형에 압정이 박히는 순간 (맞출 적이 없어도 찌르기는 한다)
+		Vec3d doll = hand(player);
+		world.spawnParticles(ParticleTypes.CRIT, doll.x, doll.y, doll.z, 5, 0.05, 0.05, 0.05, 0.15);
+		ShearSkills.play(world, doll, SoundEvents.ENTITY_ARROW_HIT, 0.7F, 1.6F);
 		LivingEntity target = null;
 		if (state.bond != null && holds(player, state.bond, now) && strikeable(player, state.bond.target)) {
 			target = state.bond.target;
@@ -376,10 +379,20 @@ public final class HexSkills {
 			}
 		}
 		ring(world, target.getPos().add(0.0, 0.25, 0.0), 1.6, ParticleTypes.SOUL_FIRE_FLAME, 16);
-		world.spawnParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 3, 0.6, 0.2, 0.6, 0.0);
-		ShearSkills.play(world, at, SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1.0F, 0.6F);
+		pierce(world, at);
+		ShearSkills.play(world, at, SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.0F, 0.7F);
+		ShearSkills.play(world, at, SoundEvents.ENTITY_ARROW_HIT, 1.0F, 0.8F);
 		ShearSkills.play(world, at, SoundEvents.PARTICLE_SOUL_ESCAPE.value(), 2.0F, 0.7F);
 		HitFeel.shake(player, 0.8F);
+	}
+
+	/** 허공에서 나타난 압정들이 한 점으로 꽂힌다. */
+	private static void pierce(ServerWorld world, Vec3d at) {
+		for (int i = 0; i < 5; i++) {
+			double angle = Math.PI * 2.0 * i / 5.0 + world.getRandom().nextDouble();
+			Vec3d out = new Vec3d(Math.cos(angle), i % 2 == 0 ? 0.55 : -0.15, Math.sin(angle)).normalize();
+			chain(world, at.add(out.multiply(1.5)), at.add(out.multiply(0.35)), ParticleTypes.CRIT);
+		}
 	}
 
 	private static boolean strikeable(PlayerEntity player, LivingEntity target) {

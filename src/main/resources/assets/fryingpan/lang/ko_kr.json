@@ -584,7 +584,7 @@
 	"tooltip.fryingpan.hex_lore3": "그 틈에서 흘러나온 저주가 마른 밀짚을 엮어 인형을 빚었다.",
 	"tooltip.fryingpan.hex_lore4": "바늘이 꽂히는 순간, 누군가의 숨이 함께 멎는다.",
 	"tooltip.fryingpan.hex_bind": "결속: 조준한 적을 인형과 잇고, 둘레의 적 최대 8체에게 저주가 번짐",
-	"tooltip.fryingpan.hex_strike": "좌클릭: 헥스 링크 스트라이크, 결속 대상을 강타하고 적 무리에게 70% 전이",
+	"tooltip.fryingpan.hex_strike": "좌클릭: 헥스 링크 스트라이크, 인형에 압정을 콕 찔러 결속 대상을 꿰뚫고 적 무리에게 70% 전이",
 	"tooltip.fryingpan.hex_resonance": "우클릭: 커스 레조넌스, 저주를 공명시켜 적 무리째 폭발 (재사용 4초)",
 	"tooltip.fryingpan.hex_skill_eye": "[%s] 눈 압정: 실명, 경직, 빗나감 (8초)",
 	"tooltip.fryingpan.hex_skill_heart": "[%s] 심장 압정: 저주 출혈, 받는 피해 +35% (12초)",

@@ -28,14 +28,12 @@ import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
 
 /** 화구 캐논의 클라이언트 쪽: 좌클릭 입력, 두 손으로 드는 자세, 화염을 버티는 자세, 후려치기와 용오름 모션, 1인칭 움직임 */
 public final class WokClient {
@@ -201,19 +199,19 @@ public final class WokClient {
 		return play;
 	}
 
-	/** 지금 1인칭 전용 자세를 그려야 하는지 */
-	public static boolean isActive(AbstractClientPlayerEntity player) {
-		return spraying(player) || get(player.getId()) != null;
-	}
-
 	/** from 에서 to 사이를 0 → 1 로 부드럽게 */
 	private static float ramp(float t, float from, float to) {
 		float s = MathHelper.clamp((t - from) / (to - from), 0.0F, 1.0F);
 		return s * s * (3.0F - 2.0F * s);
 	}
 
-	public static void applyFirstPerson(AbstractClientPlayerEntity player, float tickDelta, int side,
-			MatrixStack matrices) {
+	/** 지금 1인칭 동작. 평소 자세면 null */
+	static Object motionKey(AbstractClientPlayerEntity player) {
+		Play play = get(player.getId());
+		return play != null ? play : spraying(player) ? "spray" : null;
+	}
+
+	static float[] firstPerson(AbstractClientPlayerEntity player, float tickDelta) {
 		float x = 0.0F;
 		float y = 0.0F;
 		float z = 0.0F;
@@ -247,9 +245,6 @@ public final class WokClient {
 			z = -0.08F * raise + MathHelper.sin(time * 7.1F) * 0.012F;
 			pitch = 2.0F * raise;
 		}
-		matrices.translate(side * (0.56F + x), -0.52F + y, -0.72F + z);
-		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * yaw));
-		matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * roll));
-		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch));
+		return new float[] {x, y, z, pitch, yaw, roll};
 	}
 }

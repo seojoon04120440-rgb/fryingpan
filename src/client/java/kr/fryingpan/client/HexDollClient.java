@@ -25,6 +25,8 @@ import kr.fryingpan.HexDollConfig;
 import kr.fryingpan.HexSkillPayload;
 import kr.fryingpan.HexSkills;
 import kr.fryingpan.HexStatePayload;
+import kr.fryingpan.motion.Keyframes;
+import kr.fryingpan.motion.PoseBlender;
 import kr.fryingpan.HexSwingPayload;
 import kr.fryingpan.KitchenMaterials;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -93,6 +95,7 @@ public final class HexDollClient {
 	/** state 를 받은 뒤 흐른 틱 */
 	private static int stateAge;
 	private static ItemStack tack;
+	private static final PoseBlender BLENDER = new PoseBlender();
 
 	private HexDollClient() {
 	}
@@ -286,7 +289,7 @@ public final class HexDollClient {
 		int side = rightArm ? 1 : -1;
 		Play play = get(player.getId());
 		float t = play == null ? 0.0F : MathHelper.clamp(play.progress(), 0.0F, 1.0F);
-		float[] p = pose(play, t);
+		float[] p = BLENDER.update(stack.getItem(), play, pose(play, t), Util.getMeasuringTimeMs());
 		float time = (Util.getMeasuringTimeMs() % 100000L) / 1000.0F;
 		float breathe = MathHelper.sin(time * 2.1F) * 0.008F;
 		// 의식 중에는 인형이 떨린다.
@@ -328,21 +331,13 @@ public final class HexDollClient {
 		matrices.pop();
 	}
 
-	/** 키프레임 사이를 부드럽게 잇는다. */
+	/** 키프레임 사이를 부드럽게 잇는다. (0번 칸은 시간) */
 	private static float[] pose(Play play, float t) {
-		if (play == null) {
-			return REST;
-		}
-		float[][] keys = POSES[play.anim()];
-		int i = 0;
-		while (i < keys.length - 2 && t >= keys[i + 1][0]) {
-			i++;
-		}
-		float f = MathHelper.clamp((t - keys[i][0]) / (keys[i + 1][0] - keys[i][0]), 0.0F, 1.0F);
-		f = f * f * (3.0F - 2.0F * f);
-		float[] pose = new float[REST.length];
-		for (int k = 1; k < pose.length; k++) {
-			pose[k] = MathHelper.lerp(f, keys[i][k], keys[i + 1][k]);
+		float[] pose = REST.clone();
+		if (play != null) {
+			float[] values = new float[REST.length - 1];
+			Keyframes.sample(POSES[play.anim()], t, values);
+			System.arraycopy(values, 0, pose, 1, values.length);
 		}
 		return pose;
 	}
@@ -370,10 +365,15 @@ public final class HexDollClient {
 	}
 
 	private static float[][][] poses() {
+		// 좌클릭: 오른손의 압정을 뒤로 뺐다가 인형 배에 콕 찔러 넣고, 한 번 비튼 뒤 뽑는다.
+		// 찔리는 순간(0.375)은 서버의 타격 시점(6틱 / 16틱)과 같다.
 		float[][] strike = {rest(0.0F),
-				key(0.2F, -0.16F, 0.10F, 0.08F, 10, -25, 25, 0.46F, -0.28F, -0.70F, 62, 28, 10, 50),
-				key(0.38F, 0.22F, 0.12F, -0.35F, -25, 20, -18, 0.50F, -0.32F, -0.74F, 62, 28, 4, 55),
-				key(0.6F, 0.20F, 0.10F, -0.30F, -18, 16, -12, 0.48F, -0.33F, -0.74F, 62, 28, 6, 55),
+				key(0.20F, 0.14F, 0.03F, 0, 2, 4, -3, 0.18F, -0.08F, -0.60F, 62, 34, 4, 45),
+				key(0.28F, 0.14F, 0.03F, 0, 3, 5, -4, 0.22F, -0.07F, -0.58F, 63, 32, 6, 45),
+				key(0.375F, 0.09F, 0.00F, -0.06F, -12, -9, 11, -0.17F, -0.15F, -0.72F, 60, 52, -2, 45),
+				key(0.50F, 0.11F, 0.01F, -0.03F, -5, -4, 5, -0.15F, -0.16F, -0.71F, 61, 51, 10, 38),
+				key(0.62F, 0.12F, 0.02F, -0.01F, -1, -1, 1, -0.13F, -0.15F, -0.70F, 60, 50, 4, 45),
+				key(0.80F, 0.07F, 0.01F, 0, 0, 0, 0, 0.24F, -0.22F, -0.68F, 61, 44, 7, 50),
 				rest(1.0F)};
 		float[][] resonance = {rest(0.0F),
 				key(0.25F, 0.30F, 0.28F, -0.05F, 15, 0, 0, 0.30F, 0.00F, -0.74F, 80, 24, 40, 45),

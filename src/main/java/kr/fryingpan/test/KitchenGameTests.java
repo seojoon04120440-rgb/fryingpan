@@ -1,5 +1,7 @@
 package kr.fryingpan.test;
 
+import kr.fryingpan.motion.Keyframes;
+import kr.fryingpan.motion.PoseBlender;
 import kr.fryingpan.KitchenMotion;
 import kr.fryingpan.KitchenTabLayout;
 import kr.fryingpan.EnchantTab;
@@ -1336,6 +1338,47 @@ public class KitchenGameTests implements FabricGameTest {
 		}
 		context.assertTrue(KitchenMotion.ALL.containsAll(KitchenMotion.SKILLS), "skill motions");
 		context.assertTrue(group.getIcon().isOf(FryingPanMod.FRYING_PAN), "tab icon");
+		context.complete();
+	}
+
+	/** 키프레임은 값을 넘지 않고, 같은 방향으로 이어지는 칸에서는 멈칫하지 않는다. */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "motionkeys")
+	public void keyframesFlowWithoutOvershoot(TestContext context) {
+		float[][] keys = { { 0.0F, 0.0F }, { 0.25F, 1.0F }, { 0.5F, 2.0F }, { 1.0F, 0.0F } };
+		float[] out = new float[1];
+		float last = 0.0F;
+		for (int i = 0; i <= 400; i++) {
+			Keyframes.sample(keys, i / 400.0F, out);
+			context.assertTrue(out[0] >= -0.001F && out[0] <= 2.001F, "overshoot " + out[0]);
+			context.assertTrue(Math.abs(out[0] - last) < 0.03F, "jump at " + i);
+			last = out[0];
+		}
+		context.assertTrue(Math.abs(last) < 0.001F, "end");
+		float[] before = new float[1];
+		Keyframes.sample(keys, 0.24F, before);
+		Keyframes.sample(keys, 0.26F, out);
+		context.assertTrue(out[0] - before[0] > 0.1F, "should keep moving through the middle key");
+		context.complete();
+	}
+
+	/** 1인칭 자세는 동작이 시작되고, 바뀌고, 끝날 때 이어진다. */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "motionblend")
+	public void firstPersonPosesDoNotSnap(TestContext context) {
+		PoseBlender blender = new PoseBlender();
+		Object weapon = new Object();
+		blender.update(weapon, null, new float[] { 0.0F }, 1000L);
+		float start = blender.update(weapon, "swing", new float[] { 1.0F }, 1010L)[0];
+		context.assertTrue(start < 0.01F, "must start from the resting pose, got " + start);
+		float middle = blender.update(weapon, "swing", new float[] { 1.0F }, 1045L)[0];
+		context.assertTrue(middle > 0.2F && middle < 0.8F, "half way " + middle);
+		context.assertTrue(blender.update(weapon, "swing", new float[] { 1.0F }, 1090L)[0] == 1.0F, "arrived");
+		float release = blender.update(weapon, null, new float[] { 0.0F }, 1100L)[0];
+		context.assertTrue(release > 0.99F && blender.blending(), "must ease back, got " + release);
+		blender.update(weapon, null, new float[] { 0.0F }, 1200L);
+		context.assertTrue(blender.update(weapon, null, new float[] { 0.0F }, 1270L)[0] == 0.0F
+				&& !blender.blending(), "back at rest");
+		context.assertTrue(blender.update(new Object(), "swing", new float[] { 1.0F }, 1280L)[0] == 1.0F,
+				"another weapon starts fresh");
 		context.complete();
 	}
 

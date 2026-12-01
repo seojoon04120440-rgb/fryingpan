@@ -584,7 +584,7 @@
 	"tooltip.fryingpan.hex_lore3": "and the curse that seeped through wove dry straw into a doll.",
 	"tooltip.fryingpan.hex_lore4": "When the needle sinks in, someone stops breathing.",
 	"tooltip.fryingpan.hex_bind": "Bond: binds the foe you aim at; the curse spreads to up to 8 foes around it",
-	"tooltip.fryingpan.hex_strike": "Left click: Hex Link Strike, a heavy blow that passes 70% to the crowd",
+	"tooltip.fryingpan.hex_strike": "Left click: Hex Link Strike, stab a pin into the doll to pierce the bound foe, 70% spreads to the crowd",
 	"tooltip.fryingpan.hex_resonance": "Right click: Curse Resonance, bursts the whole cursed crowd (4s)",
 	"tooltip.fryingpan.hex_skill_eye": "[%s] Eye Pin: blindness, stagger, missed attacks (8s)",
 	"tooltip.fryingpan.hex_skill_heart": "[%s] Heart Pin: cursed bleeding, +35% damage taken (12s)",

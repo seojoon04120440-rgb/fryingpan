@@ -1,5 +1,7 @@
 package kr.fryingpan.client;
 
+import kr.fryingpan.motion.Keyframes;
+
 /** 프라이팬 내려찍기와 밀대 밀기 키프레임. 첫 칸은 진행도(0~1)이고, 숫자를 바꾸면 모션이 바뀐다. */
 public final class FryingPanAnimation {
 	/** 1인칭: 진행도, 이동 x/y/z, 회전 x/y/z(도) */
@@ -25,18 +27,8 @@ public final class FryingPanAnimation {
 
 	/** progress 위치의 값을 부드럽게 보간해서 돌려준다. (0번 칸은 진행도라서 제외) */
 	public static float[] sample(float[][] frames, float progress) {
-		int next = 1;
-		while (next < frames.length - 1 && progress > frames[next][0]) {
-			next++;
-		}
-		float[] from = frames[next - 1];
-		float[] to = frames[next];
-		float t = Math.max(0.0F, Math.min(1.0F, (progress - from[0]) / (to[0] - from[0])));
-		t = t * t * (3.0F - 2.0F * t);
-		float[] out = new float[from.length - 1];
-		for (int i = 1; i < from.length; i++) {
-			out[i - 1] = from[i] + (to[i] - from[i]) * t;
-		}
+		float[] out = new float[frames[0].length - 1];
+		Keyframes.sample(frames, progress, out);
 		return out;
 	}
 }

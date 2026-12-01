@@ -17,6 +17,7 @@ import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationRegistry;
 import kr.fryingpan.FryingPanMod;
+import kr.fryingpan.motion.Keyframes;
 import kr.fryingpan.InductionAnim;
 import kr.fryingpan.InductionAnimPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -24,13 +25,11 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
 
 /** 인덕션의 클라이언트 쪽: 1인칭 모션과 3인칭 전신 모션(playerAnimator) */
 public final class InductionClient {
@@ -86,34 +85,18 @@ public final class InductionClient {
 		return play;
 	}
 
-	public static boolean isActive(AbstractClientPlayerEntity player) {
-		return active(player.getId()) != null;
+	/** 지금 1인칭 동작. 평소 자세면 null */
+	static Object motionKey(AbstractClientPlayerEntity player) {
+		return active(player.getId());
 	}
 
-	public static void applyFirstPerson(AbstractClientPlayerEntity player, int side, MatrixStack matrices) {
+	static float[] firstPerson(AbstractClientPlayerEntity player) {
 		float[] pose = new float[6];
 		Play play = active(player.getId());
 		if (play != null) {
-			float[][] keys = KEYS[play.anim()];
-			float t = MathHelper.clamp(play.progress(), 0.0F, 1.0F);
-			int i = 0;
-			while (i < keys.length - 2 && t >= keys[i + 1][0]) {
-				i++;
-			}
-			float[] a = keys[i];
-			float[] b = keys[i + 1];
-			float f = MathHelper.clamp((t - a[0]) / Math.max(0.0001F, b[0] - a[0]), 0.0F, 1.0F);
-			f = f * f * (3.0F - 2.0F * f);
-			for (int k = 0; k < 6; k++) {
-				pose[k] = MathHelper.lerp(f, a[k + 1], b[k + 1]);
-			}
+			Keyframes.sample(KEYS[play.anim()], MathHelper.clamp(play.progress(), 0.0F, 1.0F), pose);
 		}
-		matrices.translate(side * (0.56F + pose[0]), -0.52F + pose[1], -0.72F + pose[2]);
-		matrices.translate(0.0F, -0.08F, 0.0F);
-		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * pose[4]));
-		matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * pose[5]));
-		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pose[3]));
-		matrices.translate(0.0F, 0.08F, 0.0F);
+		return pose;
 	}
 
 	@SuppressWarnings("unchecked")

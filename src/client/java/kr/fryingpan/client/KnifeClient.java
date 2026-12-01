@@ -21,6 +21,8 @@ import kr.fryingpan.KnifeAnim;
 import kr.fryingpan.KnifeAnimPayload;
 import kr.fryingpan.KnifeBlockItem;
 import kr.fryingpan.KnifeConfig;
+import kr.fryingpan.motion.Keyframes;
+import kr.fryingpan.motion.PoseBlender;
 import kr.fryingpan.KnifeSkills;
 import kr.fryingpan.KnifeStatePayload;
 import kr.fryingpan.KnifeThrowPayload;
@@ -100,6 +102,7 @@ public final class KnifeClient {
 	}
 
 	private static final Map<Integer, Play> PLAYS = new HashMap<>();
+	private static final PoseBlender BLENDER = new PoseBlender();
 	private static int lastThrow = -1000;
 	private static int knives = KnifeConfig.SLOTS;
 	private static int slots = KnifeConfig.SLOTS;
@@ -352,6 +355,19 @@ public final class KnifeClient {
 			z = -0.14F * raise - 0.2F * drop;
 			pitch = 18.0F * raise - 30.0F * drop;
 		}
+		// 블록(0~5)과 칼 든 손(6~)의 자세를 함께 이어 붙인다.
+		float[] hand = hand(play, t);
+		float[] all = new float[6 + hand.length];
+		System.arraycopy(new float[] {x, y, z, pitch, yaw, roll}, 0, all, 0, 6);
+		System.arraycopy(hand, 0, all, 6, hand.length);
+		all = BLENDER.update(stack.getItem(), play, all, Util.getMeasuringTimeMs());
+		x = all[0];
+		y = all[1];
+		z = all[2];
+		pitch = all[3];
+		yaw = all[4];
+		roll = all[5];
+		System.arraycopy(all, 6, hand, 0, hand.length);
 		boolean visible = !player.isInvisible();
 		if (visible) {
 			arm(player, matrices, vertexConsumers, light, !rightArm, -side * (0.76F + x), -0.40F + y, -0.70F + z,
@@ -366,7 +382,6 @@ public final class KnifeClient {
 				: ModelTransformationMode.FIRST_PERSON_RIGHT_HAND, rightArm, matrices, vertexConsumers, light);
 		matrices.pop();
 
-		float[] hand = hand(play, t);
 		if (visible) {
 			arm(player, matrices, vertexConsumers, light, rightArm, side * hand[1], hand[2], hand[3], hand[4],
 					side * hand[5]);
@@ -393,20 +408,13 @@ public final class KnifeClient {
 		matrices.pop();
 	}
 
-	/** 키프레임 사이의 손 자세 */
+	/** 키프레임 사이의 손 자세 (0번 칸은 시간) */
 	private static float[] hand(Play play, float t) {
-		if (play == null) {
-			return REST;
-		}
-		float[][] keys = HAND[play.anim()];
-		int i = 0;
-		while (i < keys.length - 2 && t >= keys[i + 1][0]) {
-			i++;
-		}
-		float f = ramp(t, keys[i][0], keys[i + 1][0]);
-		float[] pose = new float[REST.length];
-		for (int k = 1; k < pose.length; k++) {
-			pose[k] = MathHelper.lerp(f, keys[i][k], keys[i + 1][k]);
+		float[] pose = REST.clone();
+		if (play != null) {
+			float[] values = new float[REST.length - 1];
+			Keyframes.sample(HAND[play.anim()], t, values);
+			System.arraycopy(values, 0, pose, 1, values.length);
 		}
 		return pose;
 	}

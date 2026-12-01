@@ -31,7 +31,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -39,7 +38,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
 
 /** 무쇠 웍의 클라이언트 쪽: 좌클릭 입력, 모션, 축열 표시 */
 public final class IronWokClient {
@@ -222,19 +220,18 @@ public final class IronWokClient {
 		return play;
 	}
 
-	/** 지금 1인칭 전용 자세를 그려야 하는지 */
-	public static boolean isActive(AbstractClientPlayerEntity player) {
-		return get(player.getId()) != null;
-	}
-
 	/** from 에서 to 사이를 0 → 1 로 부드럽게 */
 	private static float ramp(float t, float from, float to) {
 		float s = MathHelper.clamp((t - from) / (to - from), 0.0F, 1.0F);
 		return s * s * (3.0F - 2.0F * s);
 	}
 
-	public static void applyFirstPerson(AbstractClientPlayerEntity player, float tickDelta, int side,
-			MatrixStack matrices) {
+	/** 지금 1인칭 동작. 평소 자세면 null */
+	static Object motionKey(AbstractClientPlayerEntity player) {
+		return get(player.getId());
+	}
+
+	static float[] firstPerson(AbstractClientPlayerEntity player, float tickDelta) {
 		float x = 0.0F;
 		float y = 0.0F;
 		float z = 0.0F;
@@ -268,9 +265,6 @@ public final class IronWokClient {
 			z = 0.02F * raise - 0.34F * slam;
 			pitch = 34.0F * raise - 44.0F * slam;
 		}
-		matrices.translate(side * (0.56F + x), -0.52F + y, -0.72F + z);
-		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * yaw));
-		matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * roll));
-		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch));
+		return new float[] {x, y, z, pitch, yaw, roll};
 	}
 }

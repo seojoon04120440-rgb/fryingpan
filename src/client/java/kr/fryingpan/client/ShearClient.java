@@ -18,6 +18,7 @@ import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationRegistry;
 import kr.fryingpan.FryingPanMod;
+import kr.fryingpan.motion.Keyframes;
 import kr.fryingpan.ShearAnim;
 import kr.fryingpan.ShearAnimPayload;
 import kr.fryingpan.ShearProps;
@@ -194,34 +195,37 @@ public final class ShearClient {
 		return play;
 	}
 
-	/** 지금 1인칭 전용 자세를 그려야 하는지 */
-	public static boolean isActive(AbstractClientPlayerEntity player) {
-		return get(player.getId()) != null;
+	/** 날 두 짝을 피벗을 중심으로 따로 돌려 그린다. 가위는 화면 가운데로 나오며 커진다. */
+	/** 지금 1인칭 동작. 평소 자세면 null */
+	static Object motionKey(AbstractClientPlayerEntity player) {
+		return get(player.getId());
 	}
 
-	/** 날 두 짝을 피벗을 중심으로 따로 돌려 그린다. 가위는 화면 가운데로 나오며 커진다. */
-	public static void renderFirstPerson(HeldItemRenderer renderer, AbstractClientPlayerEntity player, ItemStack item,
-			int side, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
+	/** {가운데로 나온 정도, 크기, 벌린 각도, 기울기, 흔들림} */
+	static float[] restPose() {
+		return new float[] {0.0F, 1.0F, 0.0F, 0.0F, 0.0F};
+	}
+
+	static float[] firstPerson(AbstractClientPlayerEntity player) {
+		float[] pose = restPose();
 		Play play = get(player.getId());
-		if (play == null) {
-			return;
+		if (play != null) {
+			float t = MathHelper.clamp(play.progress(), 0.0F, 1.0F);
+			Keyframes.sample(KEYS[play.anim()], t, pose);
+			if (play.anim() == ShearAnim.FINALE && t > 0.25F && t < 0.58F) {
+				pose[4] = MathHelper.sin(t * 190.0F) * 0.012F;
+			}
 		}
-		float[][] keys = KEYS[play.anim()];
-		float t = MathHelper.clamp(play.progress(), 0.0F, 1.0F);
-		int i = 0;
-		while (i < keys.length - 2 && t >= keys[i + 1][0]) {
-			i++;
-		}
-		float[] a = keys[i];
-		float[] b = keys[i + 1];
-		float f = MathHelper.clamp((t - a[0]) / Math.max(0.0001F, b[0] - a[0]), 0.0F, 1.0F);
-		f = f * f * (3.0F - 2.0F * f);
-		float weight = MathHelper.lerp(f, a[1], b[1]);
-		float size = MathHelper.lerp(f, a[2], b[2]);
-		float open = MathHelper.lerp(f, a[3], b[3]);
-		float roll = MathHelper.lerp(f, a[4], b[4]);
-		float shake = play.anim() == ShearAnim.FINALE && t > 0.25F && t < 0.58F
-				? MathHelper.sin(t * 190.0F) * 0.012F : 0.0F;
+		return pose;
+	}
+
+	static void renderFirstPerson(HeldItemRenderer renderer, AbstractClientPlayerEntity player, ItemStack item,
+			int side, float[] pose, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
+		float weight = pose[0];
+		float size = pose[1];
+		float open = pose[2];
+		float roll = pose[3];
+		float shake = pose[4];
 
 		float radians = MathHelper.RADIANS_PER_DEGREE;
 		Quaternionf display = new Quaternionf().rotationXYZ(ROTATION[0] * radians, side * ROTATION[1] * radians,

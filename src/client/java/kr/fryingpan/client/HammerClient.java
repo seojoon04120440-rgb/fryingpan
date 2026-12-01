@@ -12,11 +12,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
 
 /** 육망치의 클라이언트 쪽: 2연타 입력, 모션 수신, 1인칭 자세 */
 public final class HammerClient {
@@ -102,12 +100,12 @@ public final class HammerClient {
 		return HammerAnimations.isPosing(player);
 	}
 
-	/** 지금 1인칭 전용 자세를 그려야 하는지 */
-	public static boolean isActive(AbstractClientPlayerEntity player) {
-		return player.isUsingItem() || get(player.getId()) != null;
+	/** 지금 1인칭 동작. 평소 자세면 null */
+	static Object motionKey(AbstractClientPlayerEntity player) {
+		return player.isUsingItem() ? "charge" : get(player.getId());
 	}
 
-	public static void applyFirstPerson(AbstractClientPlayerEntity player, float tickDelta, int side, MatrixStack matrices) {
+	static float[] firstPerson(AbstractClientPlayerEntity player, float tickDelta) {
 		float[] pose = new float[6];
 		Play play = get(player.getId());
 		if (player.isUsingItem()) { // 머리 위로 치켜들기
@@ -126,25 +124,20 @@ public final class HammerClient {
 			if (play.anim() == HammerAnim.RUSH) {
 				rush(t * DURATION[HammerAnim.RUSH], pose);
 			} else {
-				sample(KEYS[play.anim()], t, pose);
+				Keyframes.sample(KEYS[play.anim()], t, pose);
 			}
 		}
-		matrices.translate(side * (0.56F + pose[0]), -0.52F + pose[1], -0.72F + pose[2]);
-		matrices.translate(0.0F, -0.08F, 0.0F); // 손잡이를 축으로 회전
-		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * pose[4]));
-		matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * pose[5]));
-		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pose[3]));
-		matrices.translate(0.0F, 0.08F, 0.0F);
+		return pose;
 	}
 
 	/** 100톤 다짐 러시: 서버 타격(0.3초부터 0.1초마다)에 맞춰 좌우로 난타하고, 1.8초에 내려찍는다. */
 	private static void rush(float ms, float[] pose) {
 		float[][] finish = {
-				{1400, -0.40F, 0.00F, -0.28F, -50, 4, 6}, {1700, -0.34F, 0.42F, -0.10F, 52, 0, 0},
+				{1400, -0.42F, -0.14F, -0.34F, -82, 0, 0}, {1700, -0.34F, 0.42F, -0.10F, 52, 0, 0},
 				{1800, -0.52F, -0.32F, -0.44F, -94, 4, 6}, {2000, -0.52F, -0.34F, -0.42F, -96, 4, 6},
 				{2200, 0, 0, 0, 0, 0, 0}};
 		if (ms >= 1400) {
-			sample(finish, ms, pose);
+			Keyframes.sample(finish, ms, pose);
 			return;
 		}
 		float weight = MathHelper.clamp(ms / 250.0F, 0.0F, 1.0F);
@@ -157,19 +150,5 @@ public final class HammerClient {
 		pose[3] = (-82.0F + 70.0F * up) * weight;
 		pose[4] = 8.0F * lane * weight;
 		pose[5] = 24.0F * lane * weight;
-	}
-
-	private static void sample(float[][] keys, float t, float[] pose) {
-		int i = 0;
-		while (i < keys.length - 2 && t >= keys[i + 1][0]) {
-			i++;
-		}
-		float[] a = keys[i];
-		float[] b = keys[i + 1];
-		float f = MathHelper.clamp((t - a[0]) / Math.max(0.0001F, b[0] - a[0]), 0.0F, 1.0F);
-		f = f * f * (3.0F - 2.0F * f);
-		for (int k = 0; k < 6; k++) {
-			pose[k] = MathHelper.lerp(f, a[k + 1], b[k + 1]);
-		}
 	}
 }

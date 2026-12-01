@@ -4,34 +4,24 @@ import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.KitchenWeapons;
 import kr.fryingpan.ModelFlag;
 import kr.fryingpan.client.HexDollClient;
-import kr.fryingpan.client.CleaverFirstPerson;
-import kr.fryingpan.client.FridgeClient;
+import kr.fryingpan.client.FirstPersonRigs;
 import kr.fryingpan.client.FryingPanAnimation;
 import kr.fryingpan.client.GloveFirstPerson;
-import kr.fryingpan.client.HammerClient;
-import kr.fryingpan.client.InductionClient;
-import kr.fryingpan.client.IronWokClient;
-import kr.fryingpan.client.MicrowaveClient;
-import kr.fryingpan.client.GraterClient;
-import kr.fryingpan.client.MeatHookClient;
-import kr.fryingpan.client.PizzaClient;
 import kr.fryingpan.client.KnifeClient;
 import kr.fryingpan.client.SauceClient;
-import kr.fryingpan.client.ShearClient;
 import kr.fryingpan.client.GrabClient;
 import kr.fryingpan.client.SpinState;
-import kr.fryingpan.client.ToasterClient;
 import kr.fryingpan.client.TongsAnimState;
-import kr.fryingpan.client.WheelClient;
-import kr.fryingpan.client.WokClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import org.joml.Quaternionf;
@@ -67,95 +57,10 @@ public abstract class HeldItemRendererMixin {
 		if (hand != Hand.MAIN_HAND || !KitchenWeapons.isWeapon(item) || player.isUsingSpyglass()) {
 			return;
 		}
-		// 중식도는 전용 모션이 있을 때만 직접 그린다.
-		if (item.isOf(FryingPanMod.CHINESE_CLEAVER)) {
-			if (CleaverFirstPerson.isActive(player)) {
-				boolean rightArm = player.getMainArm() == Arm.RIGHT;
-				matrices.push();
-				CleaverFirstPerson.apply(player, tickDelta, rightArm ? 1 : -1, matrices);
-				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
-						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
-						!rightArm, matrices, vertexConsumers, light);
-				matrices.pop();
-				ci.cancel();
-			}
-			return;
-		}
-		// 인덕션도 전용 모션이 있을 때만 직접 그린다.
-		if (item.isOf(FryingPanMod.INDUCTION)) {
-			if (InductionClient.isActive(player)) {
-				boolean rightArm = player.getMainArm() == Arm.RIGHT;
-				matrices.push();
-				InductionClient.applyFirstPerson(player, rightArm ? 1 : -1, matrices);
-				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
-						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
-						!rightArm, matrices, vertexConsumers, light);
-				matrices.pop();
-				ci.cancel();
-			}
-			return;
-		}
-		// 육망치도 전용 모션이 있을 때만 직접 그린다.
-		if (item.isOf(FryingPanMod.MEAT_TENDERIZER)) {
-			if (HammerClient.isActive(player)) {
-				boolean rightArm = player.getMainArm() == Arm.RIGHT;
-				matrices.push();
-				HammerClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
-				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
-						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
-						!rightArm, matrices, vertexConsumers, light);
-				matrices.pop();
-				ci.cancel();
-			}
-			return;
-		}
-		// 주방 가위는 모션 중에 두 날을 따로 그린다.
-		if (item.isOf(FryingPanMod.KITCHEN_SHEARS)) {
-			if (ShearClient.isActive(player)) {
-				ShearClient.renderFirstPerson((HeldItemRenderer) (Object) this, player, item,
-						player.getMainArm() == Arm.RIGHT ? 1 : -1, matrices, vertexConsumers, light);
-				ci.cancel();
-			}
-			return;
-		}
-		// 치즈 그레이터도 전용 모션이 있을 때만 직접 그린다.
-		if (item.isOf(FryingPanMod.CHEESE_GRATER)) {
-			if (GraterClient.isActive(player)) {
-				boolean rightArm = player.getMainArm() == Arm.RIGHT;
-				matrices.push();
-				GraterClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
-				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
-						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
-						!rightArm, matrices, vertexConsumers, light);
-				matrices.pop();
-				ci.cancel();
-			}
-			return;
-		}
-		// 사슬 갈고리도 전용 모션이 있을 때만 직접 그린다.
-		if (item.isOf(FryingPanMod.MEAT_HOOK)) {
-			if (MeatHookClient.isActive(player)) {
-				boolean rightArm = player.getMainArm() == Arm.RIGHT;
-				matrices.push();
-				MeatHookClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
-				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
-						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
-						!rightArm, matrices, vertexConsumers, light);
-				matrices.pop();
-				ci.cancel();
-			}
-			return;
-		}
-		// 피자 커터도 전용 모션이 있을 때만 직접 그린다.
-		if (item.isOf(FryingPanMod.PIZZA_CUTTER)) {
-			if (PizzaClient.isActive(player)) {
-				boolean rightArm = player.getMainArm() == Arm.RIGHT;
-				matrices.push();
-				PizzaClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
-				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
-						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
-						!rightArm, matrices, vertexConsumers, light);
-				matrices.pop();
+		// 한 손 무기의 전용 모션: 평소에는 바닐라에 맡기고, 동작 중이거나 돌아가는 중일 때만 직접 그린다.
+		if (FirstPersonRigs.handles(item)) {
+			if (FirstPersonRigs.render((HeldItemRenderer) (Object) this, player, tickDelta, item, equipProgress,
+					matrices, vertexConsumers, light)) {
 				ci.cancel();
 			}
 			return;
@@ -168,48 +73,6 @@ public abstract class HeldItemRendererMixin {
 			}
 			return;
 		}
-		// 피자 커터 휠: 베기, 대시, 셰레더 동안에만 직접 그린다.
-		if (item.isOf(FryingPanMod.PIZZA_WHEEL)) {
-			if (WheelClient.isActive(player)) {
-				boolean rightArm = player.getMainArm() == Arm.RIGHT;
-				matrices.push();
-				WheelClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
-				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
-						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
-						!rightArm, matrices, vertexConsumers, light);
-				matrices.pop();
-				ci.cancel();
-			}
-			return;
-		}
-		// 무쇠 웍: 퍼 올리기, 튕겨내기, 화염 폭발 동안에만 직접 그린다.
-		if (item.isOf(FryingPanMod.CAST_IRON_WOK)) {
-			if (IronWokClient.isActive(player)) {
-				boolean rightArm = player.getMainArm() == Arm.RIGHT;
-				matrices.push();
-				IronWokClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
-				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
-						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
-						!rightArm, matrices, vertexConsumers, light);
-				matrices.pop();
-				ci.cancel();
-			}
-			return;
-		}
-		// 냉장고: 강타, 냉기 브레스, 콜드 스냅 동안에만 직접 그린다.
-		if (item.isOf(FryingPanMod.REFRIGERATOR)) {
-			if (FridgeClient.isActive(player)) {
-				boolean rightArm = player.getMainArm() == Arm.RIGHT;
-				matrices.push();
-				FridgeClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
-				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
-						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
-						!rightArm, matrices, vertexConsumers, light);
-				matrices.pop();
-				ci.cancel();
-			}
-			return;
-		}
 		// 저주인형은 인형과 압정을 양손에 나눠 그린다. 다른 손에 아이템이 있으면 바닐라대로 둔다.
 		if (item.isOf(FryingPanMod.HEX_DOLL)) {
 			if (player.getOffHandStack().isEmpty()) {
@@ -218,62 +81,44 @@ public abstract class HeldItemRendererMixin {
 			}
 			return;
 		}
-		// 화구 캐논: 후려치기, 화염 방사, 용오름 동안에만 직접 그린다.
-		if (item.isOf(FryingPanMod.WOK_BURNER)) {
-			if (WokClient.isActive(player)) {
-				boolean rightArm = player.getMainArm() == Arm.RIGHT;
-				matrices.push();
-				WokClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
-				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
-						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
-						!rightArm, matrices, vertexConsumers, light);
-				matrices.pop();
-				ci.cancel();
-			}
-			return;
-		}
-		// 전자레인지 캐논도 전용 모션이 있을 때만 직접 그린다.
-		if (item.isOf(FryingPanMod.MICROWAVE_CANNON)) {
-			if (MicrowaveClient.isActive(player)) {
-				boolean rightArm = player.getMainArm() == Arm.RIGHT;
-				matrices.push();
-				MicrowaveClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
-				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
-						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
-						!rightArm, matrices, vertexConsumers, light);
-				matrices.pop();
-				ci.cancel();
-			}
-			return;
-		}
-		// 토스터기도 전용 모션이 있을 때만 직접 그린다.
-		if (item.isOf(FryingPanMod.TOASTER_LAUNCHER)) {
-			if (ToasterClient.isActive(player)) {
-				boolean rightArm = player.getMainArm() == Arm.RIGHT;
-				matrices.push();
-				ToasterClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
-				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
-						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
-						!rightArm, matrices, vertexConsumers, light);
-				matrices.pop();
-				ci.cancel();
-			}
-			return;
-		}
 		boolean blocking = player.isUsingItem() && player.getActiveHand() == hand;
 		boolean torch = item.isOf(FryingPanMod.CULINARY_TORCH);
-		if (torch && !blocking) {
+		boolean lowering = fryingpan$blockedWith == item.getItem()
+				&& Util.getMeasuringTimeMs() - fryingpan$blockedAt < 160L;
+		if (torch && !blocking && (!lowering || swingProgress > 0.0F)) {
 			return; // 토치는 불을 뿜을 때만 전용 자세
 		}
 		boolean mixer = item.isOf(FryingPanMod.HAND_MIXER);
-		if (mixer && !blocking && swingProgress <= 0.0F) {
+		if (mixer && !blocking && swingProgress <= 0.0F && !lowering) {
 			return;
 		}
 		boolean tongs = item.isOf(FryingPanMod.KITCHEN_TONGS);
 		float flip = tongs ? TongsAnimState.progress(player.getId()) : -1.0F;
 		boolean closed = tongs && ModelFlag.isSet(item);
 		float spinning = item.isOf(FryingPanMod.ROLLING_PIN) ? SpinState.progress(player.getId()) : -1.0F;
-		if (!blocking && swingProgress <= 0.0F && spinning < 0.0F && flip < 0.0F && !closed) {
+		long now = Util.getMeasuringTimeMs();
+		// 붙잡는 자세는 서서히 들어가고 나온다.
+		float grab = tongs ? fryingpan$grab(GrabClient.isHolding(), now) : 0.0F;
+		// 방패·분사 자세를 풀면 아래에서 다시 올라온다.
+		if (blocking) {
+			fryingpan$blockedAt = now;
+			fryingpan$blockedWith = item.getItem();
+		}
+		float settle = !blocking && fryingpan$blockedWith == item.getItem()
+				? 1.0F - MathHelper.clamp((now - fryingpan$blockedAt) / 160.0F, 0.0F, 1.0F) : 0.0F;
+		if (!blocking && swingProgress <= 0.0F && spinning < 0.0F && flip < 0.0F && !closed && grab <= 0.0F) {
+			if (settle <= 0.0F) {
+				return;
+			}
+			boolean rightHand = player.getMainArm() == Arm.RIGHT;
+			matrices.push();
+			matrices.translate((rightHand ? 0.56F : -0.56F), -0.52F - 0.22F * settle * settle - 0.6F * equipProgress,
+					-0.72F);
+			((HeldItemRenderer) (Object) this).renderItem(player, item, rightHand
+					? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
+					!rightHand, matrices, vertexConsumers, light);
+			matrices.pop();
+			ci.cancel();
 			return;
 		}
 
@@ -303,7 +148,7 @@ public abstract class HeldItemRendererMixin {
 			} else {
 				// 콱! 벌린 채 내밀다가 닿는 순간 오므린다.
 				float jab = MathHelper.sin(swingProgress * MathHelper.PI);
-				float grip = swingProgress <= 0.0F && GrabClient.isHolding() ? 1.0F : 0.0F;
+				float grip = swingProgress <= 0.0F ? grab : 0.0F;
 				float shake = grip * MathHelper.sin((player.age + tickDelta) * 1.9F) * 0.006F;
 				matrices.translate(side * (0.56F - 0.26F * jab - 0.12F * grip) + shake,
 						-0.52F + 0.1F * jab - 0.02F * grip, -0.72F - 0.35F * jab - 0.12F * grip);
@@ -352,6 +197,25 @@ public abstract class HeldItemRendererMixin {
 		ci.cancel();
 	}
 
+	@Unique
+	private static float fryingpan$grabbed;
+	@Unique
+	private static long fryingpan$grabAt;
+	@Unique
+	private static long fryingpan$blockedAt;
+	@Unique
+	private static Item fryingpan$blockedWith;
+
+	/** 0(안 잡음) ~ 1(붙잡는 자세) 사이를 시간에 따라 옮긴다. */
+	@Unique
+	private static float fryingpan$grab(boolean holding, long now) {
+		float step = MathHelper.clamp((now - fryingpan$grabAt) / 110.0F, 0.0F, 1.0F);
+		fryingpan$grabAt = now;
+		fryingpan$grabbed = holding ? Math.min(1.0F, fryingpan$grabbed + step)
+				: Math.max(0.0F, fryingpan$grabbed - step);
+		return fryingpan$grabbed;
+	}
+
 	/** 집게 뒤집기(0: 아래에서 위로 젖히기), 패대기(1: 들었다 내리찍기), 던지기(2: 앞으로 뿌리기) */
 	@Unique
 	private static void fryingpan$tongsMove(MatrixStack matrices, int side, float progress, int anim) {
@@ -361,7 +225,9 @@ public abstract class HeldItemRendererMixin {
 		float tilt = 0.0F;
 		float roll = 0.0F;
 		if (anim == 0) {
-			y = -0.12F + 0.42F * arc;
+			// 살짝 내렸다가(퍼 담기) 위로 젖힌다. 시작과 끝은 평소 위치
+			float dip = MathHelper.sin(MathHelper.clamp(progress / 0.3F, 0.0F, 1.0F) * MathHelper.PI);
+			y = -0.12F * dip + 0.34F * arc * arc;
 			z = -0.2F * arc;
 			tilt = 75.0F * arc;
 			roll = 120.0F * MathHelper.clamp((progress - 0.15F) / 0.6F, 0.0F, 1.0F) * arc;
