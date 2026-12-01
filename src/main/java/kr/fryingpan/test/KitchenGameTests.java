@@ -47,6 +47,10 @@ import kr.fryingpan.MadChefEntity;
 import kr.fryingpan.KitchenMaterials;
 import kr.fryingpan.KitchenBoss;
 import kr.fryingpan.FryingPanMod;
+import kr.fryingpan.BoneLadleItem;
+import kr.fryingpan.LadleGeyser;
+import kr.fryingpan.LadleSkills;
+import kr.fryingpan.LadleConfig;
 import kr.fryingpan.PressureCookerItem;
 import kr.fryingpan.PressureOverdrive;
 import kr.fryingpan.PressureSkills;
@@ -1319,8 +1323,8 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 24, "every item once: " + shown.size());
-		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 23, "weapons");
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 25, "every item once: " + shown.size());
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 24, "weapons");
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
 				.equals(List.of(FryingPanMod.HEX_DOLL)), "legendary weapons");
 		context.assertTrue(KitchenTabLayout.Section.LEGENDARY.ordinal()
@@ -1464,7 +1468,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 24 * 9, "twenty-four full rows: " + shown.size());
+		context.assertTrue(shown.size() == 25 * 9, "twenty-five full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1634,7 +1638,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 96, "enchantments: " + enchants);
+		context.assertTrue(enchants == 100, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1642,7 +1646,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 63, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 64, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1705,6 +1709,11 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.PRESSURE_COOKER, player -> {
 			KitchenTestHooks.pressureOverdrive(player);
 			player.setHealth(0.0F); // 다음 시험에 폭발이 남지 않게
+		});
+		reports(context, FryingPanMod.BONE_LADLE, player -> {
+			KitchenTestHooks.ladleFill(player, 3);
+			KitchenTestHooks.ladleGeyser(player);
+			player.setHealth(0.0F); // 다음 시험에 간헐천이 남지 않게
 		});
 		reports(context, FryingPanMod.HEX_DOLL, player -> {
 			KitchenTestHooks.hexFinish(player);
@@ -2641,6 +2650,130 @@ public class KitchenGameTests implements FabricGameTest {
 			throw new IllegalStateException(e);
 		}
 		context.assertTrue(bad.isEmpty(), "invalid item models: " + bad);
+		context.complete();
+	}
+
+	private static PlayerEntity ladleCook(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.BONE_LADLE));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "ladleswing", tickLimit = 420)
+	public void ladleSwingScaldsAndFillsTheBowl(TestContext context) {
+		floor(context);
+		PlayerEntity player = ladleCook(context);
+		HuskEntity target = dummy(context, 3.5F, 4.6F);
+		HuskEntity far = dummy(context, 3.5F, 9.0F);
+		float[] health = new float[2];
+		KitchenTestHooks.ladleAttack(player);
+		KitchenTestHooks.ladleAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the swing takes a moment");
+		context.waitAndRun(LadleConfig.HIT_DELAY + 1, () -> {
+			health[0] = target.getHealth();
+			context.assertTrue(health[0] < 300.0F, "reached across 4 blocks");
+			context.assertTrue(far.getHealth() == 300.0F, "limited reach");
+			context.assertTrue(KitchenTestHooks.ladleBroth(player) == 1, "scooped: " + KitchenTestHooks.ladleBroth(player));
+			context.assertTrue(KitchenTestHooks.ladleScalds(target) == 1, "scalded");
+			context.assertTrue(BoneLadleItem.look(player.getMainHandStack()) == BoneLadleItem.FILLED, "steaming");
+		});
+		context.waitAndRun(14, () -> context.assertTrue(target.getHealth() < health[0], "the scald keeps burning"));
+		context.waitAndRun(20, () -> {
+			KitchenTestHooks.ladleFill(player, 2);
+			KitchenTestHooks.ladleAttack(player);
+		});
+		context.waitAndRun(20 + LadleConfig.HIT_DELAY + 1, () -> {
+			context.assertTrue(KitchenTestHooks.ladleScalds(target) == LadleConfig.MAX_SCALD,
+					"rich broth scalds twice: " + KitchenTestHooks.ladleScalds(target));
+			context.assertTrue(KitchenTestHooks.ladleBroth(player) == 4, "four ladles");
+		});
+		context.waitAndRun(30 + LadleConfig.HOLD_TICKS + LadleConfig.COOL_EVERY * 5, () -> {
+			context.assertTrue(KitchenTestHooks.ladleBroth(player) == 0, "cooled: " + KitchenTestHooks.ladleBroth(player));
+			context.assertTrue(BoneLadleItem.look(player.getMainHandStack()) == BoneLadleItem.EMPTY, "empty again");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "ladlesplash", tickLimit = 80)
+	public void ladleSplashMakesAScaldingPuddle(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = ladleCook(context);
+		HuskEntity target = dummy(context, 3.5F, 8.8F);
+		HuskEntity far = dummy(context, 3.5F, 15.0F);
+		float[] health = new float[1];
+		context.assertTrue(!KitchenTestHooks.ladleSplash(world, player), "no broth, no splash");
+		KitchenTestHooks.ladleFill(player, 2);
+		context.assertTrue(KitchenTestHooks.ladleSplash(world, player), "splashed");
+		context.assertTrue(KitchenTestHooks.ladleBroth(player) == 1, "one ladle spent");
+		context.assertTrue(!KitchenTestHooks.ladleSplash(world, player), "needs a breather");
+		health[0] = target.getHealth();
+		context.assertTrue(health[0] <= 300.0F - LadleConfig.SPLASH_DAMAGE * 0.8F, "splash damage: " + health[0]);
+		context.assertTrue(KitchenTestHooks.ladleScalds(target) == 1, "scalded");
+		context.assertTrue(far.getHealth() == 300.0F, "out of the puddle");
+		context.waitAndRun(40, () -> {
+			context.assertTrue(target.getHealth() < health[0] - LadleConfig.POOL_DAMAGE, "the puddle keeps scalding");
+			context.assertTrue(target.hasStatusEffect(StatusEffects.SLOWNESS), "stuck in the puddle");
+			context.assertTrue(far.getHealth() == 300.0F, "far one untouched");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "ladlegeyser", tickLimit = 100)
+	public void ladleGeyserErupts(TestContext context) {
+		floor(context);
+		PlayerEntity player = ladleCook(context);
+		HuskEntity target = dummy(context, 3.5F, 10.8F);
+		HuskEntity far = dummy(context, 3.5F, 24.0F);
+		float[] health = new float[1];
+		KitchenTestHooks.ladleFill(player, 4);
+		KitchenTestHooks.ladleGeyser(player);
+		context.assertTrue(LadleGeyser.isActive(player), "boiling up");
+		context.assertTrue(KitchenTestHooks.ladleBroth(player) == 0, "all broth used");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.BONE_LADLE) > 0, "cooldown");
+		context.waitAndRun(LadleConfig.GEYSER_DELAY - 3, () -> context.assertTrue(target.getHealth() == 300.0F, "still building"));
+		context.waitAndRun(LadleConfig.GEYSER_DELAY + 2, () -> {
+			context.assertTrue(!LadleGeyser.isActive(player), "over");
+			health[0] = target.getHealth();
+			float expected = LadleConfig.GEYSER_DAMAGE + LadleConfig.GEYSER_STEP * 4;
+			context.assertTrue(300.0F - health[0] >= expected * 0.8F, "damage: " + (300.0F - health[0]));
+			context.assertTrue(target.getVelocity().y > 0.5, "launched: " + target.getVelocity());
+			context.assertTrue(far.getHealth() == 300.0F, "out of reach");
+		});
+		context.waitAndRun(LadleConfig.GEYSER_DELAY + 40, () -> {
+			context.assertTrue(target.getHealth() < health[0], "the puddle stays");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "ladlecancel", tickLimit = 60)
+	public void ladleGeyserStopsWhenPutAway(TestContext context) {
+		floor(context);
+		PlayerEntity player = ladleCook(context);
+		HuskEntity target = dummy(context, 3.5F, 10.8F);
+		KitchenTestHooks.ladleFill(player, 3);
+		KitchenTestHooks.ladleGeyser(player);
+		context.waitAndRun(4, () -> player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY));
+		context.waitAndRun(LadleConfig.GEYSER_DELAY + 4, () -> {
+			context.assertTrue(!LadleGeyser.isActive(player), "stopped");
+			context.assertTrue(target.getHealth() == 300.0F, "no eruption: " + target.getHealth());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "ladleextras", tickLimit = 20)
+	public void ladleHasEnchantsAndRecipe(TestContext context) {
+		ItemStack ladle = new ItemStack(FryingPanMod.BONE_LADLE);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.THICK_STOCK, KitchenEnchants.DEEP_BOWL,
+				KitchenEnchants.LONG_THROW, KitchenEnchants.BOILING_GEYSER)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(ladle)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.PRESSURE_COOKER)), "ladle only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(ladle), "sharpness");
+		craft(context, FryingPanMod.BONE_LADLE, Items.AIR, KitchenMaterials.CHROME_INGOT, KitchenMaterials.CHROME_INGOT,
+				Items.AIR, KitchenMaterials.KITCHEN_CORE, Items.BONE, Items.STICK, Items.AIR, Items.AIR);
 		context.complete();
 	}
 

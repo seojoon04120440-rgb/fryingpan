@@ -225,6 +225,30 @@ public final class KitchenTestHooks {
 		return WheelSkills.stacks(player);
 	}
 
+	public static void ladleAttack(PlayerEntity player) {
+		LadleSkills.attack(player);
+	}
+
+	public static boolean ladleSplash(ServerWorld world, PlayerEntity player) {
+		return LadleSkills.splash(world, player);
+	}
+
+	public static int ladleBroth(PlayerEntity player) {
+		return LadleSkills.broth(player);
+	}
+
+	public static void ladleFill(PlayerEntity player, int amount) {
+		LadleSkills.fill(player, player.getMainHandStack(), amount);
+	}
+
+	public static int ladleScalds(net.minecraft.entity.LivingEntity target) {
+		return LadleSkills.scalds(target);
+	}
+
+	public static void ladleGeyser(PlayerEntity player) {
+		LadleGeyser.tryStart(player);
+	}
+
 	public static void pressureAttack(PlayerEntity player) {
 		PressureSkills.attack(player);
 	}

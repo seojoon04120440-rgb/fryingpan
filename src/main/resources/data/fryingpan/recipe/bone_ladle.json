@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		" CC",
+		" KB",
+		"S  "
+	],
+	"key": {
+		"C": "fryingpan:chrome_ingot",
+		"K": "fryingpan:kitchen_core",
+		"B": "minecraft:bone",
+		"S": "minecraft:stick"
+	},
+	"result": {
+		"id": "fryingpan:bone_ladle",
+		"count": 1
+	}
+}

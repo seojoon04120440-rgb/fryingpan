@@ -245,6 +245,16 @@
 				]
 			}
 		},
+		"bone_ladle": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:bone_ladle"
+					}
+				]
+			}
+		},
 		"hex_doll": {
 			"trigger": "minecraft:inventory_changed",
 			"conditions": {

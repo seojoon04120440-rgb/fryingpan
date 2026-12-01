@@ -39,7 +39,8 @@ public final class FirstPersonRigs {
 				|| item == FryingPanMod.PIZZA_WHEEL || item == FryingPanMod.CAST_IRON_WOK
 				|| item == FryingPanMod.REFRIGERATOR || item == FryingPanMod.WOK_BURNER
 				|| item == FryingPanMod.MICROWAVE_CANNON || item == FryingPanMod.TOASTER_LAUNCHER
-				|| item == FryingPanMod.ELECTRIC_CHAINSAW || item == FryingPanMod.PRESSURE_COOKER;
+				|| item == FryingPanMod.ELECTRIC_CHAINSAW || item == FryingPanMod.PRESSURE_COOKER
+				|| item == FryingPanMod.BONE_LADLE;
 	}
 
 	/** 직접 그렸으면 true. false 면 바닐라가 그린다. */
@@ -109,6 +110,8 @@ public final class FirstPersonRigs {
 			return ChainsawClient.motionKey(player);
 		} else if (weapon == FryingPanMod.PRESSURE_COOKER) {
 			return PressureClient.motionKey(player);
+		} else if (weapon == FryingPanMod.BONE_LADLE) {
+			return LadleClient.motionKey(player);
 		}
 		return ToasterClient.motionKey(player);
 	}
@@ -140,6 +143,8 @@ public final class FirstPersonRigs {
 			return ChainsawClient.firstPerson(player, tickDelta);
 		} else if (weapon == FryingPanMod.PRESSURE_COOKER) {
 			return PressureClient.firstPerson(player, tickDelta);
+		} else if (weapon == FryingPanMod.BONE_LADLE) {
+			return LadleClient.firstPerson(player, tickDelta);
 		}
 		return ToasterClient.firstPerson(player, tickDelta);
 	}

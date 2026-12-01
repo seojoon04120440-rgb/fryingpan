@@ -95,6 +95,10 @@
 		"fryingpan:heavy_lid",
 		"fryingpan:high_gauge",
 		"fryingpan:steam_whistle",
-		"fryingpan:safety_override"
+		"fryingpan:safety_override",
+		"fryingpan:thick_stock",
+		"fryingpan:deep_bowl",
+		"fryingpan:long_throw",
+		"fryingpan:boiling_geyser"
 	]
 }

@@ -50,6 +50,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item REFRIGERATOR;
 	public static Item ELECTRIC_CHAINSAW;
 	public static Item PRESSURE_COOKER;
+	public static Item BONE_LADLE;
 	public static Item HEX_DOLL;
 
 	public static final RegistryKey<ItemGroup> KITCHEN_GROUP =
@@ -66,7 +67,7 @@ public class FryingPanMod implements ModInitializer {
 				MICROWAVE_CANNON, CHEESE_GRATER, MEAT_HOOK,
 				PIZZA_CUTTER, KNIFE_BLOCK,
 				WOK_BURNER, PIZZA_WHEEL, CAST_IRON_WOK, REFRIGERATOR,
-				ELECTRIC_CHAINSAW, PRESSURE_COOKER);
+				ELECTRIC_CHAINSAW, PRESSURE_COOKER, BONE_LADLE);
 	}
 
 	/** 전설 무기: 크리에이티브 탭에서 일반 무기 바로 아래의 따로 된 구역에 보인다. */
@@ -205,6 +206,11 @@ public class FryingPanMod implements ModInitializer {
 		RegistryKey<Item> pressureKey = RegistryKey.of(RegistryKeys.ITEM, id("pressure_cooker"));
 		PRESSURE_COOKER = Registry.register(Registries.ITEM, pressureKey,
 				new PressureCookerItem(new Item.Settings().registryKey(pressureKey).maxCount(1)
+						.enchantable(PanConfig.ENCHANTABILITY)));
+
+		RegistryKey<Item> ladleKey = RegistryKey.of(RegistryKeys.ITEM, id("bone_ladle"));
+		BONE_LADLE = Registry.register(Registries.ITEM, ladleKey,
+				new BoneLadleItem(new Item.Settings().registryKey(ladleKey).maxCount(1)
 						.enchantable(PanConfig.ENCHANTABILITY)));
 
 		RegistryKey<Item> hexKey = RegistryKey.of(RegistryKeys.ITEM, id("hex_doll"));
@@ -347,6 +353,13 @@ public class FryingPanMod implements ModInitializer {
 				(payload, context) -> PressureSkills.attack(context.player()));
 		PressureSkills.register();
 		PressureOverdrive.register();
+		PayloadTypeRegistry.playS2C().register(LadleAnimPayload.ID, LadleAnimPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(LadleStatePayload.ID, LadleStatePayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(LadleSwingPayload.ID, LadleSwingPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(LadleSwingPayload.ID,
+				(payload, context) -> LadleSkills.attack(context.player()));
+		LadleSkills.register();
+		LadleGeyser.register();
 		HexCurse.register();
 		HexSkills.register();
 		HexFinisher.register();
@@ -404,6 +417,7 @@ public class FryingPanMod implements ModInitializer {
 					ColdSnap.tryStart(context.player());
 					ChainsawReaper.tryStart(context.player());
 					PressureOverdrive.tryStart(context.player());
+					LadleGeyser.tryStart(context.player());
 					HexFinisher.tryStart(context.player());
 				});
 		PayloadTypeRegistry.playC2S().register(RollPayload.ID, RollPayload.CODEC);
