@@ -1664,7 +1664,7 @@ public class KitchenGameTests implements FabricGameTest {
 		PlayerEntity player = shears(context);
 		HuskEntity a = husk(context, 1.8F, 4.0F);
 		HuskEntity b = husk(context, 5.0F, 6.0F);
-		HuskEntity behind = husk(context, 3.5F, 0.2F);
+		HuskEntity behind = husk(context, 3.5F, 0.45F); // 구조물 벽에는 닿지 않게
 		a.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(20.0);
 		KitchenTestHooks.finale(player);
 		context.assertTrue(KitchenTestHooks.giantPins(world) == 2, "two giant blades");
@@ -1674,7 +1674,7 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(Math.abs(300.0F - a.getHealth() - 26.0F) < 0.01F, "fixed damage: " + (300.0F - a.getHealth()));
 			context.assertTrue(300.0F - b.getHealth() >= 26.0F, "far target: " + (300.0F - b.getHealth()));
 			context.assertTrue(Stuns.isStunned(a) && a.hasStatusEffect(StatusEffects.SLOWNESS), "stunned and slowed");
-			context.assertTrue(behind.getHealth() == 300.0F, "behind is safe");
+			context.assertTrue(behind.getHealth() == 300.0F, "behind is safe: " + behind.getHealth() + " " + behind.getRecentDamageSource());
 		});
 		context.waitAndRun(50, () -> {
 			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "blades removed");
