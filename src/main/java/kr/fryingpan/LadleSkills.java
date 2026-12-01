@@ -249,6 +249,12 @@ public final class LadleSkills {
 		}
 	}
 
+	/** 남은 웅덩이와 화상을 모두 치운다. (시험이 끝날 때 다음 시험으로 번지지 않게) */
+	static void clearZones() {
+		POOLS.clear();
+		SCALDS.clear();
+	}
+
 	/** 예약된 후려치기를 바로 멈춘다. */
 	static void cancel(PlayerEntity player) {
 		State state = STATES.get(player.getUuid());

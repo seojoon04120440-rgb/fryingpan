@@ -225,6 +225,10 @@ public final class KitchenTestHooks {
 		return WheelSkills.stacks(player);
 	}
 
+	public static void ladleClear() {
+		LadleSkills.clearZones();
+	}
+
 	public static void ladleAttack(PlayerEntity player) {
 		LadleSkills.attack(player);
 	}
