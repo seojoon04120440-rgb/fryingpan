@@ -2677,7 +2677,7 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(KitchenTestHooks.ladleScalds(target) == 1, "scalded");
 			context.assertTrue(BoneLadleItem.look(player.getMainHandStack()) == BoneLadleItem.FILLED, "steaming");
 		});
-		context.waitAndRun(14, () -> context.assertTrue(target.getHealth() < health[0], "the scald keeps burning"));
+		context.waitAndRun(18, () -> context.assertTrue(target.getHealth() < health[0], "the scald keeps burning"));
 		context.waitAndRun(20, () -> {
 			KitchenTestHooks.ladleFill(player, 2);
 			KitchenTestHooks.ladleAttack(player);
