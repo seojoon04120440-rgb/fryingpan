@@ -98,6 +98,12 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> FAST_WINCH = key("fast_winch");
 	public static final RegistryKey<Enchantment> SLAUGHTERHOUSE = key("slaughterhouse");
 
+	// 피자 커터 톱날창
+	public static final RegistryKey<Enchantment> SHARP_TEETH = key("sharp_teeth");
+	public static final RegistryKey<Enchantment> HIGH_TORQUE_MOTOR = key("high_torque_motor");
+	public static final RegistryKey<Enchantment> LONG_SHAFT = key("long_shaft");
+	public static final RegistryKey<Enchantment> MEGA_CUTTER = key("mega_cutter");
+
 	private static RegistryKey<Enchantment> key(String name) {
 		return RegistryKey.of(RegistryKeys.ENCHANTMENT, FryingPanMod.id(name));
 	}

@@ -59,6 +59,10 @@
 		"fryingpan:rip_master",
 		"fryingpan:long_chain",
 		"fryingpan:fast_winch",
-		"fryingpan:slaughterhouse"
+		"fryingpan:slaughterhouse",
+		"fryingpan:sharp_teeth",
+		"fryingpan:high_torque_motor",
+		"fryingpan:long_shaft",
+		"fryingpan:mega_cutter"
 	]
 }

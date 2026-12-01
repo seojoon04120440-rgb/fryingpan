@@ -10,6 +10,7 @@ import kr.fryingpan.client.InductionClient;
 import kr.fryingpan.client.MicrowaveClient;
 import kr.fryingpan.client.GraterClient;
 import kr.fryingpan.client.MeatHookClient;
+import kr.fryingpan.client.PizzaClient;
 import kr.fryingpan.client.SauceClient;
 import kr.fryingpan.client.ShearClient;
 import kr.fryingpan.client.ToasterClient;
@@ -84,6 +85,12 @@ public abstract class BipedEntityModelMixin {
 		}
 		if (player.getMainHandStack().isOf(FryingPanMod.MEAT_HOOK)) {
 			if (MeatHookClient.isPosing(player)) {
+				ci.cancel();
+			}
+			return;
+		}
+		if (player.getMainHandStack().isOf(FryingPanMod.PIZZA_CUTTER)) {
+			if (PizzaClient.isPosing(player)) {
 				ci.cancel();
 			}
 			return;

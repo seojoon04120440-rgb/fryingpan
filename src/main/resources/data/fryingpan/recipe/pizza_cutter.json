@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		" CI",
+		" KC",
+		"S  "
+	],
+	"key": {
+		"C": "fryingpan:chrome_ingot",
+		"I": "minecraft:iron_ingot",
+		"K": "fryingpan:kitchen_core",
+		"S": "minecraft:stick"
+	},
+	"result": {
+		"id": "fryingpan:pizza_cutter",
+		"count": 1
+	}
+}

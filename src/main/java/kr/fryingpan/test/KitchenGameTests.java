@@ -10,6 +10,9 @@ import kr.fryingpan.MeatHookConfig;
 import kr.fryingpan.MeatHookMath;
 import kr.fryingpan.MeatHookSkills;
 import kr.fryingpan.ModelFlag;
+import kr.fryingpan.PizzaConfig;
+import kr.fryingpan.PizzaCutterItem;
+import kr.fryingpan.PizzaSkills;
 import kr.fryingpan.Orders;
 import kr.fryingpan.CustomerEntity;
 import kr.fryingpan.FoodMonsters;
@@ -1274,8 +1277,8 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 15, "every item once: " + shown.size());
-		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 15, "weapons");
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 16, "every item once: " + shown.size());
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 16, "weapons");
 		// 화면 배치: 구역마다 빈 배너 줄 하나, 그다음 줄부터 그 구역의 아이템
 		List<ItemStack> arranged = KitchenTabLayout.arrange(List.copyOf(group.getDisplayStacks()));
 		int at = 0;
@@ -1312,7 +1315,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 15 * 9, "fifteen full rows: " + shown.size());
+		context.assertTrue(shown.size() == 16 * 9, "sixteen full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1525,6 +1528,7 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.CHEESE_GRATER, KitchenTestHooks::graterBlizzard);
 		husk(context, 3.5F, 5.5F); // 갈고리 필살기는 낚아챌 적이 있어야 나간다.
 		reports(context, FryingPanMod.MEAT_HOOK, KitchenTestHooks::hookFinale);
+		reports(context, FryingPanMod.PIZZA_CUTTER, KitchenTestHooks::pizzaFinale);
 		cow(context, 3.5F, 3.5F);
 		reports(context, FryingPanMod.KITCHEN_TONGS, player -> {
 			KitchenTestHooks.grab(player);
@@ -2094,6 +2098,171 @@ public class KitchenGameTests implements FabricGameTest {
 		craft(context, FryingPanMod.MEAT_HOOK, Items.IRON_INGOT, KitchenMaterials.CHROME_INGOT, KitchenMaterials.CHROME_INGOT,
 				Items.AIR, Items.CHAIN, KitchenMaterials.CHROME_INGOT,
 				KitchenMaterials.KITCHEN_CORE, Items.CHAIN, Items.AIR);
+		context.complete();
+	}
+
+	private static PlayerEntity pizza(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.PIZZA_CUTTER));
+		return player;
+	}
+
+	private static HuskEntity dummy(TestContext context, float x, float z) {
+		HuskEntity target = husk(context, x, z);
+		target.setAiDisabled(true);
+		return target;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "pizzaslash", tickLimit = 60)
+	public void pizzaSlashBuildsAndSpendsTorque(TestContext context) {
+		floor(context);
+		PlayerEntity player = pizza(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		target.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(20.0);
+		float[] dealt = new float[2];
+		KitchenTestHooks.pizzaAttack(player);
+		context.assertTrue(target.getHealth() == 300.0F, "the blade needs a moment");
+		context.waitAndRun(6, () -> {
+			dealt[0] = 300.0F - target.getHealth();
+			context.assertTrue(dealt[0] > 0.0F, "slashed");
+			context.assertTrue(PizzaSkills.torque(player) == PizzaConfig.HIT_GAIN, "torque: " + PizzaSkills.torque(player));
+			context.assertTrue(CleaverBleed.stacks(target) == 0, "no bleed at low torque");
+		});
+		context.waitAndRun(14, () -> KitchenTestHooks.pizzaAttack(player));
+		context.waitAndRun(20, () -> {
+			context.assertTrue(PizzaSkills.torque(player) == 2 * PizzaConfig.HIT_GAIN - PizzaConfig.SPEND,
+					"spends one: " + PizzaSkills.torque(player));
+			context.assertTrue(CleaverBleed.stacks(target) == 1, "spent torque cuts open");
+			KitchenTestHooks.pizzaCharge(player, 100);
+			context.assertTrue(PizzaSkills.torque(player) == PizzaConfig.TORQUE_MAX, "capped");
+			context.assertTrue(PizzaCutterItem.look(player.getMainHandStack()) == PizzaCutterItem.TURBO, "full speed");
+		});
+		context.waitAndRun(30, () -> {
+			target.setHealth(300.0F);
+			KitchenTestHooks.pizzaAttack(player);
+		});
+		context.waitAndRun(37, () -> {
+			dealt[1] = 300.0F - target.getHealth();
+			float extra = PizzaConfig.TORQUE_PIERCE * PizzaConfig.TORQUE_MAX + PizzaConfig.SPEND_PIERCE;
+			context.assertTrue(dealt[1] >= dealt[0] + extra - 0.01F, "torque cuts through armor: " + dealt[0] + " " + dealt[1]);
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "pizzawalk", tickLimit = 20)
+	public void pizzaWalkingBuildsTorque(TestContext context) {
+		floor(context);
+		PlayerEntity player = pizza(context);
+		for (int i = 0; i <= 3; i++) {
+			Vec3d at = context.getAbsolute(new Vec3d(3.5, 2.0, 0.8 + i * 2.0));
+			player.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
+			KitchenTestHooks.pizzaWalk(player);
+		}
+		context.assertTrue(PizzaSkills.torque(player) == 1, "walked six blocks: " + PizzaSkills.torque(player));
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "pizzadash", tickLimit = 60)
+	public void pizzaDashCutsAlongThePath(TestContext context) {
+		floor(context);
+		PlayerEntity player = pizza(context);
+		HuskEntity first = dummy(context, 3.5F, 2.6F);
+		HuskEntity second = dummy(context, 3.5F, 6.4F);
+		HuskEntity aside = dummy(context, 7.5F, 3.5F);
+		context.assertTrue(KitchenTestHooks.pizzaDash(player), "dash");
+		context.assertTrue(!KitchenTestHooks.pizzaDash(player), "already dashing");
+		context.assertTrue(player.hasStatusEffect(StatusEffects.RESISTANCE), "guarded while rushing");
+		context.assertTrue(PizzaCutterItem.look(player.getMainHandStack()) == PizzaCutterItem.TURBO, "full speed");
+		float[] health = new float[1];
+		context.waitAndRun(3, () -> {
+			health[0] = first.getHealth();
+			context.assertTrue(health[0] < 300.0F, "front target");
+			context.assertTrue(second.getHealth() == 300.0F, "not there yet");
+			// 달려간 자리를 흉내 낸다.
+			Vec3d at = context.getAbsolute(new Vec3d(3.5, 2.0, 5.0));
+			player.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
+		});
+		context.waitAndRun(14, () -> {
+			context.assertTrue(second.getHealth() < 300.0F, "cut on the way");
+			context.assertTrue(first.getHealth() == health[0], "once each");
+			context.assertTrue(aside.getHealth() == 300.0F, "off the path");
+			context.assertTrue(PizzaSkills.torque(player) == 2, "torque: " + PizzaSkills.torque(player));
+			context.assertTrue(player.hasStatusEffect(StatusEffects.SPEED), "speed after the dash");
+			context.assertTrue(PizzaCutterItem.look(player.getMainHandStack()) == PizzaCutterItem.NORMAL, "slows down");
+			context.assertTrue(!KitchenTestHooks.pizzaDash(player), "cooldown");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "pizzaboomerang", tickLimit = 80)
+	public void pizzaBoomerangCutsBothWaysAndReturns(TestContext context) {
+		floor(context);
+		PlayerEntity player = pizza(context);
+		ItemStack stack = player.getMainHandStack();
+		HuskEntity target = dummy(context, 3.5F, 4.4F);
+		KitchenTestHooks.pizzaFinale(player);
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.PIZZA_CUTTER) > 0, "cooldown");
+		List<Float> health = new ArrayList<>();
+		boolean[] handle = new boolean[1];
+		for (int tick = 1; tick <= 45; tick++) {
+			context.waitAndRun(tick, () -> {
+				if (health.isEmpty() || health.get(health.size() - 1) != target.getHealth()) {
+					health.add(target.getHealth());
+				}
+				if (KitchenTestHooks.pizzaBlade(player) != null) {
+					handle[0] |= PizzaCutterItem.look(stack) == PizzaCutterItem.HANDLE;
+					KitchenTestHooks.pizzaAttack(player); // 날이 없으면 못 벤다.
+				}
+			});
+		}
+		context.waitAndRun(46, () -> {
+			context.assertTrue(handle[0], "only the shaft stays in hand");
+			context.assertTrue(KitchenTestHooks.pizzaBlade(player) == null, "blade is back");
+			int cuts = 0; // 출혈보다 훨씬 큰 피해가 두 번
+			for (int i = 1; i < health.size(); i++) {
+				cuts += health.get(i - 1) - health.get(i) >= 5.0F ? 1 : 0;
+			}
+			context.assertTrue(cuts == 2, "cut going and coming back: " + health);
+			context.assertTrue(CleaverBleed.stacks(target) >= 1, "bleeding");
+			context.assertTrue(PizzaSkills.torque(player) == PizzaConfig.RETURN_TORQUE,
+					"recharged: " + PizzaSkills.torque(player));
+			context.assertTrue(PizzaCutterItem.look(stack) == PizzaCutterItem.TURBO, "spinning fast again");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "pizzadrop", tickLimit = 40)
+	public void pizzaBoomerangIsLostWhenPutAway(TestContext context) {
+		floor(context);
+		PlayerEntity player = pizza(context);
+		ItemStack stack = player.getMainHandStack();
+		KitchenTestHooks.pizzaFinale(player);
+		context.waitAndRun(10, () -> {
+			context.assertTrue(KitchenTestHooks.pizzaBlade(player) != null, "flying");
+			player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+		});
+		context.waitAndRun(13, () -> {
+			context.assertTrue(KitchenTestHooks.pizzaBlade(player) == null, "gone");
+			context.assertTrue(PizzaCutterItem.look(stack) == PizzaCutterItem.NORMAL, "blade restored");
+			context.assertTrue(PizzaSkills.torque(player) == 0, "no recharge");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "pizzaextras", tickLimit = 20)
+	public void pizzaHasEnchantsAndRecipe(TestContext context) {
+		ItemStack cutter = new ItemStack(FryingPanMod.PIZZA_CUTTER);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.SHARP_TEETH, KitchenEnchants.HIGH_TORQUE_MOTOR,
+				KitchenEnchants.LONG_SHAFT, KitchenEnchants.MEGA_CUTTER)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(cutter)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.MEAT_HOOK)), "cutter only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(cutter), "sharpness");
+		craft(context, FryingPanMod.PIZZA_CUTTER, Items.AIR, KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT,
+				Items.AIR, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.CHROME_INGOT,
+				Items.STICK, Items.AIR, Items.AIR);
 		context.complete();
 	}
 

@@ -1,5 +1,6 @@
 package kr.fryingpan;
 
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -192,6 +193,30 @@ public final class KitchenTestHooks {
 
 	public static boolean hookFallSafe(PlayerEntity player) {
 		return MeatHookSkills.isFallSafe(player);
+	}
+
+	public static void pizzaAttack(PlayerEntity player) {
+		PizzaSkills.attack(player);
+	}
+
+	public static boolean pizzaDash(PlayerEntity player) {
+		return PizzaSkills.dash(player);
+	}
+
+	public static void pizzaCharge(PlayerEntity player, int amount) {
+		PizzaSkills.charge(player, amount);
+	}
+
+	public static void pizzaWalk(PlayerEntity player) {
+		PizzaSkills.walk(player);
+	}
+
+	public static void pizzaFinale(PlayerEntity player) {
+		PizzaBoomerang.tryStart(player);
+	}
+
+	public static Vec3d pizzaBlade(PlayerEntity player) {
+		return PizzaBoomerang.bladePos(player);
 	}
 
 	public static void graterBlizzard(PlayerEntity player) {
