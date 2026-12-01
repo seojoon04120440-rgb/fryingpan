@@ -2672,7 +2672,7 @@ public class KitchenGameTests implements FabricGameTest {
 		context.waitAndRun(LadleConfig.HIT_DELAY + 1, () -> {
 			health[0] = target.getHealth();
 			context.assertTrue(health[0] < 300.0F, "reached across 4 blocks");
-			context.assertTrue(far.getHealth() == 300.0F, "limited reach");
+			context.assertTrue(far.getHealth() == 300.0F, "limited reach: " + far.getHealth() + " at " + far.getPos() + " target " + target.getPos() + " player " + player.getPos());
 			context.assertTrue(KitchenTestHooks.ladleBroth(player) == 1, "scooped: " + KitchenTestHooks.ladleBroth(player));
 			context.assertTrue(KitchenTestHooks.ladleScalds(target) == 1, "scalded");
 			context.assertTrue(BoneLadleItem.look(player.getMainHandStack()) == BoneLadleItem.FILLED, "steaming");
