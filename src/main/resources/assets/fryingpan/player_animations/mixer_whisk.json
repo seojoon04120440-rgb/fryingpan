@@ -125,14 +125,14 @@
 				"tick": 2,
 				"easing": "easeOutExpo",
 				"body": {
-					"pitch": 8
+					"pitch": 2.0
 				}
 			},
 			{
 				"tick": 2,
 				"easing": "easeOutExpo",
 				"body": {
-					"z": -0.12
+					"z": -0.042
 				}
 			},
 			{

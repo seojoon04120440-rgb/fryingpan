@@ -3,7 +3,10 @@ package kr.fryingpan.test;
 import kr.fryingpan.KitchenMotion;
 import kr.fryingpan.KitchenTabLayout;
 import kr.fryingpan.EnchantTab;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.item.ItemGroups;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Set;
 import java.util.HashSet;
 import kr.fryingpan.MeatHookConfig;
@@ -1333,6 +1336,48 @@ public class KitchenGameTests implements FabricGameTest {
 		}
 		context.assertTrue(KitchenMotion.ALL.containsAll(KitchenMotion.SKILLS), "skill motions");
 		context.assertTrue(group.getIcon().isOf(FryingPanMod.FRYING_PAN), "tab icon");
+		context.complete();
+	}
+
+	/** 다리를 크게 휘두르거나 몸 전체를 젖히면 발이 들려 발차기처럼 보인다. */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "motionfeet")
+	public void motionsKeepTheFeetDown(TestContext context) {
+		Path folder = FabricLoader.getInstance().getModContainer("fryingpan").orElseThrow()
+				.findPath("assets/fryingpan/player_animations").orElseThrow();
+		List<String> wrong = new java.util.ArrayList<>();
+		int checked = 0;
+		try (var files = Files.list(folder)) {
+			for (Path file : files.toList()) {
+				checked++;
+				for (var element : JsonParser.parseString(Files.readString(file)).getAsJsonObject()
+						.getAsJsonObject("emote").getAsJsonArray("moves")) {
+					for (var part : element.getAsJsonObject().entrySet()) {
+						boolean leg = part.getKey().endsWith("Leg");
+						if (!leg && !part.getKey().equals("body")) {
+							continue;
+						}
+						for (var axis : part.getValue().getAsJsonObject().entrySet()) {
+							float value = axis.getValue().getAsFloat();
+							float limit = switch (axis.getKey()) {
+								case "pitch" -> leg ? 12.0F : 8.0F;
+								case "roll" -> leg ? 4.0F : 10.0F;
+								case "x" -> leg ? Float.MAX_VALUE : 0.2F;
+								case "z" -> leg ? Float.MAX_VALUE : 0.15F;
+								default -> Float.MAX_VALUE;
+							};
+							boolean sunk = !leg && axis.getKey().equals("y") && value < -0.041F;
+							if (sunk || Math.abs(value) > limit + 0.001F) {
+								wrong.add(file.getFileName() + " " + part.getKey() + "." + axis.getKey() + "=" + value);
+							}
+						}
+					}
+				}
+			}
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+		context.assertTrue(checked > 100, "motions found: " + checked);
+		context.assertTrue(wrong.isEmpty(), "kicking motions: " + wrong.stream().limit(5).toList());
 		context.complete();
 	}
 

@@ -132,7 +132,7 @@
 				"tick": 2,
 				"easing": "easeInCubic",
 				"body": {
-					"z": 0.08
+					"z": 0.028
 				}
 			},
 			{
@@ -188,14 +188,14 @@
 				"tick": 3,
 				"easing": "easeOutExpo",
 				"body": {
-					"pitch": 8
+					"pitch": 2.0
 				}
 			},
 			{
 				"tick": 3,
 				"easing": "easeOutExpo",
 				"body": {
-					"z": -0.2
+					"z": -0.07
 				}
 			},
 			{

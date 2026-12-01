@@ -125,7 +125,7 @@
 				"tick": 3,
 				"easing": "linear",
 				"body": {
-					"pitch": 8
+					"pitch": 2.0
 				}
 			},
 			{
@@ -188,7 +188,7 @@
 				"tick": 5,
 				"easing": "linear",
 				"body": {
-					"pitch": 8
+					"pitch": 2.0
 				}
 			},
 			{
@@ -251,7 +251,7 @@
 				"tick": 7,
 				"easing": "linear",
 				"body": {
-					"pitch": 8
+					"pitch": 2.0
 				}
 			},
 			{
@@ -314,7 +314,7 @@
 				"tick": 9,
 				"easing": "linear",
 				"body": {
-					"pitch": 8
+					"pitch": 2.0
 				}
 			},
 			{
@@ -377,7 +377,7 @@
 				"tick": 11,
 				"easing": "linear",
 				"body": {
-					"pitch": 8
+					"pitch": 2.0
 				}
 			},
 			{

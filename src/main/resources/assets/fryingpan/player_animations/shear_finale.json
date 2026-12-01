@@ -125,14 +125,14 @@
 				"tick": 5,
 				"easing": "easeOutBack",
 				"body": {
-					"pitch": 14
+					"pitch": 3.5
 				}
 			},
 			{
 				"tick": 5,
 				"easing": "easeOutBack",
 				"body": {
-					"z": 0.2
+					"z": 0.07
 				}
 			},
 			{
@@ -188,14 +188,14 @@
 				"tick": 8,
 				"easing": "easeInOutSine",
 				"body": {
-					"pitch": 18
+					"pitch": 4.5
 				}
 			},
 			{
 				"tick": 8,
 				"easing": "easeInOutSine",
 				"body": {
-					"z": 0.25
+					"z": 0.087
 				}
 			},
 			{
@@ -251,14 +251,14 @@
 				"tick": 10,
 				"easing": "linear",
 				"body": {
-					"pitch": 19
+					"pitch": 4.75
 				}
 			},
 			{
 				"tick": 10,
 				"easing": "linear",
 				"body": {
-					"z": 0.25
+					"z": 0.087
 				}
 			},
 			{
@@ -314,14 +314,14 @@
 				"tick": 12,
 				"easing": "linear",
 				"body": {
-					"pitch": 19
+					"pitch": 4.75
 				}
 			},
 			{
 				"tick": 12,
 				"easing": "linear",
 				"body": {
-					"z": 0.25
+					"z": 0.087
 				}
 			},
 			{
@@ -377,14 +377,14 @@
 				"tick": 14,
 				"easing": "linear",
 				"body": {
-					"pitch": 19
+					"pitch": 4.75
 				}
 			},
 			{
 				"tick": 14,
 				"easing": "linear",
 				"body": {
-					"z": 0.25
+					"z": 0.087
 				}
 			},
 			{
@@ -440,14 +440,14 @@
 				"tick": 16,
 				"easing": "linear",
 				"body": {
-					"pitch": 19
+					"pitch": 4.75
 				}
 			},
 			{
 				"tick": 16,
 				"easing": "linear",
 				"body": {
-					"z": 0.25
+					"z": 0.087
 				}
 			},
 			{
@@ -503,14 +503,14 @@
 				"tick": 18,
 				"easing": "linear",
 				"body": {
-					"pitch": 19
+					"pitch": 4.75
 				}
 			},
 			{
 				"tick": 18,
 				"easing": "linear",
 				"body": {
-					"z": 0.25
+					"z": 0.087
 				}
 			},
 			{
@@ -566,14 +566,14 @@
 				"tick": 21,
 				"easing": "easeInExpo",
 				"body": {
-					"pitch": -26
+					"pitch": -6.5
 				}
 			},
 			{
 				"tick": 21,
 				"easing": "easeInExpo",
 				"body": {
-					"z": -0.45
+					"z": -0.15
 				}
 			},
 			{
@@ -629,14 +629,14 @@
 				"tick": 27,
 				"easing": "easeInOutSine",
 				"body": {
-					"pitch": -24
+					"pitch": -6.0
 				}
 			},
 			{
 				"tick": 27,
 				"easing": "easeInOutSine",
 				"body": {
-					"z": -0.4
+					"z": -0.14
 				}
 			},
 			{

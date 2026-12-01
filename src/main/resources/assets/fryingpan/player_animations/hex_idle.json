@@ -125,7 +125,7 @@
 				"tick": 32,
 				"easing": "easeInOutSine",
 				"body": {
-					"pitch": 2
+					"pitch": 0.5
 				}
 			},
 			{

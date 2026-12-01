@@ -125,14 +125,14 @@
 				"tick": 4,
 				"easing": "easeOutBack",
 				"body": {
-					"pitch": -20
+					"pitch": -5.0
 				}
 			},
 			{
 				"tick": 4,
 				"easing": "easeOutBack",
 				"body": {
-					"z": 0.12
+					"z": 0.042
 				}
 			},
 			{
@@ -188,14 +188,14 @@
 				"tick": 40,
 				"easing": "easeInOutSine",
 				"body": {
-					"pitch": -20
+					"pitch": -5.0
 				}
 			},
 			{
 				"tick": 40,
 				"easing": "easeInOutSine",
 				"body": {
-					"z": 0.12
+					"z": 0.042
 				}
 			}
 		]

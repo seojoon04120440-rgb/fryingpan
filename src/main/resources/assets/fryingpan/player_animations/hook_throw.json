@@ -125,14 +125,14 @@
 				"tick": 2,
 				"easing": "easeInCubic",
 				"body": {
-					"pitch": -14
+					"pitch": -3.5
 				}
 			},
 			{
 				"tick": 2,
 				"easing": "easeInCubic",
 				"body": {
-					"z": 0.22
+					"z": 0.077
 				}
 			},
 			{
@@ -188,14 +188,14 @@
 				"tick": 4,
 				"easing": "easeOutExpo",
 				"body": {
-					"pitch": 18
+					"pitch": 4.5
 				}
 			},
 			{
 				"tick": 4,
 				"easing": "easeOutExpo",
 				"body": {
-					"z": -0.4
+					"z": -0.14
 				}
 			},
 			{
@@ -251,14 +251,14 @@
 				"tick": 8,
 				"easing": "easeInOutSine",
 				"body": {
-					"pitch": 12
+					"pitch": 3.0
 				}
 			},
 			{
 				"tick": 8,
 				"easing": "easeInOutSine",
 				"body": {
-					"z": -0.3
+					"z": -0.105
 				}
 			},
 			{

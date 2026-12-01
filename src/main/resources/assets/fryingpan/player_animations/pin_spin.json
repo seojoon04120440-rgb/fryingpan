@@ -125,7 +125,7 @@
 				"tick": 1,
 				"easing": "linear",
 				"body": {
-					"pitch": 8
+					"pitch": 2.0
 				}
 			},
 			{
@@ -188,7 +188,7 @@
 				"tick": 8,
 				"easing": "easeOutCubic",
 				"body": {
-					"pitch": 8
+					"pitch": 2.0
 				}
 			},
 			{

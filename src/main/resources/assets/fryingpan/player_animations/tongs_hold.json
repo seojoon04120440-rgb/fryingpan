@@ -62,7 +62,7 @@
 				"tick": 0,
 				"easing": "easeOutCubic",
 				"body": {
-					"pitch": -3
+					"pitch": -0.75
 				}
 			},
 			{
@@ -125,7 +125,7 @@
 				"tick": 11,
 				"easing": "easeInOutSine",
 				"body": {
-					"pitch": -5
+					"pitch": -1.25
 				}
 			},
 			{
@@ -188,7 +188,7 @@
 				"tick": 22,
 				"easing": "easeInOutSine",
 				"body": {
-					"pitch": -3
+					"pitch": -0.75
 				}
 			},
 			{
