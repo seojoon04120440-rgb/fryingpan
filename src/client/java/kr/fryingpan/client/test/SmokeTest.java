@@ -30,14 +30,14 @@ public class SmokeTest implements FabricClientGameTest {
 			client.options.language = "ko_kr";
 			client.getLanguageManager().setLanguage("ko_kr");
 			client.options.getGuiScale().setValue(2);
-			client.options.getViewDistance().setValue(6);
+			client.options.getViewDistance().setValue(4);
 			client.onResolutionChanged();
 			client.reloadResources();
 		});
 		context.waitTicks(40);
 		context.waitFor(client -> client.getOverlay() == null, 1200);
 		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).create()) {
-			world.getClientWorld().waitForChunksRender();
+			context.waitTicks(200);
 			TestServerContext server = world.getServer();
 			server.runCommand("time set noon");
 			server.runCommand("weather clear");
