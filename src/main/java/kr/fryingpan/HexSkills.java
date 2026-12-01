@@ -18,6 +18,8 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.Angerable;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -36,7 +38,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 
 /**
- * 심연의 저주인형. 조준한 적 1체를 결속하고, 그 곁의 1~2체에게만 일부를 전이한다.
+ * 심연의 저주인형. 조준한 적 1체를 결속하고, 그 둘레의 적 무리(최대 8체)에게 저주를 번지게 한다.
  * 좌클릭 헥스 링크 스트라이크, 우클릭 커스 레조넌스, 압정 스킬 4종과 조율.
  */
 public final class HexSkills {
@@ -264,18 +266,19 @@ public final class HexSkills {
 		return bind(world, state, target);
 	}
 
-	/** 결속 대상 곁의 1~2체: 적대적인 몹이나 결속 대상과 같은 종류만 */
+	/** 결속 대상 둘레에서 저주가 번지는 적들 (가까운 순) */
 	public static List<LivingEntity> linked(ServerWorld world, PlayerEntity player, LivingEntity bound) {
 		return Targets.find(world, player, bound.getBoundingBox().expand(HexDollConfig.LINK_RANGE), false).stream()
 				.filter(target -> target != bound && ShearSkills.mayHit(player, target)
-						&& target.distanceTo(bound) <= HexDollConfig.LINK_RANGE && kin(bound, target))
+						&& target.distanceTo(bound) <= HexDollConfig.LINK_RANGE && foe(player, target))
 				.sorted(Comparator.comparingDouble((LivingEntity target) -> target.squaredDistanceTo(bound)))
 				.limit(HexDollConfig.LINKS).toList();
 	}
 
-	/** 저주가 번질 수 있는 상대인지 (같이 싸우는 친구나 가축은 휘말리지 않는다) */
-	static boolean kin(LivingEntity bound, LivingEntity other) {
-		return other.getType() == bound.getType() || other instanceof Monster;
+	/** 저주가 번지는 상대: 적대적인 몹과 나를 노리는 몹. 가축·주민·다른 플레이어·얌전한 중립 몹은 휘말리지 않는다. */
+	static boolean foe(PlayerEntity player, LivingEntity other) {
+		return other instanceof MobEntity mob && mob.getTarget() == player
+				|| other instanceof Monster && !(other instanceof Angerable);
 	}
 
 	private static float ratio(ItemStack stack) {
@@ -308,7 +311,7 @@ public final class HexSkills {
 	/** 저주의 실: 두 점을 잇는 입자 */
 	static void chain(ServerWorld world, Vec3d from, Vec3d to, ParticleEffect particle) {
 		Vec3d line = to.subtract(from);
-		int steps = Math.max(2, (int) (line.length() * 3.0));
+		int steps = Math.max(2, (int) (line.length() * 2.0));
 		for (int i = 0; i <= steps; i++) {
 			double t = (double) i / steps;
 			double sag = Math.sin(t * Math.PI * 3.0) * 0.12;
@@ -372,6 +375,8 @@ public final class HexSkills {
 				chain(world, at, other.getBoundingBox().getCenter(), HexCurse.VOID);
 			}
 		}
+		ring(world, target.getPos().add(0.0, 0.25, 0.0), 1.6, ParticleTypes.SOUL_FIRE_FLAME, 16);
+		world.spawnParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 3, 0.6, 0.2, 0.6, 0.0);
 		ShearSkills.play(world, at, SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1.0F, 0.6F);
 		ShearSkills.play(world, at, SoundEvents.PARTICLE_SOUL_ESCAPE.value(), 2.0F, 0.7F);
 		HitFeel.shake(player, 0.8F);
@@ -431,13 +436,20 @@ public final class HexSkills {
 		List<LivingEntity> others = linked(world, player, target);
 		bond.stacks = 0;
 		resonance(world, player, stack, target, amount, wither, 1.0F);
+		float splash = Math.min(1.0F, HexDollConfig.RESONANCE_SPLASH
+				+ HexDollConfig.SOUL_LINK_RATIO * KitchenEnchants.level(stack, KitchenEnchants.SOUL_LINK));
 		for (LivingEntity other : others) {
 			chain(world, target.getBoundingBox().getCenter(), other.getBoundingBox().getCenter(), HexCurse.VOID);
-			resonance(world, player, stack, other, amount * ratio(stack), wither, HexDollConfig.LINK_DURATION);
+			resonance(world, player, stack, other, amount * splash, wither, HexDollConfig.LINK_DURATION);
 		}
 		Vec3d at = target.getBoundingBox().getCenter();
 		chain(world, hand(player), at, HexCurse.BLOOD);
-		ring(world, target.getPos().add(0.0, 0.2, 0.0), 2.0, ParticleTypes.SOUL_FIRE_FLAME, 24);
+		Vec3d floor = target.getPos().add(0.0, 0.2, 0.0);
+		ring(world, floor, 2.0, ParticleTypes.SOUL_FIRE_FLAME, 24);
+		ring(world, floor, HexDollConfig.LINK_RANGE * 0.6, HexCurse.PURPLE, 36);
+		ring(world, floor, HexDollConfig.LINK_RANGE, HexCurse.VOID, 48);
+		world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+		ShearSkills.play(world, at, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 0.8F, 0.7F);
 		world.spawnParticles(ParticleTypes.SONIC_BOOM, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		ShearSkills.play(world, at, SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, 0.8F, 1.4F);
 		ShearSkills.play(world, at, SoundEvents.ENTITY_WITHER_HURT, 0.8F, 0.6F);
@@ -457,7 +469,7 @@ public final class HexSkills {
 				Math.round((HexDollConfig.RESONANCE_BLEED + extra) * scale));
 		if (wither) {
 			target.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER,
-					Math.round((HexDollConfig.RESONANCE_WITHER + extra) * scale), 0), player);
+					Math.round((HexDollConfig.RESONANCE_WITHER + extra) * scale), 1), player);
 		}
 		world.spawnParticles(HexCurse.PURPLE, target.getX(), target.getBodyY(0.5), target.getZ(), 30, 0.35, 0.5,
 				0.35, 0.0);
@@ -529,12 +541,12 @@ public final class HexSkills {
 		float amount = HexDollConfig.PIN_DAMAGE[skill] + grudge(stack);
 		curse(world, player, stack, target, amount);
 		HexCurse.apply(world, player, stack, target, skill, 1.0F, longer(stack));
-		burst(world, target, skill);
+		burst(world, target, skill, true);
 		for (LivingEntity other : others) {
 			chain(world, target.getBoundingBox().getCenter(), other.getBoundingBox().getCenter(), HexCurse.VOID);
 			curse(world, player, stack, other, amount * ratio(stack));
 			HexCurse.apply(world, player, stack, other, skill, HexDollConfig.LINK_DURATION, longer(stack));
-			burst(world, other, skill);
+			burst(world, other, skill, false);
 		}
 		look(player, stack);
 		ShearSkills.play(world, hand(player), SoundEvents.ITEM_TRIDENT_HIT, 0.8F, 1.7F);
@@ -545,30 +557,39 @@ public final class HexSkills {
 		sync(state);
 	}
 
-	/** 압정이 꽂힌 부위에서 터지는 저주 */
-	private static void burst(ServerWorld world, LivingEntity target, int skill) {
+	/** 압정이 꽂힌 부위에서 터지는 저주. 소리는 결속 대상에서만 낸다. */
+	private static void burst(ServerWorld world, LivingEntity target, int skill, boolean loud) {
 		double x = target.getX();
 		double z = target.getZ();
 		switch (skill) {
 			case EYE -> {
 				world.spawnParticles(ParticleTypes.SQUID_INK, x, target.getEyeY(), z, 20, 0.2, 0.15, 0.2, 0.08);
-				ShearSkills.play(world, target.getPos(), SoundEvents.ENTITY_SQUID_SQUIRT, 1.0F, 0.6F);
+				if (loud) {
+					ShearSkills.play(world, target.getPos(), SoundEvents.ENTITY_SQUID_SQUIRT, 1.0F, 0.6F);
+				}
 			}
 			case HEART -> {
 				world.spawnParticles(HexCurse.BLOOD, x, target.getBodyY(0.65), z, 30, 0.25, 0.25, 0.25, 0.0);
 				world.spawnParticles(ParticleTypes.DAMAGE_INDICATOR, x, target.getBodyY(0.65), z, 6, 0.2, 0.2, 0.2,
 						0.1);
-				ShearSkills.play(world, target.getPos(), SoundEvents.ENTITY_WARDEN_HEARTBEAT, 1.5F, 0.7F);
+				if (loud) {
+					ShearSkills.play(world, target.getPos(), SoundEvents.ENTITY_WARDEN_HEARTBEAT, 1.5F, 0.7F);
+				}
 			}
 			case LEGS -> {
 				ring(world, target.getPos().add(0.0, 0.15, 0.0), 1.0, ParticleTypes.SOUL_FIRE_FLAME, 16);
 				world.spawnParticles(ParticleTypes.SCULK_SOUL, x, target.getY() + 0.2, z, 6, 0.3, 0.1, 0.3, 0.03);
-				ShearSkills.play(world, target.getPos(), SoundEvents.BLOCK_CHAIN_PLACE, 1.5F, 0.5F);
+				if (loud) {
+					ShearSkills.play(world, target.getPos(), SoundEvents.BLOCK_CHAIN_PLACE, 1.5F, 0.5F);
+				}
 			}
 			default -> {
 				world.spawnParticles(ParticleTypes.WITCH, x, target.getBodyY(0.78), z, 24, 0.25, 0.1, 0.25, 0.1);
 				world.spawnParticles(ParticleTypes.SMOKE, x, target.getBodyY(0.78), z, 12, 0.2, 0.1, 0.2, 0.03);
-				ShearSkills.play(world, target.getPos(), SoundEvents.ENTITY_ILLUSIONER_PREPARE_BLINDNESS, 0.9F, 0.6F);
+				if (loud) {
+					ShearSkills.play(world, target.getPos(), SoundEvents.ENTITY_ILLUSIONER_PREPARE_BLINDNESS, 0.9F,
+							0.6F);
+				}
 			}
 		}
 	}

@@ -165,9 +165,9 @@ public final class HexFinisher {
 
 	private static List<LivingEntity> around(Cast cast) {
 		double radius = HexDollConfig.FINISH_RADIUS;
-		Box box = new Box(cast.center, cast.center).expand(radius + 1.0, 4.0, radius + 1.0);
+		Box box = new Box(cast.center, cast.center).expand(radius + 1.0, 5.0, radius + 1.0);
 		return Targets.find(cast.world, cast.owner, box, false).stream()
-				.filter(target -> (target == cast.target || HexSkills.kin(cast.target, target))
+				.filter(target -> (target == cast.target || HexSkills.foe(cast.owner, target))
 						&& ShearSkills.mayHit(cast.owner, target)
 						&& Math.hypot(target.getX() - cast.center.x, target.getZ() - cast.center.z)
 								<= radius + target.getWidth() / 2.0)
@@ -183,6 +183,7 @@ public final class HexFinisher {
 					target == cast.target ? amount : amount * HexDollConfig.PULSE_SPLASH);
 			HexSkills.chain(world, cast.center.add(0.0, 0.2, 0.0), target.getBoundingBox().getCenter(),
 					HexCurse.VOID);
+			pull(cast, target);
 		}
 		Vec3d at = cast.center.add(0.0, 1.0, 0.0);
 		world.spawnParticles(ParticleTypes.SCULK_SOUL, at.x, at.y, at.z, 14, 0.8, 0.8, 0.8, 0.08);
@@ -190,6 +191,22 @@ public final class HexFinisher {
 		ShearSkills.play(world, at, SoundEvents.ENTITY_WARDEN_HEARTBEAT, 2.0F, 0.6F);
 		ShearSkills.play(world, at, SoundEvents.ENTITY_VEX_CHARGE, 1.2F, 0.5F);
 		HitFeel.shake(cast.owner, 0.7F);
+	}
+
+	/** 파동마다 둘레의 적을 의식의 중심으로 빨아들인다. */
+	private static void pull(Cast cast, LivingEntity target) {
+		if (!target.isAlive() || MeatHookSkills.boss(target)) {
+			return;
+		}
+		double x = cast.center.x - target.getX();
+		double z = cast.center.z - target.getZ();
+		double distance = Math.hypot(x, z);
+		if (distance <= 1.2) {
+			return;
+		}
+		double speed = Math.min(HexDollConfig.FINISH_PULL, (distance - 1.0) * 0.2);
+		target.setVelocity(x / distance * speed, Math.max(target.getVelocity().y, 0.2), z / distance * speed);
+		target.velocityModified = true;
 	}
 
 	private static void blast(Cast cast) {
@@ -203,17 +220,21 @@ public final class HexFinisher {
 			if (!target.isAlive()) {
 				continue;
 			}
-			target.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, HexDollConfig.BLAST_WITHER, 0),
+			target.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, HexDollConfig.BLAST_WITHER, 1),
 					owner);
 			target.addStatusEffect(
 					new StatusEffectInstance(StatusEffects.WEAKNESS, HexDollConfig.BLAST_WEAKNESS, 0), owner);
-			if (main && !MeatHookSkills.boss(target)) {
+			if (!MeatHookSkills.boss(target)) {
 				Vec3d velocity = target.getVelocity();
 				target.setVelocity(velocity.x, Math.max(velocity.y, HexDollConfig.BLAST_LIFT), velocity.z);
 				target.velocityModified = true;
 				Stuns.stunOnLanding(world, target, 4, HexDollConfig.BLAST_STUN);
 			}
 		}
+		HexSkills.ring(world, cast.center.add(0.0, 0.3, 0.0), HexDollConfig.FINISH_RADIUS,
+				ParticleTypes.SOUL_FIRE_FLAME, 64);
+		HexSkills.ring(world, cast.center.add(0.0, 0.3, 0.0), HexDollConfig.FINISH_RADIUS * 0.6,
+				ParticleTypes.EXPLOSION, 12);
 		Vec3d at = cast.center.add(0.0, 1.0, 0.0);
 		for (double height = 0.0; height < 5.0; height += 0.5) {
 			world.spawnParticles(HexCurse.VOID, at.x, cast.center.y + height, at.z, 18, 0.5, 0.2, 0.5, 0.0);

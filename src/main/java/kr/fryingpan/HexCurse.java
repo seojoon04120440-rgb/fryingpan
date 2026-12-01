@@ -221,7 +221,7 @@ public final class HexCurse {
 				hex.nextBeat = now + HexDollConfig.HEART_INTERVAL;
 				HexSkills.curse(world, hex.owner, hex.stack, target, HexDollConfig.HEART_DAMAGE);
 				world.spawnParticles(BLOOD, target.getX(), target.getBodyY(0.65), target.getZ(), 8, 0.2, 0.2, 0.2, 0.0);
-				ShearSkills.play(world, target.getPos(), SoundEvents.ENTITY_WARDEN_HEARTBEAT, 0.7F, 1.4F);
+				ShearSkills.play(world, target.getPos(), SoundEvents.ENTITY_WARDEN_HEARTBEAT, 0.3F, 1.4F);
 			}
 			if (hex.bleedUntil > 0 && now >= hex.nextBleed && hex.nextBleed <= hex.bleedUntil) {
 				hex.nextBleed = now + HexDollConfig.BLEED_INTERVAL;
@@ -247,8 +247,8 @@ public final class HexCurse {
 		}
 		if (now < hex.until[HexSkills.LEGS]) {
 			double radius = t.getWidth() * 0.7 + 0.15;
-			for (int i = 0; i < 8; i++) {
-				double angle = i * Math.PI / 4.0 + now * 0.12;
+			for (int i = 0; i < 5; i++) {
+				double angle = i * Math.PI * 2.0 / 5.0 + now * 0.12;
 				world.spawnParticles(PURPLE, t.getX() + Math.cos(angle) * radius,
 						t.getY() + (now < hex.rootUntil ? 0.35 : 0.15), t.getZ() + Math.sin(angle) * radius, 1, 0.0,
 						0.0, 0.0, 0.0);

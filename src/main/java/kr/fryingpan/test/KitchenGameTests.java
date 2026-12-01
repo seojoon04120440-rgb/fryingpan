@@ -2875,13 +2875,16 @@ public class KitchenGameTests implements FabricGameTest {
 	}
 
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hexstrike", tickLimit = 60)
-	public void hexStrikeBindsOneAndSharesWithTwo(TestContext context) {
+	public void hexCurseSpreadsThroughTheCrowd(TestContext context) {
 		floor(context);
 		PlayerEntity player = hexer(context, 3.5, 0.8, 0.0F);
 		HuskEntity target = dummy(context, 3.5F, 4.0F);
-		HuskEntity left = dummy(context, 2.0F, 4.6F);
-		HuskEntity right = dummy(context, 5.0F, 4.6F);
-		HuskEntity third = dummy(context, 3.5F, 7.2F);
+		float[][] spots = { { 2.0F, 4.6F }, { 5.0F, 4.6F }, { 1.8F, 3.2F }, { 5.2F, 3.2F }, { 1.8F, 6.0F },
+				{ 3.5F, 5.8F }, { 5.2F, 6.0F }, { 3.5F, 7.3F }, { 0.7F, 7.3F }, { 6.5F, 7.3F } };
+		List<HuskEntity> crowd = new java.util.ArrayList<>();
+		for (float[] spot : spots) {
+			crowd.add(dummy(context, spot[0], spot[1]));
+		}
 		CowEntity cow = cow(context, 6.6F, 4.0F);
 		float cowHealth = cow.getHealth();
 		KitchenTestHooks.hexAttack(player);
@@ -2889,14 +2892,26 @@ public class KitchenGameTests implements FabricGameTest {
 		context.assertTrue(target.getHealth() == 300.0F, "the curse needs a moment");
 		context.waitAndRun(HexDollConfig.HIT_DELAY + 1, () -> {
 			float dealt = 300.0F - target.getHealth();
-			context.assertTrue(dealt > 9.0F && dealt <= HexDollConfig.STRIKE_DAMAGE, "strike: " + dealt);
+			context.assertTrue(dealt > HexDollConfig.STRIKE_DAMAGE * 0.8F && dealt <= HexDollConfig.STRIKE_DAMAGE,
+					"strike: " + dealt);
 			context.assertTrue(HexSkills.bound(player) == target, "bound to the aimed one");
 			context.assertTrue(HexSkills.stacks(player) == 1, "one stack: " + HexSkills.stacks(player));
 			float share = HexDollConfig.STRIKE_DAMAGE * HexDollConfig.LINK_RATIO;
-			context.assertTrue(Math.abs(300.0F - left.getHealth() - share) < 0.01F, "left: " + left.getHealth());
-			context.assertTrue(Math.abs(300.0F - right.getHealth() - share) < 0.01F, "right: " + right.getHealth());
-			context.assertTrue(third.getHealth() == 300.0F, "only two share it");
+			List<HuskEntity> shared = crowd.stream().filter(husk -> husk.getHealth() < 300.0F).toList();
+			context.assertTrue(shared.size() == HexDollConfig.LINKS, "spreads to the crowd: " + shared.size());
+			context.assertTrue(shared.stream()
+					.allMatch(husk -> Math.abs(300.0F - husk.getHealth() - share) < 0.01F), "each takes a share");
 			context.assertTrue(cow.getHealth() == cowHealth, "livestock is left alone");
+		});
+		context.waitAndRun(30, () -> context.assertTrue(KitchenTestHooks.hexResonate(player), "resonates"));
+		context.waitAndRun(30 + HexDollConfig.RESONANCE_DELAY + 1, () -> {
+			float burst = (HexDollConfig.RESONANCE_DAMAGE + HexDollConfig.RESONANCE_PER_STACK)
+					* HexDollConfig.RESONANCE_SPLASH;
+			float share = HexDollConfig.STRIKE_DAMAGE * HexDollConfig.LINK_RATIO;
+			long hit = crowd.stream()
+					.filter(husk -> Math.abs(300.0F - husk.getHealth() - share - burst) < 0.01F).count();
+			context.assertTrue(hit == HexDollConfig.LINKS, "resonance bursts the crowd: " + hit);
+			context.assertTrue(cow.getHealth() == cowHealth, "livestock is still left alone");
 			context.complete();
 		});
 	}
@@ -2990,6 +3005,9 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(HexSkills.bound(player) == second, "moved to the second");
 			context.assertTrue(HexCurse.remaining(first, HexSkills.LEGS) == 0
 					&& HexCurse.remaining(second, HexSkills.LEGS) > 0, "curse moved");
+			context.assertTrue(HexCurse.remaining(second, HexSkills.LEGS)
+					> (HexDollConfig.ROOT_TICKS + HexDollConfig.SLOW_TICKS) * HexDollConfig.LINK_DURATION,
+					"the full curse, not just the spread one");
 			context.assertTrue(HexSkills.pins(player) == 4 && HexSkills.stacks(player) == 1, "pins and stacks kept");
 		});
 		PlayerEntity other = hexer(context, 3.5, 0.8, 23.0F);
@@ -3050,7 +3068,8 @@ public class KitchenGameTests implements FabricGameTest {
 		});
 		context.waitAndRun(12 + HexDollConfig.FINISH_WINDUP + 2, () -> context.assertTrue(
 				HexSkills.pins(player) == 0 && HexSkills.stacks(player) == 0, "pins offered up"));
-		context.waitAndRun(12 + HexDollConfig.FINISH_END + 3, () -> {
+		// 기절은 띄운 대상이 내려앉은 뒤(길어도 1초 안)에 걸리므로 그 뒤에 확인한다.
+		context.waitAndRun(12 + HexDollConfig.FINISH_BLAST + 27, () -> {
 			float total = HexDollConfig.FINISH_PULSES * (HexDollConfig.PULSE_DAMAGE + HexDollConfig.PULSE_PER_PIN
 					+ HexDollConfig.PULSE_PER_STACK) + HexDollConfig.BLAST_DAMAGE + HexDollConfig.BLAST_PER_PIN
 					+ HexDollConfig.BLAST_PER_STACK;
@@ -3058,6 +3077,7 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(health[1] - near.getHealth() >= total * HexDollConfig.PULSE_SPLASH - 0.1F,
 					"splash: " + (health[1] - near.getHealth()));
 			context.assertTrue(cow.getHealth() == cowHealth, "livestock is left alone");
+			context.assertTrue(Stuns.isStunned(target) && Stuns.isStunned(near), "the whole crowd is stunned");
 			context.assertTrue(!HexFinisher.isActive(player), "over");
 			context.assertTrue(HexDollItem.mood(doll) == HexDollItem.CALM, "calm again");
 			context.complete();
