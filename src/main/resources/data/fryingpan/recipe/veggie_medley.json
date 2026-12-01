@@ -1,0 +1,15 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"minecraft:bowl",
+		"fryingpan:tomato",
+		"fryingpan:onion",
+		"fryingpan:broccoli",
+		"fryingpan:broccoli"
+	],
+	"result": {
+		"id": "fryingpan:veggie_medley",
+		"count": 1
+	}
+}

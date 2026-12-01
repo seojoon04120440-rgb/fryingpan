@@ -86,6 +86,31 @@ public final class KitchenTestHooks {
 		SauceSkills.tryFlood(player);
 	}
 
+	public static void startRaid(ServerWorld world, net.minecraft.util.math.BlockPos center) {
+		Raids.begin(world, center, 1.5, 2.5);
+	}
+
+	public static java.util.List<FoodMonsterEntity> raidMobs(ServerWorld world, net.minecraft.util.math.BlockPos center) {
+		return Raids.mobs(world, center);
+	}
+
+	public static int raidWave(ServerWorld world, net.minecraft.util.math.BlockPos center) {
+		return Raids.wave(world, center);
+	}
+
+	public static void hurryRaid(ServerWorld world, net.minecraft.util.math.BlockPos center) {
+		Raids.hurry(world, center);
+	}
+
+	public static boolean callCustomer(net.minecraft.server.network.ServerPlayerEntity player,
+			net.minecraft.util.math.Vec3d at) {
+		return Orders.call(player, at);
+	}
+
+	public static void setServed(net.minecraft.server.network.ServerPlayerEntity player, int served) {
+		Orders.setRank(player, new KitchenRank(served, 0L));
+	}
+
 	public static void toastShot(PlayerEntity player) {
 		ToastSkills.shoot(player);
 	}

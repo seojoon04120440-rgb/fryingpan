@@ -1,6 +1,11 @@
 package kr.fryingpan.test;
 
 import kr.fryingpan.ModelFlag;
+import kr.fryingpan.Orders;
+import kr.fryingpan.CustomerEntity;
+import kr.fryingpan.FoodMonsters;
+import kr.fryingpan.FoodMonsterEntity;
+import kr.fryingpan.KitchenRewards;
 import kr.fryingpan.CleaverBleed;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.util.math.Vec3i;
@@ -1258,7 +1263,10 @@ public class KitchenGameTests implements FabricGameTest {
 				KitchenFoods.TRIMMED_PRIME_BEEF, KitchenFoods.JUICY_CUBE_STEAK, KitchenFoods.PREPPED_CHICKEN_DRUMSTICK,
 				KitchenFoods.GOLDEN_CRISPY_CHICKEN, KitchenFoods.WHIPPED_MERINGUE_BATTER,
 				KitchenFoods.SWEET_MERINGUE_COOKIE, KitchenFoods.MARINATED_RAW_SKEWER,
-				KitchenFoods.CHARGRILLED_SAUCE_SKEWER, KitchenFoods.CRISPY_GOLDEN_TOAST));
+				KitchenFoods.CHARGRILLED_SAUCE_SKEWER, KitchenFoods.CRISPY_GOLDEN_TOAST, KitchenFoods.TOMATO,
+				KitchenFoods.CHILI, KitchenFoods.ONION, KitchenFoods.BROCCOLI, KitchenFoods.SPICY_TOMATO_STEW,
+				KitchenFoods.VEGGIE_MEDLEY));
+		expected.addAll(KitchenRewards.all());
 		context.assertTrue(shown.equals(expected), "tab order: " + shown);
 		context.assertTrue(group.getIcon().isOf(FryingPanMod.FRYING_PAN), "tab icon");
 		context.complete();
@@ -1413,7 +1421,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 41, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 49, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1681,6 +1689,137 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(count > 0 && count < 40, "toast drops sometimes: " + count);
 			context.complete();
 		});
+	}
+
+	@SuppressWarnings("removal")
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "foodraid", tickLimit = 400)
+	public void foodRaidRunsFiveWavesAndPaysHelpers(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		ServerPlayerEntity cook = context.createMockCreativeServerPlayerInWorld();
+		Vec3d pos = context.getAbsolute(new Vec3d(4.5, 2.0, 4.5));
+		cook.refreshPositionAndAngles(pos.x, pos.y, pos.z, 0.0F, 0.0F);
+		BlockPos center = context.getAbsolutePos(new BlockPos(4, 2, 4));
+		KitchenTestHooks.startRaid(world, center);
+		context.assertTrue(KitchenTestHooks.raidMobs(world, center).isEmpty(), "short break before the first wave");
+		List<Integer> sizes = new ArrayList<>();
+		defend(context, cook, center, sizes, 0);
+	}
+
+	/** 웨이브가 나올 때마다 모두 쓰러뜨린다. 습격이 끝나면 보상을 확인한다. */
+	@SuppressWarnings("removal")
+	private static void defend(TestContext context, ServerPlayerEntity cook, BlockPos center, List<Integer> sizes,
+			int step) {
+		ServerWorld world = context.getWorld();
+		context.waitAndRun(4, () -> {
+			if (KitchenTestHooks.raidWave(world, center) < 0) {
+				int coins = cook.getInventory().count(KitchenRewards.COIN);
+				int cores = cook.getInventory().count(KitchenMaterials.KITCHEN_CORE);
+				world.getServer().getPlayerManager().remove(cook);
+				context.assertTrue(sizes.size() == 5 && sizes.get(0) == 5, "five waves: " + sizes);
+				context.assertTrue(coins >= 14 && cores >= 1, "reward: " + coins + " / " + cores);
+				context.complete();
+				return;
+			}
+			context.assertTrue(step < 60, "raid stuck at wave " + KitchenTestHooks.raidWave(world, center) + " " + sizes);
+			List<FoodMonsterEntity> mobs = KitchenTestHooks.raidMobs(world, center);
+			if (mobs.isEmpty()) {
+				KitchenTestHooks.hurryRaid(world, center);
+			} else {
+				int wave = KitchenTestHooks.raidWave(world, center);
+				if (sizes.size() < wave) {
+					sizes.add(mobs.size());
+				}
+				mobs.forEach(mob -> mob.damage(world, world.getDamageSources().genericKill(), 10000.0F));
+			}
+			defend(context, cook, center, sizes, step + 1);
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "foodmobs", tickLimit = 60)
+	public void foodMonstersHaveTheirOwnTricks(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		FoodMonsterEntity chili = context.spawnEntity(FoodMonsters.type(FoodMonsters.Kind.CHILI), 2.5F, 2.0F, 2.5F);
+		FoodMonsterEntity onion = context.spawnEntity(FoodMonsters.type(FoodMonsters.Kind.ONION), 5.5F, 2.0F, 2.5F);
+		FoodMonsterEntity king = context.spawnEntity(FoodMonsters.type(FoodMonsters.Kind.PUMPKIN), 4.5F, 2.0F, 5.5F);
+		chili.setAiDisabled(true);
+		onion.setAiDisabled(true);
+		king.setAiDisabled(true);
+		context.assertTrue(king.getMaxHealth() == 280.0F && chili.getMaxHealth() == 14.0F, "health by kind");
+		CowEntity cow = tough(cow(context, 2.5F, 4.0F), 100.0F);
+		context.assertTrue(chili.tryAttack(world, cow) && cow.isOnFire(), "chili sets fire");
+		cow.timeUntilRegen = 0;
+		context.assertTrue(onion.tryAttack(world, cow) && cow.hasStatusEffect(StatusEffects.BLINDNESS), "onion stings eyes");
+		king.damage(world, world.getDamageSources().genericKill(), 10000.0F);
+		context.waitAndRun(2, () -> {
+			context.assertTrue(count(context, Items.PUMPKIN) == 4, "pumpkins from the king");
+			context.assertTrue(count(context, KitchenRewards.COIN) == 4, "coins from the king");
+			chili.discard();
+			onion.discard();
+			context.complete();
+		});
+	}
+
+	@SuppressWarnings("removal")
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "customers", tickLimit = 120)
+	public void customersPayForTheirOrdersAndRaiseTheRank(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		ServerPlayerEntity cook = context.createMockCreativeServerPlayerInWorld();
+		Vec3d pos = context.getAbsolute(new Vec3d(3.5, 2.0, 2.0));
+		cook.refreshPositionAndAngles(pos.x, pos.y, pos.z, 0.0F, 0.0F);
+		cook.getInventory().clear();
+		KitchenTestHooks.setServed(cook, 2);
+		Vec3d spot = context.getAbsolute(new Vec3d(3.5, 2.0, 4.5));
+		context.assertTrue(KitchenTestHooks.callCustomer(cook, spot), "bell calls a customer");
+		context.assertTrue(KitchenTestHooks.callCustomer(cook, spot), "second ring only moves them");
+		context.waitAndRun(2, () -> {
+			List<CustomerEntity> guests = world.getEntitiesByClass(CustomerEntity.class,
+					new Box(spot, spot).expand(2.0), guest -> true);
+			context.assertTrue(guests.size() == 1, "one customer: " + guests.size());
+			CustomerEntity guest = guests.get(0);
+			List<ItemStack> order = guest.order();
+			int coins = guest.coins();
+			context.assertTrue(!order.isEmpty() && coins >= 2 && guest.hasCustomName(), "order shown: " + order);
+			context.assertTrue(!guest.damage(world, world.getDamageSources().playerAttack(cook), 5.0F), "cannot be hurt");
+			guest.interactMob(cook, Hand.MAIN_HAND);
+			context.assertTrue(!guest.isLeaving(), "waits for the food");
+			order.forEach(stack -> cook.getInventory().insertStack(stack.copy()));
+			guest.interactMob(cook, Hand.MAIN_HAND);
+			context.assertTrue(guest.isLeaving(), "served");
+			context.assertTrue(cook.getInventory().count(KitchenRewards.COIN) == coins, "paid " + coins);
+			order.forEach(stack -> context.assertTrue(cook.getInventory().count(stack.getItem()) == 0
+					|| stack.isOf(Items.EMERALD), "food taken: " + stack));
+			context.assertTrue(Orders.rank(cook).served() == 3 && Orders.rank(cook).level() == 1, "promoted");
+			context.assertTrue(cook.getInventory().count(KitchenMaterials.CHROME_INGOT) == 6, "rank gift");
+			context.assertTrue(!KitchenTestHooks.callCustomer(cook, spot), "wait before the next one");
+		});
+		context.waitAndRun(60, () -> {
+			context.assertTrue(world.getEntitiesByClass(CustomerEntity.class, new Box(spot, spot).expand(2.0),
+					guest -> true).isEmpty(), "customer went home");
+			world.getServer().getPlayerManager().remove(cook);
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "contentrecipes")
+	public void raidAndOrderItemsCraft(TestContext context) {
+		Item o = Items.AIR;
+		Item coin = KitchenRewards.COIN;
+		craft(context, KitchenRewards.RAID_BASKET, o, Items.BREAD, o, Items.CARROT, Items.APPLE, Items.POTATO,
+				Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT);
+		craft(context, KitchenRewards.SERVICE_BELL, o, Items.IRON_INGOT, o, Items.GOLD_INGOT, Items.GOLD_INGOT,
+				Items.GOLD_INGOT, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS);
+		craft(context, KitchenMaterials.KITCHEN_CORE, coin, coin, coin, coin, o, coin, coin, coin, coin);
+		craft(context, KitchenMaterials.CHROME_INGOT, coin, coin, coin, o, o, o, o, o, o);
+		craft(context, KitchenMaterials.EMBER_CRYSTAL, coin, coin, coin, coin, o, o, o, o, o);
+		craft(context, Items.DIAMOND, coin, coin, coin, coin, coin, coin, o, o, o);
+		craft(context, KitchenFoods.SPICY_TOMATO_STEW, Items.BOWL, KitchenFoods.TOMATO, KitchenFoods.TOMATO,
+				KitchenFoods.CHILI, KitchenFoods.ONION, o, o, o, o);
+		craft(context, KitchenFoods.VEGGIE_MEDLEY, Items.BOWL, KitchenFoods.TOMATO, KitchenFoods.ONION,
+				KitchenFoods.BROCCOLI, KitchenFoods.BROCCOLI, o, o, o, o);
+		context.complete();
 	}
 
 	private static void cleave(PlayerEntity player, LivingEntity target, int step) {

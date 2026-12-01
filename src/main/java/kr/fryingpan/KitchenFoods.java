@@ -10,6 +10,7 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.item.consume.ApplyEffectsConsumeEffect;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -34,6 +35,12 @@ public final class KitchenFoods {
 	public static Item MARINATED_RAW_SKEWER;
 	public static Item CHARGRILLED_SAUCE_SKEWER;
 	public static Item CRISPY_GOLDEN_TOAST;
+	public static Item TOMATO;
+	public static Item CHILI;
+	public static Item ONION;
+	public static Item BROCCOLI;
+	public static Item SPICY_TOMATO_STEW;
+	public static Item VEGGIE_MEDLEY;
 
 	private KitchenFoods() {
 	}
@@ -62,6 +69,15 @@ public final class KitchenFoods {
 		// 토스터기: 허기 6, 20초 신속 I
 		CRISPY_GOLDEN_TOAST = dish("crispy_golden_toast", 6, 0.6F, 1.6F, "tooltip.fryingpan.golden_toast",
 				effect(StatusEffects.SPEED, 20, 0));
+		// 식재료 몬스터에게서 얻는 채소와 그 요리
+		TOMATO = ingredient("tomato", 2);
+		CHILI = ingredient("chili", 1);
+		ONION = ingredient("onion", 1);
+		BROCCOLI = ingredient("broccoli", 2);
+		SPICY_TOMATO_STEW = stew("spicy_tomato_stew", 10, "tooltip.fryingpan.tomato_stew",
+				effect(StatusEffects.STRENGTH, 30, 0), effect(StatusEffects.FIRE_RESISTANCE, 30, 0));
+		VEGGIE_MEDLEY = stew("veggie_medley", 8, "tooltip.fryingpan.veggie_medley",
+				effect(StatusEffects.REGENERATION, 15, 0), effect(StatusEffects.RESISTANCE, 30, 0));
 	}
 
 	public static List<Item> all() {
@@ -99,6 +115,14 @@ public final class KitchenFoods {
 				new FoodComponent.Builder().nutrition(nutrition).saturationModifier(saturation).alwaysEdible().build(),
 				ConsumableComponents.food().consumeSeconds(seconds)
 						.consumeEffect(new ApplyEffectsConsumeEffect(List.of(effects))).build()), tooltip, Formatting.GOLD));
+	}
+
+	/** 그릇에 담긴 요리: 먹으면 그릇이 남고 하나씩만 쌓인다. */
+	private static Item stew(String name, int nutrition, String tooltip, StatusEffectInstance... effects) {
+		return item(name, settings -> new KitchenFoodItem(settings.maxCount(16).useRemainder(Items.BOWL).food(
+				new FoodComponent.Builder().nutrition(nutrition).saturationModifier(0.8F).alwaysEdible().build(),
+				ConsumableComponents.food().consumeEffect(new ApplyEffectsConsumeEffect(List.of(effects))).build()),
+				tooltip, Formatting.GOLD));
 	}
 
 	private static Item item(String name, Function<Item.Settings, Item> factory) {

@@ -118,8 +118,12 @@ public class FryingPanMod implements ModInitializer {
 		KitchenFoods.register();
 		KitchenDrops.register();
 		KitchenBoss.register();
+		KitchenRewards.register();
+		FoodMonsters.register();
+		Orders.register();
+		Raids.register();
 
-		// 전용 크리에이티브 탭: 무기 11종, 광석·재료·방어구, 식재료와 요리
+		// 전용 크리에이티브 탭: 무기 11종, 광석·재료·방어구, 식재료와 요리, 습격·의뢰
 		Registry.register(Registries.ITEM_GROUP, KITCHEN_GROUP, FabricItemGroup.builder()
 				.displayName(Text.translatable("itemGroup.fryingpan.kitchen"))
 				.icon(() -> new ItemStack(FRYING_PAN))
@@ -129,6 +133,7 @@ public class FryingPanMod implements ModInitializer {
 							TOASTER_LAUNCHER).forEach(entries::add);
 					KitchenMaterials.all().forEach(entries::add);
 					KitchenFoods.all().forEach(entries::add);
+					KitchenRewards.all().forEach(entries::add);
 				})
 				.build());
 
