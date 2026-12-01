@@ -49,3 +49,32 @@ jobs:
         with:
           name: Artifacts
           path: build/libs/
+
+  # main 에 새 버전이 올라가면 친구도 로그인 없이 받을 수 있는 다운로드 페이지(Release)를 만든다.
+  # 같은 버전의 페이지가 이미 있으면 아무것도 하지 않는다.
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: publish download page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          gh run download "$GITHUB_RUN_ID" -n Artifacts -D out
+          jar=$(ls out/fryingpan-*.jar | grep -v sources)
+          version=$(basename "$jar" .jar)
+          version=${version#fryingpan-}
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "::notice title=release::v$version 은 이미 있습니다"
+            exit 0
+          fi
+          gh release create "v$version" "$jar" --target "$GITHUB_SHA" --latest \
+            --title "주방 무기 모드 $version" --notes-file .github/release-notes.md
+          echo "::notice title=release::v$version 다운로드 페이지를 만들었습니다"
