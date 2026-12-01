@@ -94,6 +94,7 @@ public final class ChainsawReaper {
 					|| owner.getMainHandStack() != cast.stack || owner.hasVehicle() || !update(cast)) {
 				CASTS.remove(owner.getUuid(), cast);
 				clear(cast);
+				ElectricChainsawItem.setLook(cast.stack, ChainsawSkills.lookOf(owner, cast.stack));
 				ChainsawSkills.refresh(owner);
 			}
 		}
