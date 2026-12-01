@@ -136,6 +136,20 @@ public final class KitchenTestHooks {
 		ShearFinale.tryStart(player);
 	}
 
+	public static void microwavePulse(PlayerEntity player) {
+		MicrowaveSkills.pulse(player);
+	}
+
+	/** 우클릭을 한 틱 누른 것 */
+	public static boolean microwaveBeam(PlayerEntity player) {
+		return MicrowaveSkills.beam((net.minecraft.server.world.ServerWorld) player.getWorld(), player,
+				player.getMainHandStack());
+	}
+
+	public static void microwaveFoil(PlayerEntity player) {
+		MicrowaveFinale.tryStart(player);
+	}
+
 	public static void hammerSwing(PlayerEntity player, int step) {
 		HammerSkills.swing(player, step);
 	}

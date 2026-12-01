@@ -145,6 +145,7 @@ public final class Synergy {
 			case "fryingpan:tenderize", "fryingpan:mince" -> FryingPanMod.MEAT_TENDERIZER;
 			case "fryingpan:toast" -> FryingPanMod.TOASTER_LAUNCHER;
 			case "fryingpan:snip", "fryingpan:guillotine" -> FryingPanMod.KITCHEN_SHEARS;
+			case "fryingpan:microwave", "fryingpan:microwave_pierce", "fryingpan:overheat" -> FryingPanMod.MICROWAVE_CANNON;
 			default -> held;
 		};
 	}
@@ -174,6 +175,8 @@ public final class Synergy {
 			react(world, target, () -> scored(world, player, target));
 		} else if (weapon == FryingPanMod.KITCHEN_SHEARS && ready && CleaverBleed.stacks(target) > 0) {
 			react(world, target, () -> reopen(world, player, target));
+		} else if (weapon == FryingPanMod.MICROWAVE_CANNON && ready && consume(target, Mark.WET)) {
+			react(world, target, () -> boilOver(world, player, target));
 		} else if (weapon == FryingPanMod.HAND_MIXER && ready && state != null && state.target == target
 				&& state.marks.keySet().stream().anyMatch(mark -> mark != Mark.AIR)) {
 			react(world, target, () -> whisk(world, player, target));
@@ -315,6 +318,17 @@ public final class Synergy {
 		effect(world, target, ParticleTypes.CRIT, 25, 0.4, SoundEvents.ENTITY_SHEEP_SHEAR, 0.5F);
 		damage(world, player, target, 3.0F + CleaverBleed.stacks(target));
 		player.heal(1.0F);
+	}
+
+	/** 소스에 젖은 적을 데우면 끓어 넘친다. 과열이 2중첩 쌓인다. */
+	private static void boilOver(ServerWorld world, PlayerEntity player, LivingEntity center) {
+		announce(player, "boil", Formatting.GOLD);
+		effect(world, center, ParticleTypes.CLOUD, 40, 1.0, SoundEvents.BLOCK_BREWING_STAND_BREW, 0.6F);
+		effect(world, center, ParticleTypes.BUBBLE_POP, 40, 0.8, SoundEvents.BLOCK_FIRE_EXTINGUISH, 1.2F);
+		for (LivingEntity target : around(world, player, center, 2.5)) {
+			damage(world, player, target, 6.0F);
+		}
+		Overheat.add(world, player, player.getMainHandStack(), center, 2);
 	}
 
 	private static void whisk(ServerWorld world, PlayerEntity player, LivingEntity center) {

@@ -8,6 +8,7 @@ import kr.fryingpan.client.FryingPanAnimation;
 import kr.fryingpan.client.GloveFirstPerson;
 import kr.fryingpan.client.HammerClient;
 import kr.fryingpan.client.InductionClient;
+import kr.fryingpan.client.MicrowaveClient;
 import kr.fryingpan.client.SauceClient;
 import kr.fryingpan.client.ShearClient;
 import kr.fryingpan.client.GrabClient;
@@ -104,6 +105,20 @@ public abstract class HeldItemRendererMixin {
 			if (ShearClient.isActive(player)) {
 				ShearClient.renderFirstPerson((HeldItemRenderer) (Object) this, player, item,
 						player.getMainArm() == Arm.RIGHT ? 1 : -1, matrices, vertexConsumers, light);
+				ci.cancel();
+			}
+			return;
+		}
+		// 전자레인지 캐논도 전용 모션이 있을 때만 직접 그린다.
+		if (item.isOf(FryingPanMod.MICROWAVE_CANNON)) {
+			if (MicrowaveClient.isActive(player)) {
+				boolean rightArm = player.getMainArm() == Arm.RIGHT;
+				matrices.push();
+				MicrowaveClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
+				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
+						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
+						!rightArm, matrices, vertexConsumers, light);
+				matrices.pop();
 				ci.cancel();
 			}
 			return;

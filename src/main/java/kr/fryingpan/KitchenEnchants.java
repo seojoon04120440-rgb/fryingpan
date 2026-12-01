@@ -82,6 +82,12 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> QUICK_SNIP = key("quick_snip");
 	public static final RegistryKey<Enchantment> GRAND_CUT = key("grand_cut");
 
+	// 전자레인지 캐논
+	public static final RegistryKey<Enchantment> MAGNETRON = key("magnetron");
+	public static final RegistryKey<Enchantment> WAVEGUIDE = key("waveguide");
+	public static final RegistryKey<Enchantment> HEAT_CONDUCTION = key("heat_conduction");
+	public static final RegistryKey<Enchantment> QUICK_DEFROST = key("quick_defrost");
+
 	private static RegistryKey<Enchantment> key(String name) {
 		return RegistryKey.of(RegistryKeys.ENCHANTMENT, FryingPanMod.id(name));
 	}

@@ -7,6 +7,8 @@
 		"fryingpan:tenderize",
 		"fryingpan:synergy",
 		"fryingpan:snip",
-		"fryingpan:guillotine"
+		"fryingpan:guillotine",
+		"fryingpan:microwave_pierce",
+		"fryingpan:overheat"
 	]
 }

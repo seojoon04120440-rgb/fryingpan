@@ -47,6 +47,10 @@
 		"fryingpan:razor_edge",
 		"fryingpan:clean_finish",
 		"fryingpan:quick_snip",
-		"fryingpan:grand_cut"
+		"fryingpan:grand_cut",
+		"fryingpan:magnetron",
+		"fryingpan:waveguide",
+		"fryingpan:heat_conduction",
+		"fryingpan:quick_defrost"
 	]
 }

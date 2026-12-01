@@ -8,6 +8,7 @@ import kr.fryingpan.FoodMonsterEntity;
 import kr.fryingpan.KitchenRewards;
 import kr.fryingpan.CleaverBleed;
 import kr.fryingpan.ShearSkills;
+import kr.fryingpan.Overheat;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.math.Box;
@@ -1258,7 +1259,8 @@ public class KitchenGameTests implements FabricGameTest {
 		List<Item> expected = new ArrayList<>(List.of(FryingPanMod.FRYING_PAN, FryingPanMod.ROLLING_PIN, FryingPanMod.CULINARY_TORCH,
 				FryingPanMod.HAND_MIXER, FryingPanMod.KITCHEN_TONGS, FryingPanMod.RUBBER_GLOVES,
 				FryingPanMod.CHINESE_CLEAVER, FryingPanMod.INDUCTION, FryingPanMod.SAUCE_BOTTLES,
-				FryingPanMod.MEAT_TENDERIZER, FryingPanMod.TOASTER_LAUNCHER, FryingPanMod.KITCHEN_SHEARS));
+				FryingPanMod.MEAT_TENDERIZER, FryingPanMod.TOASTER_LAUNCHER, FryingPanMod.KITCHEN_SHEARS,
+				FryingPanMod.MICROWAVE_CANNON));
 		expected.addAll(KitchenMaterials.all());
 		expected.addAll(List.of(KitchenFoods.RAW_PORK_CUTLET, KitchenFoods.CRISPY_TONKATSU,
 				KitchenFoods.TRIMMED_PRIME_BEEF, KitchenFoods.JUICY_CUBE_STEAK, KitchenFoods.PREPPED_CHICKEN_DRUMSTICK,
@@ -1414,7 +1416,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 48, "enchantments: " + enchants);
+		context.assertTrue(enchants == 52, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1422,7 +1424,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 50, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 51, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1453,6 +1455,7 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.MEAT_TENDERIZER, KitchenTestHooks::hammerRush);
 		reports(context, FryingPanMod.TOASTER_LAUNCHER, KitchenTestHooks::toastRain);
 		reports(context, FryingPanMod.KITCHEN_SHEARS, KitchenTestHooks::finale);
+		reports(context, FryingPanMod.MICROWAVE_CANNON, KitchenTestHooks::microwaveFoil);
 		cow(context, 3.5F, 3.5F);
 		reports(context, FryingPanMod.KITCHEN_TONGS, player -> {
 			KitchenTestHooks.grab(player);
@@ -1710,6 +1713,128 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(pork > 30 && pork <= 60, "bonus cutlets: " + pork);
 			context.assertTrue(count(context, KitchenFoods.TRIMMED_PRIME_BEEF) >= 1, "beef");
 			context.assertTrue(count(context, KitchenFoods.PREPPED_CHICKEN_DRUMSTICK) >= 1, "drumstick");
+			context.complete();
+		});
+	}
+
+	private static PlayerEntity microwave(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 1.2, 0.0F);
+		player.setPitch(10.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.MICROWAVE_CANNON));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "microwavepulse", tickLimit = 80)
+	public void microwavePulseStacksAndOverheats(TestContext context) {
+		floor(context);
+		PlayerEntity player = microwave(context);
+		HuskEntity target = husk(context, 3.5F, 5.0F);
+		HuskEntity beside = husk(context, 5.5F, 5.0F);
+		KitchenTestHooks.microwavePulse(player);
+		KitchenTestHooks.microwavePulse(player); // 간격이 안 지나 무시된다.
+		context.waitAndRun(6, () -> {
+			float one = 300.0F - target.getHealth();
+			context.assertTrue(one >= 6.0F && one <= 7.01F, "one pulse: " + one);
+			context.assertTrue(Overheat.stacks(target) == 1, "stacks: " + Overheat.stacks(target));
+			context.assertTrue(target.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)
+					< beside.getAttributeValue(EntityAttributes.MOVEMENT_SPEED), "slower");
+			context.assertTrue(beside.getHealth() == 300.0F, "only the one in line");
+		});
+		for (int i = 1; i < 5; i++) {
+			context.waitAndRun(i * 10 + 2, () -> KitchenTestHooks.microwavePulse(player));
+		}
+		context.waitAndRun(55, () -> {
+			float all = 300.0F - target.getHealth();
+			context.assertTrue(all >= 6.0F * 5 + 7.9F, "overheat burst: " + all);
+			context.assertTrue(Overheat.stacks(target) == 0, "stacks reset");
+			context.assertTrue(300.0F - beside.getHealth() >= 3.9F, "spark: " + (300.0F - beside.getHealth()));
+			context.assertTrue(Overheat.stacks(beside) == 1, "spark stack");
+			context.assertTrue(KitchenTestHooks.giantPins(context.getWorld()) == 0, "rings removed");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "microwavebeam", tickLimit = 80)
+	public void microwaveBeamPiercesButStopsAtWalls(TestContext context) {
+		floor(context);
+		for (int x = 2; x <= 4; x++) {
+			for (int y = 2; y <= 4; y++) {
+				context.setBlockState(x, y, 5, Blocks.STONE);
+			}
+		}
+		PlayerEntity player = microwave(context);
+		player.setPitch(8.0F);
+		HuskEntity near = husk(context, 3.5F, 2.6F);
+		HuskEntity far = husk(context, 3.5F, 3.9F);
+		HuskEntity hidden = husk(context, 3.5F, 6.8F);
+		context.assertTrue(KitchenTestHooks.microwaveBeam(player), "beam starts");
+		context.assertTrue(KitchenTestHooks.giantPins(context.getWorld()) >= 1, "beam shown");
+		for (int i = 1; i <= 24; i++) {
+			context.waitAndRun(i, () -> KitchenTestHooks.microwaveBeam(player));
+		}
+		context.waitAndRun(27, () -> {
+			context.assertTrue(300.0F - near.getHealth() >= 15.0F, "near: " + (300.0F - near.getHealth()));
+			context.assertTrue(300.0F - far.getHealth() >= 15.0F, "pierced: " + (300.0F - far.getHealth()));
+			context.assertTrue(hidden.getHealth() == 300.0F, "wall: " + hidden.getHealth());
+		});
+		context.waitAndRun(45, () -> {
+			context.assertTrue(KitchenTestHooks.giantPins(context.getWorld()) == 0, "beam removed");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "microwavefoil", tickLimit = 120)
+	public void foilOrbExplodesAndStuns(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = microwave(context);
+		HuskEntity target = husk(context, 3.5F, 5.0F);
+		HuskEntity beside = husk(context, 5.8F, 4.0F);
+		float health = player.getHealth();
+		KitchenTestHooks.microwaveFoil(player);
+		context.assertTrue(KitchenTestHooks.giantPins(world) == 1, "foil shown");
+		KitchenTestHooks.microwavePulse(player); // 시전 중에는 못 쏜다.
+		context.assertTrue(!KitchenTestHooks.microwaveBeam(player), "busy");
+		context.waitAndRun(25, () -> context.assertTrue(target.getHealth() == 300.0F, "still beeping"));
+		context.waitAndRun(48, () -> {
+			context.assertTrue(300.0F - target.getHealth() >= 19.0F, "blast: " + (300.0F - target.getHealth()));
+			context.assertTrue(300.0F - beside.getHealth() >= 19.0F, "wide: " + (300.0F - beside.getHealth()));
+			context.assertTrue(Stuns.isStunned(target) && target.hasStatusEffect(StatusEffects.BLINDNESS)
+					&& target.hasStatusEffect(StatusEffects.SLOWNESS), "stunned");
+			context.assertTrue(player.getHealth() == health, "caster is safe");
+		});
+		context.waitAndRun(80, () -> {
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "orb removed");
+			KitchenTestHooks.microwaveFoil(player);
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "cooldown");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "microwaveextras", tickLimit = 40)
+	public void microwaveHasEnchantsRecipeAndBoilsSauce(TestContext context) {
+		floor(context);
+		ItemStack cannon = new ItemStack(FryingPanMod.MICROWAVE_CANNON);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.MAGNETRON, KitchenEnchants.WAVEGUIDE,
+				KitchenEnchants.HEAT_CONDUCTION, KitchenEnchants.QUICK_DEFROST)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(cannon)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.KITCHEN_SHEARS)), "cannon only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.LOOTING).value().isAcceptableItem(cannon), "looting");
+		craft(context, FryingPanMod.MICROWAVE_CANNON, KitchenMaterials.CHROME_INGOT, KitchenMaterials.CHROME_INGOT,
+				KitchenMaterials.CHROME_INGOT, Items.GLASS, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.EMBER_CRYSTAL,
+				KitchenMaterials.CHROME_INGOT, Items.REDSTONE_BLOCK, KitchenMaterials.CHROME_INGOT);
+		PlayerEntity player = microwave(context);
+		HuskEntity target = husk(context, 3.5F, 5.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.SAUCE_BOTTLES));
+		target.damage(context.getWorld(), context.getWorld().getDamageSources().playerAttack(player), 1.0F);
+		target.timeUntilRegen = 0;
+		player.setStackInHand(Hand.MAIN_HAND, cannon);
+		KitchenTestHooks.microwavePulse(player);
+		context.waitAndRun(8, () -> {
+			context.assertTrue(Overheat.stacks(target) == 3, "boil over: " + Overheat.stacks(target));
 			context.complete();
 		});
 	}
