@@ -19,6 +19,8 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.item.equipment.ArmorMaterial;
 import net.minecraft.item.equipment.EquipmentAssetKeys;
 import net.minecraft.item.equipment.EquipmentType;
@@ -30,6 +32,8 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.world.gen.GenerationStep;
@@ -137,17 +141,30 @@ public final class KitchenMaterials {
 		RegistryKey<Block> key = RegistryKey.of(RegistryKeys.BLOCK, FryingPanMod.id(name));
 		Block block = Registry.register(Registries.BLOCK, key,
 				new ExperienceDroppingBlock(UniformIntProvider.create(2, 5), settings.registryKey(key)));
-		item(name, s -> new BlockItem(block, s), new Item.Settings().useBlockPrefixedTranslationKey());
+		item(name, s -> new BlockItem(block, s) {
+			@Override
+			public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+				tooltip.add(Text.translatable("tooltip.fryingpan." + name).formatted(Formatting.GRAY));
+			}
+		}, new Item.Settings().useBlockPrefixedTranslationKey());
 		return block;
 	}
 
 	private static Item material(String name, Item.Settings settings) {
 		return item(name, s -> new KitchenFoodItem(s, "tooltip.fryingpan." + name,
-				net.minecraft.util.Formatting.GRAY), settings);
+				Formatting.GRAY), settings);
 	}
 
 	private static Item armor(String name, ArmorMaterial material, EquipmentType type, Item.Settings settings) {
-		return item(name, s -> new ArmorItem(material, type, s), settings);
+		return item(name, s -> new ArmorItem(material, type, s) {
+			@Override
+			public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType kind) {
+				tooltip.add(Text.translatable("tooltip.fryingpan.chef_set").formatted(Formatting.GOLD));
+				if (stack.isOf(MASTER_CHEF_HAT)) {
+					tooltip.add(Text.translatable("tooltip.fryingpan.master_set").formatted(Formatting.LIGHT_PURPLE));
+				}
+			}
+		}, settings);
 	}
 
 	private static Item item(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {

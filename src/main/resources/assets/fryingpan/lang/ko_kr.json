@@ -251,5 +251,8 @@
 	"tooltip.fryingpan.synergy.chinese_cleaver": "시너지: 육망치로 연육한 적에게 추가타",
 	"tooltip.fryingpan.synergy.induction": "시너지: 젖은 적(소스·물·비)에게 합선",
 	"tooltip.fryingpan.synergy.sauce_bottles": "시너지: 적을 적심, 불타는 적에게 수증기 폭발",
-	"tooltip.fryingpan.synergy.meat_tenderizer": "시너지: 연육 후 중식도, 띄운 뒤 장갑·밀대"
+	"tooltip.fryingpan.synergy.meat_tenderizer": "시너지: 연육 후 중식도, 띄운 뒤 장갑·밀대",
+	"tooltip.fryingpan.chrome_ore": "오버월드 동굴에서 드물게 나옵니다. 철 곡괭이 이상",
+	"tooltip.fryingpan.deepslate_chrome_ore": "오버월드 깊은 동굴에서 나옵니다. 철 곡괭이 이상",
+	"tooltip.fryingpan.emberstone_ore": "네더에서 드물게 나옵니다. 철 곡괭이 이상"
 }

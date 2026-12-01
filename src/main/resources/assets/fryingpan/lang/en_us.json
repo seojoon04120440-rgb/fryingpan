@@ -251,5 +251,8 @@
 	"tooltip.fryingpan.synergy.chinese_cleaver": "Synergy: bonus on tenderized targets",
 	"tooltip.fryingpan.synergy.induction": "Synergy: short-circuits wet targets",
 	"tooltip.fryingpan.synergy.sauce_bottles": "Synergy: wets targets, steams burning ones",
-	"tooltip.fryingpan.synergy.meat_tenderizer": "Synergy: tenderize for cleaver, launch for combo"
+	"tooltip.fryingpan.synergy.meat_tenderizer": "Synergy: tenderize for cleaver, launch for combo",
+	"tooltip.fryingpan.chrome_ore": "Rare in Overworld caves. Needs iron pickaxe",
+	"tooltip.fryingpan.deepslate_chrome_ore": "Deep Overworld caves. Needs iron pickaxe",
+	"tooltip.fryingpan.emberstone_ore": "Rare in the Nether. Needs iron pickaxe"
 }
