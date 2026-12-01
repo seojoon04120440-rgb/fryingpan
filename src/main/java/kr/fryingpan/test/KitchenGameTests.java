@@ -2597,6 +2597,45 @@ public class KitchenGameTests implements FabricGameTest {
 		context.complete();
 	}
 
+	/** 모델 파일이 게임에서 읽히지 않는 흔한 실수(허용되지 않는 회전 각도, 범위를 벗어난 좌표)를 잡는다. */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "modelrules", tickLimit = 20)
+	public void itemModelsFollowTheGameRules(TestContext context) {
+		java.util.List<String> bad = new java.util.ArrayList<>();
+		try {
+			java.nio.file.Path dir = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("fryingpan")
+					.orElseThrow().findPath("assets/fryingpan/models/item").orElseThrow();
+			try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.list(dir)) {
+				for (java.nio.file.Path file : files.toList()) {
+					com.google.gson.JsonObject model = com.google.gson.JsonParser
+							.parseString(java.nio.file.Files.readString(file)).getAsJsonObject();
+					if (!model.has("elements")) {
+						continue;
+					}
+					for (com.google.gson.JsonElement element : model.getAsJsonArray("elements")) {
+						com.google.gson.JsonObject box = element.getAsJsonObject();
+						for (String edge : new String[] {"from", "to"}) {
+							for (com.google.gson.JsonElement v : box.getAsJsonArray(edge)) {
+								if (v.getAsDouble() < -16.0 || v.getAsDouble() > 32.0) {
+									bad.add(file.getFileName() + " range " + v);
+								}
+							}
+						}
+						if (box.has("rotation")) {
+							double angle = box.getAsJsonObject("rotation").get("angle").getAsDouble();
+							if (Math.abs(angle) > 45.0 || angle % 22.5 != 0.0) {
+								bad.add(file.getFileName() + " angle " + angle);
+							}
+						}
+					}
+				}
+			}
+		} catch (java.io.IOException e) {
+			throw new IllegalStateException(e);
+		}
+		context.assertTrue(bad.isEmpty(), "invalid item models: " + bad);
+		context.complete();
+	}
+
 	private static PlayerEntity chainsawCook(TestContext context) {
 		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
 		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.ELECTRIC_CHAINSAW));
