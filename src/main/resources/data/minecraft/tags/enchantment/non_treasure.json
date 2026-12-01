@@ -79,6 +79,10 @@
 		"fryingpan:seasoned_iron",
 		"fryingpan:heat_retention",
 		"fryingpan:iron_rebound",
-		"fryingpan:fire_feast"
+		"fryingpan:fire_feast",
+		"fryingpan:deep_freeze",
+		"fryingpan:cold_core",
+		"fryingpan:wide_door",
+		"fryingpan:energy_saver"
 	]
 }

@@ -4,6 +4,7 @@ import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.KitchenWeapons;
 import kr.fryingpan.ModelFlag;
 import kr.fryingpan.client.CleaverFirstPerson;
+import kr.fryingpan.client.FridgeClient;
 import kr.fryingpan.client.FryingPanAnimation;
 import kr.fryingpan.client.GloveFirstPerson;
 import kr.fryingpan.client.HammerClient;
@@ -186,6 +187,20 @@ public abstract class HeldItemRendererMixin {
 				boolean rightArm = player.getMainArm() == Arm.RIGHT;
 				matrices.push();
 				IronWokClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
+				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
+						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
+						!rightArm, matrices, vertexConsumers, light);
+				matrices.pop();
+				ci.cancel();
+			}
+			return;
+		}
+		// 냉장고: 강타, 냉기 브레스, 콜드 스냅 동안에만 직접 그린다.
+		if (item.isOf(FryingPanMod.REFRIGERATOR)) {
+			if (FridgeClient.isActive(player)) {
+				boolean rightArm = player.getMainArm() == Arm.RIGHT;
+				matrices.push();
+				FridgeClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
 				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
 						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
 						!rightArm, matrices, vertexConsumers, light);

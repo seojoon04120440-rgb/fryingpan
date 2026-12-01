@@ -2,6 +2,7 @@ package kr.fryingpan;
 
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 
@@ -245,6 +246,22 @@ public final class KitchenTestHooks {
 
 	public static void ironWokHeatUp(PlayerEntity player, int amount) {
 		IronWokSkills.heatUp(player, player.getMainHandStack(), amount);
+	}
+
+	public static void fridgeAttack(PlayerEntity player) {
+		FridgeSkills.attack(player);
+	}
+
+	public static boolean fridgeBreath(PlayerEntity player) {
+		return FridgeSkills.breath(player);
+	}
+
+	public static void fridgeSnap(PlayerEntity player) {
+		ColdSnap.tryStart(player);
+	}
+
+	public static void fridgeChill(LivingEntity target, int stacks) {
+		FridgeChill.add((ServerWorld) target.getWorld(), target, stacks, 0);
 	}
 
 	public static void knifeAttack(PlayerEntity player) {

@@ -4,6 +4,7 @@ import kr.fryingpan.client.KitchenMotionClient;
 import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.KitchenWeapons;
 import kr.fryingpan.client.CleaverAnimations;
+import kr.fryingpan.client.FridgeClient;
 import kr.fryingpan.client.GloveAnimations;
 import kr.fryingpan.client.HammerClient;
 import kr.fryingpan.client.InductionClient;
@@ -119,6 +120,12 @@ public abstract class BipedEntityModelMixin {
 		}
 		if (player.getMainHandStack().isOf(FryingPanMod.CAST_IRON_WOK)) {
 			if (IronWokClient.isPosing(player)) {
+				ci.cancel();
+			}
+			return;
+		}
+		if (player.getMainHandStack().isOf(FryingPanMod.REFRIGERATOR)) {
+			if (FridgeClient.isPosing(player)) {
 				ci.cancel();
 			}
 			return;

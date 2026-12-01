@@ -128,6 +128,11 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> IRON_REBOUND = key("iron_rebound");
 	public static final RegistryKey<Enchantment> FIRE_FEAST = key("fire_feast");
 
+	public static final RegistryKey<Enchantment> DEEP_FREEZE = key("deep_freeze");
+	public static final RegistryKey<Enchantment> COLD_CORE = key("cold_core");
+	public static final RegistryKey<Enchantment> WIDE_DOOR = key("wide_door");
+	public static final RegistryKey<Enchantment> ENERGY_SAVER = key("energy_saver");
+
 	private static RegistryKey<Enchantment> key(String name) {
 		return RegistryKey.of(RegistryKeys.ENCHANTMENT, FryingPanMod.id(name));
 	}

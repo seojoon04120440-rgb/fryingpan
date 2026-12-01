@@ -49,6 +49,13 @@ import kr.fryingpan.IronWokBlast;
 import kr.fryingpan.IronWokConfig;
 import kr.fryingpan.IronWokItem;
 import kr.fryingpan.KitchenFoods;
+import kr.fryingpan.ColdSnap;
+import kr.fryingpan.FridgeChill;
+import kr.fryingpan.FridgeConfig;
+import kr.fryingpan.FridgeItem;
+import kr.fryingpan.FridgeSkills;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.mob.PathAwareEntity;
 import kr.fryingpan.KitchenTestHooks;
 import kr.fryingpan.MixerSkills;
 import kr.fryingpan.RecipeUnlock;
@@ -1290,8 +1297,8 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 20, "every item once: " + shown.size());
-		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 20, "weapons");
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 21, "every item once: " + shown.size());
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 21, "weapons");
 		// 화면 배치: 구역마다 빈 배너 줄 하나, 그다음 줄부터 그 구역의 아이템
 		List<ItemStack> arranged = KitchenTabLayout.arrange(List.copyOf(group.getDisplayStacks()));
 		int at = 0;
@@ -1328,7 +1335,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 20 * 9, "twenty full rows: " + shown.size());
+		context.assertTrue(shown.size() == 21 * 9, "twenty-one full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1498,7 +1505,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 80, "enchantments: " + enchants);
+		context.assertTrue(enchants == 84, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1506,7 +1513,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 58, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 59, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1557,6 +1564,10 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.CAST_IRON_WOK, player -> {
 			KitchenTestHooks.ironWokBlast(player);
 			player.setHealth(0.0F); // 다음 시험에 폭발이 남지 않게
+		});
+		reports(context, FryingPanMod.REFRIGERATOR, player -> {
+			KitchenTestHooks.fridgeSnap(player);
+			player.setHealth(0.0F); // 다음 시험에 한파가 남지 않게
 		});
 		cow(context, 3.5F, 3.5F);
 		reports(context, FryingPanMod.KITCHEN_TONGS, player -> {
@@ -2622,6 +2633,218 @@ public class KitchenGameTests implements FabricGameTest {
 				KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT, KitchenMaterials.KITCHEN_CORE, Items.IRON_INGOT,
 				Items.AIR, Items.IRON_BLOCK, Items.AIR);
 		context.complete();
+	}
+
+	private static PlayerEntity fridgeCook(TestContext context, double z) {
+		PlayerEntity player = player(context, 3.5, z, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.REFRIGERATOR));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "fridgeswing", tickLimit = 80)
+	public void fridgeDoorSmashHitsHarderWhenChilled(TestContext context) {
+		floor(context);
+		PlayerEntity player = fridgeCook(context, 0.8);
+		HuskEntity target = dummy(context, 3.5F, 3.2F);
+		HuskEntity far = dummy(context, 3.5F, 6.0F); // 문짝은 안 닿고 냉기 파동만 닿는다.
+		double speed = target.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
+		float[] dealt = new float[1];
+		KitchenTestHooks.fridgeAttack(player);
+		KitchenTestHooks.fridgeAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the swing needs a moment");
+		context.assertTrue(FridgeItem.look(player.getMainHandStack()) == FridgeItem.AJAR, "door ajar");
+		context.waitAndRun(FridgeConfig.HIT_DELAY + 1, () -> {
+			dealt[0] = 300.0F - target.getHealth();
+			context.assertTrue(dealt[0] > 9.0F && dealt[0] <= FridgeConfig.DAMAGE, "smash: " + dealt[0]);
+			context.assertTrue(Math.abs(300.0F - far.getHealth() - FridgeConfig.WAVE_DAMAGE) < 0.01F,
+					"cold wave: " + far.getHealth());
+			context.assertTrue(target.getVelocity().z > 0.0, "knocked back: " + target.getVelocity());
+			context.assertTrue(FridgeChill.stacks(target) == 1 && FridgeChill.stacks(far) == 1, "chilled");
+			context.assertTrue(target.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) < speed * 0.93, "slowed");
+		});
+		context.waitAndRun(20, () -> {
+			context.assertTrue(FridgeItem.look(player.getMainHandStack()) == FridgeItem.CLOSED, "closed again");
+			KitchenTestHooks.fridgeChill(target, 3);
+			target.setHealth(300.0F);
+			KitchenTestHooks.fridgeAttack(player);
+		});
+		context.waitAndRun(20 + FridgeConfig.HIT_DELAY + 1, () -> {
+			float combo = 300.0F - target.getHealth();
+			float bonus = FridgeConfig.CHILL_DAMAGE * 4 + FridgeConfig.FROZEN_DAMAGE;
+			context.assertTrue(combo >= dealt[0] + bonus - 0.01F, "combo: " + dealt[0] + " " + combo);
+			context.assertTrue(FridgeChill.stacks(target) == 5, "stacks: " + FridgeChill.stacks(target));
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "fridgefreeze", tickLimit = 140)
+	public void fullChillFreezesThenThaws(TestContext context) {
+		floor(context);
+		HuskEntity target = dummy(context, 3.5F, 3.2F);
+		HuskEntity mild = dummy(context, 5.5F, 3.2F);
+		double speed = mild.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
+		KitchenTestHooks.fridgeChill(mild, 3);
+		KitchenTestHooks.fridgeChill(target, FridgeConfig.MAX_CHILL);
+		context.assertTrue(FridgeChill.isFrozen(target), "frozen");
+		context.waitAndRun(25, () -> context.assertTrue(Stuns.isStunned(target), "cannot move"));
+		context.waitAndRun(36, () -> {
+			context.assertTrue(!FridgeChill.isFrozen(target), "thawed");
+			context.assertTrue(FridgeChill.stacks(target) == FridgeConfig.CHILL_AFTER_FREEZE,
+					"leftover: " + FridgeChill.stacks(target));
+			KitchenTestHooks.fridgeChill(target, FridgeConfig.MAX_CHILL);
+			context.assertTrue(!FridgeChill.isFrozen(target)
+					&& FridgeChill.stacks(target) == FridgeConfig.MAX_CHILL - 1, "no chain freeze");
+		});
+		context.waitAndRun(100, () -> {
+			KitchenTestHooks.fridgeChill(target, 1);
+			context.assertTrue(FridgeChill.isFrozen(target), "freezes again later");
+		});
+		context.waitAndRun(FridgeConfig.CHILL_TICKS + 8, () -> {
+			context.assertTrue(FridgeChill.stacks(mild) == 0, "melted");
+			context.assertTrue(mild.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) == speed, "speed back");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "fridgeslowswing", tickLimit = 20)
+	public void chillDelaysTheNextMobAttack(TestContext context) {
+		floor(context);
+		HuskEntity mob = dummy(context, 3.5F, 3.5F);
+		class Probe extends MeleeAttackGoal {
+			Probe(PathAwareEntity owner) {
+				super(owner, 1.0, false);
+			}
+
+			int next() {
+				resetCooldown();
+				return getCooldown();
+			}
+		}
+		Probe probe = new Probe(mob);
+		int usual = probe.next();
+		KitchenTestHooks.fridgeChill(mob, 4);
+		int chilled = probe.next();
+		int expected = usual + (int) Math.round(usual * FridgeConfig.CHILL_ATTACK_DELAY * 4);
+		context.assertTrue(usual > 0 && chilled == expected, "attack delay: " + usual + " " + chilled);
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "fridgebreath", tickLimit = 60)
+	public void fridgeBreathFreezesAConeNotTheTerrain(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = fridgeCook(context, 0.5);
+		HuskEntity target = dummy(context, 3.5F, 4.5F);
+		HuskEntity far = dummy(context, 3.5F, 7.4F);
+		HuskEntity side = dummy(context, 6.8F, 2.0F);
+		HuskEntity walled = dummy(context, 5.0F, 6.8F);
+		for (int y = 2; y <= 4; y++) {
+			context.setBlockState(4, y, 5, Blocks.STONE);
+		}
+		context.assertTrue(KitchenTestHooks.fridgeBreath(player), "breath");
+		context.assertTrue(FridgeSkills.isBreathing(player), "breathing");
+		context.assertTrue(FridgeItem.look(player.getMainHandStack()) == FridgeItem.HALF, "half open");
+		context.assertTrue(!KitchenTestHooks.fridgeBreath(player), "busy");
+		context.waitAndRun(6, () -> context.assertTrue(KitchenTestHooks.giantPins(world) > 0, "ice shards"));
+		context.waitAndRun(FridgeConfig.BREATH_TICKS + 2, () -> {
+			float all = FridgeConfig.BREATH_DAMAGE * 4;
+			context.assertTrue(Math.abs(300.0F - target.getHealth() - all) < 0.01F, "four pulses: " + target.getHealth());
+			context.assertTrue(far.getHealth() < 300.0F, "long reach");
+			context.assertTrue(side.getHealth() == 300.0F, "only the cone");
+			context.assertTrue(walled.getHealth() == 300.0F, "walls block");
+			context.assertTrue(FridgeChill.stacks(target) == 4, "stacks: " + FridgeChill.stacks(target));
+			context.assertTrue(target.hasStatusEffect(StatusEffects.SLOWNESS), "slowness");
+			context.assertTrue(!FridgeSkills.isBreathing(player), "over");
+			context.assertTrue(FridgeItem.look(player.getMainHandStack()) == FridgeItem.CLOSED, "closed");
+			context.assertTrue(!KitchenTestHooks.fridgeBreath(player), "cooldown");
+		});
+		context.waitAndRun(FridgeConfig.BREATH_TICKS + 16, () -> {
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "shards gone");
+			context.expectBlock(Blocks.STONE, 4, 3, 5);
+			context.expectBlock(Blocks.STONE, 3, 1, 4);
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "fridgesnap", tickLimit = 80)
+	public void coldSnapFreezesEveryoneAround(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = fridgeCook(context, 3.5);
+		HuskEntity front = dummy(context, 3.5F, 6.5F);
+		HuskEntity behind = dummy(context, 3.5F, 0.8F);
+		HuskEntity side = dummy(context, 6.5F, 3.5F);
+		KitchenTestHooks.fridgeSnap(player);
+		context.assertTrue(ColdSnap.isActive(player), "casting");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.REFRIGERATOR) > 0, "cooldown");
+		context.assertTrue(!KitchenTestHooks.fridgeBreath(player), "busy");
+		context.waitAndRun(FridgeConfig.SNAP_OPEN_TICK + 1, () -> context.assertTrue(
+				FridgeItem.look(player.getMainHandStack()) == FridgeItem.WIDE, "wide open"));
+		context.waitAndRun(FridgeConfig.SNAP_TICK - 3, () -> context.assertTrue(front.getHealth() == 300.0F,
+				"still charging"));
+		context.waitAndRun(FridgeConfig.SNAP_TICK + 2, () -> {
+			for (HuskEntity target : List.of(front, behind, side)) {
+				context.assertTrue(300.0F - target.getHealth() >= 19.0F, "blast: " + target.getHealth());
+				context.assertTrue(FridgeChill.isFrozen(target), "frozen");
+				context.assertTrue(target.hasStatusEffect(StatusEffects.SLOWNESS), "slowness");
+			}
+			context.assertTrue(front.getVelocity().z > 0.4 && behind.getVelocity().z < -0.4
+					&& side.getVelocity().x > 0.4, "pushed outward");
+			context.assertTrue(player.hasStatusEffect(StatusEffects.RESISTANCE), "guarded");
+			context.assertTrue(KitchenTestHooks.giantPins(world) > 0, "ice spikes");
+		});
+		context.waitAndRun(FridgeConfig.SNAP_TICK + FridgeConfig.SNAP_FREEZE_DELAY + 22, () -> context.assertTrue(
+				Stuns.isStunned(front), "held in place"));
+		context.waitAndRun(FridgeConfig.SNAP_END + 6, () -> {
+			context.assertTrue(!ColdSnap.isActive(player), "over");
+			context.assertTrue(FridgeItem.look(player.getMainHandStack()) == FridgeItem.CLOSED, "closed");
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "spikes removed");
+			context.expectBlock(Blocks.STONE, 3, 1, 6);
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "fridgecancel", tickLimit = 40)
+	public void coldSnapStopsWhenPutAway(TestContext context) {
+		floor(context);
+		PlayerEntity player = fridgeCook(context, 0.5);
+		ItemStack stack = player.getMainHandStack();
+		HuskEntity target = dummy(context, 3.5F, 3.5F);
+		KitchenTestHooks.fridgeSnap(player);
+		context.waitAndRun(7, () -> player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY));
+		context.waitAndRun(FridgeConfig.SNAP_TICK + 3, () -> {
+			context.assertTrue(!ColdSnap.isActive(player), "stopped");
+			context.assertTrue(target.getHealth() == 300.0F, "no blast");
+			context.assertTrue(FridgeItem.look(stack) == FridgeItem.CLOSED, "closed");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "fridgeextras", tickLimit = 40)
+	public void fridgeHasEnchantsAndRecipe(TestContext context) {
+		floor(context);
+		ItemStack fridge = new ItemStack(FryingPanMod.REFRIGERATOR);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.DEEP_FREEZE, KitchenEnchants.COLD_CORE,
+				KitchenEnchants.WIDE_DOOR, KitchenEnchants.ENERGY_SAVER)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(fridge)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.CAST_IRON_WOK)),
+					"fridge only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(fridge), "sharpness");
+		craft(context, FryingPanMod.REFRIGERATOR, KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT,
+				KitchenMaterials.CHROME_INGOT, Items.SNOW_BLOCK, KitchenMaterials.KITCHEN_CORE, Items.SNOW_BLOCK,
+				KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT, KitchenMaterials.CHROME_INGOT);
+		PlayerEntity player = fridgeCook(context, 0.5);
+		player.getMainHandStack().addEnchantment(enchantment(context, KitchenEnchants.COLD_CORE), 3);
+		HuskEntity target = dummy(context, 3.5F, 4.0F);
+		KitchenTestHooks.fridgeBreath(player);
+		context.waitAndRun(FridgeConfig.BREATH_TICKS + 2, () -> {
+			float all = (FridgeConfig.BREATH_DAMAGE + 3 * FridgeConfig.CORE_DAMAGE) * 4;
+			context.assertTrue(Math.abs(300.0F - target.getHealth() - all) < 0.01F, "colder: " + target.getHealth());
+			context.complete();
+		});
 	}
 
 	private static PlayerEntity knifeCook(TestContext context) {

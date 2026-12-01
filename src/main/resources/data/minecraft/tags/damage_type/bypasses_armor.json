@@ -16,6 +16,7 @@
 		"fryingpan:hook_slam",
 		"fryingpan:pizza_slice",
 		"fryingpan:knife_pierce",
-		"fryingpan:wheel_cut"
+		"fryingpan:wheel_cut",
+		"fryingpan:fridge_cold"
 	]
 }
