@@ -195,6 +195,26 @@ public final class KitchenTestHooks {
 		return MeatHookSkills.isFallSafe(player);
 	}
 
+	public static void knifeAttack(PlayerEntity player) {
+		KnifeSkills.attack(player);
+	}
+
+	public static boolean knifeFan(PlayerEntity player) {
+		return KnifeSkills.fan(player);
+	}
+
+	public static void knifeRain(PlayerEntity player) {
+		KnifeRain.tryStart(player);
+	}
+
+	public static Vec3d knifeRainCenter(PlayerEntity player) {
+		return KnifeRain.center(player);
+	}
+
+	public static void knifeRefresh(PlayerEntity player) {
+		KnifeSkills.refresh(player);
+	}
+
 	public static void pizzaAttack(PlayerEntity player) {
 		PizzaSkills.attack(player);
 	}

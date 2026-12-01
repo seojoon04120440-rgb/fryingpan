@@ -10,6 +10,9 @@ import kr.fryingpan.MeatHookConfig;
 import kr.fryingpan.MeatHookMath;
 import kr.fryingpan.MeatHookSkills;
 import kr.fryingpan.ModelFlag;
+import kr.fryingpan.KnifeBlockItem;
+import kr.fryingpan.KnifeConfig;
+import kr.fryingpan.KnifeSkills;
 import kr.fryingpan.PizzaConfig;
 import kr.fryingpan.PizzaCutterItem;
 import kr.fryingpan.PizzaSkills;
@@ -1277,8 +1280,8 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 16, "every item once: " + shown.size());
-		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 16, "weapons");
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 17, "every item once: " + shown.size());
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 17, "weapons");
 		// 화면 배치: 구역마다 빈 배너 줄 하나, 그다음 줄부터 그 구역의 아이템
 		List<ItemStack> arranged = KitchenTabLayout.arrange(List.copyOf(group.getDisplayStacks()));
 		int at = 0;
@@ -1315,7 +1318,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 16 * 9, "sixteen full rows: " + shown.size());
+		context.assertTrue(shown.size() == 17 * 9, "seventeen full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1485,7 +1488,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 64, "enchantments: " + enchants);
+		context.assertTrue(enchants == 68, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1493,7 +1496,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 54, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 55, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1529,6 +1532,10 @@ public class KitchenGameTests implements FabricGameTest {
 		husk(context, 3.5F, 5.5F); // 갈고리 필살기는 낚아챌 적이 있어야 나간다.
 		reports(context, FryingPanMod.MEAT_HOOK, KitchenTestHooks::hookFinale);
 		reports(context, FryingPanMod.PIZZA_CUTTER, KitchenTestHooks::pizzaFinale);
+		reports(context, FryingPanMod.KNIFE_BLOCK, player -> {
+			KitchenTestHooks.knifeRain(player);
+			player.setHealth(0.0F); // 다음 시험에 칼비가 남지 않게
+		});
 		cow(context, 3.5F, 3.5F);
 		reports(context, FryingPanMod.KITCHEN_TONGS, player -> {
 			KitchenTestHooks.grab(player);
@@ -2263,6 +2270,137 @@ public class KitchenGameTests implements FabricGameTest {
 		craft(context, FryingPanMod.PIZZA_CUTTER, Items.AIR, KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT,
 				Items.AIR, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.CHROME_INGOT,
 				Items.STICK, Items.AIR, Items.AIR);
+		context.complete();
+	}
+
+	private static PlayerEntity knifeCook(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.KNIFE_BLOCK));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "knifethrow", tickLimit = 60)
+	public void knifeThrowUsesAKnifeAndBuildsChain(TestContext context) {
+		floor(context);
+		PlayerEntity player = knifeCook(context);
+		ItemStack stack = player.getMainHandStack();
+		HuskEntity target = dummy(context, 3.5F, 5.8F);
+		target.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(20.0);
+		KitchenTestHooks.knifeAttack(player);
+		KitchenTestHooks.knifeAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(KnifeSkills.knives(player) == KnifeConfig.SLOTS - 1, "one knife used");
+		context.assertTrue(KnifeBlockItem.shownHandles(stack) == KnifeConfig.SLOTS - 1, "one handle gone");
+		context.assertTrue(KnifeSkills.throwInterval(0) == 10 && KnifeSkills.throwInterval(KnifeConfig.CHAIN_MAX) == 6,
+				"chain speeds up throws");
+		context.waitAndRun(8, () -> {
+			context.assertTrue(300.0F - target.getHealth() >= KnifeConfig.THROW_PIERCE, "pierced: " + target.getHealth());
+			context.assertTrue(KnifeSkills.chain(player) == 1, "chain: " + KnifeSkills.chain(player));
+			context.assertTrue(CleaverBleed.stacks(target) == 1, "bleeding");
+		});
+		context.waitAndRun(12, () -> KitchenTestHooks.knifeAttack(player));
+		context.waitAndRun(14, () -> context.assertTrue(KnifeSkills.knives(player) == KnifeConfig.SLOTS - 2, "two used"));
+		context.waitAndRun(20, () -> {
+			context.assertTrue(KnifeSkills.chain(player) == 2, "chain: " + KnifeSkills.chain(player));
+			context.assertTrue(KnifeSkills.knives(player) == KnifeConfig.SLOTS - 1, "one restocked");
+		});
+		context.waitAndRun(45, () -> {
+			context.assertTrue(KnifeSkills.knives(player) == KnifeConfig.SLOTS, "full again");
+			context.assertTrue(KnifeBlockItem.shownHandles(stack) == KnifeBlockItem.HANDLES, "all handles back");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "knifebash", tickLimit = 40)
+	public void knifeBashHitsUpCloseAndRestocks(TestContext context) {
+		floor(context);
+		PlayerEntity player = knifeCook(context);
+		HuskEntity target = dummy(context, 3.5F, 2.2F);
+		player.setYaw(180.0F);
+		player.setHeadYaw(180.0F);
+		context.assertTrue(KitchenTestHooks.knifeFan(player), "fan into the air");
+		context.assertTrue(KnifeSkills.knives(player) == KnifeConfig.SLOTS - KnifeConfig.FAN_KNIVES, "five used");
+		context.assertTrue(target.getHealth() == 300.0F, "behind the cook");
+		context.waitAndRun(8, () -> {
+			player.setYaw(0.0F);
+			player.setHeadYaw(0.0F);
+			int before = KnifeSkills.knives(player);
+			KitchenTestHooks.knifeAttack(player);
+			context.assertTrue(target.getHealth() < 300.0F, "bashed at once");
+			context.assertTrue(KnifeSkills.knives(player) == before + KnifeConfig.BASH_RESTOCK,
+					"restocked: " + KnifeSkills.knives(player));
+			context.assertTrue(KnifeSkills.chain(player) == 0, "no chain from a bash");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "knifefan", tickLimit = 40)
+	public void knifeFanSpreadsAndCapsPerTarget(TestContext context) {
+		floor(context);
+		PlayerEntity player = knifeCook(context);
+		HuskEntity front = dummy(context, 3.5F, 3.6F);
+		HuskEntity left = dummy(context, 5.5F, 5.35F);
+		HuskEntity right = dummy(context, 1.5F, 5.35F);
+		context.assertTrue(KitchenTestHooks.knifeFan(player), "fan");
+		context.assertTrue(!KitchenTestHooks.knifeFan(player), "cooldown");
+		context.assertTrue(KnifeSkills.knives(player) == KnifeConfig.SLOTS - KnifeConfig.FAN_KNIVES, "five used");
+		context.waitAndRun(10, () -> {
+			context.assertTrue(front.getHealth() < 300.0F, "front");
+			context.assertTrue(left.getHealth() < 300.0F && right.getHealth() < 300.0F, "both sides");
+			context.assertTrue(KnifeSkills.chain(player) == KnifeConfig.FAN_PER_TARGET + 2,
+					"two knives at most on one target: " + KnifeSkills.chain(player));
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "kniferain", tickLimit = 120)
+	public void knifeRainPoursDownAndRoofsProtect(TestContext context) {
+		floor(context);
+		PlayerEntity player = knifeCook(context);
+		HuskEntity target = dummy(context, 3.5F, 4.5F);
+		HuskEntity roofed = dummy(context, 1.5F, 4.5F);
+		context.setBlockState(1, 5, 4, Blocks.STONE);
+		HuskEntity far = dummy(context, 7.5F, 0.5F);
+		KitchenTestHooks.knifeRain(player);
+		context.assertTrue(KitchenTestHooks.knifeRainCenter(player) != null, "raining");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.KNIFE_BLOCK) > 0, "cooldown");
+		context.waitAndRun(14, () -> {
+			context.assertTrue(KitchenTestHooks.giantPins(context.getWorld()) >= KnifeConfig.RAIN_KNIVES,
+					"knives in the sky: " + KitchenTestHooks.giantPins(context.getWorld()));
+			context.assertTrue(target.getHealth() == 300.0F, "not falling yet");
+		});
+		context.waitAndRun(26, () -> {
+			context.assertTrue(target.getHealth() < 300.0F, "first wave");
+			context.assertTrue(target.hasStatusEffect(StatusEffects.SLOWNESS), "slowed");
+		});
+		context.waitAndRun(100, () -> {
+			float dealt = 300.0F - target.getHealth();
+			context.assertTrue(dealt >= KnifeConfig.RAIN_PIERCE * KnifeConfig.RAIN_HITS - 0.01F, "every wave: " + dealt);
+			context.assertTrue(roofed.getHealth() == 300.0F, "under a roof");
+			context.assertTrue(far.getHealth() == 300.0F, "out of range");
+			context.assertTrue(KitchenTestHooks.knifeRainCenter(player) == null, "over");
+			context.assertTrue(KitchenTestHooks.giantPins(context.getWorld()) == 0, "knives cleared");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "knifeextras", tickLimit = 20)
+	public void knifeBlockHasEnchantsAndRecipe(TestContext context) {
+		ItemStack block = new ItemStack(FryingPanMod.KNIFE_BLOCK);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.HONED_EDGE, KitchenEnchants.WIDE_SHEATH,
+				KitchenEnchants.SWIFT_RESTOCK, KitchenEnchants.BLADE_STORM)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(block)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.PIZZA_CUTTER)), "block only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(block), "sharpness");
+		PlayerEntity player = knifeCook(context);
+		player.getMainHandStack().addEnchantment(enchantment(context, KitchenEnchants.WIDE_SHEATH), 2);
+		context.assertTrue(KnifeSkills.knives(player) == KnifeConfig.SLOTS + 2 * KnifeConfig.EXTRA_SLOTS,
+				"wide sheath: " + KnifeSkills.knives(player));
+		craft(context, FryingPanMod.KNIFE_BLOCK, KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT,
+				KitchenMaterials.CHROME_INGOT, Items.OAK_LOG, KitchenMaterials.KITCHEN_CORE, Items.SPRUCE_LOG,
+				Items.OAK_LOG, Items.OAK_LOG, Items.OAK_LOG);
 		context.complete();
 	}
 

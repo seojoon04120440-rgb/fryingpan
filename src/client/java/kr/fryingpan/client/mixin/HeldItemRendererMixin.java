@@ -12,6 +12,7 @@ import kr.fryingpan.client.MicrowaveClient;
 import kr.fryingpan.client.GraterClient;
 import kr.fryingpan.client.MeatHookClient;
 import kr.fryingpan.client.PizzaClient;
+import kr.fryingpan.client.KnifeClient;
 import kr.fryingpan.client.SauceClient;
 import kr.fryingpan.client.ShearClient;
 import kr.fryingpan.client.GrabClient;
@@ -150,6 +151,29 @@ public abstract class HeldItemRendererMixin {
 						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
 						!rightArm, matrices, vertexConsumers, light);
 				matrices.pop();
+				ci.cancel();
+			}
+			return;
+		}
+		// 나이프 블록은 블록과 함께 빠져나가는 칼도 그린다.
+		if (item.isOf(FryingPanMod.KNIFE_BLOCK)) {
+			if (KnifeClient.isActive(player)) {
+				boolean rightArm = player.getMainArm() == Arm.RIGHT;
+				int side = rightArm ? 1 : -1;
+				HeldItemRenderer renderer = (HeldItemRenderer) (Object) this;
+				matrices.push();
+				KnifeClient.applyFirstPerson(player, tickDelta, side, matrices);
+				renderer.renderItem(player, item, rightArm
+						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
+						!rightArm, matrices, vertexConsumers, light);
+				matrices.pop();
+				for (int i = 0, count = KnifeClient.flying(player); i < count; i++) {
+					matrices.push();
+					ItemStack knife = KnifeClient.applyFlying(player, side, i, matrices);
+					renderer.renderItem(player, knife, ModelTransformationMode.NONE, false, matrices, vertexConsumers,
+							light);
+					matrices.pop();
+				}
 				ci.cancel();
 			}
 			return;

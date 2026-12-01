@@ -55,6 +55,7 @@ public class FryingPanClient implements ClientModInitializer {
 		GraterClient.register();
 		MeatHookClient.register();
 		PizzaClient.register();
+		KnifeClient.register();
 		KitchenMotionClient.register();
 		KitchenTabClient.register();
 		SkillHud.register();

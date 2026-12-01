@@ -63,6 +63,10 @@
 		"fryingpan:sharp_teeth",
 		"fryingpan:high_torque_motor",
 		"fryingpan:long_shaft",
-		"fryingpan:mega_cutter"
+		"fryingpan:mega_cutter",
+		"fryingpan:honed_edge",
+		"fryingpan:wide_sheath",
+		"fryingpan:swift_restock",
+		"fryingpan:blade_storm"
 	]
 }
