@@ -165,4 +165,16 @@ public final class KitchenTestHooks {
 
 	private KitchenTestHooks() {
 	}
+
+	public static void graterAttack(PlayerEntity player) {
+		GraterSkills.attack(player);
+	}
+
+	public static void graterDeflect(PlayerEntity player) {
+		GraterSkills.deflectScan((net.minecraft.server.world.ServerWorld) player.getWorld(), player);
+	}
+
+	public static void graterBlizzard(PlayerEntity player) {
+		GraterBlizzard.tryStart(player);
+	}
 }

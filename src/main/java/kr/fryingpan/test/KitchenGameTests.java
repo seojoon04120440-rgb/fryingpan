@@ -1260,7 +1260,7 @@ public class KitchenGameTests implements FabricGameTest {
 				FryingPanMod.HAND_MIXER, FryingPanMod.KITCHEN_TONGS, FryingPanMod.RUBBER_GLOVES,
 				FryingPanMod.CHINESE_CLEAVER, FryingPanMod.INDUCTION, FryingPanMod.SAUCE_BOTTLES,
 				FryingPanMod.MEAT_TENDERIZER, FryingPanMod.TOASTER_LAUNCHER, FryingPanMod.KITCHEN_SHEARS,
-				FryingPanMod.MICROWAVE_CANNON));
+				FryingPanMod.MICROWAVE_CANNON, FryingPanMod.CHEESE_GRATER));
 		expected.addAll(KitchenMaterials.all());
 		expected.addAll(List.of(KitchenFoods.RAW_PORK_CUTLET, KitchenFoods.CRISPY_TONKATSU,
 				KitchenFoods.TRIMMED_PRIME_BEEF, KitchenFoods.JUICY_CUBE_STEAK, KitchenFoods.PREPPED_CHICKEN_DRUMSTICK,
@@ -1416,7 +1416,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 52, "enchantments: " + enchants);
+		context.assertTrue(enchants == 56, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1424,7 +1424,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 51, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 52, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1456,6 +1456,7 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.TOASTER_LAUNCHER, KitchenTestHooks::toastRain);
 		reports(context, FryingPanMod.KITCHEN_SHEARS, KitchenTestHooks::finale);
 		reports(context, FryingPanMod.MICROWAVE_CANNON, KitchenTestHooks::microwaveFoil);
+		reports(context, FryingPanMod.CHEESE_GRATER, KitchenTestHooks::graterBlizzard);
 		cow(context, 3.5F, 3.5F);
 		reports(context, FryingPanMod.KITCHEN_TONGS, player -> {
 			KitchenTestHooks.grab(player);
@@ -1713,6 +1714,166 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(pork > 30 && pork <= 60, "bonus cutlets: " + pork);
 			context.assertTrue(count(context, KitchenFoods.TRIMMED_PRIME_BEEF) >= 1, "beef");
 			context.assertTrue(count(context, KitchenFoods.PREPPED_CHICKEN_DRUMSTICK) >= 1, "drumstick");
+			context.complete();
+		});
+	}
+
+	private static PlayerEntity grater(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 1.5, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.CHEESE_GRATER));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "graterswing", tickLimit = 60)
+	public void graterSmashesScrapesAndSlows(TestContext context) {
+		floor(context);
+		PlayerEntity player = grater(context);
+		HuskEntity target = husk(context, 3.5F, 3.6F);
+		HuskEntity behind = husk(context, 3.5F, 0.45F);
+		target.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(20.0);
+		KitchenTestHooks.graterAttack(player);
+		KitchenTestHooks.graterAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "hit comes with the downswing");
+		context.waitAndRun(8, () -> {
+			float dealt = 300.0F - target.getHealth();
+			// 방어구 20 이면 후려치기는 많이 깎이지만 긁힘 3 은 그대로 들어간다.
+			context.assertTrue(dealt > 4.0F && dealt < 8.0F, "smash and scrape: " + dealt);
+			context.assertTrue(target.hasStatusEffect(StatusEffects.SLOWNESS), "slowed");
+			context.assertTrue(behind.getHealth() == 300.0F, "behind is safe");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "graterguard", tickLimit = 60)
+	public void graterGuardCutsDamageAndScratchesAttackers(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = grater(context);
+		HuskEntity front = husk(context, 3.5F, 3.2F);
+		HuskEntity back = husk(context, 3.5F, 0.45F);
+		player.setCurrentHand(Hand.MAIN_HAND);
+		float full = player.getHealth();
+		player.damage(world, world.getDamageSources().mobAttack(back), 8.0F);
+		float fromBehind = full - player.getHealth();
+		player.setHealth(full);
+		player.timeUntilRegen = 0;
+		player.damage(world, world.getDamageSources().mobAttack(front), 8.0F);
+		float fromFront = full - player.getHealth();
+		context.assertTrue(fromBehind > 0.0F && Math.abs(fromFront - fromBehind * 0.25F) < 0.05F,
+				"75% less from the front: " + fromFront + " / " + fromBehind);
+		context.waitAndRun(3, () -> {
+			context.assertTrue(Math.abs(300.0F - front.getHealth() - 5.0F) < 0.01F,
+					"scratched: " + (300.0F - front.getHealth()));
+			context.assertTrue(CleaverBleed.stacks(front) == 2, "bleeding");
+			context.assertTrue(Stuns.isStunned(front), "staggered");
+			context.assertTrue(back.getHealth() == 300.0F, "no reflect behind");
+		});
+		context.waitAndRun(25, () -> {
+			context.assertTrue(!Stuns.isStunned(front), "stagger is short");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "graterdeflect", tickLimit = 40)
+	public void graterDeflectsProjectilesFromTheFront(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = grater(context);
+		player.setCurrentHand(Hand.MAIN_HAND);
+		ArrowEntity front = flyingArrow(context, 3.6, -0.8);
+		ArrowEntity behind = flyingArrow(context, 0.1, 0.8);
+		KitchenTestHooks.graterDeflect(player);
+		context.assertTrue(!front.isRemoved() && front.getVelocity().z > 0.2, "bounced back: " + front.getVelocity());
+		context.assertTrue(front.getOwner() == player, "now ours");
+		context.assertTrue(behind.getVelocity().z > 0.7, "arrow from behind keeps flying");
+		front.discard();
+		behind.discard();
+		ArrowEntity hitting = flyingArrow(context, 2.0, -0.8);
+		float health = player.getHealth();
+		player.damage(world, world.getDamageSources().arrow(hitting, null), 6.0F);
+		context.assertTrue(player.getHealth() == health, "no damage on contact");
+		hitting.discard();
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "graterbash", tickLimit = 60)
+	public void graterShieldBashChargesAndStuns(TestContext context) {
+		floor(context);
+		PlayerEntity player = grater(context);
+		HuskEntity target = husk(context, 3.5F, 3.6F);
+		player.setCurrentHand(Hand.MAIN_HAND);
+		double start = player.getZ();
+		KitchenTestHooks.graterAttack(player);
+		context.assertTrue(player.getZ() - start > 3.4, "charged: " + (player.getZ() - start));
+		float dealt = 300.0F - target.getHealth();
+		context.assertTrue(dealt >= 6.0F, "rammed: " + dealt);
+		context.assertTrue(target.getVelocity().z > 0.5, "knocked back: " + target.getVelocity());
+		context.assertTrue(target.hasStatusEffect(StatusEffects.SLOWNESS), "slowed");
+		double after = player.getZ();
+		KitchenTestHooks.graterAttack(player); // 재사용 대기
+		context.assertTrue(player.getZ() == after, "cooldown");
+		context.waitAndRun(12, () -> {
+			context.assertTrue(Stuns.isStunned(target), "stunned after flying");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "graterblizzard", tickLimit = 160)
+	public void parmesanBlizzardFreezesTheCone(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = grater(context);
+		HuskEntity target = husk(context, 3.5F, 5.5F);
+		HuskEntity behind = husk(context, 3.5F, 0.45F);
+		HuskEntity aside = husk(context, 6.4F, 2.0F);
+		float health = player.getHealth();
+		KitchenTestHooks.graterBlizzard(player);
+		context.assertTrue(KitchenTestHooks.giantPins(world) == 1, "giant grater");
+		KitchenTestHooks.graterAttack(player); // 시전 중에는 못 때린다.
+		context.waitAndRun(45, () -> {
+			context.assertTrue(target.getHealth() < 300.0F, "grated");
+			context.assertTrue(target.hasStatusEffect(StatusEffects.BLINDNESS), "blinded");
+			context.assertTrue(target.getStatusEffect(StatusEffects.SLOWNESS) != null
+					&& target.getStatusEffect(StatusEffects.SLOWNESS).getAmplifier() == 6, "rooted");
+			context.assertTrue(target.getFrozenTicks() > 0 && CleaverBleed.stacks(target) > 0, "frost and bleeding");
+		});
+		context.waitAndRun(125, () -> {
+			context.assertTrue(300.0F - target.getHealth() >= 20.0F, "all hits: " + (300.0F - target.getHealth()));
+			context.assertTrue(behind.getHealth() == 300.0F, "behind is safe: " + behind.getHealth());
+			context.assertTrue(aside.getHealth() == 300.0F, "outside the cone: " + aside.getHealth());
+			context.assertTrue(player.getHealth() == health, "caster is safe");
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "grater removed");
+			KitchenTestHooks.graterBlizzard(player);
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "cooldown");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "graterextras", tickLimit = 40)
+	public void graterHasEnchantsRecipeAndMakesGratin(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		ItemStack grater = new ItemStack(FryingPanMod.CHEESE_GRATER);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.FINE_BLADES, KitchenEnchants.SPIKED_GUARD,
+				KitchenEnchants.BULLDOZER, KitchenEnchants.AGED_CHEESE)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(grater)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.MICROWAVE_CANNON)), "grater only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(grater), "sharpness");
+		craft(context, FryingPanMod.CHEESE_GRATER, Items.AIR, Items.IRON_INGOT, Items.AIR,
+				KitchenMaterials.CHROME_INGOT, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.CHROME_INGOT,
+				KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT, KitchenMaterials.CHROME_INGOT);
+		PlayerEntity player = grater(context);
+		HuskEntity target = husk(context, 3.5F, 4.0F);
+		target.damage(world, world.getDamageSources().playerAttack(player), 1.0F);
+		target.timeUntilRegen = 0;
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.CULINARY_TORCH));
+		target.damage(world, world.getDamageSources().playerAttack(player), 1.0F);
+		context.waitAndRun(3, () -> {
+			context.assertTrue(300.0F - target.getHealth() >= 8.0F, "gratin: " + (300.0F - target.getHealth()));
+			context.assertTrue(target.isOnFire() && target.hasStatusEffect(StatusEffects.SLOWNESS), "melted cheese");
 			context.complete();
 		});
 	}

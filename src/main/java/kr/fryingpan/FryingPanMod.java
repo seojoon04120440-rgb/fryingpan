@@ -40,6 +40,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item TOASTER_LAUNCHER;
 	public static Item KITCHEN_SHEARS;
 	public static Item MICROWAVE_CANNON;
+	public static Item CHEESE_GRATER;
 
 	public static final RegistryKey<ItemGroup> KITCHEN_GROUP =
 			RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.of(MOD_ID, "kitchen"));
@@ -126,6 +127,11 @@ public class FryingPanMod implements ModInitializer {
 				new MicrowaveItem(new Item.Settings().registryKey(microwaveKey).maxCount(1)
 						.enchantable(PanConfig.ENCHANTABILITY)));
 
+		RegistryKey<Item> graterKey = RegistryKey.of(RegistryKeys.ITEM, id("cheese_grater"));
+		CHEESE_GRATER = Registry.register(Registries.ITEM, graterKey,
+				new GraterItem(new Item.Settings().registryKey(graterKey).maxCount(1)
+						.enchantable(PanConfig.ENCHANTABILITY)));
+
 		KitchenMaterials.register();
 		KitchenFoods.register();
 		KitchenDrops.register();
@@ -135,14 +141,15 @@ public class FryingPanMod implements ModInitializer {
 		Orders.register();
 		Raids.register();
 
-		// 전용 크리에이티브 탭: 무기 13종, 광석·재료·방어구, 식재료와 요리, 습격·의뢰
+		// 전용 크리에이티브 탭: 무기 14종, 광석·재료·방어구, 식재료와 요리, 습격·의뢰
 		Registry.register(Registries.ITEM_GROUP, KITCHEN_GROUP, FabricItemGroup.builder()
 				.displayName(Text.translatable("itemGroup.fryingpan.kitchen"))
 				.icon(() -> new ItemStack(FRYING_PAN))
 				.entries((displayContext, entries) -> {
 					List.of(FRYING_PAN, ROLLING_PIN, CULINARY_TORCH, HAND_MIXER, KITCHEN_TONGS, RUBBER_GLOVES,
 							CHINESE_CLEAVER, INDUCTION, SAUCE_BOTTLES, MEAT_TENDERIZER,
-							TOASTER_LAUNCHER, KITCHEN_SHEARS, MICROWAVE_CANNON).forEach(entries::add);
+							TOASTER_LAUNCHER, KITCHEN_SHEARS, MICROWAVE_CANNON,
+							CHEESE_GRATER).forEach(entries::add);
 					KitchenMaterials.all().forEach(entries::add);
 					KitchenFoods.all().forEach(entries::add);
 					KitchenRewards.all().forEach(entries::add);
@@ -180,6 +187,12 @@ public class FryingPanMod implements ModInitializer {
 		Overheat.register();
 		MicrowaveSkills.register();
 		MicrowaveFinale.register();
+		PayloadTypeRegistry.playS2C().register(GraterAnimPayload.ID, GraterAnimPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(GraterSwingPayload.ID, GraterSwingPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(GraterSwingPayload.ID,
+				(payload, context) -> GraterSkills.attack(context.player()));
+		GraterSkills.register();
+		GraterBlizzard.register();
 		PayloadTypeRegistry.playS2C().register(HammerAnimPayload.ID, HammerAnimPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(HammerSwingPayload.ID, HammerSwingPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(HammerSwingPayload.ID, (payload, context) -> {
@@ -223,6 +236,7 @@ public class FryingPanMod implements ModInitializer {
 					ToastSkills.tryRain(context.player());
 					ShearFinale.tryStart(context.player());
 					MicrowaveFinale.tryStart(context.player());
+					GraterBlizzard.tryStart(context.player());
 				});
 		PayloadTypeRegistry.playC2S().register(RollPayload.ID, RollPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RollPayload.ID,

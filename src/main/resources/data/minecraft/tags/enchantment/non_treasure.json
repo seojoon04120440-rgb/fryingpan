@@ -51,6 +51,10 @@
 		"fryingpan:magnetron",
 		"fryingpan:waveguide",
 		"fryingpan:heat_conduction",
-		"fryingpan:quick_defrost"
+		"fryingpan:quick_defrost",
+		"fryingpan:fine_blades",
+		"fryingpan:spiked_guard",
+		"fryingpan:bulldozer",
+		"fryingpan:aged_cheese"
 	]
 }

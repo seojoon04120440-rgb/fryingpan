@@ -39,7 +39,8 @@ public final class Synergy {
 		OIL(ParticleTypes.DRIPPING_HONEY, 160),
 		FLOUR(ParticleTypes.WHITE_ASH, 160),
 		WET(ParticleTypes.FALLING_WATER, 160),
-		AIR(ParticleTypes.CLOUD, 70);
+		AIR(ParticleTypes.CLOUD, 70),
+		CHEESE(ParticleTypes.WAX_ON, 160);
 
 		private final ParticleEffect particle;
 		private final int ticks;
@@ -146,6 +147,7 @@ public final class Synergy {
 			case "fryingpan:toast" -> FryingPanMod.TOASTER_LAUNCHER;
 			case "fryingpan:snip", "fryingpan:guillotine" -> FryingPanMod.KITCHEN_SHEARS;
 			case "fryingpan:microwave", "fryingpan:microwave_pierce", "fryingpan:overheat" -> FryingPanMod.MICROWAVE_CANNON;
+			case "fryingpan:grate", "fryingpan:cheese_blizzard" -> FryingPanMod.CHEESE_GRATER;
 			default -> held;
 		};
 	}
@@ -162,6 +164,8 @@ public final class Synergy {
 				react(world, target, () -> greaseFire(world, player, target));
 			} else if (consume(target, Mark.FLOUR)) {
 				react(world, target, () -> dustBlast(world, player, target));
+			} else if (consume(target, Mark.CHEESE)) {
+				react(world, target, () -> gratin(world, player, target));
 			}
 		} else if (weapon == FryingPanMod.INDUCTION && ready
 				&& (consume(target, Mark.WET) || target.isTouchingWaterOrRain())) {
@@ -190,6 +194,8 @@ public final class Synergy {
 			mark(world, target, Mark.WET);
 		} else if (weapon == FryingPanMod.KITCHEN_TONGS || weapon == FryingPanMod.MEAT_TENDERIZER) {
 			mark(world, target, Mark.AIR);
+		} else if (weapon == FryingPanMod.CHEESE_GRATER) {
+			mark(world, target, Mark.CHEESE);
 		}
 	}
 
@@ -318,6 +324,18 @@ public final class Synergy {
 		effect(world, target, ParticleTypes.CRIT, 25, 0.4, SoundEvents.ENTITY_SHEEP_SHEAR, 0.5F);
 		damage(world, player, target, 3.0F + CleaverBleed.stacks(target));
 		player.heal(1.0F);
+	}
+
+	/** 치즈 가루를 뒤집어쓴 적을 토치로 지지면 그라탱이 된다. 녹은 치즈가 들러붙는다. */
+	private static void gratin(ServerWorld world, PlayerEntity player, LivingEntity center) {
+		announce(player, "gratin", Formatting.GOLD);
+		effect(world, center, ParticleTypes.FLAME, 40, 1.0, SoundEvents.ITEM_FIRECHARGE_USE, 1.2F);
+		effect(world, center, ParticleTypes.WAX_ON, 40, 1.0, SoundEvents.BLOCK_HONEY_BLOCK_BREAK, 0.7F);
+		for (LivingEntity target : around(world, player, center, 2.5)) {
+			target.setOnFireFor(3);
+			damage(world, player, target, 8.0F);
+			target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 2));
+		}
 	}
 
 	/** 소스에 젖은 적을 데우면 끓어 넘친다. 과열이 2중첩 쌓인다. */

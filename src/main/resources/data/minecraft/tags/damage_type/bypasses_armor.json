@@ -9,6 +9,8 @@
 		"fryingpan:snip",
 		"fryingpan:guillotine",
 		"fryingpan:microwave_pierce",
-		"fryingpan:overheat"
+		"fryingpan:overheat",
+		"fryingpan:grate",
+		"fryingpan:cheese_blizzard"
 	]
 }
