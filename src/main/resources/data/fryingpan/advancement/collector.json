@@ -225,6 +225,16 @@
 				]
 			}
 		},
+		"electric_chainsaw": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:electric_chainsaw"
+					}
+				]
+			}
+		},
 		"hex_doll": {
 			"trigger": "minecraft:inventory_changed",
 			"conditions": {

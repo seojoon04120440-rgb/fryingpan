@@ -48,6 +48,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item PIZZA_WHEEL;
 	public static Item CAST_IRON_WOK;
 	public static Item REFRIGERATOR;
+	public static Item ELECTRIC_CHAINSAW;
 	public static Item HEX_DOLL;
 
 	public static final RegistryKey<ItemGroup> KITCHEN_GROUP =
@@ -63,7 +64,8 @@ public class FryingPanMod implements ModInitializer {
 				CHINESE_CLEAVER, INDUCTION, SAUCE_BOTTLES, MEAT_TENDERIZER, TOASTER_LAUNCHER, KITCHEN_SHEARS,
 				MICROWAVE_CANNON, CHEESE_GRATER, MEAT_HOOK,
 				PIZZA_CUTTER, KNIFE_BLOCK,
-				WOK_BURNER, PIZZA_WHEEL, CAST_IRON_WOK, REFRIGERATOR);
+				WOK_BURNER, PIZZA_WHEEL, CAST_IRON_WOK, REFRIGERATOR,
+				ELECTRIC_CHAINSAW);
 	}
 
 	/** 전설 무기: 크리에이티브 탭에서 일반 무기 바로 아래의 따로 된 구역에 보인다. */
@@ -194,6 +196,11 @@ public class FryingPanMod implements ModInitializer {
 				new FridgeItem(new Item.Settings().registryKey(fridgeKey).maxCount(1)
 						.enchantable(PanConfig.ENCHANTABILITY)));
 
+		RegistryKey<Item> chainsawKey = RegistryKey.of(RegistryKeys.ITEM, id("electric_chainsaw"));
+		ELECTRIC_CHAINSAW = Registry.register(Registries.ITEM, chainsawKey,
+				new ElectricChainsawItem(new Item.Settings().registryKey(chainsawKey).maxCount(1)
+						.enchantable(PanConfig.ENCHANTABILITY)));
+
 		RegistryKey<Item> hexKey = RegistryKey.of(RegistryKeys.ITEM, id("hex_doll"));
 		HEX_DOLL = Registry.register(Registries.ITEM, hexKey,
 				new HexDollItem(new Item.Settings().registryKey(hexKey).maxCount(1)
@@ -319,6 +326,14 @@ public class FryingPanMod implements ModInitializer {
 				(payload, context) -> HexSkills.attack(context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(HexSkillPayload.ID,
 				(payload, context) -> HexSkills.skill(context.player(), payload.skill()));
+		PayloadTypeRegistry.playS2C().register(ChainsawAnimPayload.ID, ChainsawAnimPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(ChainsawStatePayload.ID, ChainsawStatePayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(ChainsawDashPayload.ID, ChainsawDashPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(ChainsawSwingPayload.ID, ChainsawSwingPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ChainsawSwingPayload.ID,
+				(payload, context) -> ChainsawSkills.attack(context.player()));
+		ChainsawSkills.register();
+		ChainsawReaper.register();
 		HexCurse.register();
 		HexSkills.register();
 		HexFinisher.register();
@@ -374,6 +389,7 @@ public class FryingPanMod implements ModInitializer {
 					WheelShredder.tryStart(context.player());
 					IronWokBlast.tryStart(context.player());
 					ColdSnap.tryStart(context.player());
+					ChainsawReaper.tryStart(context.player());
 					HexFinisher.tryStart(context.player());
 				});
 		PayloadTypeRegistry.playC2S().register(RollPayload.ID, RollPayload.CODEC);

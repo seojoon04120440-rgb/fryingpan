@@ -225,6 +225,26 @@ public final class KitchenTestHooks {
 		return WheelSkills.stacks(player);
 	}
 
+	public static void chainsawAttack(PlayerEntity player) {
+		ChainsawSkills.attack(player);
+	}
+
+	public static boolean chainsawGrind(ServerWorld world, PlayerEntity player, int elapsed) {
+		return ChainsawSkills.grind(world, player, player.getMainHandStack(), elapsed);
+	}
+
+	public static int chainsawStacks(PlayerEntity player) {
+		return ChainsawSkills.stacks(player);
+	}
+
+	public static void chainsawRev(PlayerEntity player, int amount) {
+		ChainsawSkills.accelerate(player, player.getMainHandStack(), amount);
+	}
+
+	public static void chainsawReaper(PlayerEntity player) {
+		ChainsawReaper.tryStart(player);
+	}
+
 	public static void wheelShred(PlayerEntity player) {
 		WheelShredder.tryStart(player);
 	}

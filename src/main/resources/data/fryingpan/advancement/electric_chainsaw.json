@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:sauce_bottles",
+	"display": {
+		"icon": {
+			"id": "fryingpan:electric_chainsaw"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.electric_chainsaw"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.electric_chainsaw.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:electric_chainsaw"
+					}
+				]
+			}
+		}
+	}
+}

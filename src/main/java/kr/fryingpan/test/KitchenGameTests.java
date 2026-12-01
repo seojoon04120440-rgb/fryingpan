@@ -47,6 +47,10 @@ import kr.fryingpan.MadChefEntity;
 import kr.fryingpan.KitchenMaterials;
 import kr.fryingpan.KitchenBoss;
 import kr.fryingpan.FryingPanMod;
+import kr.fryingpan.ElectricChainsawItem;
+import kr.fryingpan.ChainsawReaper;
+import kr.fryingpan.ChainsawSkills;
+import kr.fryingpan.ChainsawConfig;
 import kr.fryingpan.GloveRush;
 import kr.fryingpan.HammerSkills;
 import kr.fryingpan.InductionSkills;
@@ -1311,8 +1315,8 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 22, "every item once: " + shown.size());
-		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 21, "weapons");
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 23, "every item once: " + shown.size());
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 22, "weapons");
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
 				.equals(List.of(FryingPanMod.HEX_DOLL)), "legendary weapons");
 		context.assertTrue(KitchenTabLayout.Section.LEGENDARY.ordinal()
@@ -1456,7 +1460,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 22 * 9, "twenty-two full rows: " + shown.size());
+		context.assertTrue(shown.size() == 23 * 9, "twenty-three full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1626,7 +1630,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 88, "enchantments: " + enchants);
+		context.assertTrue(enchants == 92, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1634,7 +1638,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 61, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 62, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1689,6 +1693,10 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.REFRIGERATOR, player -> {
 			KitchenTestHooks.fridgeSnap(player);
 			player.setHealth(0.0F); // 다음 시험에 한파가 남지 않게
+		});
+		reports(context, FryingPanMod.ELECTRIC_CHAINSAW, player -> {
+			KitchenTestHooks.chainsawReaper(player);
+			player.setHealth(0.0F); // 다음 시험에 돌진이 남지 않게
 		});
 		reports(context, FryingPanMod.HEX_DOLL, player -> {
 			KitchenTestHooks.hexFinish(player);
@@ -2586,6 +2594,158 @@ public class KitchenGameTests implements FabricGameTest {
 		craft(context, FryingPanMod.PIZZA_WHEEL, Items.AIR, KitchenMaterials.CHROME_INGOT, Items.AIR,
 				KitchenMaterials.CHROME_INGOT, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.CHROME_INGOT,
 				Items.AIR, Items.IRON_INGOT, Items.AIR);
+		context.complete();
+	}
+
+	private static PlayerEntity chainsawCook(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.ELECTRIC_CHAINSAW));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "chainsawslash", tickLimit = 160)
+	public void chainsawSlashBleedsAndRevsUp(TestContext context) {
+		floor(context);
+		PlayerEntity player = chainsawCook(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		target.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(20.0);
+		HuskEntity far = dummy(context, 3.5F, 6.4F);
+		float[] dealt = new float[2];
+		KitchenTestHooks.chainsawAttack(player);
+		KitchenTestHooks.chainsawAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the saw needs a moment");
+		context.assertTrue(ElectricChainsawItem.look(player.getMainHandStack()) == ElectricChainsawItem.SPIN, "spinning");
+		context.waitAndRun(ChainsawConfig.HIT_DELAY + 1, () -> {
+			dealt[0] = 300.0F - target.getHealth();
+			context.assertTrue(dealt[0] > 0.0F, "slashed");
+			context.assertTrue(far.getHealth() == 300.0F, "short reach");
+			context.assertTrue(KitchenTestHooks.chainsawStacks(player) == 1,
+					"once: " + KitchenTestHooks.chainsawStacks(player));
+			context.assertTrue(CleaverBleed.stacks(target) == 1, "bleeding: " + CleaverBleed.stacks(target));
+			context.assertTrue(Tenderize.stacks(target) == 0, "armor holds while the motor is cold");
+		});
+		context.waitAndRun(20, () -> {
+			KitchenTestHooks.chainsawRev(player, ChainsawConfig.MAX_STACKS);
+			context.assertTrue(KitchenTestHooks.chainsawStacks(player) == ChainsawConfig.MAX_STACKS,
+					"full rpm: " + KitchenTestHooks.chainsawStacks(player));
+			context.assertTrue(ChainsawSkills.interval(0) == 14
+					&& ChainsawSkills.interval(ChainsawConfig.MAX_STACKS) == 12, "faster");
+			target.setHealth(300.0F);
+			KitchenTestHooks.chainsawAttack(player);
+		});
+		context.waitAndRun(20 + ChainsawConfig.HIT_DELAY + 1, () -> {
+			dealt[1] = 300.0F - target.getHealth();
+			float extra = ChainsawConfig.STACK_PIERCE * ChainsawConfig.MAX_STACKS;
+			context.assertTrue(dealt[1] >= dealt[0] + extra - 0.01F, "sharper: " + dealt[0] + " " + dealt[1]);
+			context.assertTrue(CleaverBleed.stacks(target) >= 3, "hot bleed: " + CleaverBleed.stacks(target));
+			context.assertTrue(Tenderize.stacks(target) == 1, "armor shredded: " + Tenderize.stacks(target));
+			context.assertTrue(ElectricChainsawItem.look(player.getMainHandStack()) == ElectricChainsawItem.TURBO, "turbo");
+		});
+		context.waitAndRun(30 + ChainsawConfig.STACK_TICKS, () -> {
+			context.assertTrue(KitchenTestHooks.chainsawStacks(player) == 0, "cooled off");
+			context.assertTrue(ElectricChainsawItem.look(player.getMainHandStack()) == ElectricChainsawItem.IDLE, "stopped");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "chainsawgrind", tickLimit = 80)
+	public void chainsawGrindPressesEnemiesAndRevsFast(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = chainsawCook(context);
+		HuskEntity target = dummy(context, 3.5F, 2.8F);
+		HuskEntity far = dummy(context, 3.5F, 5.2F);
+		double[] push = new double[1];
+		for (int tick = 0; tick < 30; tick++) {
+			int elapsed = tick;
+			context.waitAndRun(tick, () -> {
+				context.assertTrue(KitchenTestHooks.chainsawGrind(world, player, elapsed), "keeps grinding");
+				push[0] = Math.max(push[0], target.getVelocity().z);
+			});
+		}
+		context.waitAndRun(31, () -> {
+			context.assertTrue(300.0F - target.getHealth() >= 9 * ChainsawConfig.GRIND_DAMAGE * 0.8F,
+					"ground down: " + (300.0F - target.getHealth()));
+			context.assertTrue(far.getHealth() == 300.0F, "short reach");
+			context.assertTrue(KitchenTestHooks.chainsawStacks(player) >= 3,
+					"revving: " + KitchenTestHooks.chainsawStacks(player));
+			context.assertTrue(CleaverBleed.stacks(target) >= 1, "bleeding");
+			context.assertTrue(push[0] > 0.05, "pressed back: " + push[0]);
+			context.assertTrue(target.hasStatusEffect(StatusEffects.SLOWNESS), "movement pressed");
+			context.assertTrue(player.hasStatusEffect(StatusEffects.SLOWNESS), "heavy steps");
+			context.assertTrue(ElectricChainsawItem.look(player.getMainHandStack()) == ElectricChainsawItem.TURBO, "turbo");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "chainsawreaper", tickLimit = 60)
+	public void chainsawReaperDragsThenLaunches(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = chainsawCook(context);
+		HuskEntity target = dummy(context, 3.5F, 2.6F);
+		HuskEntity far = dummy(context, 3.5F, 9.0F);
+		KitchenTestHooks.chainsawReaper(player);
+		context.assertTrue(ChainsawReaper.isActive(player), "reaping");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.ELECTRIC_CHAINSAW) > 0, "cooldown");
+		context.assertTrue(!KitchenTestHooks.chainsawGrind(world, player, 5), "no grinding while reaping");
+		context.waitAndRun(ChainsawConfig.REV_TICKS - 2, () -> {
+			context.assertTrue(target.getHealth() == 300.0F, "still revving");
+			context.assertTrue(ElectricChainsawItem.look(player.getMainHandStack()) == ElectricChainsawItem.TURBO, "turbo");
+		});
+		int over = ChainsawConfig.REV_TICKS + ChainsawConfig.DASH_TICKS + ChainsawConfig.FINISH_DELAY;
+		context.waitAndRun(over - 2, () -> {
+			context.assertTrue(target.getHealth() < 300.0F, "cut on the way");
+			context.assertTrue(CleaverBleed.stacks(target) >= 1, "bleeding: " + CleaverBleed.stacks(target));
+		});
+		context.waitAndRun(over + 3, () -> {
+			context.assertTrue(!ChainsawReaper.isActive(player), "over");
+			context.assertTrue(300.0F - target.getHealth() >= 35.0F, "damage: " + (300.0F - target.getHealth()));
+			context.assertTrue(far.getHealth() == 300.0F, "out of reach");
+			context.assertTrue(CleaverBleed.stacks(target) >= ChainsawConfig.FINISH_BLEED,
+					"bleeding again: " + CleaverBleed.stacks(target));
+			context.assertTrue(target.getVelocity().y > 0.5, "launched: " + target.getVelocity());
+			context.assertTrue(KitchenTestHooks.chainsawStacks(player) >= 4,
+					"motor stays hot: " + KitchenTestHooks.chainsawStacks(player));
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "chainsawcancel", tickLimit = 60)
+	public void chainsawReaperStopsWhenPutAway(TestContext context) {
+		floor(context);
+		PlayerEntity player = chainsawCook(context);
+		ItemStack stack = player.getMainHandStack();
+		HuskEntity target = dummy(context, 3.5F, 2.6F);
+		KitchenTestHooks.chainsawReaper(player);
+		context.waitAndRun(ChainsawConfig.REV_TICKS + 4, () -> {
+			context.assertTrue(target.getHealth() < 300.0F, "cutting");
+			player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+		});
+		context.waitAndRun(ChainsawConfig.REV_TICKS + 7, () -> {
+			context.assertTrue(!ChainsawReaper.isActive(player), "stopped");
+			context.assertTrue(ElectricChainsawItem.look(stack) == ElectricChainsawItem.IDLE, "stopped spinning");
+		});
+		context.waitAndRun(ChainsawConfig.REV_TICKS + ChainsawConfig.DASH_TICKS + ChainsawConfig.FINISH_DELAY + 3, () -> {
+			context.assertTrue(target.getVelocity().y < 0.5, "no finisher: " + target.getVelocity());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "chainsawextras", tickLimit = 20)
+	public void chainsawHasEnchantsAndRecipe(TestContext context) {
+		ItemStack saw = new ItemStack(FryingPanMod.ELECTRIC_CHAINSAW);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.RAZOR_CHAIN, KitchenEnchants.OVERHEATED_MOTOR,
+				KitchenEnchants.DEEP_LACERATION, KitchenEnchants.REAPER_MASTER)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(saw)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.PIZZA_WHEEL)), "chainsaw only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(saw), "sharpness");
+		craft(context, FryingPanMod.ELECTRIC_CHAINSAW, Items.AIR, KitchenMaterials.CHROME_INGOT, KitchenMaterials.CHROME_INGOT,
+				KitchenMaterials.CHROME_INGOT, KitchenMaterials.KITCHEN_CORE, Items.REDSTONE,
+				Items.REDSTONE, Items.IRON_INGOT, Items.AIR);
 		context.complete();
 	}
 

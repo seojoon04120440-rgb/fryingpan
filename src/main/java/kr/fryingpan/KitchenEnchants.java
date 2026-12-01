@@ -133,6 +133,12 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> WIDE_DOOR = key("wide_door");
 	public static final RegistryKey<Enchantment> ENERGY_SAVER = key("energy_saver");
 
+	// 정육용 전동 전기톱
+	public static final RegistryKey<Enchantment> RAZOR_CHAIN = key("razor_chain");
+	public static final RegistryKey<Enchantment> OVERHEATED_MOTOR = key("overheated_motor");
+	public static final RegistryKey<Enchantment> DEEP_LACERATION = key("deep_laceration");
+	public static final RegistryKey<Enchantment> REAPER_MASTER = key("reaper_master");
+
 	// 심연의 저주인형
 	public static final RegistryKey<Enchantment> DEEP_GRUDGE = key("deep_grudge");
 	public static final RegistryKey<Enchantment> LONG_CURSE = key("long_curse");
