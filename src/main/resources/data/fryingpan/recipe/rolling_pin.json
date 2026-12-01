@@ -2,14 +2,15 @@
 	"type": "minecraft:crafting_shaped",
 	"category": "equipment",
 	"pattern": [
-		" DS",
+		"CDS",
 		"DWD",
-		"SD "
+		"SDC"
 	],
 	"key": {
 		"D": "minecraft:diamond",
 		"W": "#minecraft:logs",
-		"S": "minecraft:stick"
+		"S": "minecraft:stick",
+		"C": "fryingpan:chrome_ingot"
 	},
 	"result": {
 		"id": "fryingpan:rolling_pin",

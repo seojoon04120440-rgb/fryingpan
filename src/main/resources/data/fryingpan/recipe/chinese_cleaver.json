@@ -2,13 +2,14 @@
 	"type": "minecraft:crafting_shaped",
 	"category": "equipment",
 	"pattern": [
-		"DDB",
-		"DDB",
+		"DDC",
+		"DKC",
 		"S  "
 	],
 	"key": {
 		"D": "minecraft:diamond",
-		"B": "minecraft:iron_block",
+		"C": "fryingpan:chrome_ingot",
+		"K": "fryingpan:kitchen_core",
 		"S": "minecraft:stick"
 	},
 	"result": {

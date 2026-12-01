@@ -1,0 +1,14 @@
+{
+	"placement": {
+		"type": "minecraft:random_spread",
+		"salt": 33481927,
+		"spacing": 18,
+		"separation": 6
+	},
+	"structures": [
+		{
+			"structure": "fryingpan:infernal_furnace",
+			"weight": 1
+		}
+	]
+}

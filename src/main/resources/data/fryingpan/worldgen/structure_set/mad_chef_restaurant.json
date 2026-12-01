@@ -1,0 +1,14 @@
+{
+	"placement": {
+		"type": "minecraft:random_spread",
+		"salt": 59182047,
+		"spacing": 40,
+		"separation": 14
+	},
+	"structures": [
+		{
+			"structure": "fryingpan:mad_chef_restaurant",
+			"weight": 1
+		}
+	]
+}

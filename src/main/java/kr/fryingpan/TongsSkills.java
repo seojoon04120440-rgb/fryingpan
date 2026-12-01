@@ -295,7 +295,7 @@ public final class TongsSkills {
 	private static boolean canGrab(ServerWorld world, LivingEntity target) {
 		EntityType<?> type = target.getType();
 		return type != EntityType.WITHER && type != EntityType.ENDER_DRAGON && type != EntityType.WARDEN
-				&& type != EntityType.ELDER_GUARDIAN && !isHeld(target)
+				&& type != EntityType.ELDER_GUARDIAN && type != KitchenBoss.MAD_CHEF && !isHeld(target)
 				&& IMMUNE.getOrDefault(target.getUuid(), 0) <= world.getServer().getTicks();
 	}
 

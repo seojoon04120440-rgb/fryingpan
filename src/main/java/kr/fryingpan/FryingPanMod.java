@@ -108,16 +108,19 @@ public class FryingPanMod implements ModInitializer {
 						.enchantable(PanConfig.ENCHANTABILITY)
 						.attributeModifiers(weaponAttributes(HammerConfig.ATTACK_DAMAGE, HammerConfig.ATTACK_SPEED))));
 
+		KitchenMaterials.register();
 		KitchenFoods.register();
 		KitchenDrops.register();
+		KitchenBoss.register();
 
-		// 전용 크리에이티브 탭: 무기 10종 다음에 식재료와 요리
+		// 전용 크리에이티브 탭: 무기 10종, 광석·재료·방어구, 식재료와 요리
 		Registry.register(Registries.ITEM_GROUP, KITCHEN_GROUP, FabricItemGroup.builder()
 				.displayName(Text.translatable("itemGroup.fryingpan.kitchen"))
 				.icon(() -> new ItemStack(FRYING_PAN))
 				.entries((displayContext, entries) -> {
 					List.of(FRYING_PAN, ROLLING_PIN, CULINARY_TORCH, HAND_MIXER, KITCHEN_TONGS, RUBBER_GLOVES,
 							CHINESE_CLEAVER, INDUCTION, SAUCE_BOTTLES, MEAT_TENDERIZER).forEach(entries::add);
+					KitchenMaterials.all().forEach(entries::add);
 					KitchenFoods.all().forEach(entries::add);
 				})
 				.build());
@@ -230,6 +233,7 @@ public class FryingPanMod implements ModInitializer {
 		SkillCooldowns.register();
 		RecipeUnlock.register();
 		SpecialAttack.register();
+		Synergy.register();
 		OffhandGuard.register();
 	}
 

@@ -132,10 +132,10 @@ final class SpecialAttack {
 		world.spawnParticles(ParticleTypes.EXPLOSION, x, y + 0.5, z, 3, 0.8, 0.2, 0.8, 0.0);
 		world.spawnParticles(ParticleTypes.LAVA, x, y + 0.2, z, 24, 1.2, 0.1, 1.2, 0.0);
 		for (double r = 1.5; r <= radius; r += 1.75) {
-			for (int i = 0; i < 32; i++) {
-				double angle = Math.PI * 2 * i / 32;
+			for (int i = 0; i < 20; i++) {
+				double angle = Math.PI * 2 * i / 20;
 				world.spawnParticles(ParticleTypes.FLAME,
-						x + Math.cos(angle) * r, y + 0.15, z + Math.sin(angle) * r, 2, 0.05, 0.05, 0.05, 0.03);
+						x + Math.cos(angle) * r, y + 0.15, z + Math.sin(angle) * r, 3, 0.15, 0.05, 0.15, 0.03);
 			}
 		}
 

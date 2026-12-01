@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		" E ",
+		"EKE",
+		" P "
+	],
+	"key": {
+		"E": "fryingpan:ember_crystal",
+		"K": "fryingpan:kitchen_core",
+		"P": "minecraft:paper"
+	},
+	"result": {
+		"id": "fryingpan:suspicious_recipe",
+		"count": 1
+	}
+}

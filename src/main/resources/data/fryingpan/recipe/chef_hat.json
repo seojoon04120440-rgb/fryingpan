@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"WWW",
+		"C C"
+	],
+	"key": {
+		"W": "minecraft:white_wool",
+		"C": "fryingpan:chrome_ingot"
+	},
+	"result": {
+		"id": "fryingpan:chef_hat",
+		"count": 1
+	}
+}

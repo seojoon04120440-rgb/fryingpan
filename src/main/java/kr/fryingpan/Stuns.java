@@ -112,7 +112,7 @@ public final class Stuns {
 			return;
 		}
 		if (type == EntityType.WITHER || type == EntityType.ENDER_DRAGON || type == EntityType.WARDEN
-				|| type == EntityType.ELDER_GUARDIAN) {
+				|| type == EntityType.ELDER_GUARDIAN || type == KitchenBoss.MAD_CHEF) {
 			paralyze(world, target, ticks);
 			return;
 		}

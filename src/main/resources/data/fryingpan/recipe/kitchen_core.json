@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		" C ",
+		"EDE",
+		" C "
+	],
+	"key": {
+		"C": "fryingpan:chrome_ingot",
+		"E": "fryingpan:ember_crystal",
+		"D": "minecraft:diamond"
+	},
+	"result": {
+		"id": "fryingpan:kitchen_core",
+		"count": 1
+	}
+}

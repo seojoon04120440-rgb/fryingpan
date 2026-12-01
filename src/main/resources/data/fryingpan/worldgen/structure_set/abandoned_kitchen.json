@@ -1,0 +1,14 @@
+{
+	"placement": {
+		"type": "minecraft:random_spread",
+		"salt": 74102331,
+		"spacing": 24,
+		"separation": 8
+	},
+	"structures": [
+		{
+			"structure": "fryingpan:abandoned_kitchen",
+			"weight": 1
+		}
+	]
+}

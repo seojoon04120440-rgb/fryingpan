@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "fryingpan:master_chef"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "fryingpan:master_chef"
+			}
+		]
+	}
+}

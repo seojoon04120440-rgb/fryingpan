@@ -1,6 +1,22 @@
 package kr.fryingpan.test;
 
 import kr.fryingpan.CleaverBleed;
+import net.minecraft.world.biome.BiomeKeys;
+import net.minecraft.util.math.Vec3i;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.structure.StructurePlacementData;
+import net.minecraft.recipe.input.SmithingRecipeInput;
+import net.minecraft.entity.mob.ZombieEntity;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.Entity;
+import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.block.Block;
+import java.util.Map;
+import kr.fryingpan.Synergy;
+import kr.fryingpan.MadChefEntity;
+import kr.fryingpan.KitchenMaterials;
+import kr.fryingpan.KitchenBoss;
 import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.GloveRush;
 import kr.fryingpan.HammerSkills;
@@ -68,6 +84,9 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.item.ItemUsageContext;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 
@@ -560,18 +579,18 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipe")
 	public void harderRecipesCraft(TestContext context) {
 		Item d = Items.DIAMOND;
-		Item b = Items.IRON_BLOCK;
+		Item c = KitchenMaterials.CHROME_INGOT;
+		Item k = KitchenMaterials.KITCHEN_CORE;
 		Item s = Items.STICK;
 		Item n = Items.AIR;
-		craft(context, FryingPanMod.FRYING_PAN, n, d, b, d, b, d, Items.LEATHER, n, n);
-		craft(context, FryingPanMod.ROLLING_PIN, n, d, s, d, Items.OAK_LOG, d, s, d, n);
-		Item i = Items.IRON_INGOT;
-		craft(context, FryingPanMod.CULINARY_TORCH, n, i, Items.FLINT_AND_STEEL, d, b, d, n, i, n);
-		craft(context, FryingPanMod.HAND_MIXER, n, b, n, d, Items.REDSTONE_BLOCK, d, i, n, i);
-		craft(context, FryingPanMod.KITCHEN_TONGS, i, n, i, d, n, d, n, b, n);
+		craft(context, FryingPanMod.FRYING_PAN, n, d, c, d, k, d, Items.LEATHER, n, n);
+		craft(context, FryingPanMod.ROLLING_PIN, c, d, s, d, Items.OAK_LOG, d, s, d, c);
+		craft(context, FryingPanMod.CULINARY_TORCH, n, c, Items.FLINT_AND_STEEL, d, k, d, n, c, n);
+		craft(context, FryingPanMod.HAND_MIXER, n, k, n, d, Items.REDSTONE_BLOCK, d, c, n, c);
+		craft(context, FryingPanMod.KITCHEN_TONGS, c, n, c, d, n, d, n, k, n);
 		Item p2 = Items.PINK_DYE;
 		Item sl = Items.SLIME_BALL;
-		craft(context, FryingPanMod.RUBBER_GLOVES, p2, n, p2, sl, d, sl, d, n, d);
+		craft(context, FryingPanMod.RUBBER_GLOVES, p2, n, p2, sl, k, sl, d, c, d);
 		context.complete();
 	}
 
@@ -877,8 +896,8 @@ public class KitchenGameTests implements FabricGameTest {
 				Enchantments.KNOCKBACK, Enchantments.LOOTING)) {
 			context.assertTrue(enchantment(context, key).value().isAcceptableItem(cleaver), "vanilla: " + key.getValue());
 		}
-		craft(context, FryingPanMod.CHINESE_CLEAVER, Items.DIAMOND, Items.DIAMOND, Items.IRON_BLOCK,
-				Items.DIAMOND, Items.DIAMOND, Items.IRON_BLOCK, Items.STICK, Items.AIR, Items.AIR);
+		craft(context, FryingPanMod.CHINESE_CLEAVER, Items.DIAMOND, Items.DIAMOND, KitchenMaterials.CHROME_INGOT,
+				Items.DIAMOND, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.CHROME_INGOT, Items.STICK, Items.AIR, Items.AIR);
 		context.complete();
 	}
 
@@ -1008,8 +1027,8 @@ public class KitchenGameTests implements FabricGameTest {
 		}
 		Item g = Items.BLACK_STAINED_GLASS;
 		Item d = Items.DIAMOND;
-		craft(context, FryingPanMod.INDUCTION, g, g, g, d, Items.REDSTONE_BLOCK, d, Items.IRON_INGOT,
-				Items.IRON_BLOCK, Items.IRON_INGOT);
+		craft(context, FryingPanMod.INDUCTION, g, g, g, d, KitchenMaterials.KITCHEN_CORE, d, KitchenMaterials.CHROME_INGOT,
+				Items.REDSTONE_BLOCK, KitchenMaterials.CHROME_INGOT);
 		context.complete();
 	}
 
@@ -1085,7 +1104,7 @@ public class KitchenGameTests implements FabricGameTest {
 		}
 		context.assertTrue(enchantment(context, Enchantments.LOOTING).value().isAcceptableItem(bottles), "looting");
 		craft(context, FryingPanMod.SAUCE_BOTTLES, Items.RED_DYE, Items.AIR, Items.YELLOW_DYE, Items.DIAMOND,
-				Items.SLIME_BALL, Items.DIAMOND, Items.DIAMOND, Items.IRON_BLOCK, Items.DIAMOND);
+				Items.SLIME_BALL, Items.DIAMOND, KitchenMaterials.CHROME_INGOT, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.CHROME_INGOT);
 		context.complete();
 	}
 
@@ -1201,8 +1220,8 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
 		}
 		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(hammer), "sharpness");
-		craft(context, FryingPanMod.MEAT_TENDERIZER, Items.DIAMOND, Items.IRON_BLOCK, Items.DIAMOND, Items.DIAMOND,
-				Items.IRON_BLOCK, Items.DIAMOND, Items.AIR, Items.STICK, Items.AIR);
+		craft(context, FryingPanMod.MEAT_TENDERIZER, KitchenMaterials.CHROME_INGOT, Items.DIAMOND, KitchenMaterials.CHROME_INGOT, Items.DIAMOND,
+				KitchenMaterials.KITCHEN_CORE, Items.DIAMOND, Items.AIR, Items.STICK, Items.AIR);
 		SingleStackRecipeInput raw = new SingleStackRecipeInput(new ItemStack(KitchenFoods.RAW_PORK_CUTLET));
 		for (var type : List.of(RecipeType.SMELTING, RecipeType.SMOKING, RecipeType.CAMPFIRE_COOKING)) {
 			context.assertTrue(world.getRecipeManager().getFirstMatch(type, raw, world)
@@ -1226,14 +1245,16 @@ public class KitchenGameTests implements FabricGameTest {
 		group.updateEntries(new ItemGroup.DisplayContext(context.getWorld().getEnabledFeatures(), false,
 				context.getWorld().getRegistryManager()));
 		List<Item> shown = group.getDisplayStacks().stream().map(ItemStack::getItem).toList();
-		List<Item> expected = List.of(FryingPanMod.FRYING_PAN, FryingPanMod.ROLLING_PIN, FryingPanMod.CULINARY_TORCH,
+		List<Item> expected = new ArrayList<>(List.of(FryingPanMod.FRYING_PAN, FryingPanMod.ROLLING_PIN, FryingPanMod.CULINARY_TORCH,
 				FryingPanMod.HAND_MIXER, FryingPanMod.KITCHEN_TONGS, FryingPanMod.RUBBER_GLOVES,
 				FryingPanMod.CHINESE_CLEAVER, FryingPanMod.INDUCTION, FryingPanMod.SAUCE_BOTTLES,
-				FryingPanMod.MEAT_TENDERIZER, KitchenFoods.RAW_PORK_CUTLET, KitchenFoods.CRISPY_TONKATSU,
+				FryingPanMod.MEAT_TENDERIZER));
+		expected.addAll(KitchenMaterials.all());
+		expected.addAll(List.of(KitchenFoods.RAW_PORK_CUTLET, KitchenFoods.CRISPY_TONKATSU,
 				KitchenFoods.TRIMMED_PRIME_BEEF, KitchenFoods.JUICY_CUBE_STEAK, KitchenFoods.PREPPED_CHICKEN_DRUMSTICK,
 				KitchenFoods.GOLDEN_CRISPY_CHICKEN, KitchenFoods.WHIPPED_MERINGUE_BATTER,
 				KitchenFoods.SWEET_MERINGUE_COOKIE, KitchenFoods.MARINATED_RAW_SKEWER,
-				KitchenFoods.CHARGRILLED_SAUCE_SKEWER);
+				KitchenFoods.CHARGRILLED_SAUCE_SKEWER));
 		context.assertTrue(shown.equals(expected), "tab order: " + shown);
 		context.assertTrue(group.getIcon().isOf(FryingPanMod.FRYING_PAN), "tab icon");
 		context.complete();
@@ -1388,7 +1409,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 25, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 40, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1538,6 +1559,208 @@ public class KitchenGameTests implements FabricGameTest {
 		KitchenTestHooks.cleaverSwing(player, step);
 		chargeAttack(player);
 		player.attack(target);
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "materials")
+	public void newOresDropMaterialsAndSmelt(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 1.5, 1.5, 0.0F);
+		ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
+		BlockPos at = context.getAbsolutePos(new BlockPos(3, 2, 3));
+		for (var pair : List.of(Map.entry(KitchenMaterials.CHROME_ORE, KitchenMaterials.RAW_CHROME),
+				Map.entry(KitchenMaterials.DEEPSLATE_CHROME_ORE, KitchenMaterials.RAW_CHROME),
+				Map.entry(KitchenMaterials.EMBERSTONE_ORE, KitchenMaterials.EMBER_CRYSTAL))) {
+			List<ItemStack> drops = Block.getDroppedStacks(pair.getKey().getDefaultState(), world, at, null, player, pickaxe);
+			context.assertTrue(drops.size() == 1 && drops.get(0).isOf(pair.getValue()), "ore drop: " + drops);
+			context.assertTrue(!pickaxe.isSuitableFor(Blocks.AIR.getDefaultState())
+					&& pickaxe.isSuitableFor(pair.getKey().getDefaultState()), "iron pickaxe mines it");
+			context.assertTrue(!new ItemStack(Items.STONE_PICKAXE).isSuitableFor(pair.getKey().getDefaultState()),
+					"stone pickaxe is too weak");
+		}
+		SingleStackRecipeInput raw = new SingleStackRecipeInput(new ItemStack(KitchenMaterials.RAW_CHROME));
+		for (var type : List.of(RecipeType.SMELTING, RecipeType.BLASTING)) {
+			context.assertTrue(world.getRecipeManager().getFirstMatch(type, raw, world)
+					.map(entry -> entry.value().craft(raw, world.getRegistryManager()))
+					.orElse(ItemStack.EMPTY).isOf(KitchenMaterials.CHROME_INGOT), "smelting: " + type);
+		}
+		Item c = KitchenMaterials.CHROME_INGOT;
+		Item e = KitchenMaterials.EMBER_CRYSTAL;
+		Item k = KitchenMaterials.KITCHEN_CORE;
+		Item n = Items.AIR;
+		Item w = Items.WHITE_WOOL;
+		craft(context, k, n, c, n, e, Items.DIAMOND, e, n, c, n);
+		craft(context, KitchenMaterials.CHEF_HAT, w, w, w, c, n, c, n, n, n);
+		craft(context, KitchenMaterials.CHEF_JACKET, c, n, c, w, k, w, c, c, c);
+		craft(context, KitchenMaterials.CHEF_PANTS, c, c, c, c, n, c, w, n, w);
+		craft(context, KitchenMaterials.CHEF_BOOTS, c, n, c, Items.LEATHER, n, Items.LEATHER, n, n, n);
+		craft(context, KitchenMaterials.SUSPICIOUS_RECIPE, n, e, n, e, k, e, n, Items.PAPER, n);
+		SmithingRecipeInput smithing = new SmithingRecipeInput(new ItemStack(KitchenMaterials.MAD_CHEF_CORE),
+				new ItemStack(KitchenMaterials.CHEF_HAT), new ItemStack(e));
+		context.assertTrue(world.getRecipeManager().getFirstMatch(RecipeType.SMITHING, smithing, world)
+				.map(entry -> entry.value().craft(smithing, world.getRegistryManager()))
+				.orElse(ItemStack.EMPTY).isOf(KitchenMaterials.MASTER_CHEF_HAT), "master hat");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "armor", tickLimit = 40)
+	public void chefArmorIsEnchantableAndGivesSetBonus(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 3.5, 0.0F);
+		List<Item> set = List.of(KitchenMaterials.MASTER_CHEF_HAT, KitchenMaterials.CHEF_JACKET,
+				KitchenMaterials.CHEF_PANTS, KitchenMaterials.CHEF_BOOTS);
+		List<EquipmentSlot> slots = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+		for (int i = 0; i < 4; i++) {
+			context.assertTrue(!KitchenMaterials.fullSet(player), "not a full set yet");
+			ItemStack piece = new ItemStack(set.get(i));
+			context.assertTrue(enchantment(context, Enchantments.PROTECTION).value().isAcceptableItem(piece),
+					"protection fits " + set.get(i));
+			context.assertTrue(enchantment(context, Enchantments.UNBREAKING).value().isAcceptableItem(piece), "unbreaking");
+			player.equipStack(slots.get(i), piece);
+		}
+		context.assertTrue(KitchenMaterials.fullSet(player), "full set");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "worldgen")
+	public void oresAndStructuresAreRegisteredForWorldGeneration(TestContext context) {
+		var registries = context.getWorld().getRegistryManager();
+		var biomes = registries.getOrThrow(RegistryKeys.BIOME);
+		for (var pair : List.of(Map.entry(BiomeKeys.PLAINS, KitchenMaterials.CHROME_FEATURE),
+				Map.entry(BiomeKeys.NETHER_WASTES, KitchenMaterials.EMBER_FEATURE))) {
+			boolean added = biomes.getOrThrow(pair.getKey()).value().getGenerationSettings().getFeatures().stream()
+					.anyMatch(list -> list.stream().anyMatch(entry -> entry.matchesKey(pair.getValue())));
+			context.assertTrue(added, "ore in biome " + pair.getKey().getValue());
+		}
+		var structures = registries.getOrThrow(RegistryKeys.STRUCTURE);
+		for (String name : List.of("abandoned_kitchen", "infernal_furnace", "mad_chef_restaurant")) {
+			var structure = structures.get(FryingPanMod.id(name));
+			context.assertTrue(structure != null && structure.getValidBiomes().size() > 0, "structure biomes: " + name);
+		}
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "templates", tickLimit = 40)
+	public void structureTemplatesPlaceChestsAndBoss(TestContext context) {
+		ServerWorld world = context.getWorld();
+		int height = 60;
+		for (var entry : List.of(Map.entry("abandoned_kitchen", 1), Map.entry("infernal_furnace", 2),
+				Map.entry("mad_chef_restaurant", 3))) {
+			var template = world.getStructureTemplateManager().getTemplate(FryingPanMod.id(entry.getKey()));
+			context.assertTrue(template.isPresent(), "template: " + entry.getKey());
+			BlockPos origin = context.getAbsolutePos(new BlockPos(0, height, 0));
+			Vec3i size = template.get().getSize();
+			template.get().place(world, origin, origin, new StructurePlacementData(), world.getRandom(), 2);
+			int chests = 0;
+			for (BlockPos pos : BlockPos.iterate(origin, origin.add(size.getX() - 1, size.getY() - 1, size.getZ() - 1))) {
+				if (world.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
+					context.assertTrue(chest.getLootTable() != null, "chest has loot");
+					chest.generateLoot(null);
+					context.assertTrue(!chest.isEmpty(), "loot generated: " + entry.getKey());
+					chest.clear();
+					chests++;
+				}
+				world.setBlockState(pos, Blocks.AIR.getDefaultState(), 2);
+			}
+			context.assertTrue(chests == entry.getValue(), entry.getKey() + " chests: " + chests);
+			var box = new Box(origin.getX(), origin.getY(), origin.getZ(), origin.getX() + size.getX(),
+					origin.getY() + size.getY(), origin.getZ() + size.getZ());
+			List<MadChefEntity> bosses = world.getEntitiesByClass(MadChefEntity.class, box, boss -> true);
+			int expected = entry.getKey().equals("mad_chef_restaurant") ? 1 : 0;
+			context.assertTrue(bosses.size() == expected, entry.getKey() + " bosses: " + bosses.size());
+			bosses.forEach(Entity::discard);
+			height += 20;
+		}
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "boss", tickLimit = 100)
+	public void bossEnragesAttacksAndDropsItsCore(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		MadChefEntity boss = context.spawnEntity(KitchenBoss.MAD_CHEF, new BlockPos(3, 2, 3));
+		context.assertTrue(boss.getMaxHealth() == 400.0F, "boss health: " + boss.getMaxHealth());
+		CowEntity cow = tough(cow(context, 3.5F, 5.5F), 200.0F);
+		boss.setHealth(150.0F);
+		boss.setTarget(cow);
+		context.waitAndRun(5, () -> {
+			context.assertTrue(boss.isEnraged(), "enraged under half health");
+			context.assertTrue(boss.getMainHandStack().isOf(FryingPanMod.CHINESE_CLEAVER), "holds a cleaver");
+			for (MadChefEntity.Attack attack : MadChefEntity.Attack.values()) {
+				boss.cast(world, attack);
+			}
+		});
+		context.waitAndRun(40, () -> {
+			var near = boss.getBoundingBox().expand(12.0);
+			var apprentices = world.getEntitiesByClass(ZombieEntity.class, near, zombie -> zombie.hasCustomName());
+			context.assertTrue(apprentices.size() == 3, "apprentices: " + apprentices.size());
+			apprentices.forEach(Entity::discard);
+			boss.timeUntilRegen = 0;
+			boss.damage(world, world.getDamageSources().genericKill(), 10000.0F);
+			context.assertTrue(!boss.isAlive(), "boss dies");
+			context.assertTrue(!world.getEntitiesByClass(ItemEntity.class, near,
+					item -> item.getStack().isOf(KitchenMaterials.MAD_CHEF_CORE)).isEmpty(), "drops its core");
+			world.getEntitiesByClass(ItemEntity.class, near, item -> true).forEach(Entity::discard);
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "synergy", tickLimit = 60)
+	public void oiledTargetsBurstWhenTorched(TestContext context) {
+		floor(context);
+		PlayerEntity player = player(context, 3.5, 2.0, 0.0F);
+		CowEntity main = tough(cow(context, 3.5F, 3.8F), 200.0F);
+		CowEntity side = tough(cow(context, 5.2F, 3.8F), 200.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.FRYING_PAN));
+		chargeAttack(player);
+		player.attack(main);
+		context.assertTrue(Synergy.marked(main, Synergy.Mark.OIL), "pan hit leaves oil");
+		context.waitAndRun(15, () -> {
+			float before = side.getHealth();
+			main.timeUntilRegen = 0;
+			player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.CULINARY_TORCH));
+			chargeAttack(player);
+			player.attack(main);
+			context.waitAndRun(3, () -> {
+				context.assertTrue(!Synergy.marked(main, Synergy.Mark.OIL), "oil used up");
+				context.assertTrue(before - side.getHealth() >= 9.9F, "grease fire reaches beside: " + (before - side.getHealth()));
+				context.complete();
+			});
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "synergy2", tickLimit = 40)
+	public void wetTargetsShortCircuit(TestContext context) {
+		floor(context);
+		PlayerEntity player = player(context, 3.5, 2.0, 0.0F);
+		CowEntity cow = tough(cow(context, 3.5F, 3.8F), 200.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.SAUCE_BOTTLES));
+		cow.damage(context.getWorld(), context.getWorld().getDamageSources().playerAttack(player), 1.0F);
+		context.assertTrue(Synergy.marked(cow, Synergy.Mark.WET), "sauce wets");
+		cow.timeUntilRegen = 0;
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.INDUCTION));
+		float before = cow.getHealth();
+		cow.damage(context.getWorld(), context.getWorld().getDamageSources().playerAttack(player), 1.0F);
+		context.waitAndRun(3, () -> {
+			context.assertTrue(before - cow.getHealth() >= 8.9F, "short circuit damage: " + (before - cow.getHealth()));
+			context.assertTrue(!Synergy.marked(cow, Synergy.Mark.WET), "wet used up");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "summon")
+	public void suspiciousRecipeSummonsTheBoss(TestContext context) {
+		floor(context);
+		PlayerEntity player = player(context, 1.5, 1.5, 0.0F);
+		ItemStack recipe = new ItemStack(KitchenMaterials.SUSPICIOUS_RECIPE, 2);
+		player.setStackInHand(Hand.MAIN_HAND, recipe);
+		BlockPos ground = context.getAbsolutePos(new BlockPos(4, 1, 4));
+		recipe.useOnBlock(new ItemUsageContext(player, Hand.MAIN_HAND,
+				new BlockHitResult(Vec3d.ofCenter(ground), Direction.UP, ground, false)));
+		List<MadChefEntity> bosses = context.getWorld().getEntitiesByClass(MadChefEntity.class,
+				new Box(ground).expand(2.0, 4.0, 2.0), boss -> true);
+		context.assertTrue(bosses.size() == 1, "summoned: " + bosses.size());
+		context.assertTrue(recipe.getCount() == 1, "one recipe used: " + recipe.getCount());
+		bosses.forEach(Entity::discard);
+		context.complete();
 	}
 
 	private static void craft(TestContext context, Item expected, Item... grid) {

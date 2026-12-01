@@ -393,11 +393,11 @@ public final class SauceSkills {
 		Vec3d center = puddle.center;
 		double radius = SauceConfig.PUDDLE_RADIUS;
 		if (age % 4 == 0) {
-			for (int i = 0; i < 70; i++) {
+			for (int i = 0; i < 28; i++) {
 				double angle = world.random.nextDouble() * Math.PI * 2.0;
 				double r = Math.sqrt(world.random.nextDouble()) * radius;
 				world.spawnParticles(i % 2 == 0 ? RED : YELLOW, center.x + Math.cos(angle) * r, center.y + 0.08,
-						center.z + Math.sin(angle) * r, 1, 0.15, 0.0, 0.15, 0.0);
+						center.z + Math.sin(angle) * r, 3, 0.35, 0.0, 0.35, 0.0);
 			}
 		}
 		if (age % 5 != 0) {
