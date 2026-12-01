@@ -132,7 +132,19 @@ public final class Synergy {
 			return;
 		}
 		ItemStack stack = Strikes.weapon != null ? Strikes.weapon : player.getMainHandStack();
-		hit(world, player, target, stack.getItem());
+		hit(world, player, target, weaponOf(source, stack.getItem()));
+	}
+
+	/** 장판처럼 나중에 들어오는 피해는 지금 손에 든 것과 상관없이 원래 무기로 친다. */
+	private static Item weaponOf(DamageSource source, Item held) {
+		String type = source.getTypeRegistryEntry().getKey().map(key -> key.getValue().toString()).orElse("");
+		return switch (type) {
+			case "fryingpan:sauce", "fryingpan:sauce_burst" -> FryingPanMod.SAUCE_BOTTLES;
+			case "fryingpan:emp" -> FryingPanMod.INDUCTION;
+			case "fryingpan:rubber_burst" -> FryingPanMod.RUBBER_GLOVES;
+			case "fryingpan:tenderize", "fryingpan:mince" -> FryingPanMod.MEAT_TENDERIZER;
+			default -> held;
+		};
 	}
 
 	/** weapon 으로 target 을 맞혔을 때의 연계와 표식 */
