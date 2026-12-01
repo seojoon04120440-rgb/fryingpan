@@ -83,6 +83,10 @@
 		"fryingpan:deep_freeze",
 		"fryingpan:cold_core",
 		"fryingpan:wide_door",
-		"fryingpan:energy_saver"
+		"fryingpan:energy_saver",
+		"fryingpan:deep_grudge",
+		"fryingpan:long_curse",
+		"fryingpan:soul_link",
+		"fryingpan:black_ritual"
 	]
 }

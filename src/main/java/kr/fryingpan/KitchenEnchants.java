@@ -133,6 +133,12 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> WIDE_DOOR = key("wide_door");
 	public static final RegistryKey<Enchantment> ENERGY_SAVER = key("energy_saver");
 
+	// 심연의 저주인형
+	public static final RegistryKey<Enchantment> DEEP_GRUDGE = key("deep_grudge");
+	public static final RegistryKey<Enchantment> LONG_CURSE = key("long_curse");
+	public static final RegistryKey<Enchantment> SOUL_LINK = key("soul_link");
+	public static final RegistryKey<Enchantment> BLACK_RITUAL = key("black_ritual");
+
 	private static RegistryKey<Enchantment> key(String name) {
 		return RegistryKey.of(RegistryKeys.ENCHANTMENT, FryingPanMod.id(name));
 	}

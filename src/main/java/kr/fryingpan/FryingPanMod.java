@@ -48,6 +48,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item PIZZA_WHEEL;
 	public static Item CAST_IRON_WOK;
 	public static Item REFRIGERATOR;
+	public static Item HEX_DOLL;
 
 	public static final RegistryKey<ItemGroup> KITCHEN_GROUP =
 			RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.of(MOD_ID, "kitchen"));
@@ -63,6 +64,16 @@ public class FryingPanMod implements ModInitializer {
 				MICROWAVE_CANNON, CHEESE_GRATER, MEAT_HOOK,
 				PIZZA_CUTTER, KNIFE_BLOCK,
 				WOK_BURNER, PIZZA_WHEEL, CAST_IRON_WOK, REFRIGERATOR);
+	}
+
+	/** 전설 무기: 크리에이티브 탭에서 일반 무기 바로 아래의 따로 된 구역에 보인다. */
+	static List<Item> legendaryWeapons() {
+		return List.of(HEX_DOLL);
+	}
+
+	/** 일반 무기와 전설 무기 모두 */
+	static List<Item> allWeapons() {
+		return java.util.stream.Stream.concat(weapons().stream(), legendaryWeapons().stream()).toList();
 	}
 
 	@Override
@@ -183,6 +194,12 @@ public class FryingPanMod implements ModInitializer {
 				new FridgeItem(new Item.Settings().registryKey(fridgeKey).maxCount(1)
 						.enchantable(PanConfig.ENCHANTABILITY)));
 
+		RegistryKey<Item> hexKey = RegistryKey.of(RegistryKeys.ITEM, id("hex_doll"));
+		HEX_DOLL = Registry.register(Registries.ITEM, hexKey,
+				new HexDollItem(new Item.Settings().registryKey(hexKey).maxCount(1)
+						.rarity(net.minecraft.util.Rarity.EPIC).fireproof()
+						.enchantable(PanConfig.ENCHANTABILITY)));
+
 		KitchenMaterials.register();
 		KitchenFoods.register();
 		KitchenDrops.register();
@@ -203,7 +220,7 @@ public class FryingPanMod implements ModInitializer {
 				})
 				.build());
 
-		EnchantTab.register(weapons());
+		EnchantTab.register(allWeapons());
 
 		TongsSkills.register(); // 잡힌 대상의 행동을 막으므로 가장 먼저
 		Stuns.register();
@@ -294,6 +311,18 @@ public class FryingPanMod implements ModInitializer {
 		FridgeChill.register();
 		FridgeSkills.register();
 		ColdSnap.register();
+		PayloadTypeRegistry.playS2C().register(HexDollAnimPayload.ID, HexDollAnimPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(HexStatePayload.ID, HexStatePayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(HexSwingPayload.ID, HexSwingPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(HexSkillPayload.ID, HexSkillPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(HexSwingPayload.ID,
+				(payload, context) -> HexSkills.attack(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(HexSkillPayload.ID,
+				(payload, context) -> HexSkills.skill(context.player(), payload.skill()));
+		HexCurse.register();
+		HexSkills.register();
+		HexFinisher.register();
+		HexRitual.register();
 		PayloadTypeRegistry.playS2C().register(HammerAnimPayload.ID, HammerAnimPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(HammerSwingPayload.ID, HammerSwingPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(HammerSwingPayload.ID, (payload, context) -> {
@@ -345,6 +374,7 @@ public class FryingPanMod implements ModInitializer {
 					WheelShredder.tryStart(context.player());
 					IronWokBlast.tryStart(context.player());
 					ColdSnap.tryStart(context.player());
+					HexFinisher.tryStart(context.player());
 				});
 		PayloadTypeRegistry.playC2S().register(RollPayload.ID, RollPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RollPayload.ID,

@@ -134,7 +134,7 @@
 ## 편의 기능
 - **F 쿨타임 표시:** 주방 무기를 들면 핫바 오른쪽에 특수공격이 준비됐는지, 몇 초 남았는지 보입니다. 키를 바꿨다면 바꾼 키 이름이 나옵니다. F1(화면 숨기기)을 누르면 같이 숨겨집니다.
 - **F 쿨타임 유지:** 모든 무기의 F 재사용 대기는 죽거나 다시 접속해도 남습니다. (서버를 껐다 켜면 풀립니다)
-- **3인칭 모션:** 무기 21종 모두 playerAnimator 전신 모션이 있습니다. (F5 시점이나 친구 화면에서 보입니다)
+- **3인칭 모션:** 무기 22종 모두 playerAnimator 전신 모션이 있습니다. (F5 시점이나 친구 화면에서 보입니다)
 - **조합법 책:** 접속하면 이 모드의 조합법이 모두 열립니다. 작업대에서 조합법 책을 열면 볼 수 있습니다.
 - **인챈트 설명:** 전용 인챈트가 붙은 무기나 마법이 부여된 책에 마우스를 올리고 **Shift** 를 누르면 레벨당 효과가 나옵니다. (Enchantment Descriptions 모드가 있으면 그쪽에서 보여 줍니다)
 - **식재료 안내:** 무기 툴팁에는 어떤 동물에게서 식재료가 나오는지, 식재료 툴팁에는 얻는 법과 익히는 법이 적혀 있습니다.
@@ -407,6 +407,49 @@
 - 출혈이 남은 적은 주방 가위 **상처 벌리기**로 이어집니다.
 - 바닐라 인챈트는 날카로움, 강타, 살충, 발화, 밀치기, 약탈, 소실 저주를 씁니다.
 
+## ★ 전설 무기: 심연의 저주인형 (Abyssal Hex Doll)
+
+> 깊은 밤, 불 꺼진 주방의 가마솥이 홀로 끓어올랐다.
+> 검게 물든 솥 바닥은 마녀들의 심연과 이어졌고,
+> 그 틈에서 흘러나온 저주가 마른 밀짚을 엮어 인형을 빚었다.
+> 바늘이 꽂히는 순간, 누군가의 숨이 함께 멎는다.
+
+왼손에 인형을 들고 오른손으로 압정을 꽂습니다. (다른 손이 비어 있어야 두 손 연출이 나옵니다) 모든 적을 한 번에 쓸지 않고, **결속한 1체**와 그 곁의 **1~2체**만 저주합니다.
+
+| 조작 (기본 키) | 효과 |
+|---|---|
+| 패시브: 결속 | 조준한 적(24블록)을 인형과 잇습니다. 다른 적은 1.5초 계속 봐야 옮겨 갑니다. 10초 동안 보지도 건드리지도 않거나 32블록을 벗어나면 풀립니다 |
+| 좌클릭: 헥스 링크 스트라이크 | 결속 대상에게 11 (방어구 적용) + 저주 1중첩, 연결된 적에게 35% 전이. 0.8초 간격, 사거리 20 |
+| 우클릭: 커스 레조넌스 | 6 + 중첩당 1.5 + 압정당 3, 약화·출혈, 중첩 5 이상이거나 압정 2개 이상이면 위더. 중첩을 소모하고 압정은 남음. 재사용 5초 |
+| Z: 눈 압정 | 4 + 실명 5초 + 짧은 경직, 공격이 한 번 걸러 빗나가고 몹의 감지 거리 -75%. 재사용 8초 |
+| R: 심장 압정 | 6 + 6초 동안 0.5초마다 1, 받는 모든 피해 +25%. 재사용 12초 |
+| V: 다리 압정 | 4 + 2.5초 속박(이동 -90%, 점프 불가) 뒤 4초 둔화(-50%). 재사용 10초 |
+| G: 목 압정 | 4 + 7초 동안 약화, 공격력 -40%, 공격 속도 감소(몹은 근접 공격이 50% 늦어짐), 크리퍼 폭발 초기화. 재사용 10초 |
+| B: 저주 조율 | 다른 적을 조준하면 중첩·압정 저주를 가진 채 결속 전환. 아니면 압정을 뽑아 개당 2중첩 + 압정 재사용 -3초. 재사용 5초 |
+| H 또는 F: 심연의 주술 해방 | 1초 의식 뒤 반경 6블록에 파동 5번 + 마지막 폭발. 압정·중첩이 많을수록 강하고(모두 소모), 대상은 띄워 기절. 쓰는 동안 저항 II. 재사용 30초 |
+
+- 키는 **설정 → 조작 → 심연의 저주인형** 에서 바꿀 수 있습니다. 다른 모드와 같은 키를 쓰면 한쪽만 동작하니 겹치면 바꿔 주세요.
+- 전이 대상은 결속 대상 5블록 안의 적대적인 몹이나 같은 종류 2체까지이고, 피해 35%·지속 시간 60%입니다.
+- 저주 피해는 방어구를 무시합니다. 보스급은 속박·기절하지 않고 둔화됩니다. 블록은 바꾸지 않습니다.
+- 첫 파동 전에 무기를 바꾸거나 기절하면 의식이 깨집니다. (재사용 대기는 그대로)
+
+### 재료와 조합법
+| 재료 | 얻는 법 |
+|---|---|
+| 마녀의 붉은 실 | 플레이어가 마녀를 잡으면 60% (약탈 1레벨당 +10%) |
+| 저주받은 밀 | **밤에** 영혼 모닥불(또는 영혼 불) 위의 물 가마솥에 건초 더미 1개 + 발효된 거미 눈 1개를 던져 넣기 (물 한 칸 소모, 근처에 플레이어가 있어야 함) |
+| 흑철 압정 | 네더라이트 파편 + 크롬 주괴 + 철 주괴 (모양 자유, 2개) |
+| 광기의 셰프 코어 | 보스 미치광이 셰프 |
+| 주방 코어 | 크롬 주괴 2 + 화염석 결정 2 + 다이아몬드 1 |
+
+```
+심연의 저주인형
+T  M  T
+W  K  W
+P  W  P
+```
+T 마녀의 붉은 실, M 광기의 셰프 코어, W 저주받은 밀, K 주방 코어, P 흑철 압정
+
 ## 주방 요리
 정해진 무기를 손에 들고 다 자란 동물을 잡으면, 원래 전리품에 **더해서** 전용 식재료가 1개 나옵니다. (약탈 인챈트가 붙은 무기는 더 나올 수 있음)
 때린 뒤 화상 같은 지속 피해로 죽어도, 마지막으로 때린 사람이 그 무기를 들고 있으면 나옵니다.
@@ -510,6 +553,10 @@
 | 냉장고 | 냉기 코어 | III | 냉기 피해 +0.5 |
 | 냉장고 | 대형 도어 | II | 냉기 브레스·냉기 파동 거리 +1칸 |
 | 냉장고 | 절전 모드 | III | 브레스 재사용 -0.4초, F 재사용 -1.5초 |
+| 저주인형 | 깊은 원한 | III | 압정·공명·피니시의 저주 피해 +1 |
+| 저주인형 | 긴 저주 | III | 저주와 압정 지속 +1초 |
+| 저주인형 | 영혼의 실 | II | 전이 피해 +7.5% |
+| 저주인형 | 흑의식 | III | 압정 재사용 -0.5초, 피니시 재사용 -2초 |
 | 육망치 | 묵직한 망치머리 | III | 평타·지진·러시 마무리 피해 +2 |
 | 육망치 | 연육 장인 | III | 연육 지속 +2초, 아머 크러시 피해 +1 |
 | 육망치 | 대지진 | III | 지진 직선 거리 +1블록, 반경 +0.5블록 |
@@ -531,7 +578,7 @@
 방법 A: 내 컴퓨터
 1. JDK 25 설치 (빌드용, 공식 Fabric 템플릿의 빌드 설정)
 2. 압축을 푼 폴더에서 `gradlew.bat build` (맥/리눅스는 `sh gradlew build`)
-3. `build/libs/fryingpan-1.27.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
+3. `build/libs/fryingpan-1.28.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
 
 방법 B: GitHub (설치 없이)
 1. 새 저장소에 폴더 내용을 전부 올리기 (`.github` 폴더 포함)
@@ -539,13 +586,13 @@
 
 ## 설치 (친구들도 동일)
 1. 마인크래프트 1.21.4용 Fabric Loader 설치
-2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.27.0.jar` 넣기
+2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.28.0.jar` 넣기
 3. 서버에서 플레이하면 서버와 접속자 모두 설치해야 합니다.
 
 ## 얻기
-- 크리에이티브: 전용 탭 **주방 무기 모드**. 배너로 나뉜 6구역입니다: 무기 → 셰프 방어구 → 광석·재료 → 식재료 → 완성 요리 → 습격·의뢰·보스
+- 크리에이티브: 전용 탭 **주방 무기 모드**. 배너로 나뉜 7구역입니다: 무기 → ★ 전설 무기 ★ → 셰프 방어구 → 광석·재료 → 식재료 → 완성 요리 → 습격·의뢰·보스
 - 전용 인챈트 책: 크리에이티브 탭 **주방 무기 인챈트**. 한 줄이 무기 하나이고, 무기 아이콘 다음에 최고 레벨 책, 남는 칸에 낮은 레벨 책이 놓입니다. (재료 탭에 섞여 있던 책은 이 탭으로 옮겼고, 검색에는 그대로 나옵니다)
-- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`, `/give @s fryingpan:meat_tenderizer`, `/give @s fryingpan:toaster_launcher`, `/give @s fryingpan:kitchen_shears`, `/give @s fryingpan:microwave_cannon`, `/give @s fryingpan:cheese_grater`, `/give @s fryingpan:meat_hook`
+- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`, `/give @s fryingpan:meat_tenderizer`, `/give @s fryingpan:toaster_launcher`, `/give @s fryingpan:kitchen_shears`, `/give @s fryingpan:microwave_cannon`, `/give @s fryingpan:cheese_grater`, `/give @s fryingpan:meat_hook`, `/give @s fryingpan:hex_doll`
 - 음식 재료: `/give @s fryingpan:raw_pork_cutlet`, `/give @s fryingpan:trimmed_prime_beef`, `/give @s fryingpan:prepped_chicken_drumstick`, `/give @s fryingpan:whipped_meringue_batter`, `/give @s fryingpan:marinated_raw_skewer`
 - 완성 요리: `/give @s fryingpan:crispy_tonkatsu`, `/give @s fryingpan:juicy_cube_steak`, `/give @s fryingpan:golden_crispy_chicken`, `/give @s fryingpan:sweet_meringue_cookie`, `/give @s fryingpan:chargrilled_sauce_skewer`, `/give @s fryingpan:crispy_golden_toast`
 - 조합법 (작업대 3x3, `.` 은 빈칸)
@@ -714,8 +761,9 @@ E 화염석 결정, W 흰색 양털, L 가죽, P 종이
 - 피자 커터 휠 수치: `src/main/java/kr/fryingpan/WheelConfig.java`
 - 무쇠 웍 수치: `src/main/java/kr/fryingpan/IronWokConfig.java`
 - 냉장고 수치: `src/main/java/kr/fryingpan/FridgeConfig.java`
+- 저주인형 수치: `src/main/java/kr/fryingpan/HexDollConfig.java`
 - 타격 간격: `src/main/java/kr/fryingpan/AttackPace.java`
-- 무기 21종의 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
+- 무기 22종의 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
 
 ## 자동 테스트
-`./gradlew runGametest`: 스물한 무기의 공격, 인챈트, 조합법과 요리, 안내 문구, 광석·방어구·구조물·보스·시너지·습격·의뢰를 서버에서 확인합니다.
+`./gradlew runGametest`: 스물두 무기의 공격, 인챈트, 조합법과 요리, 안내 문구, 광석·방어구·구조물·보스·시너지·습격·의뢰를 서버에서 확인합니다.

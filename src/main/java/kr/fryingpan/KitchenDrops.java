@@ -18,6 +18,9 @@ final class KitchenDrops {
 	private static final Set<EntityType<?>> SEAFOOD = Set.of(EntityType.SQUID, EntityType.GLOW_SQUID,
 			EntityType.COD, EntityType.SALMON, EntityType.PUFFERFISH, EntityType.TROPICAL_FISH);
 
+	static final float THREAD_CHANCE = 0.6F;
+	private static final float THREAD_LOOTING = 0.1F;
+
 	private KitchenDrops() {
 	}
 
@@ -38,6 +41,12 @@ final class KitchenDrops {
 						new ItemStack(KitchenFoods.CRISPY_GOLDEN_TOAST)));
 			}
 			ItemStack weapon = player.getMainHandStack();
+			// 마녀를 잡으면 가끔 마녀의 붉은 실이 나온다. (저주인형 재료)
+			if (entity.getType() == EntityType.WITCH && world.random.nextFloat() < THREAD_CHANCE
+					+ THREAD_LOOTING * KitchenEnchants.level(weapon, Enchantments.LOOTING)) {
+				world.spawnEntity(new ItemEntity(world, entity.getX(), entity.getY() + 0.5, entity.getZ(),
+						new ItemStack(KitchenMaterials.WITCH_THREAD)));
+			}
 			boolean shears = weapon.isOf(FryingPanMod.KITCHEN_SHEARS);
 			Item drop = shears ? snipped(entity.getType(), world.random) : drop(weapon, entity.getType());
 			if (drop != null) {

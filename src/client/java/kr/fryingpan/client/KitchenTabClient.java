@@ -88,7 +88,8 @@ public final class KitchenTabClient {
 					BANNER_WIDTH, BANNER_HEIGHT, BANNER_WIDTH, BANNER_HEIGHT);
 			context.getMatrices().translate(0.0F, 0.0F, 1.0F);
 			context.drawCenteredTextWithShadow(MinecraftClient.getInstance().textRenderer,
-					Text.translatable(section.translationKey()), x + BANNER_WIDTH / 2, y + 5, 0xFFFFF4D6);
+					Text.translatable(section.translationKey()), x + BANNER_WIDTH / 2, y + 5,
+					section == KitchenTabLayout.Section.LEGENDARY ? 0xFFFFD36A : 0xFFFFF4D6);
 			context.getMatrices().pop();
 		}
 	}

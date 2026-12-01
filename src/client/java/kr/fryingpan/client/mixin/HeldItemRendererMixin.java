@@ -3,6 +3,7 @@ package kr.fryingpan.client.mixin;
 import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.KitchenWeapons;
 import kr.fryingpan.ModelFlag;
+import kr.fryingpan.client.HexDollClient;
 import kr.fryingpan.client.CleaverFirstPerson;
 import kr.fryingpan.client.FridgeClient;
 import kr.fryingpan.client.FryingPanAnimation;
@@ -205,6 +206,14 @@ public abstract class HeldItemRendererMixin {
 						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
 						!rightArm, matrices, vertexConsumers, light);
 				matrices.pop();
+				ci.cancel();
+			}
+			return;
+		}
+		// 저주인형은 인형과 압정을 양손에 나눠 그린다. 다른 손에 아이템이 있으면 바닐라대로 둔다.
+		if (item.isOf(FryingPanMod.HEX_DOLL)) {
+			if (player.getOffHandStack().isEmpty()) {
+				HexDollClient.renderFirstPerson(player, equipProgress, matrices, vertexConsumers, light);
 				ci.cancel();
 			}
 			return;

@@ -59,6 +59,9 @@ public final class KitchenMaterials {
 	public static Item CHEF_PANTS;
 	public static Item CHEF_BOOTS;
 	public static Item MASTER_CHEF_HAT;
+	public static Item WITCH_THREAD;
+	public static Item CURSED_WHEAT;
+	public static Item BLACK_IRON_TACK;
 
 	public static final RegistryKey<PlacedFeature> CHROME_FEATURE =
 			RegistryKey.of(RegistryKeys.PLACED_FEATURE, FryingPanMod.id("ore_chrome"));
@@ -83,6 +86,11 @@ public final class KitchenMaterials {
 		MAD_CHEF_CORE = material("mad_chef_core", new Item.Settings().rarity(Rarity.EPIC).fireproof());
 		SUSPICIOUS_RECIPE = item("suspicious_recipe", SummonItem::new,
 				new Item.Settings().rarity(Rarity.UNCOMMON).maxCount(16));
+
+		// 전설 무기(심연의 저주인형) 재료
+		WITCH_THREAD = material("witch_thread", new Item.Settings().rarity(Rarity.UNCOMMON));
+		CURSED_WHEAT = material("cursed_wheat", new Item.Settings().rarity(Rarity.RARE));
+		BLACK_IRON_TACK = material("black_iron_tack", new Item.Settings().rarity(Rarity.UNCOMMON).fireproof());
 
 		ArmorMaterial chef = armorMaterial("chef", 3.0F);
 		ArmorMaterial master = armorMaterial("master_chef", 3.5F);

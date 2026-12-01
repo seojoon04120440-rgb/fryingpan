@@ -48,6 +48,14 @@ import kr.fryingpan.KitchenEnchants;
 import kr.fryingpan.IronWokBlast;
 import kr.fryingpan.IronWokConfig;
 import kr.fryingpan.IronWokItem;
+import kr.fryingpan.HexCurse;
+import kr.fryingpan.HexDollConfig;
+import kr.fryingpan.HexDollItem;
+import kr.fryingpan.HexFinisher;
+import kr.fryingpan.HexRitual;
+import kr.fryingpan.HexSkills;
+import kr.fryingpan.KitchenWeapons;
+import net.minecraft.block.LeveledCauldronBlock;
 import kr.fryingpan.KitchenFoods;
 import kr.fryingpan.ColdSnap;
 import kr.fryingpan.FridgeChill;
@@ -1297,8 +1305,12 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 21, "every item once: " + shown.size());
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 22, "every item once: " + shown.size());
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 21, "weapons");
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
+				.equals(List.of(FryingPanMod.HEX_DOLL)), "legendary weapons");
+		context.assertTrue(KitchenTabLayout.Section.LEGENDARY.ordinal()
+				== KitchenTabLayout.Section.WEAPONS.ordinal() + 1, "legendary sits right below the weapons");
 		// 화면 배치: 구역마다 빈 배너 줄 하나, 그다음 줄부터 그 구역의 아이템
 		List<ItemStack> arranged = KitchenTabLayout.arrange(List.copyOf(group.getDisplayStacks()));
 		int at = 0;
@@ -1335,7 +1347,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 21 * 9, "twenty-one full rows: " + shown.size());
+		context.assertTrue(shown.size() == 22 * 9, "twenty-two full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1505,7 +1517,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 84, "enchantments: " + enchants);
+		context.assertTrue(enchants == 88, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1513,7 +1525,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 59, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 61, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1568,6 +1580,10 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.REFRIGERATOR, player -> {
 			KitchenTestHooks.fridgeSnap(player);
 			player.setHealth(0.0F); // 다음 시험에 한파가 남지 않게
+		});
+		reports(context, FryingPanMod.HEX_DOLL, player -> {
+			KitchenTestHooks.hexFinish(player);
+			player.setHealth(0.0F); // 다음 시험에 의식이 남지 않게
 		});
 		cow(context, 3.5F, 3.5F);
 		reports(context, FryingPanMod.KITCHEN_TONGS, player -> {
@@ -2845,6 +2861,266 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(Math.abs(300.0F - target.getHealth() - all) < 0.01F, "colder: " + target.getHealth());
 			context.complete();
 		});
+	}
+
+	private static PlayerEntity hexer(TestContext context, double x, double z, float yaw) {
+		PlayerEntity player = player(context, x, z, yaw);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.HEX_DOLL));
+		return player;
+	}
+
+	private static void turn(PlayerEntity player, float yaw) {
+		player.setYaw(yaw);
+		player.setHeadYaw(yaw);
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hexstrike", tickLimit = 60)
+	public void hexStrikeBindsOneAndSharesWithTwo(TestContext context) {
+		floor(context);
+		PlayerEntity player = hexer(context, 3.5, 0.8, 0.0F);
+		HuskEntity target = dummy(context, 3.5F, 4.0F);
+		HuskEntity left = dummy(context, 2.0F, 4.6F);
+		HuskEntity right = dummy(context, 5.0F, 4.6F);
+		HuskEntity third = dummy(context, 3.5F, 7.2F);
+		CowEntity cow = cow(context, 6.6F, 4.0F);
+		float cowHealth = cow.getHealth();
+		KitchenTestHooks.hexAttack(player);
+		KitchenTestHooks.hexAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the curse needs a moment");
+		context.waitAndRun(HexDollConfig.HIT_DELAY + 1, () -> {
+			float dealt = 300.0F - target.getHealth();
+			context.assertTrue(dealt > 9.0F && dealt <= HexDollConfig.STRIKE_DAMAGE, "strike: " + dealt);
+			context.assertTrue(HexSkills.bound(player) == target, "bound to the aimed one");
+			context.assertTrue(HexSkills.stacks(player) == 1, "one stack: " + HexSkills.stacks(player));
+			float share = HexDollConfig.STRIKE_DAMAGE * HexDollConfig.LINK_RATIO;
+			context.assertTrue(Math.abs(300.0F - left.getHealth() - share) < 0.01F, "left: " + left.getHealth());
+			context.assertTrue(Math.abs(300.0F - right.getHealth() - share) < 0.01F, "right: " + right.getHealth());
+			context.assertTrue(third.getHealth() == 300.0F, "only two share it");
+			context.assertTrue(cow.getHealth() == cowHealth, "livestock is left alone");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hexpins", tickLimit = 120)
+	public void hexPinsCurseEachBodyPart(TestContext context) {
+		floor(context);
+		PlayerEntity player = hexer(context, 3.5, 0.8, 0.0F);
+		ItemStack doll = player.getMainHandStack();
+		HuskEntity target = dummy(context, 3.5F, 4.0F);
+		HuskEntity near = dummy(context, 5.2F, 4.4F);
+		HuskEntity victim = dummy(context, 0.8F, 7.2F);
+		double speed = target.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
+		double power = target.getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
+		KitchenTestHooks.hexSkill(player, HexSkills.EYE);
+		context.assertTrue(HexSkills.pins(player) == 0, "the tack is still in the hand");
+		context.waitAndRun(HexDollConfig.PIN_DELAY + 1, () -> {
+			context.assertTrue(HexCurse.isBlinded(target) && HexCurse.isBlinded(near), "blinded, the neighbour too");
+			context.assertTrue(target.hasStatusEffect(StatusEffects.BLINDNESS), "blindness");
+			context.assertTrue(Stuns.isStunned(target), "staggered");
+			context.assertTrue(HexSkills.pins(player) == 1 && HexDollItem.pins(doll) == 1, "pin shows on the doll");
+			context.assertTrue(HexSkills.cooldown(player, HexSkills.EYE) > 0, "eye cooldown");
+		});
+		context.waitAndRun(20, () -> {
+			ServerWorld world = context.getWorld();
+			context.assertTrue(!victim.damage(world, world.getDamageSources().mobAttack(target), 4.0F), "blind miss");
+			context.assertTrue(victim.damage(world, world.getDamageSources().mobAttack(target), 4.0F), "then a hit");
+			KitchenTestHooks.hexSkill(player, HexSkills.LEGS);
+		});
+		context.waitAndRun(28, () -> {
+			context.assertTrue(target.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) < speed * 0.2, "rooted");
+			context.assertTrue(near.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) < speed, "neighbour slowed");
+		});
+		context.waitAndRun(34, () -> KitchenTestHooks.hexSkill(player, HexSkills.THROAT));
+		context.waitAndRun(42, () -> {
+			context.assertTrue(HexCurse.isChoked(target), "choked");
+			context.assertTrue(target.getAttributeValue(EntityAttributes.ATTACK_DAMAGE) < power * 0.7, "weaker");
+		});
+		float[] health = new float[1];
+		context.waitAndRun(48, () -> KitchenTestHooks.hexSkill(player, HexSkills.HEART));
+		context.waitAndRun(56, () -> {
+			context.assertTrue(HexCurse.amplify(target) > 1.0F, "takes more damage");
+			context.assertTrue(HexSkills.pins(player) == 15, "four pins: " + HexSkills.pins(player));
+			context.assertTrue(HexSkills.stacks(player) == 4, "four stacks: " + HexSkills.stacks(player));
+			health[0] = target.getHealth();
+		});
+		context.waitAndRun(80, () -> {
+			context.assertTrue(health[0] - target.getHealth() >= 2.4F, "heart bleeds: " + (health[0] - target.getHealth()));
+			context.assertTrue(target.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) > speed * 0.2, "root wore off");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hexresonance", tickLimit = 60)
+	public void hexResonanceSpendsStacksAndKeepsPins(TestContext context) {
+		floor(context);
+		PlayerEntity player = hexer(context, 3.5, 0.8, 0.0F);
+		HuskEntity target = dummy(context, 3.5F, 4.0F);
+		float[] health = new float[1];
+		KitchenTestHooks.hexSkill(player, HexSkills.EYE);
+		context.waitAndRun(12, () -> KitchenTestHooks.hexAttack(player));
+		context.waitAndRun(22, () -> {
+			context.assertTrue(HexSkills.stacks(player) == 2, "stacks: " + HexSkills.stacks(player));
+			health[0] = target.getHealth();
+			context.assertTrue(KitchenTestHooks.hexResonate(player), "resonates");
+		});
+		context.waitAndRun(22 + HexDollConfig.RESONANCE_DELAY + 1, () -> {
+			float expected = HexDollConfig.RESONANCE_DAMAGE + 2 * HexDollConfig.RESONANCE_PER_STACK
+					+ HexDollConfig.RESONANCE_PER_PIN;
+			float dealt = health[0] - target.getHealth();
+			context.assertTrue(Math.abs(dealt - expected) < 0.01F, "resonance: " + dealt);
+			context.assertTrue(HexSkills.stacks(player) == 0 && HexSkills.pins(player) == 1, "stacks spent");
+			context.assertTrue(target.hasStatusEffect(StatusEffects.WEAKNESS), "weakened");
+			context.assertTrue(!target.hasStatusEffect(StatusEffects.WITHER), "too little to wither");
+			context.assertTrue(!KitchenTestHooks.hexResonate(player), "on cooldown");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hextune", tickLimit = 60)
+	public void hexTuningMovesTheBondOrPullsThePins(TestContext context) {
+		floor(context);
+		PlayerEntity player = hexer(context, 3.5, 0.8, 23.0F);
+		HuskEntity first = dummy(context, 1.5F, 5.5F);
+		HuskEntity second = dummy(context, 6.8F, 2.5F);
+		KitchenTestHooks.hexSkill(player, HexSkills.LEGS);
+		context.waitAndRun(12, () -> {
+			context.assertTrue(HexSkills.bound(player) == first, "first bound");
+			turn(player, -63.0F);
+			KitchenTestHooks.hexSkill(player, HexSkills.TUNE);
+			context.assertTrue(HexSkills.bound(player) == second, "moved to the second");
+			context.assertTrue(HexCurse.remaining(first, HexSkills.LEGS) == 0
+					&& HexCurse.remaining(second, HexSkills.LEGS) > 0, "curse moved");
+			context.assertTrue(HexSkills.pins(player) == 4 && HexSkills.stacks(player) == 1, "pins and stacks kept");
+		});
+		PlayerEntity other = hexer(context, 3.5, 0.8, 23.0F);
+		context.waitAndRun(16, () -> KitchenTestHooks.hexSkill(other, HexSkills.HEART));
+		context.waitAndRun(30, () -> {
+			int before = HexSkills.cooldown(other, HexSkills.HEART);
+			KitchenTestHooks.hexSkill(other, HexSkills.TUNE);
+			context.assertTrue(HexSkills.pins(other) == 0, "pulled out");
+			context.assertTrue(HexSkills.stacks(other) == 1 + HexDollConfig.RETRIEVE_STACKS, "harvested");
+			context.assertTrue(HexCurse.amplify(first) == 1.0F, "curse gone with the pin");
+			context.assertTrue(HexSkills.cooldown(other, HexSkills.HEART)
+					== before - HexDollConfig.RETRIEVE_REFUND, "cooldown refunded");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hexgaze", tickLimit = 80)
+	public void hexGazeSwitchesOnlyAfterAWhile(TestContext context) {
+		floor(context);
+		PlayerEntity player = hexer(context, 3.5, 0.8, 23.0F);
+		HuskEntity first = dummy(context, 1.5F, 5.5F);
+		HuskEntity second = dummy(context, 6.8F, 2.5F);
+		KitchenTestHooks.hexWatch(player);
+		context.assertTrue(HexSkills.bound(player) == first, "bound at a glance");
+		turn(player, -63.0F);
+		KitchenTestHooks.hexWatch(player);
+		context.assertTrue(HexSkills.bound(player) == first, "a glance does not switch");
+		context.waitAndRun(HexDollConfig.SWITCH_TICKS + 2, () -> {
+			KitchenTestHooks.hexWatch(player);
+			context.assertTrue(HexSkills.bound(player) == second, "a long look switches");
+			second.discard();
+		});
+		context.waitAndRun(HexDollConfig.SWITCH_TICKS + 6, () -> {
+			context.assertTrue(HexSkills.bound(player) == null, "bond ends with the target");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hexfinish", tickLimit = 130)
+	public void hexUnleashingDetonatesEveryCurse(TestContext context) {
+		floor(context);
+		PlayerEntity player = hexer(context, 3.5, 0.8, 0.0F);
+		ItemStack doll = player.getMainHandStack();
+		HuskEntity target = dummy(context, 3.5F, 4.0F);
+		HuskEntity near = dummy(context, 5.6F, 5.0F);
+		CowEntity cow = cow(context, 1.2F, 4.0F);
+		float cowHealth = cow.getHealth();
+		float[] health = new float[2];
+		KitchenTestHooks.hexSkill(player, HexSkills.HEART);
+		context.waitAndRun(12, () -> {
+			health[0] = target.getHealth();
+			health[1] = near.getHealth();
+			KitchenTestHooks.hexFinish(player);
+			context.assertTrue(HexFinisher.isActive(player), "ritual begins");
+			context.assertTrue(HexDollItem.mood(doll) == HexDollItem.UNLEASHED, "doll awakens");
+			context.assertTrue(player.hasStatusEffect(StatusEffects.RESISTANCE), "guarded");
+			KitchenTestHooks.hexAttack(player); // 의식 중에는 다른 행동을 못 한다.
+		});
+		context.waitAndRun(12 + HexDollConfig.FINISH_WINDUP + 2, () -> context.assertTrue(
+				HexSkills.pins(player) == 0 && HexSkills.stacks(player) == 0, "pins offered up"));
+		context.waitAndRun(12 + HexDollConfig.FINISH_END + 3, () -> {
+			float total = HexDollConfig.FINISH_PULSES * (HexDollConfig.PULSE_DAMAGE + HexDollConfig.PULSE_PER_PIN
+					+ HexDollConfig.PULSE_PER_STACK) + HexDollConfig.BLAST_DAMAGE + HexDollConfig.BLAST_PER_PIN
+					+ HexDollConfig.BLAST_PER_STACK;
+			context.assertTrue(health[0] - target.getHealth() >= total - 0.1F, "target: " + (health[0] - target.getHealth()));
+			context.assertTrue(health[1] - near.getHealth() >= total * HexDollConfig.PULSE_SPLASH - 0.1F,
+					"splash: " + (health[1] - near.getHealth()));
+			context.assertTrue(cow.getHealth() == cowHealth, "livestock is left alone");
+			context.assertTrue(!HexFinisher.isActive(player), "over");
+			context.assertTrue(HexDollItem.mood(doll) == HexDollItem.CALM, "calm again");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hexbreak", tickLimit = 60)
+	public void hexRitualBreaksWhenTheDollIsPutAway(TestContext context) {
+		floor(context);
+		PlayerEntity player = hexer(context, 3.5, 0.8, 0.0F);
+		HuskEntity target = dummy(context, 3.5F, 4.0F);
+		KitchenTestHooks.hexFinish(player);
+		context.waitAndRun(5, () -> player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY));
+		context.waitAndRun(HexDollConfig.FINISH_BLAST + 5, () -> {
+			context.assertTrue(target.getHealth() == 300.0F, "nothing burst");
+			context.assertTrue(!HexFinisher.isActive(player), "cancelled");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hexcraft")
+	public void cursedWheatAndTheLegendaryRecipe(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		context.setBlockState(3, 2, 3, Blocks.SOUL_CAMPFIRE);
+		context.setBlockState(3, 3, 3,
+				Blocks.WATER_CAULDRON.getDefaultState().with(LeveledCauldronBlock.LEVEL, 3));
+		BlockPos pos = context.getAbsolutePos(new BlockPos(3, 3, 3));
+		ItemEntity hay = soak(world, pos, new ItemStack(Items.HAY_BLOCK, 2));
+		context.assertTrue(!KitchenTestHooks.hexBrew(world, pos), "needs the eye too");
+		ItemEntity eye = soak(world, pos, new ItemStack(Items.FERMENTED_SPIDER_EYE));
+		context.assertTrue(KitchenTestHooks.hexBrew(world, pos), "brewed");
+		context.assertTrue(hay.getStack().getCount() == 1 && eye.isRemoved(), "one of each used");
+		context.assertTrue(world.getBlockState(pos).get(LeveledCauldronBlock.LEVEL) == 2, "water used");
+		List<ItemEntity> wheat = world.getEntitiesByClass(ItemEntity.class, new Box(pos).expand(2.0),
+				entity -> entity.getStack().isOf(KitchenMaterials.CURSED_WHEAT));
+		context.assertTrue(wheat.size() == 1, "cursed wheat: " + wheat.size());
+		wheat.forEach(ItemEntity::discard);
+		hay.discard();
+		context.assertTrue(HexRitual.isNight(18000L) && HexRitual.isNight(24000L + 13000L)
+				&& !HexRitual.isNight(1000L), "only at night");
+		craft(context, KitchenMaterials.BLACK_IRON_TACK, Items.NETHERITE_SCRAP, KitchenMaterials.CHROME_INGOT,
+				Items.IRON_INGOT, Items.AIR, Items.AIR, Items.AIR, Items.AIR, Items.AIR, Items.AIR);
+		craft(context, FryingPanMod.HEX_DOLL, KitchenMaterials.WITCH_THREAD, KitchenMaterials.MAD_CHEF_CORE,
+				KitchenMaterials.WITCH_THREAD, KitchenMaterials.CURSED_WHEAT, KitchenMaterials.KITCHEN_CORE,
+				KitchenMaterials.CURSED_WHEAT, KitchenMaterials.BLACK_IRON_TACK, KitchenMaterials.CURSED_WHEAT,
+				KitchenMaterials.BLACK_IRON_TACK);
+		ItemStack doll = new ItemStack(FryingPanMod.HEX_DOLL);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.DEEP_GRUDGE, KitchenEnchants.LONG_CURSE,
+				KitchenEnchants.SOUL_LINK, KitchenEnchants.BLACK_RITUAL)) {
+			context.assertTrue(enchantment(context, key).value().isAcceptableItem(doll), "enchantment: " + key);
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(doll), "sharpness");
+		context.assertTrue(KitchenWeapons.isWeapon(doll), "kitchen weapon rules apply");
+		context.complete();
+	}
+
+	private static ItemEntity soak(ServerWorld world, BlockPos pos, ItemStack stack) {
+		ItemEntity item = new ItemEntity(world, pos.getX() + 0.5, pos.getY() + 0.4, pos.getZ() + 0.5, stack, 0.0, 0.0,
+				0.0);
+		item.setNoGravity(true);
+		world.spawnEntity(item);
+		return item;
 	}
 
 	private static PlayerEntity knifeCook(TestContext context) {

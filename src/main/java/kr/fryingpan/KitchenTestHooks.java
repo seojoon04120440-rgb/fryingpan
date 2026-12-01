@@ -1,5 +1,6 @@
 package kr.fryingpan;
 
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -262,6 +263,30 @@ public final class KitchenTestHooks {
 
 	public static void fridgeChill(LivingEntity target, int stacks) {
 		FridgeChill.add((ServerWorld) target.getWorld(), target, stacks, 0);
+	}
+
+	public static void hexAttack(PlayerEntity player) {
+		HexSkills.attack(player);
+	}
+
+	public static boolean hexResonate(PlayerEntity player) {
+		return HexSkills.resonate(player);
+	}
+
+	public static void hexSkill(PlayerEntity player, int skill) {
+		HexSkills.skill(player, skill);
+	}
+
+	public static void hexFinish(PlayerEntity player) {
+		HexFinisher.tryStart(player);
+	}
+
+	public static void hexWatch(PlayerEntity player) {
+		HexSkills.watchNow(player);
+	}
+
+	public static boolean hexBrew(ServerWorld world, BlockPos pos) {
+		return HexRitual.brew(world, pos);
 	}
 
 	public static void knifeAttack(PlayerEntity player) {
