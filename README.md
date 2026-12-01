@@ -437,4 +437,4 @@ E 화염석 결정, W 흰색 양털, L 가죽, P 종이
 - 고무장갑·중식도·인덕션·소스통·육망치·토스터기 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
 
 ## 자동 테스트
-`./gradlew runGametest`: 열 무기의 공격, 인챈트, 조합법과 요리, 안내 문구, 광석·방어구·구조물·보스·시너지를 서버에서 확인합니다.
+`./gradlew runGametest`: 열한 무기의 공격, 인챈트, 조합법과 요리, 안내 문구, 광석·방어구·구조물·보스·시너지·습격·의뢰를 서버에서 확인합니다.
