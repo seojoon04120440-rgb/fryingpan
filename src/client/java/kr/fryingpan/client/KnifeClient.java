@@ -230,17 +230,6 @@ public final class KnifeClient {
 		return s * s * (3.0F - 2.0F * s);
 	}
 
-	/** 지금 1인칭 전용 자세를 그려야 하는지 */
-	public static boolean isActive(AbstractClientPlayerEntity player) {
-		return get(player.getId()) != null;
-	}
-
-	/** from 에서 to 사이를 0 → 1 로 부드럽게 */
-	private static float ramp(float t, float from, float to) {
-		float s = MathHelper.clamp((t - from) / (to - from), 0.0F, 1.0F);
-		return s * s * (3.0F - 2.0F * s);
-	}
-
 	public static void applyFirstPerson(AbstractClientPlayerEntity player, float tickDelta, int side,
 			MatrixStack matrices) {
 		float x = 0.0F;
