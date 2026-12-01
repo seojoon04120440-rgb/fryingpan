@@ -126,6 +126,7 @@
 | 육망치 (연육) | 중식도 | **칼집 내기:** 6 추가 피해 + 체력 회복 |
 | 중식도 (출혈) | 주방 가위 | **상처 벌리기:** 3 + 출혈 중첩만큼 추가 피해 + 체력 회복 |
 | 케첩 & 머스타드 (젖음) | 전자레인지 캐논 | **끓어 넘침:** 반경 2.5블록 6 피해 + 과열 2중첩 |
+| 치즈 그레이터 (치즈 가루) | 토치 | **치즈 그라탱:** 반경 2.5블록 8 피해 + 화상 + 강한 둔화 3초 |
 | 기름·밀가루·젖음 | 핸드믹서 | **휘젓기:** 표식을 주변 적에게 퍼뜨림 |
 
 표식은 8초(띄움은 3.5초) 동안 유지되고, 같은 적에게는 1.5초에 한 번 터집니다.
@@ -287,6 +288,21 @@
 - 시너지: 소스에 젖은 적을 맞히면 **끓어 넘침**
 - 바닐라 인챈트는 밀치기(펄스에 적용)·약탈·소실 저주를 씁니다.
 
+## 치즈 그레이터 (가시 반사 방패 & 치즈 눈보라)
+| 조작 | 효과 |
+|---|---|
+| 좌클릭 (꾹 누르면 연속) | 강판 후려치기, 0.65초마다. 앞쪽 3.8블록 부채꼴에 8 + 방어구 무시 긁힘 3 피해, 둔화 I 2초 |
+| 우클릭 꾹 | 강판 방패: 정면 피해 75% 감소, 앞에서 날아오는 투사체를 튕겨냄. 방어 중에는 걸음이 느려짐 |
+| 방어 중 좌클릭 | 실드 배시: 앞으로 4블록 돌진, 길에 있는 적에게 8 피해 + 강한 넉백, 이어서 기절 1.25초 + 둔화. 재사용 5초 |
+| F | 파마산 블리자드: 거대 강판을 세우고 5초 동안 조준 방향 8블록 부채꼴에 치즈 눈보라. 0.25초마다 방어구·보호 인챈트 무시 1 피해 + 실명 + 제자리 둔화 + 동상 + 출혈. 재사용 24초 |
+
+- **긁힘 반사:** 방패로 정면의 근접 공격을 막으면 공격자에게 방어구 무시 5 피해 + 출혈 2중첩 + 0.6초 경직 (같은 상대는 0.5초에 한 번).
+- 폭발·원거리처럼 몸으로 직접 때리지 않은 공격은 줄이기만 하고 반사하지 않습니다. 뒤에서 오는 공격과 떨어지는 피해, 불 피해는 막지 못합니다.
+- 튕겨낸 투사체는 내 것이 되어 적에게 맞을 수 있습니다. 삼지창은 주인이 바뀌지 않고, 셜커 탄환은 부서집니다.
+- 눈보라는 바라보는 방향을 따라 움직입니다. 쓰는 동안 걸음이 조금 느려지고, 다른 아이템으로 바꾸면 그칩니다. (재사용 대기는 그대로)
+- 보스는 둔화·실명·기절에 걸리지 않거나 마비만 걸립니다. 출혈이 남은 적은 주방 가위 **상처 벌리기**로 이어집니다.
+- 바닐라 인챈트는 날카로움, 강타, 살충, 발화, 밀치기, 약탈, 소실 저주를 씁니다.
+
 ## 주방 요리
 정해진 무기를 손에 들고 다 자란 동물을 잡으면, 원래 전리품에 **더해서** 전용 식재료가 1개 나옵니다. (약탈 인챈트가 붙은 무기는 더 나올 수 있음)
 때린 뒤 화상 같은 지속 피해로 죽어도, 마지막으로 때린 사람이 그 무기를 들고 있으면 나옵니다.
@@ -358,6 +374,10 @@
 | 전자레인지 캐논 | 도파관 연장 | III | 펄스와 빔의 거리 +2블록 |
 | 전자레인지 캐논 | 열전도 | III | 과열 폭발 +2 피해, 스파크 범위 +0.4블록 |
 | 전자레인지 캐논 | 급속 해동 | III | 좌클릭 간격 -0.05초, F 재사용 -2초 |
+| 치즈 그레이터 | 촘촘한 칼날 | III | 긁힘 +1, 눈보라 타당 +0.25 피해 |
+| 치즈 그레이터 | 가시 방패 | III | 방어 반사 피해 +2 |
+| 치즈 그레이터 | 불도저 | II | 실드 배시 거리 +1블록, 재사용 -1초 |
+| 치즈 그레이터 | 숙성 파마산 | III | 눈보라 거리 +1블록, F 재사용 -2초 |
 | 육망치 | 묵직한 망치머리 | III | 평타·지진·러시 마무리 피해 +2 |
 | 육망치 | 연육 장인 | III | 연육 지속 +2초, 아머 크러시 피해 +1 |
 | 육망치 | 대지진 | III | 지진 직선 거리 +1블록, 반경 +0.5블록 |
@@ -379,7 +399,7 @@
 방법 A: 내 컴퓨터
 1. JDK 25 설치 (빌드용, 공식 Fabric 템플릿의 빌드 설정)
 2. 압축을 푼 폴더에서 `gradlew.bat build` (맥/리눅스는 `sh gradlew build`)
-3. `build/libs/fryingpan-1.18.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
+3. `build/libs/fryingpan-1.19.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
 
 방법 B: GitHub (설치 없이)
 1. 새 저장소에 폴더 내용을 전부 올리기 (`.github` 폴더 포함)
@@ -387,12 +407,12 @@
 
 ## 설치 (친구들도 동일)
 1. 마인크래프트 1.21.4용 Fabric Loader 설치
-2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.18.0.jar` 넣기
+2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.19.0.jar` 넣기
 3. 서버에서 플레이하면 서버와 접속자 모두 설치해야 합니다.
 
 ## 얻기
-- 크리에이티브: 전용 탭 **주방 무기 모드** (무기 13종 → 광석·재료·방어구 → 식재료와 요리 → 바구니·벨·코인)
-- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`, `/give @s fryingpan:meat_tenderizer`, `/give @s fryingpan:toaster_launcher`, `/give @s fryingpan:kitchen_shears`, `/give @s fryingpan:microwave_cannon`
+- 크리에이티브: 전용 탭 **주방 무기 모드** (무기 14종 → 광석·재료·방어구 → 식재료와 요리 → 바구니·벨·코인)
+- 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`, `/give @s fryingpan:meat_tenderizer`, `/give @s fryingpan:toaster_launcher`, `/give @s fryingpan:kitchen_shears`, `/give @s fryingpan:microwave_cannon`, `/give @s fryingpan:cheese_grater`
 - 음식 재료: `/give @s fryingpan:raw_pork_cutlet`, `/give @s fryingpan:trimmed_prime_beef`, `/give @s fryingpan:prepped_chicken_drumstick`, `/give @s fryingpan:whipped_meringue_batter`, `/give @s fryingpan:marinated_raw_skewer`
 - 완성 요리: `/give @s fryingpan:crispy_tonkatsu`, `/give @s fryingpan:juicy_cube_steak`, `/give @s fryingpan:golden_crispy_chicken`, `/give @s fryingpan:sweet_meringue_cookie`, `/give @s fryingpan:chargrilled_sauce_skewer`, `/give @s fryingpan:crispy_golden_toast`
 - 조합법 (작업대 3x3, `.` 은 빈칸)
@@ -454,6 +474,14 @@ C  R  C
 G 유리, E 화염석 결정, R 레드스톤 블록
 
 ```
+치즈 그레이터
+.  I  .
+C  K  C
+C  I  C
+```
+I 철 주괴
+
+```
 식재료 미끼 바구니    서빙 벨
 .  B  .             .  I  .
 C  A  P             G  G  G
@@ -489,8 +517,9 @@ E 화염석 결정, W 흰색 양털, L 가죽, P 종이
 - 토스터기 발사기 수치: `src/main/java/kr/fryingpan/ToastConfig.java`
 - 주방 가위 수치: `src/main/java/kr/fryingpan/ShearsConfig.java`
 - 전자레인지 캐논 수치: `src/main/java/kr/fryingpan/MicrowaveConfig.java`
+- 치즈 그레이터 수치: `src/main/java/kr/fryingpan/GraterConfig.java`
 - 타격 간격: `src/main/java/kr/fryingpan/AttackPace.java`
-- 고무장갑·중식도·인덕션·소스통·육망치·토스터기·주방 가위·전자레인지 캐논 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
+- 고무장갑·중식도·인덕션·소스통·육망치·토스터기·주방 가위·전자레인지 캐논·치즈 그레이터 3인칭 모션: `src/main/resources/assets/fryingpan/player_animations/`
 
 ## 자동 테스트
-`./gradlew runGametest`: 열세 무기의 공격, 인챈트, 조합법과 요리, 안내 문구, 광석·방어구·구조물·보스·시너지·습격·의뢰를 서버에서 확인합니다.
+`./gradlew runGametest`: 열네 무기의 공격, 인챈트, 조합법과 요리, 안내 문구, 광석·방어구·구조물·보스·시너지·습격·의뢰를 서버에서 확인합니다.
