@@ -211,6 +211,22 @@ public final class KitchenTestHooks {
 		return WokStorm.center(player);
 	}
 
+	public static void wheelAttack(PlayerEntity player) {
+		WheelSkills.attack(player);
+	}
+
+	public static boolean wheelDash(PlayerEntity player) {
+		return WheelSkills.dash(player);
+	}
+
+	public static int wheelStacks(PlayerEntity player) {
+		return WheelSkills.stacks(player);
+	}
+
+	public static void wheelShred(PlayerEntity player) {
+		WheelShredder.tryStart(player);
+	}
+
 	public static void knifeAttack(PlayerEntity player) {
 		KnifeSkills.attack(player);
 	}

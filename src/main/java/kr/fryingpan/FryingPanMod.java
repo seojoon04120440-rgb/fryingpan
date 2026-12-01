@@ -45,6 +45,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item PIZZA_CUTTER;
 	public static Item KNIFE_BLOCK;
 	public static Item WOK_BURNER;
+	public static Item PIZZA_WHEEL;
 
 	public static final RegistryKey<ItemGroup> KITCHEN_GROUP =
 			RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.of(MOD_ID, "kitchen"));
@@ -59,7 +60,7 @@ public class FryingPanMod implements ModInitializer {
 				CHINESE_CLEAVER, INDUCTION, SAUCE_BOTTLES, MEAT_TENDERIZER, TOASTER_LAUNCHER, KITCHEN_SHEARS,
 				MICROWAVE_CANNON, CHEESE_GRATER, MEAT_HOOK,
 				PIZZA_CUTTER, KNIFE_BLOCK,
-				WOK_BURNER);
+				WOK_BURNER, PIZZA_WHEEL);
 	}
 
 	@Override
@@ -165,6 +166,11 @@ public class FryingPanMod implements ModInitializer {
 				new WokBurnerItem(new Item.Settings().registryKey(wokKey).maxCount(1)
 						.enchantable(PanConfig.ENCHANTABILITY)));
 
+		RegistryKey<Item> wheelKey = RegistryKey.of(RegistryKeys.ITEM, id("pizza_wheel"));
+		PIZZA_WHEEL = Registry.register(Registries.ITEM, wheelKey,
+				new PizzaWheelItem(new Item.Settings().registryKey(wheelKey).maxCount(1)
+						.enchantable(PanConfig.ENCHANTABILITY)));
+
 		KitchenMaterials.register();
 		KitchenFoods.register();
 		KitchenDrops.register();
@@ -254,6 +260,14 @@ public class FryingPanMod implements ModInitializer {
 		WokSkills.register();
 		WokHeat.register();
 		WokStorm.register();
+		PayloadTypeRegistry.playS2C().register(WheelAnimPayload.ID, WheelAnimPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(WheelStatePayload.ID, WheelStatePayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(WheelDashPayload.ID, WheelDashPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(WheelSwingPayload.ID, WheelSwingPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(WheelSwingPayload.ID,
+				(payload, context) -> WheelSkills.attack(context.player()));
+		WheelSkills.register();
+		WheelShredder.register();
 		PayloadTypeRegistry.playS2C().register(HammerAnimPayload.ID, HammerAnimPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(HammerSwingPayload.ID, HammerSwingPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(HammerSwingPayload.ID, (payload, context) -> {
@@ -302,6 +316,7 @@ public class FryingPanMod implements ModInitializer {
 					PizzaBoomerang.tryStart(context.player());
 					KnifeRain.tryStart(context.player());
 					WokStorm.tryStart(context.player());
+					WheelShredder.tryStart(context.player());
 				});
 		PayloadTypeRegistry.playC2S().register(RollPayload.ID, RollPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RollPayload.ID,

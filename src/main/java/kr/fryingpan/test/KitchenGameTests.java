@@ -53,6 +53,10 @@ import kr.fryingpan.SkillCooldowns;
 import kr.fryingpan.Stuns;
 import kr.fryingpan.Tenderize;
 import kr.fryingpan.TongsSkills;
+import kr.fryingpan.PizzaWheelItem;
+import kr.fryingpan.WheelConfig;
+import kr.fryingpan.WheelShredder;
+import kr.fryingpan.WheelSkills;
 import kr.fryingpan.WokConfig;
 import kr.fryingpan.WokHeat;
 import kr.fryingpan.WokSkills;
@@ -1283,8 +1287,8 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 18, "every item once: " + shown.size());
-		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 18, "weapons");
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 19, "every item once: " + shown.size());
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 19, "weapons");
 		// 화면 배치: 구역마다 빈 배너 줄 하나, 그다음 줄부터 그 구역의 아이템
 		List<ItemStack> arranged = KitchenTabLayout.arrange(List.copyOf(group.getDisplayStacks()));
 		int at = 0;
@@ -1321,7 +1325,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 18 * 9, "eighteen full rows: " + shown.size());
+		context.assertTrue(shown.size() == 19 * 9, "nineteen full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1491,7 +1495,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 72, "enchantments: " + enchants);
+		context.assertTrue(enchants == 76, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1499,7 +1503,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 56, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 57, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1542,6 +1546,10 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.WOK_BURNER, player -> {
 			KitchenTestHooks.wokStorm(player);
 			player.setHealth(0.0F); // 다음 시험에 용오름이 남지 않게
+		});
+		reports(context, FryingPanMod.PIZZA_WHEEL, player -> {
+			KitchenTestHooks.wheelShred(player);
+			player.setHealth(0.0F); // 다음 시험에 도는 휠이 남지 않게
 		});
 		cow(context, 3.5F, 3.5F);
 		reports(context, FryingPanMod.KITCHEN_TONGS, player -> {
@@ -2277,6 +2285,164 @@ public class KitchenGameTests implements FabricGameTest {
 		craft(context, FryingPanMod.PIZZA_CUTTER, Items.AIR, KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT,
 				Items.AIR, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.CHROME_INGOT,
 				Items.STICK, Items.AIR, Items.AIR);
+		context.complete();
+	}
+
+	private static PlayerEntity wheelCook(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.PIZZA_WHEEL));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "wheelslash", tickLimit = 170)
+	public void wheelSlashBleedsAndSpeedsUp(TestContext context) {
+		floor(context);
+		PlayerEntity player = wheelCook(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		target.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(20.0);
+		HuskEntity far = dummy(context, 3.5F, 5.8F);
+		float[] dealt = new float[2];
+		boolean[] staggered = new boolean[1];
+		KitchenTestHooks.wheelAttack(player);
+		KitchenTestHooks.wheelAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the wheel needs a moment");
+		context.assertTrue(PizzaWheelItem.look(player.getMainHandStack()) == PizzaWheelItem.SPIN, "spinning");
+		context.waitAndRun(4, () -> {
+			dealt[0] = 300.0F - target.getHealth();
+			context.assertTrue(dealt[0] > 0.0F, "slashed");
+			context.assertTrue(far.getHealth() == 300.0F, "short reach");
+			context.assertTrue(KitchenTestHooks.wheelStacks(player) == 1, "once: " + KitchenTestHooks.wheelStacks(player));
+			context.assertTrue(CleaverBleed.stacks(target) == 1, "bleeding: " + CleaverBleed.stacks(target));
+		});
+		for (int tick = 1; tick <= 30; tick++) {
+			context.waitAndRun(tick, () -> staggered[0] |= Stuns.isStunned(target));
+		}
+		for (int i = 1; i < 6; i++) {
+			context.waitAndRun(i * 10, () -> KitchenTestHooks.wheelAttack(player));
+		}
+		context.waitAndRun(60, () -> {
+			context.assertTrue(staggered[0], "staggered");
+			context.assertTrue(KitchenTestHooks.wheelStacks(player) == WheelConfig.MAX_STACKS,
+					"full speed: " + KitchenTestHooks.wheelStacks(player));
+			context.assertTrue(PizzaWheelItem.look(player.getMainHandStack()) == PizzaWheelItem.TURBO, "turbo");
+			context.assertTrue(WheelSkills.interval(0) == 9 && WheelSkills.interval(WheelConfig.MAX_STACKS) == 6, "faster");
+			target.setHealth(300.0F);
+			KitchenTestHooks.wheelAttack(player);
+		});
+		context.waitAndRun(64, () -> {
+			dealt[1] = 300.0F - target.getHealth();
+			float extra = WheelConfig.STACK_PIERCE * WheelConfig.MAX_STACKS;
+			context.assertTrue(dealt[1] >= dealt[0] + extra - 0.01F, "sharper: " + dealt[0] + " " + dealt[1]);
+		});
+		context.waitAndRun(70 + WheelConfig.STACK_TICKS, () -> {
+			context.assertTrue(KitchenTestHooks.wheelStacks(player) == 0, "cooled off");
+			context.assertTrue(PizzaWheelItem.look(player.getMainHandStack()) == PizzaWheelItem.IDLE, "stopped");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "wheeldash", tickLimit = 40)
+	public void wheelDashCutsOnceAndAllowsAFollowUp(TestContext context) {
+		floor(context);
+		PlayerEntity player = wheelCook(context);
+		HuskEntity first = dummy(context, 3.5F, 2.4F);
+		HuskEntity second = dummy(context, 3.5F, 4.8F);
+		HuskEntity aside = dummy(context, 6.8F, 2.4F);
+		context.assertTrue(KitchenTestHooks.wheelDash(player), "dash");
+		context.assertTrue(!KitchenTestHooks.wheelDash(player), "already dashing");
+		context.assertTrue(PizzaWheelItem.look(player.getMainHandStack()) == PizzaWheelItem.TURBO, "turbo");
+		context.waitAndRun(2, () -> {
+			context.assertTrue(first.getHealth() < 300.0F, "front target");
+			context.assertTrue(second.getHealth() == 300.0F, "not there yet");
+			// 달려간 자리를 흉내 낸다.
+			Vec3d at = context.getAbsolute(new Vec3d(3.5, 2.0, 3.6));
+			player.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
+		});
+		context.waitAndRun(WheelConfig.DASH_TICKS + 3, () -> {
+			context.assertTrue(second.getHealth() < 300.0F, "cut on the way");
+			context.assertTrue(aside.getHealth() == 300.0F, "off the path");
+			context.assertTrue(KitchenTestHooks.wheelStacks(player) == 2,
+					"once each: " + KitchenTestHooks.wheelStacks(player));
+			context.assertTrue(player.hasStatusEffect(StatusEffects.SPEED), "hit and run");
+			context.assertTrue(PizzaWheelItem.look(player.getMainHandStack()) == PizzaWheelItem.SPIN, "slows down");
+			context.assertTrue(!KitchenTestHooks.wheelDash(player), "cooldown");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "wheelshred", tickLimit = 60)
+	public void wheelShredderCutsManyTimesThenFinishes(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = wheelCook(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		HuskEntity beside = dummy(context, 1.2F, 0.8F);
+		HuskEntity far = dummy(context, 3.5F, 7.4F);
+		KitchenTestHooks.wheelShred(player);
+		context.assertTrue(WheelShredder.isActive(player), "shredding");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.PIZZA_WHEEL) > 0, "cooldown");
+		context.assertTrue(KitchenTestHooks.giantPins(world) == 3, "three wheels: " + KitchenTestHooks.giantPins(world));
+		context.assertTrue(!KitchenTestHooks.wheelDash(player), "no dash while shredding");
+		int[] cuts = new int[1];
+		float[] last = {300.0F};
+		for (int tick = 1; tick <= WheelConfig.FINISH_TICK + 1; tick++) {
+			context.waitAndRun(tick, () -> {
+				if (last[0] - target.getHealth() >= 1.5F) {
+					cuts[0]++;
+				}
+				last[0] = target.getHealth();
+			});
+		}
+		context.waitAndRun(WheelConfig.FINISH_TICK + 2, () -> {
+			context.assertTrue(!WheelShredder.isActive(player), "over");
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "wheels removed");
+			context.assertTrue(cuts[0] >= 11, "ten cuts and a finisher: " + cuts[0]);
+			context.assertTrue(300.0F - target.getHealth() >= 22.0F, "damage: " + (300.0F - target.getHealth()));
+			context.assertTrue(beside.getHealth() < 300.0F, "at the side");
+			context.assertTrue(far.getHealth() == 300.0F, "out of reach");
+			context.assertTrue(CleaverBleed.stacks(target) >= 2, "bleeding: " + CleaverBleed.stacks(target));
+			context.assertTrue(target.getVelocity().z > 0.5, "thrown back: " + target.getVelocity());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "wheelcancel", tickLimit = 60)
+	public void wheelShredderStopsWhenPutAway(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = wheelCook(context);
+		ItemStack stack = player.getMainHandStack();
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		KitchenTestHooks.wheelShred(player);
+		context.waitAndRun(8, () -> {
+			context.assertTrue(target.getHealth() < 300.0F, "cutting");
+			player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+		});
+		context.waitAndRun(11, () -> {
+			context.assertTrue(!WheelShredder.isActive(player), "stopped");
+			context.assertTrue(KitchenTestHooks.giantPins(world) == 0, "wheels removed");
+			context.assertTrue(PizzaWheelItem.look(stack) == PizzaWheelItem.IDLE, "stopped spinning");
+		});
+		context.waitAndRun(WheelConfig.FINISH_TICK + 3, () -> {
+			context.assertTrue(target.getVelocity().z < 0.5, "no finisher: " + target.getVelocity());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "wheelextras", tickLimit = 20)
+	public void wheelHasEnchantsAndRecipe(TestContext context) {
+		ItemStack wheel = new ItemStack(FryingPanMod.PIZZA_WHEEL);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.WHEEL_HONE, KitchenEnchants.BALL_BEARING,
+				KitchenEnchants.QUICK_STEP, KitchenEnchants.SHRED_MASTER)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(wheel)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.PIZZA_CUTTER)), "wheel only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(wheel), "sharpness");
+		craft(context, FryingPanMod.PIZZA_WHEEL, Items.AIR, KitchenMaterials.CHROME_INGOT, Items.AIR,
+				KitchenMaterials.CHROME_INGOT, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.CHROME_INGOT,
+				Items.AIR, Items.IRON_INGOT, Items.AIR);
 		context.complete();
 	}
 

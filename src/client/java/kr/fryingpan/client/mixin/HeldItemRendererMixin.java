@@ -19,6 +19,7 @@ import kr.fryingpan.client.GrabClient;
 import kr.fryingpan.client.SpinState;
 import kr.fryingpan.client.ToasterClient;
 import kr.fryingpan.client.TongsAnimState;
+import kr.fryingpan.client.WheelClient;
 import kr.fryingpan.client.WokClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -160,6 +161,20 @@ public abstract class HeldItemRendererMixin {
 		if (item.isOf(FryingPanMod.KNIFE_BLOCK)) {
 			if (player.getOffHandStack().isEmpty()) {
 				KnifeClient.renderFirstPerson(player, equipProgress, matrices, vertexConsumers, light);
+				ci.cancel();
+			}
+			return;
+		}
+		// 피자 커터 휠: 베기, 대시, 셰레더 동안에만 직접 그린다.
+		if (item.isOf(FryingPanMod.PIZZA_WHEEL)) {
+			if (WheelClient.isActive(player)) {
+				boolean rightArm = player.getMainArm() == Arm.RIGHT;
+				matrices.push();
+				WheelClient.applyFirstPerson(player, tickDelta, rightArm ? 1 : -1, matrices);
+				((HeldItemRenderer) (Object) this).renderItem(player, item, rightArm
+						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
+						!rightArm, matrices, vertexConsumers, light);
+				matrices.pop();
 				ci.cancel();
 			}
 			return;

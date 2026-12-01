@@ -116,6 +116,12 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> PRESSURE_VALVE = key("pressure_valve");
 	public static final RegistryKey<Enchantment> STORM_MASTER = key("storm_master");
 
+	// 피자 커터 휠
+	public static final RegistryKey<Enchantment> WHEEL_HONE = key("wheel_hone");
+	public static final RegistryKey<Enchantment> BALL_BEARING = key("ball_bearing");
+	public static final RegistryKey<Enchantment> QUICK_STEP = key("quick_step");
+	public static final RegistryKey<Enchantment> SHRED_MASTER = key("shred_master");
+
 	private static RegistryKey<Enchantment> key(String name) {
 		return RegistryKey.of(RegistryKeys.ENCHANTMENT, FryingPanMod.id(name));
 	}
