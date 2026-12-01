@@ -46,6 +46,7 @@ public class MadChefEntity extends HostileEntity {
 	private static final double SLAM_RADIUS = 5.0;
 	private static final double RANGE = 24.0;
 	private static final int OIL_TICKS = 80;
+	private static final double BAR_RANGE = 32.0;
 
 	private final ServerBossBar bar =
 			new ServerBossBar(this.getDisplayName(), BossBar.Color.RED, BossBar.Style.NOTCHED_10);
@@ -67,7 +68,8 @@ public class MadChefEntity extends HostileEntity {
 		return HostileEntity.createHostileAttributes()
 				.add(EntityAttributes.MAX_HEALTH, 400.0)
 				.add(EntityAttributes.ARMOR, 8.0)
-				.add(EntityAttributes.ATTACK_DAMAGE, 9.0)
+				// 손에 든 중식도의 공격력(+9)이 더해져 근접 공격은 12
+				.add(EntityAttributes.ATTACK_DAMAGE, 3.0)
 				.add(EntityAttributes.MOVEMENT_SPEED, 0.28)
 				.add(EntityAttributes.FOLLOW_RANGE, 32.0)
 				.add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.8)
@@ -95,12 +97,6 @@ public class MadChefEntity extends HostileEntity {
 	@Override
 	protected boolean isDisallowedInPeaceful() {
 		return false;
-	}
-
-	@Override
-	public void onStartedTrackingBy(ServerPlayerEntity player) {
-		super.onStartedTrackingBy(player);
-		this.bar.addPlayer(player);
 	}
 
 	@Override
@@ -138,6 +134,16 @@ public class MadChefEntity extends HostileEntity {
 	protected void mobTick(ServerWorld world) {
 		super.mobTick(world);
 		this.bar.setPercent(this.getHealth() / this.getMaxHealth());
+		if (this.age % 10 == 1) {
+			// 멀리서부터 보이지 않게, 가까이 온 사람에게만 보스바를 띄운다.
+			for (ServerPlayerEntity player : world.getPlayers()) {
+				if (player.squaredDistanceTo(this) < BAR_RANGE * BAR_RANGE) {
+					this.bar.addPlayer(player);
+				} else {
+					this.bar.removePlayer(player);
+				}
+			}
+		}
 		if (this.home == null) {
 			this.home = this.getBlockPos();
 		}
