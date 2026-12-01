@@ -418,7 +418,7 @@
 방법 A: 내 컴퓨터
 1. JDK 25 설치 (빌드용, 공식 Fabric 템플릿의 빌드 설정)
 2. 압축을 푼 폴더에서 `gradlew.bat build` (맥/리눅스는 `sh gradlew build`)
-3. `build/libs/fryingpan-1.20.0.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
+3. `build/libs/fryingpan-1.20.1.jar` 생성 (`-sources` 가 붙은 파일은 필요 없음)
 
 방법 B: GitHub (설치 없이)
 1. 새 저장소에 폴더 내용을 전부 올리기 (`.github` 폴더 포함)
@@ -426,11 +426,12 @@
 
 ## 설치 (친구들도 동일)
 1. 마인크래프트 1.21.4용 Fabric Loader 설치
-2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.20.0.jar` 넣기
+2. `mods` 폴더에 Fabric API (1.21.4용)와 `fryingpan-1.20.1.jar` 넣기
 3. 서버에서 플레이하면 서버와 접속자 모두 설치해야 합니다.
 
 ## 얻기
 - 크리에이티브: 전용 탭 **주방 무기 모드** (무기 15종 → 광석·재료·방어구 → 식재료와 요리 → 바구니·벨·코인)
+- 전용 인챈트 책: 크리에이티브 탭 **주방 무기 인챈트**. 한 줄이 무기 하나이고, 무기 아이콘 다음에 최고 레벨 책, 남는 칸에 낮은 레벨 책이 놓입니다. (재료 탭에 섞여 있던 책은 이 탭으로 옮겼고, 검색에는 그대로 나옵니다)
 - 명령어: `/give @s fryingpan:frying_pan`, `/give @s fryingpan:rolling_pin`, `/give @s fryingpan:culinary_torch`, `/give @s fryingpan:hand_mixer`, `/give @s fryingpan:kitchen_tongs`, `/give @s fryingpan:rubber_gloves`, `/give @s fryingpan:chinese_cleaver`, `/give @s fryingpan:induction`, `/give @s fryingpan:sauce_bottles`, `/give @s fryingpan:meat_tenderizer`, `/give @s fryingpan:toaster_launcher`, `/give @s fryingpan:kitchen_shears`, `/give @s fryingpan:microwave_cannon`, `/give @s fryingpan:cheese_grater`, `/give @s fryingpan:meat_hook`
 - 음식 재료: `/give @s fryingpan:raw_pork_cutlet`, `/give @s fryingpan:trimmed_prime_beef`, `/give @s fryingpan:prepped_chicken_drumstick`, `/give @s fryingpan:whipped_meringue_batter`, `/give @s fryingpan:marinated_raw_skewer`
 - 완성 요리: `/give @s fryingpan:crispy_tonkatsu`, `/give @s fryingpan:juicy_cube_steak`, `/give @s fryingpan:golden_crispy_chicken`, `/give @s fryingpan:sweet_meringue_cookie`, `/give @s fryingpan:chargrilled_sauce_skewer`, `/give @s fryingpan:crispy_golden_toast`

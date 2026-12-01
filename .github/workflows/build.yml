@@ -38,7 +38,7 @@ jobs:
           # 테스트가 실제로 69개 이상 실행되어 통과했는지 확인하고 결과를 남긴다.
           summary=$(grep -E "required tests passed" ci.log | tail -1)
           echo "::notice title=game tests::${summary}"
-          echo "$summary" | grep -qE "All (9[89]|[1-9][0-9]{2,}) required tests passed"
+          echo "$summary" | grep -qE "All (99|[1-9][0-9]{2,}) required tests passed"
       - name: show error summary
         if: failure()
         run: |

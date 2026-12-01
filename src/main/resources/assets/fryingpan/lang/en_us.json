@@ -167,6 +167,7 @@
 	"tooltip.fryingpan.meringue": "Quick snack / Haste II, Slow Falling (30s)",
 	"tooltip.fryingpan.skewer": "Fire Resistance, Night Vision (35s)",
 	"itemGroup.fryingpan.kitchen": "Kitchen Weapons",
+	"itemGroup.fryingpan.enchants": "Kitchen Weapon Enchants",
 	"tooltip.fryingpan.drop.frying_pan": "Slay chickens for drumsticks",
 	"tooltip.fryingpan.drop.chinese_cleaver": "Slay cows for prime beef",
 	"tooltip.fryingpan.drop.meat_tenderizer": "Slay pigs for pork cutlets",

@@ -50,6 +50,13 @@ public class FryingPanMod implements ModInitializer {
 		return Identifier.of(MOD_ID, path);
 	}
 
+	/** 크리에이티브 탭에 보여 주는 순서의 무기 목록 */
+	private static List<Item> weapons() {
+		return List.of(FRYING_PAN, ROLLING_PIN, CULINARY_TORCH, HAND_MIXER, KITCHEN_TONGS, RUBBER_GLOVES,
+				CHINESE_CLEAVER, INDUCTION, SAUCE_BOTTLES, MEAT_TENDERIZER, TOASTER_LAUNCHER, KITCHEN_SHEARS,
+				MICROWAVE_CANNON, CHEESE_GRATER, MEAT_HOOK);
+	}
+
 	@Override
 	public void onInitialize() {
 		RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, id("frying_pan"));
@@ -152,15 +159,14 @@ public class FryingPanMod implements ModInitializer {
 				.displayName(Text.translatable("itemGroup.fryingpan.kitchen"))
 				.icon(() -> new ItemStack(FRYING_PAN))
 				.entries((displayContext, entries) -> {
-					List.of(FRYING_PAN, ROLLING_PIN, CULINARY_TORCH, HAND_MIXER, KITCHEN_TONGS, RUBBER_GLOVES,
-							CHINESE_CLEAVER, INDUCTION, SAUCE_BOTTLES, MEAT_TENDERIZER,
-							TOASTER_LAUNCHER, KITCHEN_SHEARS, MICROWAVE_CANNON,
-							CHEESE_GRATER, MEAT_HOOK).forEach(entries::add);
+					weapons().forEach(entries::add);
 					KitchenMaterials.all().forEach(entries::add);
 					KitchenFoods.all().forEach(entries::add);
 					KitchenRewards.all().forEach(entries::add);
 				})
 				.build());
+
+		EnchantTab.register(weapons());
 
 		TongsSkills.register(); // 잡힌 대상의 행동을 막으므로 가장 먼저
 		Stuns.register();

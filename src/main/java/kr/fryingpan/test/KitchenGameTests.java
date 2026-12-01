@@ -1,5 +1,9 @@
 package kr.fryingpan.test;
 
+import kr.fryingpan.EnchantTab;
+import net.minecraft.item.ItemGroups;
+import java.util.Set;
+import java.util.HashSet;
 import kr.fryingpan.MeatHookConfig;
 import kr.fryingpan.MeatHookMath;
 import kr.fryingpan.MeatHookSkills;
@@ -1275,6 +1279,46 @@ public class KitchenGameTests implements FabricGameTest {
 		expected.addAll(KitchenRewards.all());
 		context.assertTrue(shown.equals(expected), "tab order: " + shown);
 		context.assertTrue(group.getIcon().isOf(FryingPanMod.FRYING_PAN), "tab icon");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "enchanttab")
+	public void enchantTabShowsOneRowPerWeapon(TestContext context) {
+		ItemGroup.DisplayContext display = new ItemGroup.DisplayContext(context.getWorld().getEnabledFeatures(), false,
+				context.getWorld().getRegistryManager());
+		ItemGroup group = Registries.ITEM_GROUP.get(EnchantTab.KEY.getValue());
+		context.assertTrue(group != null, "enchant tab is registered");
+		group.updateEntries(display);
+		List<ItemStack> shown = List.copyOf(group.getDisplayStacks());
+		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
+		kitchen.updateEntries(display);
+		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
+		context.assertTrue(shown.size() == 15 * 9, "fifteen full rows: " + shown.size());
+		Set<String> best = new HashSet<>();
+		for (int row = 0; row < 15; row++) {
+			ItemStack weapon = shown.get(row * 9);
+			context.assertTrue(weapon.isOf(weapons.get(row)), "row starts with its weapon: " + weapon);
+			for (int column = 1; column < 9; column++) {
+				ItemStack book = shown.get(row * 9 + column);
+				context.assertTrue(EnchantTab.isKitchenBook(book), "book: " + book);
+				var stored = book.get(DataComponentTypes.STORED_ENCHANTMENTS);
+				for (RegistryEntry<Enchantment> entry : stored.getEnchantments()) {
+					context.assertTrue(entry.value().isAcceptableItem(weapon), "belongs to the row: " + entry.getIdAsString());
+					if (stored.getLevel(entry) == entry.value().getMaxLevel()) {
+						best.add(entry.getIdAsString());
+					}
+				}
+			}
+		}
+		context.assertTrue(best.size() == 60, "every enchantment at its best level: " + best.size());
+		ItemGroup ingredients = Registries.ITEM_GROUP.get(ItemGroups.INGREDIENTS.getValue());
+		ingredients.updateEntries(display);
+		context.assertTrue(ingredients.getDisplayStacks().stream().noneMatch(EnchantTab::isKitchenBook),
+				"no longer scattered in ingredients");
+		context.assertTrue(ingredients.getDisplayStacks().stream().anyMatch(stack -> stack.isOf(Items.ENCHANTED_BOOK)),
+				"vanilla books stay");
+		context.assertTrue(ingredients.getSearchTabStacks().stream().anyMatch(EnchantTab::isKitchenBook),
+				"still searchable");
 		context.complete();
 	}
 
