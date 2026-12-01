@@ -473,7 +473,7 @@
 	"enchantment.fryingpan.blade_storm": "칼날 폭풍",
 	"enchantment.fryingpan.blade_storm.desc": "F 타당 피해 +0.25, F 재사용 -1초",
 	"tooltip.fryingpan.knife_chain": "투척 연쇄: 맞힐 때마다 던지기가 빨라지고 관통 피해 증가 (최대 8)",
-	"tooltip.fryingpan.knife_throw": "좌클릭: 식칼 던지기. 붙은 적은 블록으로 후려치고 칼 2자루 보충",
+	"tooltip.fryingpan.knife_throw": "좌클릭: 왼손의 블록에서 뽑아 던지기. 붙은 적은 블록으로 후려치고 칼 2자루 보충",
 	"tooltip.fryingpan.knife_fan": "우클릭: 부채꼴 5연발 (재사용 3초)",
 	"tooltip.fryingpan.knife_rain": "F: 블레이드 레인, 조준한 곳에 칼비 (재사용 24초)",
 	"hud.fryingpan.knife": "칼 %s/%s",

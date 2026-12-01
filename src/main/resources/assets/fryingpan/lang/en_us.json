@@ -473,7 +473,7 @@
 	"enchantment.fryingpan.blade_storm": "Blade Storm",
 	"enchantment.fryingpan.blade_storm.desc": "+0.25 damage per F hit, F cooldown -1s",
 	"tooltip.fryingpan.knife_chain": "Throw chain: every hit speeds up throws and adds piercing damage (max 8)",
-	"tooltip.fryingpan.knife_throw": "Left click: throw a knife. Bash adjacent foes and restock 2 knives",
+	"tooltip.fryingpan.knife_throw": "Left click: draw and throw a knife. Bash adjacent foes and restock 2 knives",
 	"tooltip.fryingpan.knife_fan": "Right click: five-knife fan (3s)",
 	"tooltip.fryingpan.knife_rain": "F: Blade Rain on the aimed spot (24s)",
 	"hud.fryingpan.knife": "Knives %s/%s",

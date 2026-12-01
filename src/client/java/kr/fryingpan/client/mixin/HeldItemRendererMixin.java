@@ -155,25 +155,10 @@ public abstract class HeldItemRendererMixin {
 			}
 			return;
 		}
-		// 나이프 블록은 블록과 함께 빠져나가는 칼도 그린다.
+		// 나이프 블록은 블록과 칼을 양손에 나눠 그린다. 다른 손에 아이템이 있으면 바닐라대로 둔다.
 		if (item.isOf(FryingPanMod.KNIFE_BLOCK)) {
-			if (KnifeClient.isActive(player)) {
-				boolean rightArm = player.getMainArm() == Arm.RIGHT;
-				int side = rightArm ? 1 : -1;
-				HeldItemRenderer renderer = (HeldItemRenderer) (Object) this;
-				matrices.push();
-				KnifeClient.applyFirstPerson(player, tickDelta, side, matrices);
-				renderer.renderItem(player, item, rightArm
-						? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
-						!rightArm, matrices, vertexConsumers, light);
-				matrices.pop();
-				for (int i = 0, count = KnifeClient.flying(player); i < count; i++) {
-					matrices.push();
-					ItemStack knife = KnifeClient.applyFlying(player, side, i, matrices);
-					renderer.renderItem(player, knife, ModelTransformationMode.NONE, false, matrices, vertexConsumers,
-							light);
-					matrices.pop();
-				}
+			if (player.getOffHandStack().isEmpty()) {
+				KnifeClient.renderFirstPerson(player, equipProgress, matrices, vertexConsumers, light);
 				ci.cancel();
 			}
 			return;
