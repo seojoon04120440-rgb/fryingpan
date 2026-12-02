@@ -275,7 +275,7 @@ public final class TwinClient {
 
 	private static void play(int entityId, int anim) {
 		MinecraftClient client = MinecraftClient.getInstance();
-		if (client.world == null || anim < TwinAnim.SWEEP || anim >= TwinAnim.COUNT) {
+		if (client.world == null || anim < TwinAnim.SLASH_NIGHT || anim >= TwinAnim.COUNT) {
 			return;
 		}
 		PLAYS.put(entityId, new Play(anim, Util.getMeasuringTimeMs()));
