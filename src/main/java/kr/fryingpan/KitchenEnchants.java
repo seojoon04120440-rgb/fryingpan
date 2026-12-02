@@ -165,6 +165,10 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> BLACK_FLAME = key("black_flame");
 	public static final RegistryKey<Enchantment> STEEL_PARRY = key("steel_parry");
 	public static final RegistryKey<Enchantment> FURNACE_LORD = key("furnace_lord");
+	public static final RegistryKey<Enchantment> SILVER_EDGE = key("silver_edge");
+	public static final RegistryKey<Enchantment> DEEP_HUNGER = key("deep_hunger");
+	public static final RegistryKey<Enchantment> SWIFT_RECALL = key("swift_recall");
+	public static final RegistryKey<Enchantment> BANQUET_HOST = key("banquet_host");
 	public static final RegistryKey<Enchantment> BIG_DOUGH = key("big_dough");
 	public static final RegistryKey<Enchantment> EXTRUDER_PRESSURE = key("extruder_pressure");
 	public static final RegistryKey<Enchantment> PASTA_MASTER = key("pasta_master");

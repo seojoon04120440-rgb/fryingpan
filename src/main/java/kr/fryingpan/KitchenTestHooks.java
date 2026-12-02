@@ -538,4 +538,52 @@ public final class KitchenTestHooks {
 	public static void purgatoryClear() {
 		PurgatorySkills.clearZones();
 	}
+
+	public static void gluttonyAttack(PlayerEntity player) {
+		GluttonySkills.attack(player);
+	}
+
+	public static boolean gluttonyFork(PlayerEntity player) {
+		return GluttonySkills.fork((ServerWorld) player.getWorld(), player);
+	}
+
+	public static void gluttonySkill(PlayerEntity player, int index) {
+		GluttonySkills.skill(player, index);
+	}
+
+	public static int gluttonyCooldown(PlayerEntity player, int index) {
+		return GluttonySkills.cooldownLeft(player, index);
+	}
+
+	public static void gluttonyFeast(PlayerEntity player) {
+		GluttonyFeast.tryStart(player);
+	}
+
+	public static boolean gluttonyFeasting(PlayerEntity player) {
+		return GluttonyFeast.isActive(player);
+	}
+
+	public static int gluttonyStacks(PlayerEntity player) {
+		return GluttonySkills.stacks(player);
+	}
+
+	public static void gluttonyStacksAdd(PlayerEntity player, int amount) {
+		GluttonySkills.addStacks(player, amount);
+	}
+
+	public static int gluttonyReady(PlayerEntity player) {
+		return GluttonySkills.ready(player);
+	}
+
+	public static int gluttonyBleed(net.minecraft.entity.LivingEntity target) {
+		return GluttonySkills.bleeds(target);
+	}
+
+	public static boolean gluttonyAegis(PlayerEntity player) {
+		return GluttonySkills.aegisOn(player);
+	}
+
+	public static void gluttonyClear() {
+		GluttonySkills.clear();
+	}
 }

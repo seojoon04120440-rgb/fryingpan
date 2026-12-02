@@ -304,6 +304,16 @@
 					}
 				]
 			}
+		},
+		"gluttony_silverware": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:gluttony_silverware"
+					}
+				]
+			}
 		}
 	}
 }

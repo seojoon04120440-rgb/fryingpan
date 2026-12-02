@@ -605,7 +605,7 @@ public final class PurgatorySkills {
 	}
 
 	/** 방어력을 깎아 내린다. (구운 쇠처럼 물러짐) */
-	private static void shred(ServerWorld world, LivingEntity target) {
+	static void shred(ServerWorld world, LivingEntity target) {
 		EntityAttributeInstance armor = target.getAttributeInstance(EntityAttributes.ARMOR);
 		if (armor == null) {
 			return;

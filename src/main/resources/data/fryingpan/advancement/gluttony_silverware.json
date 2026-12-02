@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:purgatory_cleaver",
+	"display": {
+		"icon": {
+			"id": "fryingpan:gluttony_silverware"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.gluttony_silverware"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.gluttony_silverware.desc"
+		},
+		"frame": "challenge",
+		"show_toast": true,
+		"announce_to_chat": true
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:gluttony_silverware"
+					}
+				]
+			}
+		}
+	}
+}

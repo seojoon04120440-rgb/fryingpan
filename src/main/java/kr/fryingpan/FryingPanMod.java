@@ -55,6 +55,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item WAFFLE_IRON;
 	public static Item NOODLE_MAKER;
 	public static Item PURGATORY_CLEAVER;
+	public static Item GLUTTONY_SILVERWARE;
 	public static Item HEX_DOLL;
 
 	public static final RegistryKey<ItemGroup> KITCHEN_GROUP =
@@ -76,7 +77,7 @@ public class FryingPanMod implements ModInitializer {
 
 	/** 전설 무기: 크리에이티브 탭에서 일반 무기 바로 아래의 따로 된 구역에 보인다. */
 	static List<Item> legendaryWeapons() {
-		return List.of(HEX_DOLL, PURGATORY_CLEAVER);
+		return List.of(HEX_DOLL, PURGATORY_CLEAVER, GLUTTONY_SILVERWARE);
 	}
 
 	/** 일반 무기와 전설 무기 모두 */
@@ -244,6 +245,12 @@ public class FryingPanMod implements ModInitializer {
 						.rarity(net.minecraft.util.Rarity.EPIC).fireproof()
 						.enchantable(PanConfig.ENCHANTABILITY)));
 
+		RegistryKey<Item> gluttonyKey = RegistryKey.of(RegistryKeys.ITEM, id("gluttony_silverware"));
+		GLUTTONY_SILVERWARE = Registry.register(Registries.ITEM, gluttonyKey,
+				new SilverwareItem(new Item.Settings().registryKey(gluttonyKey).maxCount(1)
+						.rarity(net.minecraft.util.Rarity.EPIC).fireproof()
+						.enchantable(PanConfig.ENCHANTABILITY)));
+
 		KitchenMaterials.register();
 		KitchenFoods.register();
 		KitchenDrops.register();
@@ -366,6 +373,8 @@ public class FryingPanMod implements ModInitializer {
 					// 전설 무기는 키 슬롯을 함께 쓴다. 지금 든 무기의 스킬만 나간다.
 					if (context.player().getMainHandStack().isOf(PURGATORY_CLEAVER)) {
 						PurgatorySkills.skill(context.player(), payload.skill());
+					} else if (context.player().getMainHandStack().isOf(GLUTTONY_SILVERWARE)) {
+						GluttonySkills.skill(context.player(), payload.skill());
 					} else {
 						HexSkills.skill(context.player(), payload.skill());
 					}
@@ -416,6 +425,13 @@ public class FryingPanMod implements ModInitializer {
 				(payload, context) -> PurgatorySkills.attack(context.player()));
 		PurgatorySkills.register();
 		PurgatoryJudgment.register();
+		PayloadTypeRegistry.playS2C().register(GluttonyAnimPayload.ID, GluttonyAnimPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(GluttonyStatePayload.ID, GluttonyStatePayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(GluttonySwingPayload.ID, GluttonySwingPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(GluttonySwingPayload.ID,
+				(payload, context) -> GluttonySkills.attack(context.player()));
+		GluttonySkills.register();
+		GluttonyFeast.register();
 		PayloadTypeRegistry.playS2C().register(EspressoAnimPayload.ID, EspressoAnimPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(EspressoStatePayload.ID, EspressoStatePayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(EspressoSwingPayload.ID, EspressoSwingPayload.CODEC);
@@ -484,6 +500,7 @@ public class FryingPanMod implements ModInitializer {
 					WafflePress.tryStart(context.player());
 					NoodleFeast.tryStart(context.player());
 					PurgatoryJudgment.tryStart(context.player());
+					GluttonyFeast.tryStart(context.player());
 					EspressoOverdose.tryStart(context.player());
 					HexFinisher.tryStart(context.player());
 				});

@@ -95,6 +95,8 @@ import kr.fryingpan.FridgeSkills;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.mob.PathAwareEntity;
 import kr.fryingpan.KitchenTestHooks;
+import kr.fryingpan.GluttonyConfig;
+import kr.fryingpan.SilverwareItem;
 import kr.fryingpan.MixerSkills;
 import kr.fryingpan.RecipeUnlock;
 import kr.fryingpan.SkillCooldowns;
@@ -1335,10 +1337,10 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 29, "every item once: " + shown.size());
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 30, "every item once: " + shown.size());
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 27, "weapons");
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
-				.equals(List.of(FryingPanMod.HEX_DOLL, FryingPanMod.PURGATORY_CLEAVER)), "legendary weapons");
+				.equals(List.of(FryingPanMod.HEX_DOLL, FryingPanMod.PURGATORY_CLEAVER, FryingPanMod.GLUTTONY_SILVERWARE)), "legendary weapons");
 		context.assertTrue(KitchenTabLayout.Section.LEGENDARY.ordinal()
 				== KitchenTabLayout.Section.WEAPONS.ordinal() + 1, "legendary sits right below the weapons");
 		// 화면 배치: 구역마다 빈 배너 줄 하나, 그다음 줄부터 그 구역의 아이템
@@ -1480,7 +1482,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 29 * 9, "twenty-nine full rows: " + shown.size());
+		context.assertTrue(shown.size() == 30 * 9, "thirty full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1650,7 +1652,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 116, "enchantments: " + enchants);
+		context.assertTrue(enchants == 120, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1658,7 +1660,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 73, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 74, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1742,6 +1744,10 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.PURGATORY_CLEAVER, player -> {
 			KitchenTestHooks.purgatoryJudgment(player);
 			player.setHealth(0.0F); // 다음 시험에 심판이 남지 않게
+		});
+		reports(context, FryingPanMod.GLUTTONY_SILVERWARE, player -> {
+			KitchenTestHooks.gluttonyFeast(player);
+			player.setHealth(0.0F); // 다음 시험에 만찬이 남지 않게
 		});
 		reports(context, FryingPanMod.HEX_DOLL, player -> {
 			KitchenTestHooks.hexFinish(player);
@@ -3268,6 +3274,146 @@ public class KitchenGameTests implements FabricGameTest {
 		}
 		craft(context, FryingPanMod.PURGATORY_CLEAVER, Items.OBSIDIAN, KitchenMaterials.EMBER_CRYSTAL, Items.OBSIDIAN,
 				KitchenMaterials.CHROME_INGOT, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.CHROME_INGOT,
+				Items.NETHERITE_INGOT, KitchenMaterials.MAD_CHEF_CORE, Items.NETHERITE_INGOT);
+		context.complete();
+	}
+
+	private static PlayerEntity gluttony(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.GLUTTONY_SILVERWARE));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "gluttonyknife", tickLimit = 200)
+	public void gluttonyKnifeStacksBleedsAndReturns(TestContext context) {
+		floor(context);
+		PlayerEntity player = gluttony(context);
+		HuskEntity target = dummy(context, 3.5F, 6.0F);
+		HuskEntity aside = dummy(context, 7.0F, 6.0F);
+		context.assertTrue(KitchenTestHooks.gluttonyReady(player) == GluttonyConfig.UTENSILS, "all six float");
+		KitchenTestHooks.gluttonyAttack(player);
+		KitchenTestHooks.gluttonyAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the throw takes a moment");
+		context.waitAndRun(GluttonyConfig.HIT_DELAY + 1, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - GluttonyConfig.KNIFE_DAMAGE + 1.0F, "pierced: " + target.getHealth());
+			context.assertTrue(aside.getHealth() == 300.0F, "straight line only");
+			context.assertTrue(KitchenTestHooks.gluttonyStacks(player) >= 1, "stack: " + KitchenTestHooks.gluttonyStacks(player));
+			context.assertTrue(KitchenTestHooks.gluttonyBleed(target) >= 1, "bleeding");
+			context.assertTrue(KitchenTestHooks.gluttonyReady(player) == GluttonyConfig.UTENSILS - 1, "one is out");
+			KitchenTestHooks.gluttonyStacksAdd(player, 9);
+			context.assertTrue(SilverwareItem.look(player.getMainHandStack()) == SilverwareItem.RAVENOUS, "ravenous look");
+			KitchenTestHooks.gluttonyStacksAdd(player, -9);
+		});
+		context.waitAndRun(GluttonyConfig.BLEED_TICKS + 12, () -> {
+			context.assertTrue(KitchenTestHooks.gluttonyReady(player) == GluttonyConfig.UTENSILS, "it came back");
+			context.assertTrue(KitchenTestHooks.gluttonyBleed(target) == 0, "bleeding stopped");
+			KitchenTestHooks.gluttonyClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "gluttonyfork", tickLimit = 80)
+	public void gluttonyForkBindsAndWeakensArmor(TestContext context) {
+		floor(context);
+		PlayerEntity player = gluttony(context);
+		HuskEntity target = dummy(context, 3.5F, 3.0F);
+		context.assertTrue(KitchenTestHooks.gluttonyFork(player), "fork thrown");
+		context.assertTrue(target.getHealth() < 300.0F, "impaled: " + target.getHealth());
+		context.assertTrue(target.hasStatusEffect(StatusEffects.SLOWNESS), "bound");
+		context.assertTrue(KitchenTestHooks.purgatoryShredded(target), "armor weakened");
+		context.assertTrue(!KitchenTestHooks.gluttonyFork(player), "cooldown");
+		KitchenTestHooks.gluttonyClear();
+		KitchenTestHooks.purgatoryClear();
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "gluttonyskills", tickLimit = 200)
+	public void gluttonyBarrageAegisAndDevour(TestContext context) {
+		floor(context);
+		PlayerEntity player = gluttony(context);
+		HuskEntity front = dummy(context, 3.5F, 5.0F);
+		HuskEntity near = dummy(context, 3.5F, 2.2F);
+		KitchenTestHooks.gluttonySkill(player, 0); // 원탁의 장벽
+		context.assertTrue(KitchenTestHooks.gluttonyAegis(player), "aegis up");
+		context.assertTrue(player.hasStatusEffect(StatusEffects.RESISTANCE), "resistance");
+		context.waitAndRun(14, () -> {
+			context.assertTrue(near.getHealth() < 300.0F, "the spinning silver cuts: " + near.getHealth());
+			KitchenTestHooks.gluttonySkill(player, 1); // 일제 사격
+			context.assertTrue(KitchenTestHooks.gluttonyReady(player) == 0, "every utensil fired");
+		});
+		float[] before = new float[1];
+		context.waitAndRun(14 + GluttonyConfig.UTENSILS * 2 + 4, () -> {
+			context.assertTrue(front.getHealth() < 300.0F - 3 * GluttonyConfig.BARRAGE_DAMAGE, "barrage: " + front.getHealth());
+			context.assertTrue(KitchenTestHooks.gluttonyStacks(player) >= 4, "stacks: " + KitchenTestHooks.gluttonyStacks(player));
+			context.assertTrue(KitchenTestHooks.gluttonyCooldown(player, 1) > 0, "barrage cooldown");
+			player.setHealth(8.0F);
+			before[0] = KitchenTestHooks.gluttonyStacks(player);
+			KitchenTestHooks.gluttonySkill(player, 4); // 회수와 탐식
+			context.assertTrue(player.getHealth() > 8.0F + GluttonyConfig.DEVOUR_HEAL, "devoured: " + player.getHealth());
+			context.assertTrue(KitchenTestHooks.gluttonyStacks(player) < before[0], "stacks spent");
+			context.assertTrue(KitchenTestHooks.gluttonyReady(player) == GluttonyConfig.UTENSILS, "recalled");
+			KitchenTestHooks.gluttonyClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "gluttonyzones", tickLimit = 160)
+	public void gluttonyVortexPullsAndGuillotineStuns(TestContext context) {
+		floor(context);
+		PlayerEntity player = gluttony(context);
+		HuskEntity pulled = dummy(context, 6.0F, 5.0F);
+		KitchenTestHooks.gluttonySkill(player, 2); // 소용돌이는 앞 6.5칸 지점
+		context.waitAndRun(GluttonyConfig.VORTEX_EVERY + 6, () -> {
+			context.assertTrue(pulled.getHealth() < 300.0F, "ground to bits: " + pulled.getHealth());
+			context.assertTrue(KitchenTestHooks.gluttonyStacks(player) >= 1, "fed on it");
+			KitchenTestHooks.gluttonyClear();
+		});
+		context.waitAndRun(GluttonyConfig.VORTEX_TICKS + 4, () -> {
+			KitchenTestHooks.gluttonySkill(player, 3); // 사형 선고
+			context.assertTrue(KitchenTestHooks.gluttonyCooldown(player, 3) > 0, "guillotine cooldown");
+		});
+		context.waitAndRun(GluttonyConfig.VORTEX_TICKS + 4 + GluttonyConfig.GUILLOTINE_DELAY + 2, () -> {
+			context.assertTrue(pulled.getHealth() < 300.0F - GluttonyConfig.GUILLOTINE_DAMAGE * 0.5F, "executed: " + pulled.getHealth());
+			context.assertTrue(Stuns.isStunned(pulled), "stunned");
+			KitchenTestHooks.gluttonyClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "gluttonyfeast", tickLimit = 200)
+	public void gluttonyFeastChargesThenRainsAndSpendsStacks(TestContext context) {
+		floor(context);
+		PlayerEntity player = gluttony(context);
+		HuskEntity target = dummy(context, 3.5F, 7.0F);
+		HuskEntity aside = dummy(context, 7.5F, 7.0F);
+		KitchenTestHooks.gluttonyStacksAdd(player, 6);
+		KitchenTestHooks.gluttonyFeast(player);
+		context.assertTrue(KitchenTestHooks.gluttonyFeasting(player), "charging");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.GLUTTONY_SILVERWARE) > 0, "cooldown");
+		context.assertTrue(target.getHealth() == 300.0F, "charge first");
+		context.waitAndRun(GluttonyConfig.FEAST_CHARGE + 22, () -> {
+			context.assertTrue(!KitchenTestHooks.gluttonyFeasting(player), "over");
+			context.assertTrue(target.getHealth() < 300.0F - 4 * GluttonyConfig.FEAST_WAVE, "five waves and a finale: " + target.getHealth());
+			context.assertTrue(aside.getHealth() > target.getHealth(), "the rain is a narrow lane");
+			context.assertTrue(KitchenTestHooks.gluttonyStacks(player) == 0, "stacks spent");
+			context.assertTrue(KitchenTestHooks.gluttonyReady(player) == GluttonyConfig.UTENSILS, "every utensil home");
+			KitchenTestHooks.gluttonyClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "gluttonyextras", tickLimit = 20)
+	public void gluttonyHasEnchantsAndRecipe(TestContext context) {
+		ItemStack set = new ItemStack(FryingPanMod.GLUTTONY_SILVERWARE);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.SILVER_EDGE, KitchenEnchants.DEEP_HUNGER,
+				KitchenEnchants.SWIFT_RECALL, KitchenEnchants.BANQUET_HOST)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(set)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.PURGATORY_CLEAVER)), "silverware only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		craft(context, FryingPanMod.GLUTTONY_SILVERWARE, KitchenMaterials.CHROME_INGOT, Items.NETHER_STAR, KitchenMaterials.CHROME_INGOT,
+				KitchenMaterials.BLACK_IRON_TACK, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.BLACK_IRON_TACK,
 				Items.NETHERITE_INGOT, KitchenMaterials.MAD_CHEF_CORE, Items.NETHERITE_INGOT);
 		context.complete();
 	}
