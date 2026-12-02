@@ -802,7 +802,7 @@
 	"enchantment.fryingpan.pasta_master": "Pasta Master",
 	"enchantment.fryingpan.pasta_master.desc": "F lasts +2s, cooldown -2s",
 	"tooltip.fryingpan.noodle_flour": "Flour builds as you use it (max 8). 3+ Speed, 6+ Speed II and Haste, faster fire rate",
-	"tooltip.fryingpan.noodle_shot": "Left click (hold): Strand Shot, an 18-block hot noodle beam (bonus armor-piercing damage per flour, slows on hit)",
+	"tooltip.fryingpan.noodle_shot": "Left click (hold): Noodle Lash, a 7-block hot noodle whip (bonus armor-piercing damage per flour, slows on hit)",
 	"tooltip.fryingpan.noodle_extruder": "Right click (hold): Extruder, pours hot noodles over a cone in front, scalds and slows, and heals you a little",
 	"tooltip.fryingpan.noodle_feast": "F: Hearty Bowl, you and nearby allies get Resistance I, Regeneration I and Speed I for 8s, then get sluggish (30s)",
 	"hud.fryingpan.noodle": "Flour %s/%s",

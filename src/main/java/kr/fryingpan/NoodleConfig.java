@@ -10,7 +10,7 @@ public interface NoodleConfig {
 	// 좌클릭: 에스프레소 샷 (직선, 누르고 있으면 연사)
 	int INTERVAL = 8;                // 밀가루 4마다 1틱 빨라짐
 	int INTERVAL_STEP = 4;
-	double SHOT_RANGE = 18.0;
+	double SHOT_RANGE = 7.0;
 	float SHOT_DAMAGE = 5.0F;
 	float SHOT_PIERCE = 0.25F;       // 밀가루 1당 방어구 무시 피해
 	double SHOT_KNOCKBACK = 0.15;

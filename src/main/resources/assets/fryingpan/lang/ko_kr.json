@@ -802,7 +802,7 @@
 	"enchantment.fryingpan.pasta_master": "파스타 장인",
 	"enchantment.fryingpan.pasta_master.desc": "F 지속 +2초, 재사용 -2초",
 	"tooltip.fryingpan.noodle_flour": "밀가루: 쓸수록 쌓임 (최대 8). 3 이상 신속, 6 이상 신속 II + 성급함, 연사도 빨라짐",
-	"tooltip.fryingpan.noodle_shot": "좌클릭(꾹): 면발 샷, 18블록 직선으로 쏘는 뜨거운 면발 (밀가루만큼 방어 무시 피해 추가, 맞으면 둔화)",
+	"tooltip.fryingpan.noodle_shot": "좌클릭(꾹): 면발 휘두르기, 7블록 안의 대상을 뜨거운 면발로 후려침 (밀가루만큼 방어 무시 피해 추가, 맞으면 둔화)",
 	"tooltip.fryingpan.noodle_extruder": "우클릭(꾹): 면 압출, 앞쪽 부채꼴에 뜨거운 면발을 쏟아 데우고 느리게 함, 나는 조금씩 회복",
 	"tooltip.fryingpan.noodle_feast": "F: 푸짐한 한 그릇, 8초간 나와 가까운 동료가 저항 I·재생 I·신속 I, 끝나면 배불러 느려짐 (재사용 30초)",
 	"hud.fryingpan.noodle": "밀가루 %s/%s",
