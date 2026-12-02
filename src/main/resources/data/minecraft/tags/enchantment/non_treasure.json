@@ -103,6 +103,10 @@
 		"fryingpan:double_shot",
 		"fryingpan:big_boiler",
 		"fryingpan:steam_pressure",
-		"fryingpan:barista_master"
+		"fryingpan:barista_master",
+		"fryingpan:crisp_grid",
+		"fryingpan:deep_pocket",
+		"fryingpan:syrup_fling",
+		"fryingpan:heavy_press"
 	]
 }

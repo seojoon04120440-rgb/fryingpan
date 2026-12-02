@@ -9,6 +9,7 @@ import kr.fryingpan.client.FridgeClient;
 import kr.fryingpan.client.GloveAnimations;
 import kr.fryingpan.client.EspressoClient;
 import kr.fryingpan.client.LadleClient;
+import kr.fryingpan.client.WaffleClient;
 import kr.fryingpan.client.PressureClient;
 import kr.fryingpan.client.HammerClient;
 import kr.fryingpan.client.HexDollClient;
@@ -131,6 +132,12 @@ public abstract class BipedEntityModelMixin {
 		}
 		if (player.getMainHandStack().isOf(FryingPanMod.ESPRESSO_MACHINE)) {
 			if (EspressoClient.isPosing(player)) {
+				ci.cancel();
+			}
+			return;
+		}
+		if (player.getMainHandStack().isOf(FryingPanMod.WAFFLE_IRON)) {
+			if (WaffleClient.isPosing(player)) {
 				ci.cancel();
 			}
 			return;

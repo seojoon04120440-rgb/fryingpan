@@ -52,6 +52,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item PRESSURE_COOKER;
 	public static Item BONE_LADLE;
 	public static Item ESPRESSO_MACHINE;
+	public static Item WAFFLE_IRON;
 	public static Item HEX_DOLL;
 
 	public static final RegistryKey<ItemGroup> KITCHEN_GROUP =
@@ -68,7 +69,7 @@ public class FryingPanMod implements ModInitializer {
 				MICROWAVE_CANNON, CHEESE_GRATER, MEAT_HOOK,
 				PIZZA_CUTTER, KNIFE_BLOCK,
 				WOK_BURNER, PIZZA_WHEEL, CAST_IRON_WOK, REFRIGERATOR,
-				ELECTRIC_CHAINSAW, PRESSURE_COOKER, BONE_LADLE, ESPRESSO_MACHINE);
+				ELECTRIC_CHAINSAW, PRESSURE_COOKER, BONE_LADLE, ESPRESSO_MACHINE, WAFFLE_IRON);
 	}
 
 	/** 전설 무기: 크리에이티브 탭에서 일반 무기 바로 아래의 따로 된 구역에 보인다. */
@@ -219,6 +220,11 @@ public class FryingPanMod implements ModInitializer {
 				new EspressoMachineItem(new Item.Settings().registryKey(espressoKey).maxCount(1)
 						.enchantable(PanConfig.ENCHANTABILITY)));
 
+		RegistryKey<Item> waffleKey = RegistryKey.of(RegistryKeys.ITEM, id("waffle_iron"));
+		WAFFLE_IRON = Registry.register(Registries.ITEM, waffleKey,
+				new WaffleIronItem(new Item.Settings().registryKey(waffleKey).maxCount(1)
+						.enchantable(PanConfig.ENCHANTABILITY)));
+
 		RegistryKey<Item> hexKey = RegistryKey.of(RegistryKeys.ITEM, id("hex_doll"));
 		HEX_DOLL = Registry.register(Registries.ITEM, hexKey,
 				new HexDollItem(new Item.Settings().registryKey(hexKey).maxCount(1)
@@ -366,6 +372,13 @@ public class FryingPanMod implements ModInitializer {
 				(payload, context) -> LadleSkills.attack(context.player()));
 		LadleSkills.register();
 		LadleGeyser.register();
+		PayloadTypeRegistry.playS2C().register(WaffleAnimPayload.ID, WaffleAnimPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(WaffleStatePayload.ID, WaffleStatePayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(WaffleSwingPayload.ID, WaffleSwingPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(WaffleSwingPayload.ID,
+				(payload, context) -> WaffleSkills.attack(context.player()));
+		WaffleSkills.register();
+		WafflePress.register();
 		PayloadTypeRegistry.playS2C().register(EspressoAnimPayload.ID, EspressoAnimPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(EspressoStatePayload.ID, EspressoStatePayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(EspressoSwingPayload.ID, EspressoSwingPayload.CODEC);
@@ -431,6 +444,7 @@ public class FryingPanMod implements ModInitializer {
 					ChainsawReaper.tryStart(context.player());
 					PressureOverdrive.tryStart(context.player());
 					LadleGeyser.tryStart(context.player());
+					WafflePress.tryStart(context.player());
 					EspressoOverdose.tryStart(context.player());
 					HexFinisher.tryStart(context.player());
 				});

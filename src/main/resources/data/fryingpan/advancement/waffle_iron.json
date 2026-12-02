@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:espresso_machine",
+	"display": {
+		"icon": {
+			"id": "fryingpan:waffle_iron"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.waffle_iron"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.waffle_iron.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:waffle_iron"
+					}
+				]
+			}
+		}
+	}
+}

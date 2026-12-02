@@ -437,4 +437,36 @@ public final class KitchenTestHooks {
 	public static void graterBlizzard(PlayerEntity player) {
 		GraterBlizzard.tryStart(player);
 	}
+
+	public static String waffleZones() {
+		return WaffleSkills.zones();
+	}
+
+	public static void waffleClear() {
+		WaffleSkills.clearZones();
+	}
+
+	public static void waffleAttack(PlayerEntity player) {
+		WaffleSkills.attack(player);
+	}
+
+	public static boolean waffleSplash(ServerWorld world, PlayerEntity player) {
+		return WaffleSkills.splash(world, player);
+	}
+
+	public static int waffleBatter(PlayerEntity player) {
+		return WaffleSkills.batter(player);
+	}
+
+	public static void waffleFill(PlayerEntity player, int amount) {
+		WaffleSkills.fill(player, player.getMainHandStack(), amount);
+	}
+
+	public static int waffleGrids(net.minecraft.entity.LivingEntity target) {
+		return WaffleSkills.grids(target);
+	}
+
+	public static void wafflePress(PlayerEntity player) {
+		WafflePress.tryStart(player);
+	}
 }
