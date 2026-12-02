@@ -3120,7 +3120,7 @@ public class KitchenGameTests implements FabricGameTest {
 		floor(context);
 		PlayerEntity player = purgatory(context);
 		HuskEntity target = dummy(context, 3.5F, 3.4F);
-		HuskEntity far = dummy(context, 3.5F, 9.0F);
+		HuskEntity far = dummy(context, 3.5F, 7.0F);
 		KitchenTestHooks.purgatoryAttack(player);
 		KitchenTestHooks.purgatoryAttack(player); // 간격이 안 지나 무시된다.
 		context.assertTrue(target.getHealth() == 300.0F, "the swing takes a moment");
@@ -3220,7 +3220,7 @@ public class KitchenGameTests implements FabricGameTest {
 		floor(context);
 		PlayerEntity player = purgatory(context);
 		HuskEntity target = dummy(context, 3.5F, 6.0F);
-		HuskEntity aside = dummy(context, 9.5F, 6.0F);
+		HuskEntity aside = dummy(context, 7.5F, 6.0F);
 		KitchenTestHooks.purgatorySkill(player, 3);
 		context.assertTrue(target.getHealth() == 300.0F, "windup first");
 		context.waitAndRun(PurgatoryConfig.FURNACE_DELAY + 2, () -> {
@@ -3238,7 +3238,7 @@ public class KitchenGameTests implements FabricGameTest {
 		floor(context);
 		PlayerEntity player = purgatory(context);
 		HuskEntity target = dummy(context, 3.5F, 7.0F);
-		HuskEntity aside = dummy(context, 10.5F, 7.0F);
+		HuskEntity aside = dummy(context, 7.5F, 7.0F);
 		KitchenTestHooks.purgatoryHeatAdd(player, 60);
 		KitchenTestHooks.purgatoryJudgment(player);
 		context.assertTrue(KitchenTestHooks.purgatoryJudging(player), "charging");
