@@ -54,6 +54,7 @@ import kr.fryingpan.EspressoOverdose;
 import kr.fryingpan.LadleGeyser;
 import kr.fryingpan.NoodleConfig;
 import kr.fryingpan.NoodleFeast;
+import kr.fryingpan.NoodleMakerItem;
 import kr.fryingpan.WaffleConfig;
 import kr.fryingpan.WaffleIronItem;
 import kr.fryingpan.WafflePress;
