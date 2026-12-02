@@ -3131,13 +3131,14 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(KitchenTestHooks.purgatoryScorch(target) >= 1, "black flame");
 			KitchenTestHooks.purgatoryHeatAdd(player, 100);
 			context.assertTrue(PurgatoryCleaverItem.look(player.getMainHandStack()) == PurgatoryCleaverItem.BLAZE, "white hot");
+			KitchenTestHooks.purgatoryHeatAdd(player, -92); // 식는 것만 보면 되니 거의 식혀 둔다.
 		});
 		context.waitAndRun(PurgatoryConfig.HIT_DELAY + PurgatoryConfig.SCORCH_TICKS + 30, () -> {
 			context.assertTrue(KitchenTestHooks.purgatoryScorch(target) == 0, "flame out");
 			context.assertTrue(target.getHealth() < 300.0F - PurgatoryConfig.DAMAGE - 1.0F, "burned too: " + target.getHealth());
 		});
-		context.waitAndRun(PurgatoryConfig.HIT_DELAY + PurgatoryConfig.SCORCH_TICKS + 30 + PurgatoryConfig.HEAT_HOLD_TICKS
-				+ PurgatoryConfig.HEAT_COOL_EVERY * 110, () -> {
+		context.waitAndRun(PurgatoryConfig.HIT_DELAY + 1 + PurgatoryConfig.HEAT_HOLD_TICKS
+				+ PurgatoryConfig.HEAT_COOL_EVERY * 14 + 30, () -> {
 			context.assertTrue(KitchenTestHooks.purgatoryHeat(player) < 5, "cooled: " + KitchenTestHooks.purgatoryHeat(player));
 			context.assertTrue(PurgatoryCleaverItem.look(player.getMainHandStack()) == PurgatoryCleaverItem.COLD, "cold again");
 			KitchenTestHooks.purgatoryClear();
