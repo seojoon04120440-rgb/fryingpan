@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "fryingpan:item/chinese_cleaver"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "fryingpan:item/chinese_cleaver__garlic"
+      }
+    ]
+  }
+}

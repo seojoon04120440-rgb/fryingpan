@@ -1,0 +1,23 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:condition",
+        "property": "minecraft:using_item",
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/frying_pan_blocking"
+        },
+        "on_false": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/frying_pan"
+        }
+      },
+      {
+        "type": "minecraft:model",
+        "model": "fryingpan:item/frying_pan__garlic"
+      }
+    ]
+  }
+}

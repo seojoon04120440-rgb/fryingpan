@@ -1656,7 +1656,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 67, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 72, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -5062,5 +5062,20 @@ public class KitchenGameTests implements FabricGameTest {
 				context.setBlockState(x, 1, z, Blocks.STONE);
 			}
 		}
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE)
+	public void weaponAttachments(TestContext context) {
+		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+		ItemStack pan = new ItemStack(FryingPanMod.FRYING_PAN);
+		context.assertTrue(kr.fryingpan.Attachments.of(pan) == null, "starts empty");
+		context.assertTrue(kr.fryingpan.Attachments.attach(pan, "egg"), "attach egg");
+		context.assertTrue("egg".equals(kr.fryingpan.Attachments.of(pan)), "egg stored");
+		context.assertTrue(!kr.fryingpan.Attachments.attach(pan, "salt"), "only one at a time");
+		context.assertTrue(pan.get(net.minecraft.component.DataComponentTypes.ITEM_MODEL) != null, "overlay model set");
+		kr.fryingpan.Attachments.detach(pan);
+		context.assertTrue(kr.fryingpan.Attachments.of(pan) == null, "detached");
+		context.assertTrue(!kr.fryingpan.Attachments.attach(new ItemStack(net.minecraft.item.Items.STICK), "egg"), "non-weapon refused");
+		context.complete();
 	}
 }

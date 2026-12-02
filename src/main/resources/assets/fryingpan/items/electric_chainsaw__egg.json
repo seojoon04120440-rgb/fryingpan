@@ -1,0 +1,36 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:custom_model_data",
+        "index": 0,
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/electric_chainsaw"
+        },
+        "entries": [
+          {
+            "threshold": 1,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/electric_chainsaw_spin"
+            }
+          },
+          {
+            "threshold": 2,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/electric_chainsaw_turbo"
+            }
+          }
+        ]
+      },
+      {
+        "type": "minecraft:model",
+        "model": "fryingpan:item/electric_chainsaw__egg"
+      }
+    ]
+  }
+}

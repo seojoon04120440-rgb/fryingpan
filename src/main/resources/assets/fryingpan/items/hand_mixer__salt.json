@@ -1,0 +1,67 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:condition",
+        "property": "minecraft:using_item",
+        "on_true": {
+          "type": "minecraft:range_dispatch",
+          "property": "minecraft:use_cycle",
+          "period": 4.0,
+          "entries": [
+            {
+              "threshold": 0,
+              "model": {
+                "type": "minecraft:model",
+                "model": "fryingpan:item/hand_mixer_spin0"
+              }
+            },
+            {
+              "threshold": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "fryingpan:item/hand_mixer_spin1"
+              }
+            },
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "fryingpan:item/hand_mixer_spin2"
+              }
+            },
+            {
+              "threshold": 3,
+              "model": {
+                "type": "minecraft:model",
+                "model": "fryingpan:item/hand_mixer_spin3"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "fryingpan:item/hand_mixer_spin0"
+          }
+        },
+        "on_false": {
+          "type": "minecraft:condition",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "on_true": {
+            "type": "minecraft:model",
+            "model": "fryingpan:item/hand_mixer_blur"
+          },
+          "on_false": {
+            "type": "minecraft:model",
+            "model": "fryingpan:item/hand_mixer"
+          }
+        }
+      },
+      {
+        "type": "minecraft:model",
+        "model": "fryingpan:item/hand_mixer__salt"
+      }
+    ]
+  }
+}

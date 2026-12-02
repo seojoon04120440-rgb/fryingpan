@@ -1,0 +1,23 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:condition",
+        "property": "minecraft:using_item",
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/cheese_grater_guard"
+        },
+        "on_false": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/cheese_grater"
+        }
+      },
+      {
+        "type": "minecraft:model",
+        "model": "fryingpan:item/cheese_grater__garlic"
+      }
+    ]
+  }
+}

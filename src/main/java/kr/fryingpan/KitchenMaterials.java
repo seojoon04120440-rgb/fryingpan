@@ -62,6 +62,11 @@ public final class KitchenMaterials {
 	public static Item WITCH_THREAD;
 	public static Item CURSED_WHEAT;
 	public static Item BLACK_IRON_TACK;
+	public static Item CHARM_EGG;
+	public static Item CHARM_SALT;
+	public static Item CHARM_CHILI;
+	public static Item CHARM_HERB;
+	public static Item CHARM_GARLIC;
 
 	public static final RegistryKey<PlacedFeature> CHROME_FEATURE =
 			RegistryKey.of(RegistryKeys.PLACED_FEATURE, FryingPanMod.id("ore_chrome"));
@@ -91,6 +96,13 @@ public final class KitchenMaterials {
 		WITCH_THREAD = material("witch_thread", new Item.Settings().rarity(Rarity.UNCOMMON));
 		CURSED_WHEAT = material("cursed_wheat", new Item.Settings().rarity(Rarity.RARE));
 		BLACK_IRON_TACK = material("black_iron_tack", new Item.Settings().rarity(Rarity.UNCOMMON).fireproof());
+
+		// 무기 부착물
+		CHARM_EGG = material("charm_egg", new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON));
+		CHARM_SALT = material("charm_salt", new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON));
+		CHARM_CHILI = material("charm_chili", new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON));
+		CHARM_HERB = material("charm_herb", new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON));
+		CHARM_GARLIC = material("charm_garlic", new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON));
 
 		ArmorMaterial chef = armorMaterial("chef", 3.0F);
 		ArmorMaterial master = armorMaterial("master_chef", 3.5F);

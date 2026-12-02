@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "fryingpan:item/rubber_gloves"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "fryingpan:item/rubber_gloves__herb"
+      }
+    ]
+  }
+}
