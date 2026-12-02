@@ -464,14 +464,14 @@ public final class HourglassSkills {
 		Vec3d dir = Vec3d.fromPolar(0.0F, player.getYaw());
 		send(player, HourglassAnim.SUNDER);
 		ShearSkills.play(world, from, SoundEvents.ENTITY_EVOKER_PREPARE_ATTACK, 1.2F, 0.5F);
-		Vec3d spot = from.add(dir.multiply(HourglassConfig.SUNDER_LENGTH * 0.5));
+		Vec3d mid = from.add(dir.multiply(HourglassConfig.SUNDER_LENGTH * 0.5));
 		int delay = HourglassConfig.SUNDER_DELAY;
-		Phantoms.spawn(world, FryingPanMod.HOURGLASS_RUIN, Phantoms.C, spot.add(0.0, 14.0, 0.0), new Quaternionf().rotationZ((float) Math.PI), 8.0F, delay + 3, ghost -> {
+		Phantoms.spawn(world, FryingPanMod.HOURGLASS_RUIN, Phantoms.C, mid.add(0.0, 14.0, 0.0), new Quaternionf().rotationZ((float) Math.PI), 8.0F, delay + 3, ghost -> {
 			double t = Math.min(1.0, ghost.age / (double) delay); // 하늘에서 거대한 시간 바늘이 내리꽂힌다.
-			ghost.pos = spot.add(0.0, 3.4 + 10.0 * (1.0 - t * t), 0.0);
+			ghost.pos = mid.add(0.0, 3.4 + 10.0 * (1.0 - t * t), 0.0);
 			ghost.rot = new Quaternionf().rotationY((float) Math.atan2(-dir.x, dir.z)).rotateZ((float) Math.PI);
 		});
-		Phantoms.clock(world, spot.add(0.0, 0.1, 0.0), Phantoms.flat(), (float) HourglassConfig.SUNDER_WIDTH * 3.0F + 4.0F, delay + 6, 0.5, null);
+		Phantoms.clock(world, mid.add(0.0, 0.1, 0.0), Phantoms.flat(), (float) HourglassConfig.SUNDER_WIDTH * 3.0F + 4.0F, delay + 6, 0.5, null);
 		DELAYED.add(new Delayed(now + HourglassConfig.SUNDER_DELAY, () -> {
 			if (!player.isAlive() || player.getWorld() != world) {
 				return;
