@@ -34,6 +34,18 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
+import net.minecraft.client.render.item.HeldItemRenderer;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.CustomModelDataComponent;
+import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.util.Arm;
+import net.minecraft.util.math.RotationAxis;
+import kr.fryingpan.motion.PoseBlender;
+import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -57,6 +69,9 @@ public final class CarverClient {
 			{{0.0F, 0.0F, 0.0F, 0.0F, 0, 0, 0}, {0.08F, 0.12F, -0.1F, 0.0F, 28, -14, -10}, {0.18F, -0.12F, 0.0F, -0.58F, -70, 6, 0}, {0.26F, -0.3F, 0.06F, -0.44F, -48, 24, 14}, {0.33F, 0.3F, 0.06F, -0.44F, -48, -24, -14}, {0.4F, -0.3F, 0.06F, -0.44F, -48, 24, 14}, {0.47F, 0.3F, 0.06F, -0.44F, -48, -24, -14}, {0.54F, -0.3F, 0.06F, -0.44F, -48, 24, 14}, {0.61F, 0.3F, 0.06F, -0.44F, -48, -24, -14}, {0.68F, -0.3F, 0.06F, -0.44F, -48, 24, 14}, {0.75F, 0.3F, 0.06F, -0.44F, -48, -24, -14}, {0.82F, -0.3F, 0.06F, -0.44F, -48, 24, 14}, {0.92F, -0.1F, 0.0F, -0.3F, -30, 0, 0}, {1.0F, 0.0F, 0.0F, 0.0F, 0, 0, 0}},
 			{{0.0F, 0.0F, 0.0F, 0.0F, 0, 0, 0}, {0.3F, 0.08F, 0.26F, -0.18F, 36, 0, 0}, {0.45F, 0.0F, 0.28F, -0.2F, 40, 0, 0}, {0.6F, -0.34F, 0.0F, -0.56F, -62, 28, 16}, {0.78F, -0.34F, 0.0F, -0.54F, -60, -28, -16}, {1.0F, 0.0F, 0.0F, 0.0F, 0, 0, 0}}};
 	private static final float[] REST = {0, 0, 0, 0, 0, 0};
+	private static final PoseBlender ROD_BLENDER = new PoseBlender();
+	private static ItemStack rod;
+	private static ItemStack rodHoned;
 	private record Play(int anim, long start) {
 		float progress() {
 			return (Util.getMeasuringTimeMs() - this.start) / (float) DURATION[this.anim];
@@ -88,6 +103,11 @@ public final class CarverClient {
 			crits = 0;
 		});
 		ClientPreAttackCallback.EVENT.register(CarverClient::onAttackKey);
+		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+			if (renderer instanceof PlayerEntityRenderer playerRenderer) {
+				helper.register(new CarverFeatureRenderer(playerRenderer));
+			}
+		});
 		HudRenderCallback.EVENT.register((context, tickCounter) -> hud(context));
 	}
 
@@ -248,5 +268,47 @@ public final class CarverClient {
 			Keyframes.sample(KEYS[play.anim()], t, pose);
 		}
 		return pose;
+	}
+
+	/** 칼을 주 손에, 연마봉을 반대 손에 든다. 반대 손이 비어 있을 때만 두 손으로 든다. */
+	static boolean twoHanded(PlayerEntity player) {
+		return player.getMainHandStack().isOf(FryingPanMod.CHEF_CARVER) && player.getOffHandStack().isEmpty();
+	}
+
+	/** 반대 손에 든 연마봉. 칼이 연마 중이면 불꽃이 튀는 모양 */
+	static ItemStack rodStack(PlayerEntity player) {
+		CustomModelDataComponent data = player.getMainHandStack().get(DataComponentTypes.CUSTOM_MODEL_DATA);
+		boolean honed = data != null && !data.floats().isEmpty() && data.floats().get(0) >= 1.0F;
+		if (rod == null) {
+			rod = withModel(20);
+			rodHoned = withModel(21);
+		}
+		return honed ? rodHoned : rod;
+	}
+
+	private static ItemStack withModel(int model) {
+		ItemStack stack = new ItemStack(FryingPanMod.CHEF_CARVER);
+		stack.set(DataComponentTypes.CUSTOM_MODEL_DATA,
+				new CustomModelDataComponent(List.of((float) model), List.of(), List.of(), List.of()));
+		return stack;
+	}
+
+	/** 1인칭: 반대 손의 연마봉. 칼과 같은 동작을 거울처럼 따라 한다. */
+	public static void renderRodFirstPerson(HeldItemRenderer renderer, AbstractClientPlayerEntity player, float tickDelta,
+			float equipProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
+		boolean right = player.getMainArm() == Arm.RIGHT;
+		int side = right ? -1 : 1; // 연마봉은 반대쪽
+		Object motion = motionKey(player);
+		float[] target = motion == null ? new float[] {0.0F, -0.6F * equipProgress, 0.0F, 0.0F, 0.0F, 0.0F}
+				: firstPerson(player, tickDelta);
+		float[] pose = ROD_BLENDER.update(FryingPanMod.CHEF_CARVER, motion, target, Util.getMeasuringTimeMs());
+		matrices.push();
+		matrices.translate(side * (0.56F + pose[0]), -0.52F + pose[1], -0.72F + pose[2]);
+		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * pose[4]));
+		matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * pose[5]));
+		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pose[3]));
+		renderer.renderItem(player, rodStack(player), right ? ModelTransformationMode.FIRST_PERSON_LEFT_HAND
+				: ModelTransformationMode.FIRST_PERSON_RIGHT_HAND, right, matrices, vertexConsumers, light);
+		matrices.pop();
 	}
 }

@@ -139,7 +139,7 @@ public final class CarverFlurry {
 			Vec3d at = target.getBoundingBox().getCenter();
 			world.spawnParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 3, 0.25, 0.3, 0.25, 0.3);
 		}
-		CarverSkills.cross(world, owner, mirrored, CarverConfig.FLURRY_RANGE - 0.4, true);
+		CarverSkills.cross(world, owner, mirrored, CarverConfig.FLURRY_RANGE - 0.4, true, cast.slashes % 2 == 0, 1 + cast.slashes % 4);
 		if (hit) {
 			Vec3d at = owner.getEyePos().add(owner.getRotationVector().multiply(2.5));
 			ShearSkills.play(world, at, SoundEvents.BLOCK_CHAIN_HIT, 0.7F, 1.4F + (cast.slashes % 4) * 0.15F);
@@ -176,15 +176,7 @@ public final class CarverFlurry {
 		}
 		Vec3d look = owner.getRotationVector();
 		Vec3d mid = owner.getEyePos().add(look.multiply(CarverConfig.FINISH_RANGE - 1.2)).add(0.0, -0.3, 0.0);
-		Vec3d right = look.crossProduct(new Vec3d(0.0, 1.0, 0.0)).normalize();
-		Vec3d up = right.crossProduct(look).normalize();
-		for (int i = -7; i <= 7; i++) { // 커다란 X
-			double f = i / 7.0;
-			Vec3d a = mid.add(right.multiply(f * 2.4)).add(up.multiply(f * 1.8));
-			Vec3d b = mid.add(right.multiply(f * 2.4)).add(up.multiply(-f * 1.8));
-			world.spawnParticles(ParticleTypes.END_ROD, a.x, a.y, a.z, 1, 0.02, 0.02, 0.02, 0.0);
-			world.spawnParticles(ParticleTypes.END_ROD, b.x, b.y, b.z, 1, 0.02, 0.02, 0.02, 0.0);
-		}
+		CarverPhantoms.finish(world, owner, CarverConfig.FINISH_RANGE - 1.4);
 		world.spawnParticles(ParticleTypes.FLASH, mid.x, mid.y, mid.z, 1, 0.0, 0.0, 0.0, 0.0);
 		world.spawnParticles(ParticleTypes.SWEEP_ATTACK, mid.x, mid.y, mid.z, 3, 0.8, 0.5, 0.8, 0.0);
 		ShearSkills.play(world, mid, SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.2F, 0.8F);

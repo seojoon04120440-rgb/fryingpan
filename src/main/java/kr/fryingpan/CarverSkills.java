@@ -254,7 +254,7 @@ public final class CarverSkills {
 				world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 3, 0.2, 0.3, 0.2, 0.2);
 			}
 		}
-		cross(world, player, index == 0 ? state.flip : !state.flip, range, honed);
+		cross(world, player, index == 0 ? state.flip : !state.flip, range, honed, index == 1, 0);
 		if (hit) {
 			addEdge(player, 1);
 			if (crit) {
@@ -269,20 +269,20 @@ public final class CarverSkills {
 		}
 	}
 
-	/** 눈앞에 대각선으로 한 줄 긋는 베기 자국 */
-	static void cross(ServerWorld world, PlayerEntity player, boolean mirrored, double range, boolean honed) {
-		Vec3d look = player.getRotationVector();
-		Vec3d right = look.crossProduct(new Vec3d(0.0, 1.0, 0.0)).normalize();
-		Vec3d up = right.crossProduct(look).normalize();
-		Vec3d mid = player.getEyePos().add(look.multiply(range - 0.9)).add(0.0, -0.25, 0.0);
+	/** 눈앞을 가르는 거대한 칼날 환영. steel 이면 반대 손의 연마봉이 벤다. variant 0 은 대각선, 1~4 는 난도질의 각도 */
+	static void cross(ServerWorld world, PlayerEntity player, boolean mirrored, double range, boolean honed, boolean steel,
+			int variant) {
 		double side = mirrored ? -1.0 : 1.0;
-		ParticleEffect effect = honed ? ParticleTypes.END_ROD : ParticleTypes.CRIT;
-		for (int i = -4; i <= 4; i++) {
-			double f = i / 4.0;
-			Vec3d at = mid.add(right.multiply(side * f * 1.3)).add(up.multiply(-f * 0.95));
-			world.spawnParticles(effect, at.x, at.y, at.z, 1, 0.02, 0.02, 0.02, 0.0);
+		double dist = range - 0.9;
+		switch (variant) {
+			case 1 -> CarverPhantoms.slash(world, player, steel, honed, dist, side * 1.4, -0.9, 2.8F, 5);
+			case 2 -> CarverPhantoms.slash(world, player, steel, honed, dist, side * 1.7, -0.1, 2.8F, 5);
+			case 3 -> CarverPhantoms.slash(world, player, steel, honed, dist, side * 1.4, 0.9, 2.8F, 5);
+			case 4 -> CarverPhantoms.slash(world, player, steel, honed, dist, side * 0.1, -1.3, 2.8F, 5);
+			default -> CarverPhantoms.slash(world, player, steel, honed, dist, side * 1.3, -0.95, 2.4F, 7);
 		}
-		world.spawnParticles(ParticleTypes.SWEEP_ATTACK, mid.x, mid.y, mid.z, 1, 0.0, 0.0, 0.0, 0.0);
+		Vec3d mid = player.getEyePos().add(player.getRotationVector().multiply(dist));
+		world.spawnParticles(ParticleTypes.SWEEP_ATTACK, mid.x, mid.y - 0.2, mid.z, 1, 0.0, 0.0, 0.0, 0.0);
 	}
 
 	// ------------------------------------------------------------ 우클릭: 연마 각성
@@ -311,8 +311,8 @@ public final class CarverSkills {
 		send(player, CarverAnim.HONE);
 		Vec3d look = player.getRotationVector();
 		Vec3d at = player.getEyePos().add(look.multiply(0.9)).add(0.0, -0.45, 0.0);
-		world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 14, 0.3, 0.12, 0.3, 0.25);
-		world.spawnParticles(ParticleTypes.END_ROD, at.x, at.y + 0.2, at.z, 6, 0.2, 0.2, 0.2, 0.05);
+		CarverPhantoms.hone(world, player);
+		world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 8, 0.3, 0.12, 0.3, 0.25);
 		ShearSkills.play(world, at, SoundEvents.BLOCK_GRINDSTONE_USE, 1.0F, 1.5F);
 		ShearSkills.play(world, at, SoundEvents.ITEM_TRIDENT_RETURN, 0.6F, 2.0F);
 		later(world, 5, () -> ShearSkills.play(world, at, SoundEvents.BLOCK_GRINDSTONE_USE, 1.0F, 1.8F));
