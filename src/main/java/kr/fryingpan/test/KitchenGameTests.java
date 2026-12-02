@@ -3327,7 +3327,7 @@ public class KitchenGameTests implements FabricGameTest {
 		floor(context);
 		PlayerEntity player = baker(context);
 		HuskEntity target = dummy(context, 3.5F, 4.4F);
-		HuskEntity far = dummy(context, 3.5F, 9.0F);
+		HuskEntity far = dummy(context, 3.5F, 7.4F);
 		KitchenTestHooks.breadAttack(player);
 		KitchenTestHooks.breadAttack(player); // 간격이 안 지나 무시된다.
 		context.assertTrue(target.getHealth() == 300.0F, "the swing takes a moment");
@@ -3354,7 +3354,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ServerWorld world = context.getWorld();
 		PlayerEntity player = baker(context);
 		HuskEntity target = dummy(context, 3.5F, 3.4F);
-		HuskEntity far = dummy(context, 3.5F, 9.0F);
+		HuskEntity far = dummy(context, 3.5F, 7.4F);
 		context.assertTrue(KitchenTestHooks.breadSaw(world, player), "sawed");
 		context.assertTrue(!KitchenTestHooks.breadSaw(world, player), "needs a breather");
 		context.waitAndRun(BreadConfig.SAW_HITS * BreadConfig.SAW_EVERY + 3, () -> {
