@@ -58,43 +58,55 @@ final class RevolvePhantoms {
 		Phantoms.spawn(world, FryingPanMod.REVOLVING_SCYTHE, dawn ? ARC_DAWN : ARC_NIGHT, center, rot, size, life, null);
 	}
 
-	// ------------------------------------------------------------ 좌클릭: 쌍날 연속 카빙
+	// ------------------------------------------------------------ 회전 도우미
 
-	/** 한 자루가 부채꼴로 휩쓸고, 지나간 자리에 같은 색 잔상이 차례로 남는다. 뒤따르는 반대 색 잔상이 교차감을 준다. */
+	/** 몸 앞의 세로 평면에서 자루 가운데를 축으로 도는 회전 (바로 보면 ㄱㄴ 모양이 풍차처럼 돈다). */
+	private static Quaternionf twirl(double yaw, double angle) {
+		return Phantoms.facing(yaw).rotateZ((float) angle);
+	}
+
+	/** 자루를 눕혀 수평으로 프로펠러처럼 도는 회전 */
+	private static Quaternionf propeller(double angle) {
+		return new Quaternionf().rotationY((float) angle).rotateZ((float) (Math.PI / 2.0));
+	}
+
+	/** 몸 옆의 세로 평면(앞뒤 방향)에서 도는 풍차 회전 */
+	private static Quaternionf windmill(double yaw, double angle) {
+		return Phantoms.facing(yaw).rotateY((float) (Math.PI / 2.0)).rotateZ((float) angle);
+	}
+
+	// ------------------------------------------------------------ 좌클릭: 쌍륜 회전 베기
+
+	/** 몸 앞에서 양날낫이 세로로 한 바퀴 넘게 풍차처럼 돈다. 뒤따르는 창백한 잔상이 한 박자 늦게 같은 궤적을 그린다. */
 	static void slash(ServerWorld world, PlayerEntity player, boolean dawn, int stacks) {
-		// 양날낫이 세로로 선 채 제자리에서 맹렬히 돌며 앞을 훑는다. 자루가 세워져 있어 두 날이 번갈아 휘두른다.
 		Vec3d fwd = HarvestPhantoms.forward(player);
-		Vec3d c = player.getPos().add(0.0, 1.0, 0.0).add(fwd.multiply(2.0));
-		float size = 2.3F + Math.min(10, stacks) * 0.03F;
-		double yaw = Math.toDegrees(Math.atan2(-fwd.x, fwd.z));
+		Vec3d c = player.getPos().add(0.0, 1.25, 0.0).add(fwd.multiply(1.7));
+		double yaw = player.getYaw();
 		double dir = dawn ? -1.0 : 1.0;
+		float size = 2.0F + Math.min(10, stacks) * 0.03F;
 		for (int i = 0; i < 2; i++) {
-			boolean second = i == 1;
-			knife(world, c, new Quaternionf(), size, 7, dawn != second, g -> {
-				double a = Math.toRadians(yaw + dir * (-150.0 + g.age * 55.0) + (second ? 180.0 : 0.0));
+			int lag = i * 2;
+			knife(world, c, twirl(yaw, 0.0), size, 8, i == 1, g -> {
 				g.pos = c;
-				g.rot = new Quaternionf().rotationY((float) a);
+				g.rot = twirl(yaw, dir * (-1.6 + Math.max(0, g.age - lag) * 0.95));
 			});
 		}
-		ring(world, player.getPos().add(0.0, 0.08, 0.0), 4.4F, 7, dir * 0.5, g -> g.pos = player.getPos().add(0.0, 0.08, 0.0));
+		arc(world, c.add(fwd.multiply(0.4)), fwd, 6.0F, 6, dawn ? -0.5F : 0.5F, dawn);
 	}
 
-	/** 윤회 회전타: 더 큰 양날낫이 앞에서 한 바퀴 더 돈다. */
+	/** 윤회 회전타: 낫이 수평으로 누워 몸 둘레를 프로펠러처럼 휩쓴다. */
 	static void echo(ServerWorld world, PlayerEntity player) {
-		Vec3d fwd = HarvestPhantoms.forward(player);
-		Vec3d c = player.getPos().add(0.0, 1.0, 0.0).add(fwd.multiply(2.2));
 		for (int i = 0; i < 2; i++) {
-			boolean pale = i == 1;
-			double off = i * Math.PI;
-			knife(world, c, new Quaternionf(), 3.4F, 8, pale, g -> {
-				g.pos = c;
-				g.rot = new Quaternionf().rotationY((float) (off + g.age * 0.9));
+			double off = i * Math.PI / 2.0;
+			knife(world, player.getPos(), propeller(0.0), 3.2F - i * 0.5F, 7, i == 1, g -> {
+				g.pos = player.getPos().add(0.0, 1.1 + 0.25 * (off > 0 ? 1 : 0), 0.0);
+				g.rot = propeller(off + g.age * 1.25);
 			});
 		}
-		ring(world, player.getPos().add(0.0, 0.08, 0.0), 6.0F, 8, 0.6, g -> g.pos = player.getPos().add(0.0, 0.08, 0.0));
+		ring(world, player.getPos().add(0.0, 0.08, 0.0), 6.0F, 7, 0.6, g -> g.pos = player.getPos().add(0.0, 0.08, 0.0));
 	}
 
-	// ------------------------------------------------------------ 우클릭: 밤과 새벽의 교차 일섬
+	// ------------------------------------------------------------ 우클릭: 윤회 낫 투척
 
 	/** 수평으로 맹렬히 회전하며 날아가는 양날낫. position 은 매 틱 서버가 갱신한다. */
 	static Phantoms.Ghost thrown(ServerWorld world, Vec3d from, int life, java.util.function.Supplier<Vec3d> position) {
@@ -104,23 +116,24 @@ final class RevolvePhantoms {
 		});
 	}
 
-	// ------------------------------------------------------------ Z 자정의 틈새 표식
+	// ------------------------------------------------------------ Z 적월의 단절
 
-	/** 적월의 단절: 대상 뒤에 양날낫 둘이 X 로 교차해 박히고, 발밑에 붉은 달 문양이 깔린다. */
+	/** 대상 뒤에 양날낫 둘이 X 로 교차해 박히고 숨 쉬듯 커졌다 작아진다. 발밑에는 붉은 달 문양. */
 	static void mark(ServerWorld world, LivingEntity target, int life) {
 		for (int i = 0; i < 2; i++) {
 			boolean pale = i == 1;
 			double tilt = pale ? 0.785 : -0.785;
-			knife(world, target.getPos(), new Quaternionf(), 2.2F, life, pale, g -> {
+			knife(world, target.getPos(), new Quaternionf(), 3.0F, life, pale, g -> {
 				if (!target.isAlive() || target.isRemoved()) {
 					g.kill();
 					return;
 				}
-				g.pos = target.getPos().add(0.0, target.getHeight() * 0.6, 0.0);
-				g.rot = new Quaternionf().rotationY(g.age * 0.08F).rotateZ((float) tilt);
+				g.pos = target.getPos().add(0.0, target.getHeight() * 0.55, 0.0);
+				g.rot = Phantoms.facing(target.getYaw() + 180.0).rotateZ((float) tilt);
+				g.size = 3.0F * (1.0F + 0.08F * (float) Math.sin(g.age * 0.35));
 			});
 		}
-		ring(world, target.getPos().add(0.0, 0.06, 0.0), 2.4F, life, -0.12, g -> {
+		ring(world, target.getPos().add(0.0, 0.06, 0.0), 2.6F, life, -0.12, g -> {
 			if (!target.isAlive() || target.isRemoved()) {
 				g.kill();
 				return;
@@ -129,133 +142,126 @@ final class RevolvePhantoms {
 		});
 	}
 
-	// ------------------------------------------------------------ X 여명의 그림자 순보
+	// ------------------------------------------------------------ X 월륜 질주
 
-	/** 월륜 질주: 선 채로 맹렬히 도는 양날낫이 달리는 길목을 앞서가며 베고, 붉은 달 고리가 발자국처럼 남는다. */
+	/** 프로펠러처럼 누워 도는 양날낫이 달리는 몸을 감싸고 함께 돌진하며, 지나온 자리에 붉은 달 고리가 남는다. */
 	static void step(ServerWorld world, PlayerEntity player, Vec3d dir, int index) {
-		Vec3d base = player.getPos().add(0.0, 1.0, 0.0).add(dir.multiply(1.8));
-		knife(world, base, new Quaternionf(), 2.6F, 6, index % 2 == 1, g -> {
-			g.pos = base.add(dir.multiply(g.age * 0.5));
-			g.rot = new Quaternionf().rotationY((float) (g.age * 1.1 + index));
-		});
-		if (index % 2 == 0) {
-			ring(world, player.getPos().add(0.0, 0.08, 0.0), 3.2F, 8, 0.5, null);
+		if (index == 1) {
+			for (int i = 0; i < 2; i++) {
+				double off = i * Math.PI / 2.0;
+				knife(world, player.getPos(), propeller(0.0), 3.6F - i * 0.6F, RevolveConfig.STEP_TICKS + 2, i == 1, g -> {
+					g.pos = player.getPos().add(0.0, 1.0 + 0.3 * (off > 0 ? 1 : 0), 0.0);
+					g.rot = propeller(off + g.age * 1.4);
+				});
+			}
+		}
+		if (index % 3 == 0) {
+			ring(world, player.getPos().add(0.0, 0.08, 0.0), 3.0F, 9, 0.5, null);
 		}
 	}
 
-	// ------------------------------------------------------------ V 쌍날 칼날 폭풍
+	// ------------------------------------------------------------ V 영혼의 소용돌이
 
-	/** 쌍검 여덟 자루가 고리를 이루어 고속으로 돈다. 바깥 고리는 어둡게, 안쪽 고리는 밝게 거꾸로 돈다. */
+	/** 거대한 두 겹의 프로펠러 낫이 서로 반대로 돌며 숨 쉬듯 커졌다 줄어든다(끌어당기고 밀어냄). 땅에는 문양 고리. */
 	static void whirl(ServerWorld world, PlayerEntity player, double radius, int life) {
-		// 세 겹의 양날낫이 위아래로 쌓여 서로 다른 속도로 돌며 영혼을 빨아들이는 회오리를 이룬다.
-		for (int layer = 0; layer < 3; layer++) {
-			double height = 0.5 + layer * 0.9;
-			double dir = layer % 2 == 0 ? 1.0 : -1.0;
-			float size = 2.4F + layer * 0.5F;
-			boolean pale = layer == 1;
-			knife(world, player.getPos(), new Quaternionf(), size, life, pale, g -> {
-				g.pos = player.getPos().add(0.0, height + 0.4, 0.0);
-				g.rot = new Quaternionf().rotationY((float) (dir * g.age * (0.55 + 0.12 * (height))));
+		for (int layer = 0; layer < 2; layer++) {
+			double dir = layer == 0 ? 1.0 : -1.0;
+			double height = layer == 0 ? 0.7 : 1.7;
+			float base = (float) (radius * (layer == 0 ? 0.95 : 0.7));
+			knife(world, player.getPos(), propeller(0.0), base, life, layer == 1, g -> {
+				g.pos = player.getPos().add(0.0, height, 0.0);
+				g.rot = propeller(dir * g.age * 0.55);
+				g.size = base * (1.0F + 0.12F * (float) Math.sin(g.age * 0.6 * dir));
 			});
 		}
 		ring(world, player.getPos().add(0.0, 0.08, 0.0), (float) (radius * 2.2), life, 0.25, g -> g.pos = player.getPos().add(0.0, 0.08, 0.0));
 	}
 
-	// ------------------------------------------------------------ G 새벽의 검우 강하
+	// ------------------------------------------------------------ G 쌍날의 심판
 
-	/** 상공에서 쌍검이 수직으로 꽂힌다. 한 번에 열여섯 자루가 차례로 내려오고 바닥에 문양이 깔린다. */
+	/** 거대한 양날낫이 세로로 한 바퀴 반 굴러 떨어져 아래쪽 날이 땅에 꽂힌다. 날이 앞서 떨어지고, 바닥에 문양이 번진다. */
 	static void rain(ServerWorld world, Vec3d center, double radius, int wave) {
-		boolean dawn = wave == 1;
-		Vec3d ground = center;
-		double drop = 9.0;
-		knife(world, ground.add(0.0, drop, 0.0), aim(new Vec3d(0.0, -1.0, 0.0), new Vec3d(1.0, 0.0, 0.0)), 6.5F, 10, dawn,
-				g -> g.pos = ground.add(0.0, 3.2 + (drop - 3.2) * (1.0 - ease(g.age / 5.0)), 0.0));
-		for (int i = 0; i < 6; i++) {
-			double a = RANDOM.nextDouble() * Math.PI * 2.0;
-			double r = Math.sqrt(RANDOM.nextDouble()) * radius;
-			Vec3d at = center.add(Math.cos(a) * r, 0.0, Math.sin(a) * r);
-			LegendFx.later(world, i / 2, () -> knife(world, at.add(0.0, 8.0, 0.0),
-					aim(new Vec3d(0.0, -1.0, 0.0), new Vec3d(1.0, 0.0, 0.0)), 2.2F, 8, !dawn,
-					g -> g.pos = at.add(0.0, 1.5 + 6.5 * (1.0 - ease(g.age / 4.0)), 0.0)));
-		}
+		boolean pale = wave == 1;
+		double yaw = RANDOM.nextDouble() * 360.0;
+		double drop = 11.0;
+		knife(world, center.add(0.0, drop, 0.0), twirl(yaw, 0.0), 7.5F, 9, pale, g -> {
+			double t = ease(g.age / 6.0);
+			g.pos = center.add(0.0, 7.0 + (drop - 7.0) * (1.0 - t), 0.0);
+			g.rot = twirl(yaw, Math.PI * 2.0 * (1.0 - t));
+		});
 		if (wave == 0) {
 			ring(world, center.add(0.0, 0.08, 0.0), (float) (radius * 2.3), 26, 0.1, null);
 		}
 	}
 
-	// ------------------------------------------------------------ B 무아의 연회 각성
+	// ------------------------------------------------------------ B 끝없는 윤회
 
-	/** 양옆에 쌍검 환영이 궤도를 돌며 함께 공격한다. 각성이 끝나면 사라진다. */
+	/** 몸 양옆에서 양날낫 둘이 풍차처럼 세로로 돌며 함께 공격한다. 윤회가 끝나면 사라진다. */
 	static void orbit(ServerWorld world, PlayerEntity player, int life) {
 		for (int i = 0; i < 2; i++) {
-			boolean dawn = i == 1;
-			double base = dawn ? 180.0 : 0.0;
-			knife(world, player.getPos(), new Quaternionf(), 1.7F, life, dawn, g -> {
+			double side = i == 0 ? 1.0 : -1.0;
+			knife(world, player.getPos(), new Quaternionf(), 2.0F, life, i == 1, g -> {
 				if (!RevolveSkills.trancing(player)) {
 					g.kill();
 					return;
 				}
-				double a = Math.toRadians(base + g.age * 9.0);
-				Vec3d d = new Vec3d(Math.cos(a), 0.0, Math.sin(a));
-				g.pos = player.getPos().add(0.0, 1.5 + 0.2 * Math.sin(g.age * 0.2 + base), 0.0).add(d.multiply(1.3));
-				g.rot = aim(HarvestPhantoms.upright(new Vec3d(-Math.sin(a), 0.0, Math.cos(a))), new Vec3d(-Math.sin(a), 0.0, Math.cos(a)));
+				Vec3d fwd = HarvestPhantoms.forward(player);
+				Vec3d left = HarvestPhantoms.left(fwd);
+				g.pos = player.getPos().add(0.0, 1.4 + 0.1 * Math.sin(g.age * 0.2 + side), 0.0).add(left.multiply(1.7 * side));
+				g.rot = windmill(player.getYaw(), side * g.age * 0.45);
 			});
 		}
 	}
 
-	// ------------------------------------------------------------ F 종막의 카빙
+	// ------------------------------------------------------------ F 월식
 
-	/** 충전 중 둘레에서 쌍검이 날카롭게 교차해 지나간다. */
+	/** 충전 중 둘레에서 양날낫이 스쳐 지나가는 일섬들(세로로 한 바퀴 휘두르고 사라짐). */
 	static void flurry(ServerWorld world, Vec3d center, double radius, int tick) {
 		for (int i = 0; i < 3; i++) {
-			boolean dawn = (tick + i) % 2 == 1;
 			double a = RANDOM.nextDouble() * Math.PI * 2.0;
 			double r = 2.0 + RANDOM.nextDouble() * (radius - 2.0);
-			Vec3d at = center.add(Math.cos(a) * r, 0.6 + RANDOM.nextDouble() * 2.4, Math.sin(a) * r);
-			Vec3d dir = new Vec3d(RANDOM.nextDouble() - 0.5, RANDOM.nextDouble() - 0.5, RANDOM.nextDouble() - 0.5).normalize();
-			Vec3d move = dir.crossProduct(new Vec3d(0.0, 1.0, 0.0));
-			if (move.lengthSquared() < 1.0E-4) {
-				move = new Vec3d(1.0, 0.0, 0.0);
-			}
-			Vec3d travel = dir.multiply(1.6);
-			Vec3d bladeSide = move;
-			knife(world, at.subtract(travel), aim(dir, bladeSide), 1.9F, 5, dawn, g -> g.pos = at.subtract(travel).add(travel.multiply(2.0 * ease(g.age / 4.0))));
+			Vec3d at = center.add(Math.cos(a) * r, 0.9 + RANDOM.nextDouble() * 1.8, Math.sin(a) * r);
+			double yaw = Math.toDegrees(a) + 90.0;
+			double dir = RANDOM.nextBoolean() ? 1.0 : -1.0;
+			knife(world, at, twirl(yaw, 0.0), 1.8F, 5, (tick + i) % 2 == 1, g -> {
+				g.rot = twirl(yaw, dir * (-1.2 + g.age * 1.0));
+			});
 		}
 	}
 
 	/**
-	 * 월식: 하늘에 붉은 달(고리)이 뜨고, 그 아래 거대한 양날낫이 세로로 선 채 맹렬히 돈다.
-	 * 둘레의 작은 양날낫 넷이 반대로 돌며 궤도를 그린다. 취소할 수 있게 환영을 돌려준다.
+	 * 월식: 하늘에 붉은 달(고리)이 뜨고, 그 아래 거대한 양날낫 둘이 수평으로 누워 서로 반대로 도는 거대한 프로펠러가 된다.
+	 * 충전 중에는 천천히, 낙하 때는 맹렬히 돈다. 취소할 수 있게 환영을 돌려준다.
 	 */
 	static Phantoms.Ghost[] finale(ServerWorld world, PlayerEntity player, Vec3d center, Vec3d fwd, int charge, int fall, int linger) {
 		int total = charge + fall + linger;
-		Phantoms.Ghost[] ghosts = new Phantoms.Ghost[7];
+		Phantoms.Ghost[] ghosts = new Phantoms.Ghost[4];
 		ghosts[0] = ring(world, center.add(0.0, 0.08, 0.0), 2.0F, total, 0.07,
 				g -> g.size = (float) (RevolveConfig.FLURRY_RADIUS * 2.4 * ease(g.age / (double) charge)));
-		ghosts[1] = ring(world, center.add(0.0, 10.0, 0.0), 2.0F, total, -0.03,
-				g -> g.size = 16.0F * Math.min(1.0F, g.age / 12.0F));
-		ghosts[2] = knife(world, center.add(0.0, 3.6, 0.0), new Quaternionf(), 8.0F, total, false, g -> {
-			double speed = g.age < charge ? 0.22 : 0.75;
-			g.rot = new Quaternionf().rotationY((float) (g.age * speed));
-			g.pos = center.add(0.0, 3.6 + 0.25 * Math.sin(g.age * 0.2), 0.0);
-			g.size = 8.0F * Math.min(1.0F, 0.3F + g.age / (float) charge);
-		});
-		for (int i = 0; i < 4; i++) {
-			double base = Math.PI * 2.0 * i / 4;
-			ghosts[3 + i] = knife(world, center, new Quaternionf(), 3.0F, total, i % 2 == 1, g -> {
-				double a = base - g.age * 0.18;
-				double r = 5.5 * Math.min(1.0, g.age / 10.0);
-				g.pos = center.add(Math.cos(a) * r, 1.6 + 0.4 * Math.sin(g.age * 0.3 + base), Math.sin(a) * r);
-				g.rot = new Quaternionf().rotationY((float) (g.age * 0.9 + base));
+		ghosts[1] = ring(world, center.add(0.0, 11.0, 0.0), 2.0F, total, -0.03,
+				g -> g.size = 18.0F * Math.min(1.0F, g.age / 12.0F));
+		for (int i = 0; i < 2; i++) {
+			double dir = i == 0 ? 1.0 : -1.0;
+			double[] spin = {0.0};
+			ghosts[2 + i] = knife(world, center.add(0.0, 4.0, 0.0), propeller(0.0), 12.0F - i * 3.0F, total, i == 1, g -> {
+				spin[0] += g.age < charge ? 0.18 : 0.6;
+				g.rot = propeller(dir * spin[0]);
+				g.pos = center.add(0.0, 4.0 + i0(dir) * 0.9 + 0.2 * Math.sin(g.age * 0.2), 0.0);
+				g.size = (float) (dir > 0 ? 12.0 : 9.0) * Math.min(1.0F, 0.3F + g.age / (float) charge);
 			});
 		}
 		return ghosts;
 	}
 
-	/** 내려 그은 자리에 거대한 X 자국이 남는다. */
+	private static double i0(double dir) {
+		return dir > 0 ? 0.0 : -1.0;
+	}
+
+	/** 내려 그은 자리에 거대한 원형 베기 자국이 남는다. */
 	static void finaleImpact(ServerWorld world, Vec3d center, Vec3d fwd, double length) {
-		Vec3d mid = center.add(fwd.multiply(length * 0.5)).add(0.0, 1.0, 0.0);
+		Vec3d mid = center.add(0.0, 1.0, 0.0);
 		arc(world, mid, fwd, 18.0F, 10, 0.9F, false);
 		arc(world, mid, fwd, 18.0F, 10, -0.9F, true);
+		ring(world, center.add(0.0, 0.1, 0.0), 22.0F, 12, 0.3, null);
 	}
 }

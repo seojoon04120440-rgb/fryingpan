@@ -143,15 +143,17 @@ final class HarvestPhantoms {
 
 	// ------------------------------------------------------------ Z 수확의 표식
 
-	/** 대상 머리 위에서 빙글 도는 작은 낫과 발밑의 문양 */
+	/** 수확의 표식: 거대한 낫이 대상 곁의 땅에 날을 앞세워 내리꽂혀 묘비처럼 서 있고, 발밑에 문양이 깔린다. */
 	static void mark(ServerWorld world, LivingEntity target, int life) {
-		scythe(world, target.getPos(), new Quaternionf(), 1.0F, life, false, g -> {
+		Vec3d side = left(Vec3d.fromPolar(0.0F, target.getYaw())).multiply(1.1);
+		scythe(world, target.getPos(), new Quaternionf(), 2.6F, life, false, g -> {
 			if (!target.isAlive() || target.isRemoved()) {
 				g.kill();
 				return;
 			}
-			g.pos = target.getPos().add(0.0, target.getHeight() + 0.95 + 0.12 * Math.sin(g.age * 0.2), 0.0);
-			g.rot = new Quaternionf().rotationY(g.age * 0.28F).rotateX((float) (-Math.PI / 2.0));
+			double t = ease(g.age / 4.0);
+			g.pos = target.getPos().add(side).add(0.0, 1.9 + 5.0 * (1.0 - t) + 0.05 * Math.sin(g.age * 0.2), 0.0);
+			g.rot = orient(new Vec3d(0.0, 1.0, 0.0), Vec3d.fromPolar(0.0F, target.getYaw() + 90.0F));
 		});
 		ring(world, target.getPos().add(0.0, 0.06, 0.0), 1.9F, life, -0.12, g -> {
 			if (!target.isAlive() || target.isRemoved()) {
@@ -273,7 +275,9 @@ final class HarvestPhantoms {
 			Vec3d shaft = fwd.multiply(Math.sin(rad)).add(0.0, Math.cos(rad), 0.0);
 			double lift = ease(g.age / 12.0);
 			g.pos = pivot.add(0.0, -6.0 * (1.0 - lift), 0.0).add(shaft.multiply(offset));
-			g.rot = orient(shaft, side);
+			// 날(자루와 수직, 내려치는 평면 안)이 앞서 가도록: 옆면이 아니라 날로 베고 떨어진다.
+			Vec3d bladeDir = fwd.multiply(Math.cos(rad)).add(0.0, -Math.sin(rad), 0.0);
+			g.rot = orient(shaft, bladeDir);
 			if (g.age >= charge && g.age < charge + fall && g.age % 2 == 0) {
 				Vec3d at = g.pos;
 				Quaternionf rot = new Quaternionf(g.rot);
