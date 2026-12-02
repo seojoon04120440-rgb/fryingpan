@@ -57,6 +57,9 @@ import kr.fryingpan.PurgatoryConfig;
 import kr.fryingpan.PurgatoryCleaverItem;
 import kr.fryingpan.NoodleFeast;
 import kr.fryingpan.NoodleMakerItem;
+import kr.fryingpan.BasketConfig;
+import kr.fryingpan.BasketHaul;
+import kr.fryingpan.FryBasketItem;
 import kr.fryingpan.WaffleConfig;
 import kr.fryingpan.WaffleIronItem;
 import kr.fryingpan.WafflePress;
@@ -1339,8 +1342,8 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 31, "every item once: " + shown.size());
-		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 27, "weapons");
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 32, "every item once: " + shown.size());
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 28, "weapons");
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
 				.equals(List.of(FryingPanMod.HEX_DOLL, FryingPanMod.PURGATORY_CLEAVER, FryingPanMod.GLUTTONY_SILVERWARE,
 						FryingPanMod.HOURGLASS_RUIN)), "legendary weapons");
@@ -1485,7 +1488,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 31 * 9, "thirty-one full rows: " + shown.size());
+		context.assertTrue(shown.size() == 32 * 9, "thirty-two full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1655,7 +1658,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 124, "enchantments: " + enchants);
+		context.assertTrue(enchants == 128, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1663,7 +1666,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 90, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 91, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1735,6 +1738,10 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.WAFFLE_IRON, player -> {
 			KitchenTestHooks.waffleFill(player, 3);
 			KitchenTestHooks.wafflePress(player);
+		});
+		reports(context, FryingPanMod.FRY_BASKET, player -> {
+			KitchenTestHooks.basketFill(player, 3);
+			KitchenTestHooks.basketHaul(player);
 		});
 		reports(context, FryingPanMod.ESPRESSO_MACHINE, player -> {
 			KitchenTestHooks.espressoOverdose(player);
@@ -2945,6 +2952,134 @@ public class KitchenGameTests implements FabricGameTest {
 		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(waffle), "sharpness");
 		craft(context, FryingPanMod.WAFFLE_IRON, KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT, Items.AIR,
 				Items.IRON_INGOT, KitchenMaterials.KITCHEN_CORE, Items.IRON_INGOT, Items.AIR, Items.IRON_INGOT, KitchenMaterials.CHROME_INGOT);
+		context.complete();
+	}
+
+	private static PlayerEntity basketCook(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.FRY_BASKET));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "basketswing", tickLimit = 420)
+	public void basketScoopLiftsAndFries(TestContext context) {
+		floor(context);
+		PlayerEntity player = basketCook(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		HuskEntity far = dummy(context, 3.5F, 6.0F);
+		float[] health = new float[2];
+		KitchenTestHooks.basketAttack(player);
+		KitchenTestHooks.basketAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the swing takes a moment");
+		context.waitAndRun(BasketConfig.HIT_DELAY + 1, () -> {
+			health[0] = target.getHealth();
+			context.assertTrue(health[0] < 300.0F, "reached across 3 blocks");
+			context.assertTrue(target.getVelocity().y > 0.1, "scooped up: " + target.getVelocity());
+			context.assertTrue(far.getHealth() == 300.0F, "limited reach");
+			context.assertTrue(KitchenTestHooks.basketBatter(player) == 1, "scooped: " + KitchenTestHooks.basketBatter(player));
+			context.assertTrue(KitchenTestHooks.basketGrids(target) == 1, "grided");
+			context.assertTrue(FryBasketItem.look(player.getMainHandStack()) == FryBasketItem.FILLED, "steaming");
+		});
+		context.waitAndRun(18, () -> context.assertTrue(target.getHealth() < health[0], "the grid keeps burning"));
+		context.waitAndRun(20, () -> {
+			KitchenTestHooks.basketFill(player, 2);
+			KitchenTestHooks.basketAttack(player);
+		});
+		context.waitAndRun(20 + BasketConfig.HIT_DELAY + 1, () -> {
+			context.assertTrue(KitchenTestHooks.basketGrids(target) == BasketConfig.MAX_GRID,
+					"rich batter grids twice: " + KitchenTestHooks.basketGrids(target));
+			context.assertTrue(KitchenTestHooks.basketBatter(player) == 4, "four baskets");
+		});
+		context.waitAndRun(30 + BasketConfig.HOLD_TICKS + BasketConfig.COOL_EVERY * 5, () -> {
+			context.assertTrue(KitchenTestHooks.basketBatter(player) == 0, "cooled: " + KitchenTestHooks.basketBatter(player));
+			context.assertTrue(FryBasketItem.look(player.getMainHandStack()) == FryBasketItem.EMPTY, "empty again");
+			KitchenTestHooks.basketClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "basketsplash", tickLimit = 80)
+	public void basketSplashMakesAGridingPuddle(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = basketCook(context);
+		HuskEntity target = dummy(context, 3.5F, 5.3F);
+		HuskEntity far = dummy(context, 3.5F, 15.0F);
+		float[] health = new float[1];
+		context.assertTrue(!KitchenTestHooks.basketSplash(world, player), "no batter, no splash");
+		KitchenTestHooks.basketFill(player, 2);
+		context.assertTrue(KitchenTestHooks.basketSplash(world, player), "splashed");
+		context.assertTrue(KitchenTestHooks.basketBatter(player) == 1, "one basket spent");
+		context.assertTrue(!KitchenTestHooks.basketSplash(world, player), "needs a breather");
+		health[0] = target.getHealth();
+		context.assertTrue(health[0] <= 300.0F - BasketConfig.SPLASH_DAMAGE * 0.8F, "splash damage: " + health[0]);
+		context.assertTrue(KitchenTestHooks.basketGrids(target) == 1, "grided");
+		context.assertTrue(far.getHealth() == 300.0F, "out of the puddle");
+		context.waitAndRun(40, () -> {
+			context.assertTrue(target.getHealth() < health[0] - BasketConfig.POOL_DAMAGE, "the puddle keeps griding");
+			context.assertTrue(target.hasStatusEffect(StatusEffects.SLOWNESS), "stuck in the puddle");
+			context.assertTrue(far.getHealth() == 300.0F, "far one untouched");
+			KitchenTestHooks.basketClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "basketpress", tickLimit = 100)
+	public void basketHaulErupts(TestContext context) {
+		floor(context);
+		PlayerEntity player = basketCook(context);
+		HuskEntity target = dummy(context, 3.5F, 3.8F);
+		HuskEntity far = dummy(context, 3.5F, 24.0F);
+		float[] health = new float[1];
+		KitchenTestHooks.basketFill(player, 4);
+		KitchenTestHooks.basketHaul(player);
+		context.assertTrue(BasketHaul.isActive(player), "boiling up");
+		context.assertTrue(KitchenTestHooks.basketBatter(player) == 0, "all batter used");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.FRY_BASKET) > 0, "cooldown");
+		context.waitAndRun(BasketConfig.PRESS_DELAY - 3, () -> context.assertTrue(target.getHealth() == 300.0F, "still building"));
+		context.waitAndRun(BasketConfig.PRESS_DELAY + 2, () -> {
+			context.assertTrue(!BasketHaul.isActive(player), "over");
+			health[0] = target.getHealth();
+			float expected = BasketConfig.PRESS_DAMAGE + BasketConfig.PRESS_STEP * 4;
+			context.assertTrue(300.0F - health[0] >= expected * 0.8F, "damage: " + (300.0F - health[0]));
+			context.assertTrue(target.getVelocity().y > 0.5, "launched: " + target.getVelocity());
+			context.assertTrue(far.getHealth() == 300.0F, "out of reach");
+		});
+		context.waitAndRun(BasketConfig.PRESS_DELAY + 40, () -> {
+			context.assertTrue(target.getHealth() < health[0], "the puddle stays");
+			KitchenTestHooks.basketClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "basketcancel", tickLimit = 60)
+	public void basketHaulStopsWhenPutAway(TestContext context) {
+		floor(context);
+		PlayerEntity player = basketCook(context);
+		HuskEntity target = dummy(context, 3.5F, 3.8F);
+		KitchenTestHooks.basketFill(player, 3);
+		KitchenTestHooks.basketHaul(player);
+		context.waitAndRun(4, () -> player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY));
+		context.waitAndRun(BasketConfig.PRESS_DELAY + 4, () -> {
+			context.assertTrue(!BasketHaul.isActive(player), "stopped");
+			context.assertTrue(target.getHealth() == 300.0F, "no eruption: " + target.getHealth());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "basketextras", tickLimit = 20)
+	public void basketHasEnchantsAndRecipe(TestContext context) {
+		ItemStack basket = new ItemStack(FryingPanMod.FRY_BASKET);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.CRISP_FRY, KitchenEnchants.BIG_BASKET,
+				KitchenEnchants.OIL_SPLATTER, KitchenEnchants.DOUBLE_FRY)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(basket)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.PRESSURE_COOKER)), "basket only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(basket), "sharpness");
+		craft(context, FryingPanMod.FRY_BASKET, KitchenMaterials.CHROME_INGOT, Items.IRON_BARS, KitchenMaterials.CHROME_INGOT,
+				Items.IRON_BARS, KitchenMaterials.KITCHEN_CORE, Items.IRON_BARS, Items.AIR, Items.STICK, Items.AIR);
 		context.complete();
 	}
 

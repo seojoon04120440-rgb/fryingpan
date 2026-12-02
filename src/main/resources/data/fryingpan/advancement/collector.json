@@ -324,6 +324,16 @@
 					}
 				]
 			}
+		},
+		"fry_basket": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:fry_basket"
+					}
+				]
+			}
 		}
 	}
 }

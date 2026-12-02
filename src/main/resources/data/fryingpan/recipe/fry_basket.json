@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"CBC",
+		"BKB",
+		" S "
+	],
+	"key": {
+		"C": "fryingpan:chrome_ingot",
+		"K": "fryingpan:kitchen_core",
+		"B": "minecraft:iron_bars",
+		"S": "minecraft:stick"
+	},
+	"result": {
+		"id": "fryingpan:fry_basket",
+		"count": 1
+	}
+}

@@ -154,6 +154,11 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> DEEP_POCKET = key("deep_pocket");
 	public static final RegistryKey<Enchantment> SYRUP_FLING = key("syrup_fling");
 	public static final RegistryKey<Enchantment> HEAVY_PRESS = key("heavy_press");
+	// 튀김 바스켓
+	public static final RegistryKey<Enchantment> CRISP_FRY = key("crisp_fry");
+	public static final RegistryKey<Enchantment> BIG_BASKET = key("big_basket");
+	public static final RegistryKey<Enchantment> OIL_SPLATTER = key("oil_splatter");
+	public static final RegistryKey<Enchantment> DOUBLE_FRY = key("double_fry");
 
 	// 에스프레소 머신
 	public static final RegistryKey<Enchantment> DOUBLE_SHOT = key("double_shot");

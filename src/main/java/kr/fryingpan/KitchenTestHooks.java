@@ -470,6 +470,38 @@ public final class KitchenTestHooks {
 		WafflePress.tryStart(player);
 	}
 
+	public static String basketZones() {
+		return BasketSkills.zones();
+	}
+
+	public static void basketClear() {
+		BasketSkills.clearZones();
+	}
+
+	public static void basketAttack(PlayerEntity player) {
+		BasketSkills.attack(player);
+	}
+
+	public static boolean basketSplash(ServerWorld world, PlayerEntity player) {
+		return BasketSkills.splash(world, player);
+	}
+
+	public static int basketBatter(PlayerEntity player) {
+		return BasketSkills.batter(player);
+	}
+
+	public static void basketFill(PlayerEntity player, int amount) {
+		BasketSkills.fill(player, player.getMainHandStack(), amount);
+	}
+
+	public static int basketGrids(net.minecraft.entity.LivingEntity target) {
+		return BasketSkills.grids(target);
+	}
+
+	public static void basketHaul(PlayerEntity player) {
+		BasketHaul.tryStart(player);
+	}
+
 	public static void noodleAttack(PlayerEntity player) {
 		NoodleSkills.attack(player);
 	}
