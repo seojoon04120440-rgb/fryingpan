@@ -252,8 +252,9 @@ public final class HourglassSkills {
 		Vec3d facing = Vec3d.fromPolar(0.0F, player.getYaw());
 		boolean flip = state.alt;
 		// 눈앞에 시계가 나타나 바늘을 휙 돌리면 모래가 쏟아져 나간다.
-		Phantoms.clock(world, chest.add(facing.multiply(2.4)).add(0.0, 0.15, 0.0), Phantoms.facing(player.getYaw()).rotateZ(flip ? 0.45F : -0.45F),
-				2.8F, 7, flip ? -1.0 : 1.0, null);
+		Vec3d side = new Vec3d(facing.z, 0.0, -facing.x).multiply(flip ? -1.9 : 1.9); // 화면 가운데를 피해 옆쪽 아래에 띄운다.
+		Phantoms.clock(world, chest.add(facing.multiply(2.2)).add(side).add(0.0, -0.45, 0.0), Phantoms.facing(player.getYaw()).rotateZ(flip ? 0.45F : -0.45F),
+				2.0F, 7, flip ? -1.0 : 1.0, null);
 		LegendFx.crescent(world, chest, facing, HourglassConfig.STRIKE_RANGE - 1.0, flip ? -70.0 : 70.0, flip ? 70.0 : -70.0,
 				flip ? 0.8 : -0.8, 14, ParticleTypes.WAX_ON, ParticleTypes.REVERSE_PORTAL);
 		world.spawnParticles(ParticleTypes.SWEEP_ATTACK, tip.x, tip.y, tip.z, 1, 0.0, 0.0, 0.0, 0.0);
