@@ -58,6 +58,8 @@ import kr.fryingpan.PurgatoryCleaverItem;
 import kr.fryingpan.NoodleFeast;
 import kr.fryingpan.NoodleMakerItem;
 import kr.fryingpan.BasketConfig;
+import kr.fryingpan.BreadConfig;
+import kr.fryingpan.BreadSlice;
 import kr.fryingpan.CarverConfig;
 import kr.fryingpan.CarverFlurry;
 import kr.fryingpan.CarverItem;
@@ -1347,8 +1349,8 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 34, "every item once: " + shown.size());
-		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 30, "weapons");
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 35, "every item once: " + shown.size());
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 31, "weapons");
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
 				.equals(List.of(FryingPanMod.HEX_DOLL, FryingPanMod.PURGATORY_CLEAVER, FryingPanMod.GLUTTONY_SILVERWARE,
 						FryingPanMod.HOURGLASS_RUIN)), "legendary weapons");
@@ -1493,7 +1495,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 34 * 9, "thirty-four full rows: " + shown.size());
+		context.assertTrue(shown.size() == 35 * 9, "thirty-five full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1663,7 +1665,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 136, "enchantments: " + enchants);
+		context.assertTrue(enchants == 140, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1671,7 +1673,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 93, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 94, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1750,6 +1752,7 @@ public class KitchenGameTests implements FabricGameTest {
 		});
 		reports(context, FryingPanMod.CHEF_CARVER, KitchenTestHooks::carverFlurry);
 		reports(context, FryingPanMod.ROTISSERIE_SKEWER, KitchenTestHooks::skewerInferno);
+		reports(context, FryingPanMod.BREAD_KNIFE, KitchenTestHooks::breadSlice);
 		reports(context, FryingPanMod.ESPRESSO_MACHINE, player -> {
 			KitchenTestHooks.espressoOverdose(player);
 			player.setHealth(0.0F); // 다음 시험에 과다 섭취가 남지 않게
@@ -3310,6 +3313,114 @@ public class KitchenGameTests implements FabricGameTest {
 		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(skewer), "sharpness");
 		craft(context, FryingPanMod.ROTISSERIE_SKEWER, Items.AIR, Items.AIR, KitchenMaterials.CHROME_INGOT,
 				Items.AIR, Items.BLAZE_ROD, Items.AIR, Items.IRON_INGOT, KitchenMaterials.CHROME_INGOT, Items.AIR);
+		context.complete();
+	}
+
+	private static PlayerEntity baker(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.BREAD_KNIFE));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "breadsweep", tickLimit = 200)
+	public void breadSweepBreaksTheCrustAndBleeds(TestContext context) {
+		floor(context);
+		PlayerEntity player = baker(context);
+		HuskEntity target = dummy(context, 3.5F, 4.4F);
+		HuskEntity far = dummy(context, 3.5F, 9.0F);
+		KitchenTestHooks.breadAttack(player);
+		KitchenTestHooks.breadAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the swing takes a moment");
+		context.waitAndRun(BreadConfig.HIT_DELAY + 2, () -> {
+			context.assertTrue(300.0F - target.getHealth() >= BreadConfig.DAMAGE * 0.8F, "long sweep: " + target.getHealth());
+			context.assertTrue(far.getHealth() == 300.0F, "limited reach");
+			context.assertTrue(KitchenTestHooks.breadCrust(target) == 1, "crust: " + KitchenTestHooks.breadCrust(target));
+			context.assertTrue(KitchenTestHooks.breadBleeds(target) == 1, "serrated cut");
+			context.assertTrue(target.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.ARMOR)
+					< target.getAttributeBaseValue(net.minecraft.entity.attribute.EntityAttributes.ARMOR), "armor weakened");
+		});
+		context.waitAndRun(BreadConfig.HIT_DELAY + 30, () -> {
+			context.assertTrue(300.0F - target.getHealth() > BreadConfig.DAMAGE * 1.1F, "the cut keeps bleeding");
+			KitchenTestHooks.breadClear();
+			context.assertTrue(target.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.ARMOR)
+					== target.getAttributeBaseValue(net.minecraft.entity.attribute.EntityAttributes.ARMOR), "armor restored");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "breadsaw", tickLimit = 160)
+	public void breadSawingHitsRepeatedlyAndPrimesACrit(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = baker(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		HuskEntity far = dummy(context, 3.5F, 9.0F);
+		context.assertTrue(KitchenTestHooks.breadSaw(world, player), "sawed");
+		context.assertTrue(!KitchenTestHooks.breadSaw(world, player), "needs a breather");
+		context.waitAndRun(BreadConfig.SAW_HITS * BreadConfig.SAW_EVERY + 3, () -> {
+			context.assertTrue(300.0F - target.getHealth() >= BreadConfig.SAW_DAMAGE * 3 * 0.8F, "many cuts: " + target.getHealth());
+			context.assertTrue(far.getHealth() == 300.0F, "short reach");
+			context.assertTrue(KitchenTestHooks.breadCrust(target) >= 3, "crust piled up: " + KitchenTestHooks.breadCrust(target));
+			context.assertTrue(KitchenTestHooks.breadCrits(player) == 1, "next sweep is a crit");
+			KitchenTestHooks.breadClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "breadslice", tickLimit = 120)
+	public void breadPerfectSlicingCutsRepeatedlyThenFinishes(TestContext context) {
+		floor(context);
+		PlayerEntity player = baker(context);
+		HuskEntity target = dummy(context, 3.5F, 4.4F);
+		HuskEntity far = dummy(context, 3.5F, 24.0F);
+		float[] health = new float[1];
+		KitchenTestHooks.breadSlice(player);
+		context.assertTrue(BreadSlice.isActive(player), "slicing");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.BREAD_KNIFE) > 0, "cooldown");
+		context.waitAndRun(BreadConfig.FINISH_AT - 2, () -> {
+			health[0] = target.getHealth();
+			context.assertTrue(health[0] < 300.0F, "slices landed: " + health[0]);
+			context.assertTrue(KitchenTestHooks.breadCrust(target) >= 1, "crust built");
+			context.assertTrue(BreadSlice.isActive(player), "not finished yet");
+		});
+		context.waitAndRun(BreadConfig.FINISH_AT + 3, () -> {
+			context.assertTrue(!BreadSlice.isActive(player), "over");
+			context.assertTrue(health[0] - target.getHealth() >= BreadConfig.FINISH_DAMAGE * 0.7F,
+					"finisher: " + (health[0] - target.getHealth()));
+			context.assertTrue(KitchenTestHooks.breadCrust(target) == 0, "crust burst");
+			context.assertTrue(far.getHealth() == 300.0F, "out of reach");
+			KitchenTestHooks.breadClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "breadcancel", tickLimit = 60)
+	public void breadSlicingStopsWhenPutAway(TestContext context) {
+		floor(context);
+		PlayerEntity player = baker(context);
+		HuskEntity target = dummy(context, 3.5F, 5.0F);
+		KitchenTestHooks.breadSlice(player);
+		context.waitAndRun(2, () -> player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY));
+		context.waitAndRun(BreadConfig.FINISH_AT + 4, () -> {
+			context.assertTrue(!BreadSlice.isActive(player), "stopped");
+			context.assertTrue(target.getHealth() == 300.0F, "no finisher: " + target.getHealth());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "breadextras", tickLimit = 20)
+	public void breadHasEnchantsAndRecipe(TestContext context) {
+		ItemStack bread = new ItemStack(FryingPanMod.BREAD_KNIFE);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.FINE_SERRATION, KitchenEnchants.CRUST_BREAKER,
+				KitchenEnchants.SAW_MASTER, KitchenEnchants.PERFECT_SLICE)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(bread)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.CHEF_CARVER)), "bread only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(bread), "sharpness");
+		craft(context, FryingPanMod.BREAD_KNIFE, Items.AIR, Items.AIR, KitchenMaterials.CHROME_INGOT,
+				Items.AIR, KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT, Items.OAK_PLANKS, Items.STICK, Items.AIR);
 		context.complete();
 	}
 

@@ -57,6 +57,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item FRY_BASKET;
 	public static Item CHEF_CARVER;
 	public static Item ROTISSERIE_SKEWER;
+	public static Item BREAD_KNIFE;
 	public static Item PURGATORY_CLEAVER;
 	public static Item GLUTTONY_SILVERWARE;
 	public static Item HOURGLASS_RUIN;
@@ -76,7 +77,7 @@ public class FryingPanMod implements ModInitializer {
 				MICROWAVE_CANNON, CHEESE_GRATER, MEAT_HOOK,
 				PIZZA_CUTTER, KNIFE_BLOCK,
 				WOK_BURNER, PIZZA_WHEEL, CAST_IRON_WOK, REFRIGERATOR,
-				ELECTRIC_CHAINSAW, PRESSURE_COOKER, BONE_LADLE, ESPRESSO_MACHINE, WAFFLE_IRON, NOODLE_MAKER, FRY_BASKET, CHEF_CARVER, ROTISSERIE_SKEWER);
+				ELECTRIC_CHAINSAW, PRESSURE_COOKER, BONE_LADLE, ESPRESSO_MACHINE, WAFFLE_IRON, NOODLE_MAKER, FRY_BASKET, CHEF_CARVER, ROTISSERIE_SKEWER, BREAD_KNIFE);
 	}
 
 	/** 전설 무기: 크리에이티브 탭에서 일반 무기 바로 아래의 따로 된 구역에 보인다. */
@@ -250,6 +251,11 @@ public class FryingPanMod implements ModInitializer {
 		RegistryKey<Item> skewerKey = RegistryKey.of(RegistryKeys.ITEM, id("rotisserie_skewer"));
 		ROTISSERIE_SKEWER = Registry.register(Registries.ITEM, skewerKey,
 				new SkewerItem(new Item.Settings().registryKey(skewerKey).maxCount(1)
+						.enchantable(PanConfig.ENCHANTABILITY)));
+
+		RegistryKey<Item> breadKey = RegistryKey.of(RegistryKeys.ITEM, id("bread_knife"));
+		BREAD_KNIFE = Registry.register(Registries.ITEM, breadKey,
+				new BreadItem(new Item.Settings().registryKey(breadKey).maxCount(1)
 						.enchantable(PanConfig.ENCHANTABILITY)));
 
 		RegistryKey<Item> hexKey = RegistryKey.of(RegistryKeys.ITEM, id("hex_doll"));
@@ -469,6 +475,13 @@ public class FryingPanMod implements ModInitializer {
 				(payload, context) -> SkewerSkills.attack(context.player()));
 		SkewerSkills.register();
 		SkewerInferno.register();
+		PayloadTypeRegistry.playS2C().register(BreadAnimPayload.ID, BreadAnimPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(BreadStatePayload.ID, BreadStatePayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(BreadSwingPayload.ID, BreadSwingPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(BreadSwingPayload.ID,
+				(payload, context) -> BreadSkills.attack(context.player()));
+		BreadSkills.register();
+		BreadSlice.register();
 		PayloadTypeRegistry.playS2C().register(PurgatoryAnimPayload.ID, PurgatoryAnimPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(PurgatoryStatePayload.ID, PurgatoryStatePayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(PurgatorySwingPayload.ID, PurgatorySwingPayload.CODEC);
@@ -560,6 +573,7 @@ public class FryingPanMod implements ModInitializer {
 					BasketHaul.tryStart(context.player());
 					CarverFlurry.tryStart(context.player());
 					SkewerInferno.tryStart(context.player());
+					BreadSlice.tryStart(context.player());
 					PurgatoryJudgment.tryStart(context.player());
 					GluttonyFeast.tryStart(context.player());
 					HourglassFinale.tryStart(context.player());

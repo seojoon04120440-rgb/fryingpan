@@ -1,0 +1,41 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "fryingpan:item/bread_knife"
+    },
+    "entries": [
+      {
+        "threshold": 10,
+        "model": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/phantom_bread"
+        }
+      },
+      {
+        "threshold": 11,
+        "model": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/phantom_bread_gold"
+        }
+      },
+      {
+        "threshold": 12,
+        "model": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/phantom_arc_bread"
+        }
+      },
+      {
+        "threshold": 13,
+        "model": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/phantom_arc_gold"
+        }
+      }
+    ]
+  }
+}

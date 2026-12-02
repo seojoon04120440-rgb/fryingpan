@@ -498,6 +498,34 @@ public final class KitchenTestHooks {
 		CarverSkills.clearZones();
 	}
 
+	public static void breadAttack(PlayerEntity player) {
+		BreadSkills.attack(player);
+	}
+
+	public static boolean breadSaw(ServerWorld world, PlayerEntity player) {
+		return BreadSkills.saw(world, player);
+	}
+
+	public static void breadSlice(PlayerEntity player) {
+		BreadSlice.tryStart(player);
+	}
+
+	public static int breadCrust(net.minecraft.entity.LivingEntity target) {
+		return BreadSkills.crust(target);
+	}
+
+	public static int breadBleeds(net.minecraft.entity.LivingEntity target) {
+		return BreadSkills.bleeds(target);
+	}
+
+	public static int breadCrits(PlayerEntity player) {
+		return BreadSkills.crits(player);
+	}
+
+	public static void breadClear() {
+		BreadSkills.clearZones();
+	}
+
 	public static void skewerAttack(PlayerEntity player) {
 		SkewerSkills.attack(player);
 	}

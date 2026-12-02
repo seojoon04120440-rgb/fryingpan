@@ -172,6 +172,12 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> SEAR_MASTER = key("sear_master");
 	public static final RegistryKey<Enchantment> INFERNO_SPIT = key("inferno_spit");
 
+	// 톱니 빵칼
+	public static final RegistryKey<Enchantment> FINE_SERRATION = key("fine_serration");
+	public static final RegistryKey<Enchantment> CRUST_BREAKER = key("crust_breaker");
+	public static final RegistryKey<Enchantment> SAW_MASTER = key("saw_master");
+	public static final RegistryKey<Enchantment> PERFECT_SLICE = key("perfect_slice");
+
 	// 에스프레소 머신
 	public static final RegistryKey<Enchantment> DOUBLE_SHOT = key("double_shot");
 	public static final RegistryKey<Enchantment> BIG_BOILER = key("big_boiler");

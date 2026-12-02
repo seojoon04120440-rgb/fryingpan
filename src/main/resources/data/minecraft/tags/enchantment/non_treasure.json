@@ -135,6 +135,10 @@
 		"fryingpan:grill_master",
 		"fryingpan:long_spit",
 		"fryingpan:sear_master",
-		"fryingpan:inferno_spit"
+		"fryingpan:inferno_spit",
+		"fryingpan:fine_serration",
+		"fryingpan:crust_breaker",
+		"fryingpan:saw_master",
+		"fryingpan:perfect_slice"
 	]
 }

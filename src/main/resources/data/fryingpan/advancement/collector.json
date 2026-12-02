@@ -354,6 +354,16 @@
 					}
 				]
 			}
+		},
+		"bread_knife": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:bread_knife"
+					}
+				]
+			}
 		}
 	}
 }
