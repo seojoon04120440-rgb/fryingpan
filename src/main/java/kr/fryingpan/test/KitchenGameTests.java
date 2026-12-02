@@ -3499,9 +3499,10 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hourglasssunder", tickLimit = 200)
 	public void hourglassSunderAndInvertedHaste(TestContext context) {
 		floor(context);
-		PlayerEntity player = hourglass(context);
+		PlayerEntity player = player(context, 3.5, 3.0, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.HOURGLASS_RUIN));
 		HuskEntity target = dummy(context, 3.5F, 7.0F);
-		HuskEntity behind = dummy(context, 3.5F, 0.0F);
+		HuskEntity behind = dummy(context, 3.5F, 1.2F);
 		KitchenTestHooks.hourglassSkill(player, 3); // 모래 폭풍 단절
 		context.assertTrue(KitchenTestHooks.hourglassCooldown(player, 3) > 0, "sunder cooldown");
 		context.assertTrue(target.getHealth() == 300.0F, "the fault takes a moment");
