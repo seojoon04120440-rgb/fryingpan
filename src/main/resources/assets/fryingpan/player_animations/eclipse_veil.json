@@ -1,0 +1,329 @@
+{
+	"version": 3,
+	"name": "eclipse_veil",
+	"emote": {
+		"beginTick": 0,
+		"endTick": 18,
+		"stopTick": 20,
+		"isLoop": false,
+		"returnTick": 0,
+		"degrees": true,
+		"moves": [
+			{
+				"tick": 0,
+				"easing": "easeOutCubic",
+				"rightArm": {
+					"pitch": -42
+				}
+			},
+			{
+				"tick": 0,
+				"easing": "easeOutCubic",
+				"rightArm": {
+					"yaw": -10
+				}
+			},
+			{
+				"tick": 0,
+				"easing": "easeOutCubic",
+				"rightArm": {
+					"roll": 0
+				}
+			},
+			{
+				"tick": 0,
+				"easing": "easeOutCubic",
+				"leftArm": {
+					"pitch": -30
+				}
+			},
+			{
+				"tick": 0,
+				"easing": "easeOutCubic",
+				"leftArm": {
+					"yaw": 26
+				}
+			},
+			{
+				"tick": 0,
+				"easing": "easeOutCubic",
+				"leftArm": {
+					"roll": 0
+				}
+			},
+			{
+				"tick": 0,
+				"easing": "easeOutCubic",
+				"body": {
+					"yaw": -8
+				}
+			},
+			{
+				"tick": 0,
+				"easing": "easeOutCubic",
+				"body": {
+					"pitch": 2
+				}
+			},
+			{
+				"tick": 0,
+				"easing": "easeOutCubic",
+				"body": {
+					"z": 0.0
+				}
+			},
+			{
+				"tick": 5,
+				"easing": "easeOutCubic",
+				"rightArm": {
+					"pitch": -150
+				}
+			},
+			{
+				"tick": 5,
+				"easing": "easeOutCubic",
+				"rightArm": {
+					"yaw": -30
+				}
+			},
+			{
+				"tick": 5,
+				"easing": "easeOutCubic",
+				"rightArm": {
+					"roll": -20
+				}
+			},
+			{
+				"tick": 5,
+				"easing": "easeOutCubic",
+				"leftArm": {
+					"pitch": -150
+				}
+			},
+			{
+				"tick": 5,
+				"easing": "easeOutCubic",
+				"leftArm": {
+					"yaw": 30
+				}
+			},
+			{
+				"tick": 5,
+				"easing": "easeOutCubic",
+				"leftArm": {
+					"roll": 20
+				}
+			},
+			{
+				"tick": 5,
+				"easing": "easeOutCubic",
+				"body": {
+					"yaw": 0
+				}
+			},
+			{
+				"tick": 5,
+				"easing": "easeOutCubic",
+				"body": {
+					"pitch": -6
+				}
+			},
+			{
+				"tick": 5,
+				"easing": "easeOutCubic",
+				"body": {
+					"z": 0.05
+				}
+			},
+			{
+				"tick": 11,
+				"easing": "easeInOutSine",
+				"rightArm": {
+					"pitch": -150
+				}
+			},
+			{
+				"tick": 11,
+				"easing": "easeInOutSine",
+				"rightArm": {
+					"yaw": -26
+				}
+			},
+			{
+				"tick": 11,
+				"easing": "easeInOutSine",
+				"rightArm": {
+					"roll": 0
+				}
+			},
+			{
+				"tick": 11,
+				"easing": "easeInOutSine",
+				"leftArm": {
+					"pitch": -150
+				}
+			},
+			{
+				"tick": 11,
+				"easing": "easeInOutSine",
+				"leftArm": {
+					"yaw": 26
+				}
+			},
+			{
+				"tick": 11,
+				"easing": "easeInOutSine",
+				"leftArm": {
+					"roll": 0
+				}
+			},
+			{
+				"tick": 11,
+				"easing": "easeInOutSine",
+				"body": {
+					"yaw": 180
+				}
+			},
+			{
+				"tick": 11,
+				"easing": "easeInOutSine",
+				"body": {
+					"pitch": -6
+				}
+			},
+			{
+				"tick": 11,
+				"easing": "easeInOutSine",
+				"body": {
+					"z": 0.04
+				}
+			},
+			{
+				"tick": 15,
+				"easing": "easeOutExpo",
+				"rightArm": {
+					"pitch": -60
+				}
+			},
+			{
+				"tick": 15,
+				"easing": "easeOutExpo",
+				"rightArm": {
+					"yaw": -8
+				}
+			},
+			{
+				"tick": 15,
+				"easing": "easeOutExpo",
+				"rightArm": {
+					"roll": 0
+				}
+			},
+			{
+				"tick": 15,
+				"easing": "easeOutExpo",
+				"leftArm": {
+					"pitch": -46
+				}
+			},
+			{
+				"tick": 15,
+				"easing": "easeOutExpo",
+				"leftArm": {
+					"yaw": 22
+				}
+			},
+			{
+				"tick": 15,
+				"easing": "easeOutExpo",
+				"leftArm": {
+					"roll": 0
+				}
+			},
+			{
+				"tick": 15,
+				"easing": "easeOutExpo",
+				"body": {
+					"yaw": 350
+				}
+			},
+			{
+				"tick": 15,
+				"easing": "easeOutExpo",
+				"body": {
+					"pitch": 4
+				}
+			},
+			{
+				"tick": 15,
+				"easing": "easeOutExpo",
+				"body": {
+					"z": 0.0
+				}
+			},
+			{
+				"tick": 18,
+				"easing": "easeOutSine",
+				"rightArm": {
+					"pitch": -42
+				}
+			},
+			{
+				"tick": 18,
+				"easing": "easeOutSine",
+				"rightArm": {
+					"yaw": -10
+				}
+			},
+			{
+				"tick": 18,
+				"easing": "easeOutSine",
+				"rightArm": {
+					"roll": 0
+				}
+			},
+			{
+				"tick": 18,
+				"easing": "easeOutSine",
+				"leftArm": {
+					"pitch": -30
+				}
+			},
+			{
+				"tick": 18,
+				"easing": "easeOutSine",
+				"leftArm": {
+					"yaw": 26
+				}
+			},
+			{
+				"tick": 18,
+				"easing": "easeOutSine",
+				"leftArm": {
+					"roll": 0
+				}
+			},
+			{
+				"tick": 18,
+				"easing": "easeOutSine",
+				"body": {
+					"yaw": 352
+				}
+			},
+			{
+				"tick": 18,
+				"easing": "easeOutSine",
+				"body": {
+					"pitch": 2
+				}
+			},
+			{
+				"tick": 18,
+				"easing": "easeOutSine",
+				"body": {
+					"z": 0.0
+				}
+			}
+		]
+	}
+}

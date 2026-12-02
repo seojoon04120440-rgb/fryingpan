@@ -18,6 +18,7 @@ import kr.fryingpan.client.SkewerClient;
 import kr.fryingpan.client.PurgatoryClient;
 import kr.fryingpan.client.GluttonyClient;
 import kr.fryingpan.client.HarvestClient;
+import kr.fryingpan.client.EclipseClient;
 import kr.fryingpan.client.RevolveClient;
 import kr.fryingpan.client.TwinClient;
 import kr.fryingpan.client.HourglassClient;
@@ -173,6 +174,12 @@ public abstract class BipedEntityModelMixin {
 		}
 		if (player.getMainHandStack().isOf(FryingPanMod.TWIN_CARVERS)) {
 			if (TwinClient.isPosing(player)) {
+				ci.cancel();
+			}
+			return;
+		}
+		if (player.getMainHandStack().isOf(FryingPanMod.ECLIPSE_CLEAVER)) {
+			if (EclipseClient.isPosing(player)) {
 				ci.cancel();
 			}
 			return;

@@ -891,4 +891,56 @@ public final class KitchenTestHooks {
 		RevolveSkills.clear();
 	}
 
+	public static void eclipseAttack(PlayerEntity player) {
+		EclipseSkills.attack(player);
+	}
+
+	public static boolean eclipseCross(PlayerEntity player) {
+		return EclipseSkills.arc((ServerWorld) player.getWorld(), player);
+	}
+
+	public static void eclipseSkill(PlayerEntity player, int index) {
+		EclipseSkills.skill(player, index);
+	}
+
+	public static int eclipseCooldown(PlayerEntity player, int index) {
+		return EclipseSkills.cooldownLeft(player, index);
+	}
+
+	public static void eclipseFinale(PlayerEntity player) {
+		EclipseFinale.tryStart(player);
+	}
+
+	public static boolean eclipseFinaling(PlayerEntity player) {
+		return EclipseFinale.isActive(player);
+	}
+
+	public static int eclipseStacks(PlayerEntity player) {
+		return EclipseSkills.stacks(player);
+	}
+
+	public static void eclipseAddStacks(PlayerEntity player, int amount) {
+		EclipseSkills.addStacks(player, player.getMainHandStack(), amount);
+	}
+
+	public static boolean eclipseFlashing(PlayerEntity player) {
+		return EclipseSkills.flashing(player);
+	}
+
+	public static boolean eclipseScorched(net.minecraft.entity.LivingEntity target) {
+		return EclipseSkills.scorched(target);
+	}
+
+	public static boolean eclipsing(PlayerEntity player) {
+		return EclipseSkills.eclipsing(player);
+	}
+
+	public static int eclipseLights(PlayerEntity player) {
+		return EclipseSkills.lights(player);
+	}
+
+	public static void eclipseClear() {
+		EclipseSkills.clear();
+	}
+
 }

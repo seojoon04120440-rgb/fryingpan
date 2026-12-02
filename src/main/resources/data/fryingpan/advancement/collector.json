@@ -394,6 +394,16 @@
 					}
 				]
 			}
+		},
+		"eclipse_cleaver": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:eclipse_cleaver"
+					}
+				]
+			}
 		}
 	}
 }

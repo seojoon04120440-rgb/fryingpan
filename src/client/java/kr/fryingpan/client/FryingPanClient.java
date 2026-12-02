@@ -77,6 +77,7 @@ public class FryingPanClient implements ClientModInitializer {
 		HarvestClient.register();
 		TwinClient.register();
 		RevolveClient.register();
+		EclipseClient.register();
 		HexDollClient.register();
 		KitchenMotionClient.register();
 		KitchenTabClient.register();

@@ -1,0 +1,22 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"UGC",
+		"OKG",
+		"MNO"
+	],
+	"key": {
+		"U": "minecraft:gold_block",
+		"G": "minecraft:glowstone",
+		"C": "fryingpan:chrome_ingot",
+		"O": "minecraft:obsidian",
+		"K": "fryingpan:kitchen_core",
+		"M": "fryingpan:mad_chef_core",
+		"N": "minecraft:netherite_ingot"
+	},
+	"result": {
+		"id": "fryingpan:eclipse_cleaver",
+		"count": 1
+	}
+}

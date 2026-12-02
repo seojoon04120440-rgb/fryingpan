@@ -108,6 +108,8 @@ import kr.fryingpan.KitchenTestHooks;
 import kr.fryingpan.GluttonyConfig;
 import kr.fryingpan.HarvestConfig;
 import kr.fryingpan.HarvestItem;
+import kr.fryingpan.EclipseConfig;
+import kr.fryingpan.EclipseItem;
 import kr.fryingpan.RevolveConfig;
 import kr.fryingpan.RevolveItem;
 import kr.fryingpan.TwinConfig;
@@ -1355,11 +1357,12 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 38, "every item once: " + shown.size());
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 39, "every item once: " + shown.size());
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 31, "weapons");
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
 				.equals(List.of(FryingPanMod.HEX_DOLL, FryingPanMod.PURGATORY_CLEAVER, FryingPanMod.GLUTTONY_SILVERWARE,
-						FryingPanMod.HOURGLASS_RUIN, FryingPanMod.BANQUET_HARVESTER, FryingPanMod.TWIN_CARVERS, FryingPanMod.REVOLVING_SCYTHE)), "legendary weapons");
+						FryingPanMod.HOURGLASS_RUIN, FryingPanMod.BANQUET_HARVESTER, FryingPanMod.TWIN_CARVERS, FryingPanMod.REVOLVING_SCYTHE,
+						FryingPanMod.ECLIPSE_CLEAVER)), "legendary weapons");
 		context.assertTrue(KitchenTabLayout.Section.LEGENDARY.ordinal()
 				== KitchenTabLayout.Section.WEAPONS.ordinal() + 1, "legendary sits right below the weapons");
 		// 화면 배치: 구역마다 빈 배너 줄 하나, 그다음 줄부터 그 구역의 아이템
@@ -1501,7 +1504,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 38 * 9, "thirty-eight full rows: " + shown.size());
+		context.assertTrue(shown.size() == 39 * 9, "thirty-nine full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1671,7 +1674,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 152, "enchantments: " + enchants);
+		context.assertTrue(enchants == 156, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1679,7 +1682,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 97, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 98, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1790,6 +1793,10 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.REVOLVING_SCYTHE, player -> {
 			KitchenTestHooks.revolveFinale(player);
 			player.setHealth(0.0F); // 다음 시험에 월식이 남지 않게
+		});
+		reports(context, FryingPanMod.ECLIPSE_CLEAVER, player -> {
+			KitchenTestHooks.eclipseFinale(player);
+			player.setHealth(0.0F); // 다음 시험에 개기일식이 남지 않게
 		});
 		reports(context, FryingPanMod.HEX_DOLL, player -> {
 			KitchenTestHooks.hexFinish(player);
@@ -4415,6 +4422,143 @@ public class KitchenGameTests implements FabricGameTest {
 		craft(context, FryingPanMod.REVOLVING_SCYTHE, Items.NETHERITE_INGOT, KitchenMaterials.CURSED_WHEAT, KitchenMaterials.CHROME_INGOT,
 				Items.AIR, KitchenMaterials.MAD_CHEF_CORE, KitchenMaterials.CURSED_WHEAT,
 				KitchenMaterials.CHROME_INGOT, Items.AIR, Items.NETHERITE_INGOT);
+		context.complete();
+	}
+
+	private static PlayerEntity eclipse(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.ECLIPSE_CLEAVER));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "eclipsedraw", tickLimit = 260)
+	public void eclipseDrawCutsScorchesAndBursts(TestContext context) {
+		floor(context);
+		PlayerEntity player = eclipse(context);
+		HuskEntity target = dummy(context, 3.5F, 6.4F);
+		KitchenTestHooks.eclipseAttack(player);
+		KitchenTestHooks.eclipseAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the draw takes a moment");
+		context.assertTrue(EclipseItem.look(player.getMainHandStack()) == EclipseItem.DRAWN, "blade drawn");
+		float[] cut = new float[1];
+		context.waitAndRun(EclipseConfig.HIT_DELAY + 2, () -> {
+			cut[0] = target.getHealth();
+			context.assertTrue(cut[0] < 300.0F, "long draw reaches: " + cut[0]);
+			context.assertTrue(KitchenTestHooks.eclipseStacks(player) >= 1, "glory stack: " + KitchenTestHooks.eclipseStacks(player));
+			context.assertTrue(KitchenTestHooks.eclipseScorched(target), "scorched");
+		});
+		context.waitAndRun(EclipseConfig.HIT_DELAY + EclipseConfig.RIFT_DELAY + 6, () -> {
+			context.assertTrue(target.getHealth() < cut[0] - 2.0F, "rift burst on sheathing: " + target.getHealth());
+		});
+		context.waitAndRun(EclipseConfig.HIT_DELAY + EclipseConfig.DRAWN_TICKS + 10, () -> {
+			context.assertTrue(EclipseItem.look(player.getMainHandStack()) == EclipseItem.SHEATHED, "sheathed again");
+			KitchenTestHooks.eclipseClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "eclipsearc", tickLimit = 200)
+	public void eclipseArcWavePushesAndBlinds(TestContext context) {
+		floor(context);
+		PlayerEntity player = eclipse(context);
+		HuskEntity target = dummy(context, 3.5F, 4.4F);
+		context.assertTrue(KitchenTestHooks.eclipseCross(player), "corona arc");
+		context.assertTrue(!KitchenTestHooks.eclipseCross(player), "arc cooldown");
+		context.waitAndRun(EclipseConfig.ARC_TICKS + 3, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - EclipseConfig.ARC_DAMAGE * 0.5F, "arc wave: " + target.getHealth());
+			context.assertTrue(target.hasStatusEffect(StatusEffects.BLINDNESS), "blinded by the corona");
+			KitchenTestHooks.eclipseClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "eclipseflash", tickLimit = 200)
+	public void eclipseFlashEmpowersAndLeaps(TestContext context) {
+		floor(context);
+		PlayerEntity player = eclipse(context);
+		HuskEntity target = dummy(context, 3.5F, 4.4F);
+		KitchenTestHooks.eclipseSkill(player, 0); // 직시의 섬광
+		context.assertTrue(KitchenTestHooks.eclipseCooldown(player, 0) > 0, "flash cooldown");
+		context.assertTrue(target.hasStatusEffect(StatusEffects.BLINDNESS), "gaze blinded");
+		context.assertTrue(target.getHealth() < 300.0F, "seared: " + target.getHealth());
+		context.assertTrue(KitchenTestHooks.eclipseFlashing(player), "next draw empowered");
+		context.assertTrue(KitchenTestHooks.eclipseLights(player) >= 0, "lights");
+		context.waitAndRun(10, () -> {
+			KitchenTestHooks.eclipseSkill(player, 1); // 백야를 가르는 도약 발도
+			context.assertTrue(KitchenTestHooks.eclipseCooldown(player, 1) > 0, "leap cooldown");
+			KitchenTestHooks.eclipseClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "eclipseveil", tickLimit = 260)
+	public void eclipseVeilLidAndDescent(TestContext context) {
+		floor(context);
+		PlayerEntity player = eclipse(context);
+		HuskEntity target = dummy(context, 3.5F, 3.0F);
+		KitchenTestHooks.eclipseSkill(player, 2); // 코로나의 열기 장막
+		context.assertTrue(KitchenTestHooks.eclipseCooldown(player, 2) > 0, "veil cooldown");
+		context.waitAndRun(EclipseConfig.VEIL_EVERY * 2 + 2, () -> {
+			context.assertTrue(target.getHealth() < 300.0F, "veil sears: " + target.getHealth());
+			KitchenTestHooks.eclipseSkill(player, 3); // 검은 솥뚜껑의 낙하
+			context.assertTrue(KitchenTestHooks.eclipseCooldown(player, 3) > 0, "lid cooldown");
+		});
+		float[] before = new float[1];
+		context.waitAndRun(EclipseConfig.VEIL_EVERY * 2 + 3, () -> before[0] = target.getHealth());
+		context.waitAndRun(EclipseConfig.VEIL_EVERY * 2 + 4 + EclipseConfig.LID_FALL, () -> {
+			context.assertTrue(target.getHealth() < before[0] - EclipseConfig.LID_PIERCE, "lid crushed: " + target.getHealth());
+			context.getWorld().setTimeOfDay(18000L);
+			KitchenTestHooks.eclipseSkill(player, 4); // 개기일식 강림
+			context.assertTrue(KitchenTestHooks.eclipsing(player), "eclipse descended");
+			context.assertTrue(Math.floorMod(context.getWorld().getTimeOfDay(), 24000L) < 11800L, "forced morning: "
+					+ context.getWorld().getTimeOfDay());
+			context.assertTrue(EclipseItem.look(player.getMainHandStack()) == EclipseItem.BLAZING, "blazing look");
+		});
+		context.waitAndRun(EclipseConfig.VEIL_EVERY * 2 + 4 + EclipseConfig.LID_FALL + 12, () -> {
+			context.assertTrue(KitchenTestHooks.eclipseLights(player) > 0, "caves lit: " + KitchenTestHooks.eclipseLights(player));
+			context.assertTrue(player.hasStatusEffect(StatusEffects.NIGHT_VISION), "caster sees clearly");
+			KitchenTestHooks.eclipseClear();
+			context.assertTrue(KitchenTestHooks.eclipseLights(player) == 0, "lights removed");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "eclipsefinale", tickLimit = 260)
+	public void eclipseFinaleBurnsToWhiteAsh(TestContext context) {
+		floor(context);
+		PlayerEntity player = eclipse(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		KitchenTestHooks.eclipseAddStacks(player, 5);
+		KitchenTestHooks.eclipseFinale(player);
+		context.assertTrue(KitchenTestHooks.eclipseFinaling(player), "charging");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.ECLIPSE_CLEAVER) > 0, "cooldown");
+		context.assertTrue(EclipseItem.look(player.getMainHandStack()) == EclipseItem.BLAZING, "blazing look");
+		int blast = EclipseConfig.FINALE_CHARGE + EclipseConfig.FINALE_RIFTS * EclipseConfig.FINALE_CHAIN + 4;
+		context.waitAndRun(blast + 3, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - EclipseConfig.FINALE_DAMAGE * 0.8F, "burned: " + target.getHealth());
+			context.assertTrue(KitchenTestHooks.eclipseStacks(player) == 0, "stacks spent: " + KitchenTestHooks.eclipseStacks(player));
+			context.assertTrue(KitchenTestHooks.eclipsing(player), "the eclipse lingers");
+		});
+		context.waitAndRun(blast + 26, () -> {
+			context.assertTrue(!KitchenTestHooks.eclipseFinaling(player), "over");
+			KitchenTestHooks.eclipseClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "eclipseextras", tickLimit = 20)
+	public void eclipseHasEnchantsAndRecipe(TestContext context) {
+		ItemStack blade = new ItemStack(FryingPanMod.ECLIPSE_CLEAVER);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.CORONA_EDGE, KitchenEnchants.LONG_ECLIPSE,
+				KitchenEnchants.SEARING_GAZE, KitchenEnchants.WHITE_FEAST)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(blade)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.REVOLVING_SCYTHE)), "eclipse only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		craft(context, FryingPanMod.ECLIPSE_CLEAVER, Items.GOLD_BLOCK, Items.GLOWSTONE, KitchenMaterials.CHROME_INGOT,
+				Items.OBSIDIAN, KitchenMaterials.KITCHEN_CORE, Items.GLOWSTONE,
+				KitchenMaterials.MAD_CHEF_CORE, Items.NETHERITE_INGOT, Items.OBSIDIAN);
 		context.complete();
 	}
 

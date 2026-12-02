@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:revolving_scythe",
+	"display": {
+		"icon": {
+			"id": "fryingpan:eclipse_cleaver"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.eclipse_cleaver"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.eclipse_cleaver.desc"
+		},
+		"frame": "challenge",
+		"show_toast": true,
+		"announce_to_chat": true
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:eclipse_cleaver"
+					}
+				]
+			}
+		}
+	}
+}
