@@ -30,6 +30,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -123,6 +125,11 @@ public final class EclipseClient {
 			state = null;
 		});
 		ClientPreAttackCallback.EVENT.register(EclipseClient::onAttackKey);
+		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+			if (renderer instanceof PlayerEntityRenderer playerRenderer) {
+				helper.register(new EclipseFeatureRenderer(playerRenderer));
+			}
+		});
 		HudRenderCallback.EVENT.register((context, tickCounter) -> hud(context));
 	}
 
@@ -157,7 +164,7 @@ public final class EclipseClient {
 			if (idle == null || action == null) {
 				continue;
 			}
-			if (!holding(player)) {
+			if (!holding(player) || (EclipseFeatureRenderer.look(player) == 0 && get(player.getId()) == null)) {
 				if (idle.isActive() || action.isActive()) {
 					idle.setAnimation(null);
 					action.setAnimation(null);

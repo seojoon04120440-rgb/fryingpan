@@ -49,6 +49,20 @@
           "type": "minecraft:model",
           "model": "fryingpan:item/phantom_black_wave"
         }
+      },
+      {
+        "threshold": 20,
+        "model": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/eclipse_cleaver_waist"
+        }
+      },
+      {
+        "threshold": 21,
+        "model": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/eclipse_cleaver_saya"
+        }
       }
     ]
   }
