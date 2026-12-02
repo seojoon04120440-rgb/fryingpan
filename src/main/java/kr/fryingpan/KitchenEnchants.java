@@ -160,6 +160,10 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> BIG_BOILER = key("big_boiler");
 	public static final RegistryKey<Enchantment> STEAM_PRESSURE = key("steam_pressure");
 	public static final RegistryKey<Enchantment> BARISTA_MASTER = key("barista_master");
+	public static final RegistryKey<Enchantment> THICK_NOODLE = key("thick_noodle");
+	public static final RegistryKey<Enchantment> BIG_DOUGH = key("big_dough");
+	public static final RegistryKey<Enchantment> EXTRUDER_PRESSURE = key("extruder_pressure");
+	public static final RegistryKey<Enchantment> PASTA_MASTER = key("pasta_master");
 
 	// 심연의 저주인형
 	public static final RegistryKey<Enchantment> DEEP_GRUDGE = key("deep_grudge");

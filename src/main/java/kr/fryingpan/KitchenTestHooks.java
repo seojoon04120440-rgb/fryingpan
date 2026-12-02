@@ -469,4 +469,29 @@ public final class KitchenTestHooks {
 	public static void wafflePress(PlayerEntity player) {
 		WafflePress.tryStart(player);
 	}
+
+	public static void noodleAttack(PlayerEntity player) {
+		NoodleSkills.attack(player);
+	}
+
+	public static boolean noodleExtruder(PlayerEntity player, int elapsed) {
+		return NoodleSkills.extruder((ServerWorld) player.getWorld(), player, player.getMainHandStack(), elapsed);
+	}
+
+	public static int noodleFlour(PlayerEntity player) {
+		return NoodleSkills.flour(player);
+	}
+
+	public static void noodleSet(PlayerEntity player, int value) {
+		NoodleSkills.setFlour(player, player.getMainHandStack(), value);
+	}
+
+	public static void noodleFeast(PlayerEntity player) {
+		NoodleFeast.tryStart(player);
+	}
+
+	public static void noodleClear() {
+		NoodleSkills.clear();
+		NoodleFeast.clear();
+	}
 }

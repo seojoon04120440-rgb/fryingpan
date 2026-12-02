@@ -275,6 +275,16 @@
 				]
 			}
 		},
+		"noodle_maker": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:noodle_maker"
+					}
+				]
+			}
+		},
 		"hex_doll": {
 			"trigger": "minecraft:inventory_changed",
 			"conditions": {

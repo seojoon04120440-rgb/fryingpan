@@ -107,6 +107,10 @@
 		"fryingpan:crisp_grid",
 		"fryingpan:deep_pocket",
 		"fryingpan:syrup_fling",
-		"fryingpan:heavy_press"
+		"fryingpan:heavy_press",
+		"fryingpan:thick_noodle",
+		"fryingpan:big_dough",
+		"fryingpan:extruder_pressure",
+		"fryingpan:pasta_master"
 	]
 }

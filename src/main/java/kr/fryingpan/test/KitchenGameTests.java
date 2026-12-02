@@ -52,6 +52,8 @@ import kr.fryingpan.EspressoConfig;
 import kr.fryingpan.EspressoMachineItem;
 import kr.fryingpan.EspressoOverdose;
 import kr.fryingpan.LadleGeyser;
+import kr.fryingpan.NoodleConfig;
+import kr.fryingpan.NoodleFeast;
 import kr.fryingpan.WaffleConfig;
 import kr.fryingpan.WaffleIronItem;
 import kr.fryingpan.WafflePress;
@@ -1330,8 +1332,8 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 27, "every item once: " + shown.size());
-		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 26, "weapons");
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 28, "every item once: " + shown.size());
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 27, "weapons");
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
 				.equals(List.of(FryingPanMod.HEX_DOLL)), "legendary weapons");
 		context.assertTrue(KitchenTabLayout.Section.LEGENDARY.ordinal()
@@ -1475,7 +1477,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 27 * 9, "twenty-seven full rows: " + shown.size());
+		context.assertTrue(shown.size() == 28 * 9, "twenty-eight full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1645,7 +1647,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 108, "enchantments: " + enchants);
+		context.assertTrue(enchants == 112, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1653,7 +1655,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 66, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 67, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1728,6 +1730,10 @@ public class KitchenGameTests implements FabricGameTest {
 		});
 		reports(context, FryingPanMod.ESPRESSO_MACHINE, player -> {
 			KitchenTestHooks.espressoOverdose(player);
+			player.setHealth(0.0F); // 다음 시험에 과다 섭취가 남지 않게
+		});
+		reports(context, FryingPanMod.NOODLE_MAKER, player -> {
+			KitchenTestHooks.noodleFeast(player);
 			player.setHealth(0.0F); // 다음 시험에 과다 섭취가 남지 않게
 		});
 		reports(context, FryingPanMod.HEX_DOLL, player -> {
@@ -3006,6 +3012,93 @@ public class KitchenGameTests implements FabricGameTest {
 		}
 		craft(context, FryingPanMod.ESPRESSO_MACHINE, Items.AIR, KitchenMaterials.CHROME_INGOT, KitchenMaterials.CHROME_INGOT,
 				Items.REDSTONE, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT, Items.AIR, Items.AIR);
+		context.complete();
+	}
+
+	private static PlayerEntity pasta(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.NOODLE_MAKER));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "noodleshot", tickLimit = 320)
+	public void noodleShotHitsTheFirstTargetAndBuildsFlour(TestContext context) {
+		floor(context);
+		PlayerEntity player = pasta(context);
+		HuskEntity target = dummy(context, 3.5F, 4.6F);
+		HuskEntity behind = dummy(context, 3.5F, 7.0F);
+		KitchenTestHooks.noodleAttack(player);
+		KitchenTestHooks.noodleAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() < 300.0F, "shot lands: " + target.getHealth());
+		context.assertTrue(behind.getHealth() == 300.0F, "stops at the first target");
+		context.assertTrue(target.hasStatusEffect(StatusEffects.SLOWNESS), "glowing");
+		context.assertTrue(KitchenTestHooks.noodleFlour(player) == 1, "one shot, one flour: " + KitchenTestHooks.noodleFlour(player));
+		context.assertTrue(NoodleMakerItem.look(player.getMainHandStack()) == NoodleMakerItem.BREWING, "brewing");
+		context.waitAndRun(10, () -> KitchenTestHooks.noodleAttack(player));
+		context.waitAndRun(12, () -> context.assertTrue(KitchenTestHooks.noodleFlour(player) == 2, "second shot: " + KitchenTestHooks.noodleFlour(player)));
+		context.waitAndRun(12 + NoodleConfig.HOLD_TICKS + NoodleConfig.COOL_EVERY * 4, () -> {
+			context.assertTrue(KitchenTestHooks.noodleFlour(player) == 0, "cooled: " + KitchenTestHooks.noodleFlour(player));
+			context.assertTrue(NoodleMakerItem.look(player.getMainHandStack()) == NoodleMakerItem.COLD, "cold again");
+			KitchenTestHooks.noodleClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "noodleextruder", tickLimit = 80)
+	public void noodleSteamExtruderScaldsSlowsAndHeals(TestContext context) {
+		floor(context);
+		PlayerEntity player = pasta(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		player.setHealth(10.0F);
+		for (int tick = 1; tick <= 24; tick++) {
+			int elapsed = tick;
+			context.waitAndRun(tick, () -> context.assertTrue(KitchenTestHooks.noodleExtruder(player, elapsed), "keeps spraying"));
+		}
+		context.waitAndRun(26, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - NoodleConfig.EXTRUDER_DAMAGE, "scalded: " + target.getHealth());
+			context.assertTrue(target.hasStatusEffect(StatusEffects.SLOWNESS), "slowed");
+			context.assertTrue(player.getHealth() > 10.0F, "healed: " + player.getHealth());
+			context.assertTrue(KitchenTestHooks.noodleFlour(player) >= 2, "flour: " + KitchenTestHooks.noodleFlour(player));
+			KitchenTestHooks.noodleClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "noodleover", tickLimit = 300)
+	public void noodleFeastBuffsAlliesThenCrashes(TestContext context) {
+		floor(context);
+		PlayerEntity player = pasta(context);
+		ServerPlayerEntity ally = context.createMockCreativeServerPlayerInWorld(); // 세상에 들어와 있는 동료
+		Vec3d allyPos = context.getAbsolute(new Vec3d(5.0, 2.0, 1.5));
+		ally.refreshPositionAndAngles(allyPos.x, allyPos.y, allyPos.z, 0.0F, 0.0F);
+		KitchenTestHooks.noodleFeast(player);
+		context.assertTrue(NoodleFeast.isActive(player), "active");
+		context.assertTrue(KitchenTestHooks.noodleFlour(player) == NoodleConfig.MAX_FLOUR, "full");
+		context.assertTrue(player.hasStatusEffect(StatusEffects.RESISTANCE) && ally.hasStatusEffect(StatusEffects.RESISTANCE), "speed for both");
+		context.assertTrue(ally.hasStatusEffect(StatusEffects.REGENERATION) && ally.hasStatusEffect(StatusEffects.SPEED), "haste and jump");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.NOODLE_MAKER) > 0, "cooldown");
+		context.waitAndRun(NoodleConfig.FEAST_TICKS + 6, () -> {
+			context.assertTrue(!NoodleFeast.isActive(player), "over");
+			context.assertTrue(player.hasStatusEffect(StatusEffects.SLOWNESS) && player.hasStatusEffect(StatusEffects.WEAKNESS), "crash");
+			context.assertTrue(KitchenTestHooks.noodleFlour(player) == 0, "empty");
+			context.getWorld().getServer().getPlayerManager().remove(ally);
+			KitchenTestHooks.noodleClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "noodleextras", tickLimit = 20)
+	public void noodleHasEnchantsAndRecipe(TestContext context) {
+		ItemStack machine = new ItemStack(FryingPanMod.NOODLE_MAKER);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.THICK_NOODLE, KitchenEnchants.BIG_DOUGH,
+				KitchenEnchants.EXTRUDER_PRESSURE, KitchenEnchants.PASTA_MASTER)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(machine)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.BONE_LADLE)), "machine only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		craft(context, FryingPanMod.NOODLE_MAKER, Items.IRON_INGOT, KitchenMaterials.CHROME_INGOT, KitchenMaterials.CHROME_INGOT,
+				Items.AIR, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.CHROME_INGOT, Items.STICK, Items.AIR, Items.AIR);
 		context.complete();
 	}
 
