@@ -2704,15 +2704,15 @@ public class KitchenGameTests implements FabricGameTest {
 	public void ladleSwingScaldsAndFillsTheBowl(TestContext context) {
 		floor(context);
 		PlayerEntity player = ladleCook(context);
-		HuskEntity target = dummy(context, 3.5F, 4.6F);
-		HuskEntity far = dummy(context, 3.5F, 7.0F);
+		HuskEntity target = dummy(context, 3.5F, 3.6F);
+		HuskEntity far = dummy(context, 3.5F, 6.0F);
 		float[] health = new float[2];
 		KitchenTestHooks.ladleAttack(player);
 		KitchenTestHooks.ladleAttack(player); // 간격이 안 지나 무시된다.
 		context.assertTrue(target.getHealth() == 300.0F, "the swing takes a moment");
 		context.waitAndRun(LadleConfig.HIT_DELAY + 1, () -> {
 			health[0] = target.getHealth();
-			context.assertTrue(health[0] < 300.0F, "reached across 4 blocks");
+			context.assertTrue(health[0] < 300.0F, "reached across 3 blocks");
 			context.assertTrue(far.getHealth() == 300.0F, "limited reach");
 			context.assertTrue(KitchenTestHooks.ladleBroth(player) == 1, "scooped: " + KitchenTestHooks.ladleBroth(player));
 			context.assertTrue(KitchenTestHooks.ladleScalds(target) == 1, "scalded");
@@ -2741,7 +2741,7 @@ public class KitchenGameTests implements FabricGameTest {
 		floor(context);
 		ServerWorld world = context.getWorld();
 		PlayerEntity player = ladleCook(context);
-		HuskEntity target = dummy(context, 3.5F, 8.8F);
+		HuskEntity target = dummy(context, 3.5F, 5.8F);
 		HuskEntity far = dummy(context, 3.5F, 15.0F);
 		float[] health = new float[1];
 		context.assertTrue(!KitchenTestHooks.ladleSplash(world, player), "no broth, no splash");
@@ -2831,15 +2831,15 @@ public class KitchenGameTests implements FabricGameTest {
 	public void waffleSwingGridsAndFillsTheBowl(TestContext context) {
 		floor(context);
 		PlayerEntity player = waffleCook(context);
-		HuskEntity target = dummy(context, 3.5F, 4.6F);
-		HuskEntity far = dummy(context, 3.5F, 7.0F);
+		HuskEntity target = dummy(context, 3.5F, 3.6F);
+		HuskEntity far = dummy(context, 3.5F, 6.0F);
 		float[] health = new float[2];
 		KitchenTestHooks.waffleAttack(player);
 		KitchenTestHooks.waffleAttack(player); // 간격이 안 지나 무시된다.
 		context.assertTrue(target.getHealth() == 300.0F, "the swing takes a moment");
 		context.waitAndRun(WaffleConfig.HIT_DELAY + 1, () -> {
 			health[0] = target.getHealth();
-			context.assertTrue(health[0] < 300.0F, "reached across 4 blocks");
+			context.assertTrue(health[0] < 300.0F, "reached across 3 blocks");
 			context.assertTrue(far.getHealth() == 300.0F, "limited reach");
 			context.assertTrue(KitchenTestHooks.waffleBatter(player) == 1, "scooped: " + KitchenTestHooks.waffleBatter(player));
 			context.assertTrue(KitchenTestHooks.waffleGrids(target) == 1, "grided");
@@ -2868,7 +2868,7 @@ public class KitchenGameTests implements FabricGameTest {
 		floor(context);
 		ServerWorld world = context.getWorld();
 		PlayerEntity player = waffleCook(context);
-		HuskEntity target = dummy(context, 3.5F, 8.8F);
+		HuskEntity target = dummy(context, 3.5F, 5.8F);
 		HuskEntity far = dummy(context, 3.5F, 15.0F);
 		float[] health = new float[1];
 		context.assertTrue(!KitchenTestHooks.waffleSplash(world, player), "no batter, no splash");
@@ -2893,7 +2893,7 @@ public class KitchenGameTests implements FabricGameTest {
 	public void wafflePressErupts(TestContext context) {
 		floor(context);
 		PlayerEntity player = waffleCook(context);
-		HuskEntity target = dummy(context, 3.5F, 10.8F);
+		HuskEntity target = dummy(context, 3.5F, 6.8F);
 		HuskEntity far = dummy(context, 3.5F, 24.0F);
 		float[] health = new float[1];
 		KitchenTestHooks.waffleFill(player, 4);
