@@ -259,7 +259,7 @@ public final class TwinSkills {
 	private static void bloodAt(ServerWorld world, LivingEntity target, int amount) {
 		Vec3d at = target.getBoundingBox().getCenter();
 		world.spawnParticles(CleaverFx.RED, at.x, at.y, at.z, amount, 0.3, 0.4, 0.3, 0.0);
-		world.spawnParticles(ParticleTypes.ENCHANTED_HIT, at.x, at.y, at.z, 3, 0.3, 0.4, 0.3, 0.1);
+		world.spawnParticles(ParticleTypes.SOUL, at.x, at.y, at.z, 3, 0.3, 0.4, 0.3, 0.1);
 	}
 
 	// ------------------------------------------------------------ 좌클릭: 쌍날 연속 카빙
@@ -442,8 +442,8 @@ public final class TwinSkills {
 		state.busyUntil = now(player) + 6;
 		send(player, TwinAnim.MARK);
 		Vec3d at = main.getPos();
-		LegendFx.shockwave(world, at, TwinConfig.MARK_SPLASH, 4, 0.15, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.END_ROD);
-		LegendFx.pillar(world, at, 4.0, 0.3, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.END_ROD);
+		LegendFx.shockwave(world, at, TwinConfig.MARK_SPLASH, 4, 0.15, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.SOUL);
+		LegendFx.pillar(world, at, 4.0, 0.3, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.SOUL);
 		ShearSkills.play(world, at, SoundEvents.ENTITY_EVOKER_PREPARE_ATTACK, 1.0F, 1.2F);
 		ShearSkills.play(world, at, SoundEvents.BLOCK_BELL_USE, 0.8F, 1.3F);
 		HitFeel.shake(player, 0.5F);
@@ -498,7 +498,7 @@ public final class TwinSkills {
 		if (age <= TwinConfig.STEP_TICKS) {
 			TwinPhantoms.step(world, owner, dash.dir, age);
 			world.spawnParticles(ParticleTypes.SQUID_INK, now.x, now.y + 0.9, now.z, 3, 0.3, 0.5, 0.3, 0.04);
-			world.spawnParticles(ParticleTypes.END_ROD, now.x, now.y + 0.9, now.z, 2, 0.3, 0.5, 0.3, 0.03);
+			world.spawnParticles(ParticleTypes.SOUL, now.x, now.y + 0.9, now.z, 2, 0.3, 0.5, 0.3, 0.03);
 			if (age % 2 == 0) {
 				ShearSkills.play(world, now, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 1.0F + age * 0.08F);
 			}
@@ -552,7 +552,7 @@ public final class TwinSkills {
 		Box box = new Box(center.x - TwinConfig.WHIRL_RADIUS, center.y - 1.0, center.z - TwinConfig.WHIRL_RADIUS,
 				center.x + TwinConfig.WHIRL_RADIUS, center.y + 3.0, center.z + TwinConfig.WHIRL_RADIUS);
 		for (ProjectileEntity projectile : world.getEntitiesByClass(ProjectileEntity.class, box, p -> p.getOwner() != player)) {
-			world.spawnParticles(ParticleTypes.CRIT, projectile.getX(), projectile.getY(), projectile.getZ(), 6, 0.2, 0.2, 0.2, 0.2);
+			world.spawnParticles(ParticleTypes.SOUL, projectile.getX(), projectile.getY(), projectile.getZ(), 6, 0.2, 0.2, 0.2, 0.2);
 			projectile.discard();
 		}
 		world.spawnParticles(ParticleTypes.SWEEP_ATTACK, center.x, center.y + 1.0, center.z, 2, TwinConfig.WHIRL_RADIUS * 0.4, 0.2,
@@ -572,7 +572,7 @@ public final class TwinSkills {
 				: sight.get(0).getPos();
 		state.busyUntil = now + 8;
 		send(player, TwinAnim.RAIN);
-		LegendFx.shockwave(world, center, TwinConfig.RAIN_RADIUS, 4, 0.15, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.END_ROD);
+		LegendFx.shockwave(world, center, TwinConfig.RAIN_RADIUS, 4, 0.15, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.SOUL);
 		ShearSkills.play(world, center, SoundEvents.ENTITY_EVOKER_PREPARE_ATTACK, 1.2F, 1.4F);
 		for (int i = 0; i < TwinConfig.RAIN_WAVES.length; i++) {
 			int wave = i;
@@ -595,7 +595,7 @@ public final class TwinSkills {
 						bloodAt(world, target, 6);
 					}
 				}
-				LegendFx.burst(world, center.add(0.0, 0.6, 0.0), 14, 0.5, ParticleTypes.END_ROD);
+				LegendFx.burst(world, center.add(0.0, 0.6, 0.0), 14, 0.5, ParticleTypes.SOUL);
 				ShearSkills.play(world, center, SoundEvents.ITEM_TRIDENT_HIT_GROUND, 1.0F, 1.2F + 0.1F * wave);
 				if (last) {
 					LegendFx.slam(world, center, 0.8F);
@@ -617,8 +617,8 @@ public final class TwinSkills {
 		addStacks(player, stack, 3);
 		send(player, TwinAnim.TRANCE);
 		TwinPhantoms.orbit(world, player, TwinConfig.TRANCE_TICKS + 4);
-		LegendFx.pillar(world, player.getPos(), 6.0, 0.5, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.END_ROD);
-		LegendFx.shockwave(world, player.getPos(), 6.0, 5, 0.2, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.END_ROD);
+		LegendFx.pillar(world, player.getPos(), 6.0, 0.5, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.SOUL);
+		LegendFx.shockwave(world, player.getPos(), 6.0, 5, 0.2, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.SOUL);
 		ShearSkills.play(world, player.getPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 1.2F, 1.2F);
 		ShearSkills.play(world, player.getPos(), SoundEvents.BLOCK_BELL_RESONATE, 1.0F, 0.8F);
 		HitFeel.shake(player, 0.8F);
@@ -726,7 +726,7 @@ public final class TwinSkills {
 				double a = now * 0.25;
 				world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, player.getX() + Math.cos(a) * 0.8, player.getY() + 1.0,
 						player.getZ() + Math.sin(a) * 0.8, 1, 0.1, 0.3, 0.1, 0.01);
-				world.spawnParticles(ParticleTypes.END_ROD, player.getX() - Math.cos(a) * 0.8, player.getY() + 1.0,
+				world.spawnParticles(ParticleTypes.SOUL, player.getX() - Math.cos(a) * 0.8, player.getY() + 1.0,
 						player.getZ() - Math.sin(a) * 0.8, 1, 0.1, 0.3, 0.1, 0.01);
 			}
 			if (state.dirty && held) {

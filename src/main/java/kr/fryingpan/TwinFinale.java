@@ -113,7 +113,7 @@ public final class TwinFinale {
 		if (age < TwinConfig.FINALE_CHARGE) { // 빛이 꺼지듯 어둠이 내리고 칼날이 모여든다.
 			double r = 8.0 * (1.0 - age / (double) TwinConfig.FINALE_CHARGE) + 1.0;
 			world.spawnParticles(ParticleTypes.SQUID_INK, c.x, c.y + 1.0, c.z, 6, r * 0.5, 0.9, r * 0.5, 0.03);
-			world.spawnParticles(ParticleTypes.END_ROD, c.x, c.y + 1.4, c.z, 2, r * 0.4, 0.9, r * 0.4, 0.03);
+			world.spawnParticles(ParticleTypes.SOUL, c.x, c.y + 1.4, c.z, 2, r * 0.4, 0.9, r * 0.4, 0.03);
 			if (age % 5 == 0) {
 				ShearSkills.play(world, c, SoundEvents.ENTITY_WARDEN_HEARTBEAT, 1.1F, 0.6F + age * 0.01F);
 			}
@@ -141,7 +141,7 @@ public final class TwinFinale {
 				TwinSkills.bleed(world, owner, cast.stack, target);
 				Vec3d at = target.getBoundingBox().getCenter();
 				world.spawnParticles(CleaverFx.RED, at.x, at.y, at.z, 3, 0.3, 0.4, 0.3, 0.0);
-				world.spawnParticles(ParticleTypes.ENCHANTED_HIT, at.x, at.y, at.z, 2, 0.3, 0.4, 0.3, 0.1);
+				world.spawnParticles(ParticleTypes.SOUL, at.x, at.y, at.z, 2, 0.3, 0.4, 0.3, 0.1);
 			}
 		}
 		ShearSkills.play(world, cast.center, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 0.7F, 0.8F + (age % 6) * 0.12F);
@@ -176,21 +176,21 @@ public final class TwinFinale {
 			Stuns.stunOnLanding(world, target, 1, 30);
 			Vec3d at = target.getBoundingBox().getCenter();
 			world.spawnParticles(CleaverFx.RED, at.x, at.y, at.z, 10 + bleeding * 2, 0.4, 0.5, 0.4, 0.0);
-			world.spawnParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 10, 0.4, 0.5, 0.4, 0.15);
+			world.spawnParticles(ParticleTypes.SOUL, at.x, at.y, at.z, 10, 0.4, 0.5, 0.4, 0.15);
 		}
 		TwinSkills.spendStacks(owner, stacks);
 		TwinPhantoms.finaleImpact(world, cast.center, cast.dir, TwinConfig.FINALE_LENGTH);
 		for (double d = 1.5; d <= TwinConfig.FINALE_LENGTH; d += 1.7) { // 교차한 칼날이 훑은 자리를 따라 빛기둥이 솟는다.
 			Vec3d spot = cast.center.add(cast.dir.multiply(d));
 			LegendFx.later(world, (int) (d / 1.7), () -> {
-				LegendFx.pillar(world, spot, 6.0, 0.5, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.END_ROD);
-				LegendFx.burst(world, spot.add(0.0, 0.5, 0.0), 8, 0.35, ParticleTypes.END_ROD);
+				LegendFx.pillar(world, spot, 6.0, 0.5, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.SOUL);
+				LegendFx.burst(world, spot.add(0.0, 0.5, 0.0), 8, 0.35, ParticleTypes.SOUL);
 			});
 		}
 		Vec3d mid = cast.center.add(cast.dir.multiply(TwinConfig.FINALE_LENGTH * 0.5));
 		world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, mid.x, mid.y + 0.6, mid.z, 1, 0.0, 0.0, 0.0, 0.0);
-		LegendFx.shockwave(world, mid, TwinConfig.FINALE_WIDTH + 3.0, 8, 0.3, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.END_ROD);
-		LegendFx.burst(world, mid.add(0.0, 1.0, 0.0), 80, 0.8, ParticleTypes.END_ROD);
+		LegendFx.shockwave(world, mid, TwinConfig.FINALE_WIDTH + 3.0, 8, 0.3, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.SOUL);
+		LegendFx.burst(world, mid.add(0.0, 1.0, 0.0), 80, 0.8, ParticleTypes.SOUL);
 		LegendFx.slam(world, mid, 1.4F);
 		ShearSkills.play(world, mid, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1.5F, 0.6F);
 		ShearSkills.play(world, mid, SoundEvents.ITEM_TRIDENT_THUNDER, 1.0F, 0.7F);

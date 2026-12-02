@@ -843,4 +843,52 @@ public final class KitchenTestHooks {
 		TwinSkills.clear();
 	}
 
+	public static void revolveAttack(PlayerEntity player) {
+		RevolveSkills.attack(player);
+	}
+
+	public static boolean revolveCross(PlayerEntity player) {
+		return RevolveSkills.cross((ServerWorld) player.getWorld(), player);
+	}
+
+	public static void revolveSkill(PlayerEntity player, int index) {
+		RevolveSkills.skill(player, index);
+	}
+
+	public static int revolveCooldown(PlayerEntity player, int index) {
+		return RevolveSkills.cooldownLeft(player, index);
+	}
+
+	public static void revolveFinale(PlayerEntity player) {
+		RevolveFinale.tryStart(player);
+	}
+
+	public static boolean revolveFinaling(PlayerEntity player) {
+		return RevolveFinale.isActive(player);
+	}
+
+	public static int revolveStacks(PlayerEntity player) {
+		return RevolveSkills.stacks(player);
+	}
+
+	public static void revolveAddStacks(PlayerEntity player, int amount) {
+		RevolveSkills.addStacks(player, player.getMainHandStack(), amount);
+	}
+
+	public static boolean revolveMarked(net.minecraft.entity.LivingEntity target) {
+		return RevolveSkills.marked(target);
+	}
+
+	public static boolean revolveBleeding(net.minecraft.entity.LivingEntity target) {
+		return RevolveSkills.bleeding(target);
+	}
+
+	public static boolean revolveTrancing(PlayerEntity player) {
+		return RevolveSkills.trancing(player);
+	}
+
+	public static void revolveClear() {
+		RevolveSkills.clear();
+	}
+
 }

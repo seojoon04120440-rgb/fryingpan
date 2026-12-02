@@ -108,6 +108,8 @@ import kr.fryingpan.KitchenTestHooks;
 import kr.fryingpan.GluttonyConfig;
 import kr.fryingpan.HarvestConfig;
 import kr.fryingpan.HarvestItem;
+import kr.fryingpan.RevolveConfig;
+import kr.fryingpan.RevolveItem;
 import kr.fryingpan.TwinConfig;
 import kr.fryingpan.TwinItem;
 import kr.fryingpan.HourglassConfig;
@@ -1353,11 +1355,11 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 37, "every item once: " + shown.size());
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 38, "every item once: " + shown.size());
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 31, "weapons");
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
 				.equals(List.of(FryingPanMod.HEX_DOLL, FryingPanMod.PURGATORY_CLEAVER, FryingPanMod.GLUTTONY_SILVERWARE,
-						FryingPanMod.HOURGLASS_RUIN, FryingPanMod.BANQUET_HARVESTER, FryingPanMod.TWIN_CARVERS)), "legendary weapons");
+						FryingPanMod.HOURGLASS_RUIN, FryingPanMod.BANQUET_HARVESTER, FryingPanMod.TWIN_CARVERS, FryingPanMod.REVOLVING_SCYTHE)), "legendary weapons");
 		context.assertTrue(KitchenTabLayout.Section.LEGENDARY.ordinal()
 				== KitchenTabLayout.Section.WEAPONS.ordinal() + 1, "legendary sits right below the weapons");
 		// 화면 배치: 구역마다 빈 배너 줄 하나, 그다음 줄부터 그 구역의 아이템
@@ -1499,7 +1501,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 37 * 9, "thirty-seven full rows: " + shown.size());
+		context.assertTrue(shown.size() == 38 * 9, "thirty-eight full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1669,7 +1671,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 148, "enchantments: " + enchants);
+		context.assertTrue(enchants == 152, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1677,7 +1679,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 96, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 97, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1784,6 +1786,10 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.TWIN_CARVERS, player -> {
 			KitchenTestHooks.twinFinale(player);
 			player.setHealth(0.0F); // 다음 시험에 종막이 남지 않게
+		});
+		reports(context, FryingPanMod.REVOLVING_SCYTHE, player -> {
+			KitchenTestHooks.revolveFinale(player);
+			player.setHealth(0.0F); // 다음 시험에 월식이 남지 않게
 		});
 		reports(context, FryingPanMod.HEX_DOLL, player -> {
 			KitchenTestHooks.hexFinish(player);
@@ -4288,6 +4294,127 @@ public class KitchenGameTests implements FabricGameTest {
 		craft(context, FryingPanMod.TWIN_CARVERS, KitchenMaterials.CHROME_INGOT, Items.ECHO_SHARD, KitchenMaterials.CHROME_INGOT,
 				Items.NETHERITE_INGOT, KitchenMaterials.KITCHEN_CORE, Items.NETHERITE_INGOT,
 				KitchenMaterials.CHROME_INGOT, KitchenMaterials.MAD_CHEF_CORE, KitchenMaterials.CHROME_INGOT);
+		context.complete();
+	}
+
+	private static PlayerEntity revolve(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.REVOLVING_SCYTHE));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "revolvestrike", tickLimit = 260)
+	public void revolveSweepBleedsAndLeeches(TestContext context) {
+		floor(context);
+		PlayerEntity player = revolve(context);
+		HuskEntity target = dummy(context, 3.5F, 3.0F);
+		player.setHealth(10.0F);
+		KitchenTestHooks.revolveAttack(player);
+		KitchenTestHooks.revolveAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the swing takes a moment");
+		context.waitAndRun(RevolveConfig.HIT_DELAY + 2, () -> {
+			context.assertTrue(target.getHealth() < 300.0F, "swept: " + target.getHealth());
+			context.assertTrue(KitchenTestHooks.revolveStacks(player) >= 1, "stack gained: " + KitchenTestHooks.revolveStacks(player));
+			context.assertTrue(KitchenTestHooks.revolveBleeding(target), "the throat blade bleeds");
+			context.assertTrue(player.getHealth() > 10.0F, "leeched: " + player.getHealth());
+		});
+		context.waitAndRun(RevolveConfig.HIT_DELAY + 2 + RevolveConfig.BLEED_EVERY + 4, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - 6.0F, "bled: " + target.getHealth());
+			KitchenTestHooks.revolveClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "revolvethrow", tickLimit = 200)
+	public void revolveThrowFliesOutAndReturns(TestContext context) {
+		floor(context);
+		PlayerEntity player = revolve(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		context.assertTrue(KitchenTestHooks.revolveCross(player), "thrown");
+		context.assertTrue(!KitchenTestHooks.revolveCross(player), "throw cooldown");
+		context.waitAndRun(RevolveConfig.THROW_OUT + RevolveConfig.THROW_BACK + 6, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - RevolveConfig.THROW_DAMAGE, "cut on the way: " + target.getHealth());
+			context.assertTrue(KitchenTestHooks.revolveBleeding(target), "bleeding");
+			context.assertTrue(KitchenTestHooks.revolveStacks(player) >= 1, "caught for stacks: " + KitchenTestHooks.revolveStacks(player));
+			KitchenTestHooks.revolveClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "revolvemark", tickLimit = 200)
+	public void revolveMarkAndDash(TestContext context) {
+		floor(context);
+		PlayerEntity player = revolve(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		KitchenTestHooks.revolveSkill(player, 0); // 적월의 단절
+		context.assertTrue(KitchenTestHooks.revolveMarked(target), "marked");
+		context.assertTrue(KitchenTestHooks.revolveCooldown(player, 0) > 0, "mark cooldown");
+		context.waitAndRun(14, () -> {
+			KitchenTestHooks.revolveSkill(player, 1); // 월륜 질주
+			context.assertTrue(KitchenTestHooks.revolveCooldown(player, 1) > 0, "dash cooldown");
+			KitchenTestHooks.revolveClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "revolvearea", tickLimit = 240)
+	public void revolveWhirlSlamAndTrance(TestContext context) {
+		floor(context);
+		PlayerEntity player = revolve(context);
+		HuskEntity target = dummy(context, 3.5F, 3.0F);
+		KitchenTestHooks.revolveSkill(player, 2); // 영혼의 소용돌이
+		context.assertTrue(KitchenTestHooks.revolveCooldown(player, 2) > 0, "whirl cooldown");
+		context.waitAndRun(RevolveConfig.WHIRL_PULSES * RevolveConfig.WHIRL_EVERY + 6, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - 6.0F, "whirled: " + target.getHealth());
+			KitchenTestHooks.revolveSkill(player, 3); // 쌍날의 심판
+			context.assertTrue(KitchenTestHooks.revolveCooldown(player, 3) > 0, "slam cooldown");
+		});
+		context.waitAndRun(RevolveConfig.WHIRL_PULSES * RevolveConfig.WHIRL_EVERY + 6 + 24, () -> {
+			KitchenTestHooks.revolveSkill(player, 4); // 끝없는 윤회
+			context.assertTrue(KitchenTestHooks.revolveTrancing(player), "trancing");
+			context.assertTrue(RevolveItem.look(player.getMainHandStack()) == RevolveItem.AWAKE, "awake look");
+			KitchenTestHooks.revolveClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "revolvefinale", tickLimit = 200)
+	public void revolveFinaleEclipsesTheFeast(TestContext context) {
+		floor(context);
+		PlayerEntity player = revolve(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		KitchenTestHooks.revolveAddStacks(player, 5);
+		player.setHealth(6.0F);
+		KitchenTestHooks.revolveFinale(player);
+		context.assertTrue(KitchenTestHooks.revolveFinaling(player), "charging");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.REVOLVING_SCYTHE) > 0, "cooldown");
+		context.assertTrue(RevolveItem.look(player.getMainHandStack()) == RevolveItem.FINALE, "finale look");
+		context.waitAndRun(RevolveConfig.FINALE_CHARGE + RevolveConfig.FINALE_FALL + 4, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - RevolveConfig.FINALE_DAMAGE * 0.8F, "eclipsed: " + target.getHealth());
+			context.assertTrue(KitchenTestHooks.revolveStacks(player) == 0, "stacks spent: " + KitchenTestHooks.revolveStacks(player));
+			context.assertTrue(player.getHealth() > 6.0F, "healed: " + player.getHealth());
+		});
+		context.waitAndRun(RevolveConfig.FINALE_CHARGE + RevolveConfig.FINALE_FALL + 16, () -> {
+			context.assertTrue(!KitchenTestHooks.revolveFinaling(player), "over");
+			context.assertTrue(RevolveItem.look(player.getMainHandStack()) == RevolveItem.PLAIN, "plain again");
+			KitchenTestHooks.revolveClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "revolveextras", tickLimit = 20)
+	public void revolveHasEnchantsAndRecipe(TestContext context) {
+		ItemStack scythe = new ItemStack(FryingPanMod.REVOLVING_SCYTHE);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.CRESCENT_EDGE, KitchenEnchants.CYCLE_TEMPO,
+				KitchenEnchants.FAMISHED_RING, KitchenEnchants.BLOOD_MOON)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(scythe)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.TWIN_CARVERS)), "revolve only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		craft(context, FryingPanMod.REVOLVING_SCYTHE, Items.NETHERITE_INGOT, KitchenMaterials.CURSED_WHEAT, KitchenMaterials.CHROME_INGOT,
+				Items.AIR, KitchenMaterials.MAD_CHEF_CORE, KitchenMaterials.CURSED_WHEAT,
+				KitchenMaterials.CHROME_INGOT, Items.AIR, Items.NETHERITE_INGOT);
 		context.complete();
 	}
 

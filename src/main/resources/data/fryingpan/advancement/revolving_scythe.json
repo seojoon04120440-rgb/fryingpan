@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:twin_carvers",
+	"display": {
+		"icon": {
+			"id": "fryingpan:revolving_scythe"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.revolving_scythe"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.revolving_scythe.desc"
+		},
+		"frame": "challenge",
+		"show_toast": true,
+		"announce_to_chat": true
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:revolving_scythe"
+					}
+				]
+			}
+		}
+	}
+}
