@@ -32,10 +32,14 @@ public final class AttachClient {
 			}
 		});
 		ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
-			String id = Attachments.of(stack);
-			if (id != null) {
-				lines.add(Text.translatable("tooltip.fryingpan.attached",
-						Text.translatable(Attachments.itemOf(id).getTranslationKey())).formatted(Formatting.GOLD));
+			if (!KitchenWeapons.isWeapon(stack)) {
+				return;
+			}
+			for (String id : Attachments.all(stack)) {
+				if (id != null) {
+					lines.add(Text.translatable("tooltip.fryingpan.attached",
+							Text.translatable(Attachments.def(id).item().getTranslationKey())).formatted(Formatting.GOLD));
+				}
 			}
 		});
 	}

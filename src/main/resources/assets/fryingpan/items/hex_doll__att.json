@@ -1,0 +1,256 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:display_context",
+        "cases": [
+          {
+            "when": [
+              "thirdperson_righthand",
+              "thirdperson_lefthand"
+            ],
+            "model": {
+              "type": "minecraft:empty"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:range_dispatch",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "fryingpan:item/hex_doll"
+              },
+              "entries": [
+                {
+                  "threshold": 1,
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "fryingpan:item/hex_doll_lit"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "fryingpan:item/hex_doll_resonate"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "threshold": 2,
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "fryingpan:item/hex_doll_lit"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "fryingpan:item/hex_doll_unleash"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "fryingpan:item/hex_doll_pin_eye"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "fryingpan:item/hex_doll_pin_heart"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 2,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "fryingpan:item/hex_doll_pin_legs"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 3,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "fryingpan:item/hex_doll_pin_throat"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 0,
+        "cases": [
+          {
+            "when": "scope",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hex_doll__scope"
+            }
+          },
+          {
+            "when": "reddot",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hex_doll__reddot"
+            }
+          },
+          {
+            "when": "nightscope",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hex_doll__nightscope"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 1,
+        "cases": [
+          {
+            "when": "suppressor",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hex_doll__suppressor"
+            }
+          },
+          {
+            "when": "brake",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hex_doll__brake"
+            }
+          },
+          {
+            "when": "flash",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hex_doll__flash"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 2,
+        "cases": [
+          {
+            "when": "grip_light",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hex_doll__grip_light"
+            }
+          },
+          {
+            "when": "grip_stable",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hex_doll__grip_stable"
+            }
+          },
+          {
+            "when": "grip_weight",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hex_doll__grip_weight"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 3,
+        "cases": [
+          {
+            "when": "egg",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hex_doll__egg"
+            }
+          },
+          {
+            "when": "salt",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hex_doll__salt"
+            }
+          },
+          {
+            "when": "chili",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hex_doll__chili"
+            }
+          },
+          {
+            "when": "herb",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hex_doll__herb"
+            }
+          },
+          {
+            "when": "garlic",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hex_doll__garlic"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
+  }
+}

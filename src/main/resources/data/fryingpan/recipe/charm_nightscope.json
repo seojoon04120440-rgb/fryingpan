@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:golden_carrot",
+    "minecraft:glass_pane",
+    "fryingpan:chrome_ingot"
+  ],
+  "result": {
+    "id": "fryingpan:charm_nightscope",
+    "count": 1
+  }
+}

@@ -1660,7 +1660,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 74, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 89, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -5381,16 +5381,96 @@ public class KitchenGameTests implements FabricGameTest {
 
 	@GameTest(templateName = EMPTY_STRUCTURE)
 	public void weaponAttachments(TestContext context) {
-		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		ItemStack pan = new ItemStack(FryingPanMod.FRYING_PAN);
-		context.assertTrue(kr.fryingpan.Attachments.of(pan) == null, "starts empty");
+		context.assertTrue(!kr.fryingpan.Attachments.any(pan), "starts empty");
 		context.assertTrue(kr.fryingpan.Attachments.attach(pan, "egg"), "attach egg");
-		context.assertTrue("egg".equals(kr.fryingpan.Attachments.of(pan)), "egg stored");
-		context.assertTrue(!kr.fryingpan.Attachments.attach(pan, "salt"), "only one at a time");
-		context.assertTrue(pan.get(net.minecraft.component.DataComponentTypes.ITEM_MODEL) != null, "overlay model set");
-		kr.fryingpan.Attachments.detach(pan);
-		context.assertTrue(kr.fryingpan.Attachments.of(pan) == null, "detached");
+		context.assertTrue("egg".equals(kr.fryingpan.Attachments.get(pan, kr.fryingpan.Attachments.SEASONING)), "egg in the seasoning slot");
+		context.assertTrue(!kr.fryingpan.Attachments.attach(pan, "salt"), "one per slot");
+		context.assertTrue(kr.fryingpan.Attachments.attach(pan, "scope") && kr.fryingpan.Attachments.attach(pan, "suppressor")
+				&& kr.fryingpan.Attachments.attach(pan, "grip_light"), "the other three slots take one each");
+		context.assertTrue(!kr.fryingpan.Attachments.attach(pan, "reddot"), "optic slot is taken");
+		context.assertTrue(!kr.fryingpan.Attachments.attach(new ItemStack(FryingPanMod.FRYING_PAN), "forge_lens"), "dedicated parts refuse other weapons");
+		context.assertTrue(!kr.fryingpan.Attachments.attach(new ItemStack(FryingPanMod.PURGATORY_CLEAVER), "monocle"), "silverware part refuses the cleaver");
+		context.assertTrue(kr.fryingpan.Attachments.attach(new ItemStack(FryingPanMod.PURGATORY_CLEAVER), "forge_lens"), "cleaver takes its own part");
+		context.assertTrue(kr.fryingpan.Attachments.attach(new ItemStack(FryingPanMod.GLUTTONY_SILVERWARE), "monocle"), "silverware takes its own part");
+		context.assertTrue("frying_pan__att".equals(pan.get(net.minecraft.component.DataComponentTypes.ITEM_MODEL).getPath()), "composite model set");
+		var strings = pan.get(net.minecraft.component.DataComponentTypes.CUSTOM_MODEL_DATA).strings();
+		context.assertTrue(strings.equals(List.of("scope", "suppressor", "grip_light", "egg")), "model strings: " + strings);
+		// 무기가 자기 모습으로 custom_model_data 를 덮어써도 부착물 문자열은 다시 붙는다.
+		pan.remove(net.minecraft.component.DataComponentTypes.CUSTOM_MODEL_DATA);
+		kr.fryingpan.Attachments.keep(pan);
+		context.assertTrue(pan.get(net.minecraft.component.DataComponentTypes.CUSTOM_MODEL_DATA).strings().size() == 4, "strings restored");
+		ItemStack set = new ItemStack(FryingPanMod.GLUTTONY_SILVERWARE);
+		kr.fryingpan.Attachments.attach(set, "polish");
+		SilverwareItem.setLook(set, SilverwareItem.STARVED);
+		kr.fryingpan.Attachments.keep(set);
+		context.assertTrue(SilverwareItem.look(set) == SilverwareItem.STARVED && "polish".equals(kr.fryingpan.Attachments.get(set, 1))
+				&& set.get(net.minecraft.component.DataComponentTypes.CUSTOM_MODEL_DATA).strings().get(1).equals("polish"), "look and parts coexist");
+		// 2.7.0 저장 형식(한 개)도 읽는다.
+		ItemStack old = new ItemStack(FryingPanMod.FRYING_PAN);
+		old.apply(net.minecraft.component.DataComponentTypes.CUSTOM_DATA, net.minecraft.component.type.NbtComponent.DEFAULT,
+				data -> data.apply(nbt -> nbt.putString("fp_attach", "chili")));
+		old.set(net.minecraft.component.DataComponentTypes.ITEM_MODEL, FryingPanMod.id("frying_pan__chili"));
+		kr.fryingpan.Attachments.keep(old);
+		context.assertTrue("chili".equals(kr.fryingpan.Attachments.get(old, 3)) && "frying_pan__att".equals(old.get(
+				net.minecraft.component.DataComponentTypes.ITEM_MODEL).getPath()), "old single attachment migrated");
+		context.assertTrue("scope".equals(kr.fryingpan.Attachments.detach(pan, 0)), "detach by slot");
+		context.assertTrue("egg".equals(kr.fryingpan.Attachments.detachAny(pan)), "detach from the back");
+		kr.fryingpan.Attachments.detachAny(pan);
+		kr.fryingpan.Attachments.detachAny(pan);
+		context.assertTrue(!kr.fryingpan.Attachments.any(pan) && pan.get(net.minecraft.component.DataComponentTypes.CUSTOM_MODEL_DATA) == null
+				&& "frying_pan".equals(pan.get(net.minecraft.component.DataComponentTypes.ITEM_MODEL).getPath()), "everything off again");
 		context.assertTrue(!kr.fryingpan.Attachments.attach(new ItemStack(net.minecraft.item.Items.STICK), "egg"), "non-weapon refused");
 		context.complete();
 	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "attacheffects", tickLimit = 40)
+	public void attachmentEffectsAndDedicatedParts(TestContext context) {
+		floor(context);
+		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+		Vec3d at = context.getAbsolute(new Vec3d(1.5, 2.0, 0.5));
+		player.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
+		ServerWorld world = context.getWorld();
+		HuskEntity target = dummy(context, 1.5F, 7.5F);
+		net.minecraft.entity.damage.DamageSource hit = world.getDamageSources().playerAttack(player);
+		java.util.function.BiFunction<String, ItemStack, Float> with = (id, weapon) -> {
+			player.setStackInHand(Hand.MAIN_HAND, weapon);
+			kr.fryingpan.Attachments.attach(weapon, id);
+			return kr.fryingpan.Attachments.modifyDamage(target, hit, 10.0F);
+		};
+		context.assertTrue(Math.abs(with.apply("egg", new ItemStack(FryingPanMod.FRYING_PAN)) - 11.0F) < 0.01F, "egg +10%");
+		context.assertTrue(Math.abs(with.apply("grip_weight", new ItemStack(FryingPanMod.FRYING_PAN)) - 11.0F) < 0.01F, "weighted grip +10%");
+		context.assertTrue(Math.abs(with.apply("suppressor", new ItemStack(FryingPanMod.FRYING_PAN)) - 13.5F) < 0.01F, "sneak attack +35%");
+		context.assertTrue(Math.abs(with.apply("scope", new ItemStack(FryingPanMod.FRYING_PAN)) - 12.0F) < 0.01F, "far shot +20%: " + player.distanceTo(target));
+		context.assertTrue(Math.abs(with.apply("reddot", new ItemStack(FryingPanMod.FRYING_PAN)) - 10.5F) < 0.01F
+				&& target.hasStatusEffect(StatusEffects.GLOWING), "red dot marks");
+		with.apply("flash", new ItemStack(FryingPanMod.FRYING_PAN));
+		context.assertTrue(target.hasStatusEffect(StatusEffects.BLINDNESS), "flash blinds");
+		with.apply("forge_lens", new ItemStack(FryingPanMod.PURGATORY_CLEAVER));
+		context.assertTrue(KitchenTestHooks.purgatoryHeat(player) >= 3, "lens heats the blade");
+		with.apply("whetstone", new ItemStack(FryingPanMod.PURGATORY_CLEAVER));
+		context.assertTrue(KitchenTestHooks.purgatoryScorch(target) >= 1, "whetstone burns");
+		with.apply("monocle", new ItemStack(FryingPanMod.GLUTTONY_SILVERWARE));
+		context.assertTrue(KitchenTestHooks.gluttonyStacks(player) >= 1, "monocle feeds");
+		with.apply("polish", new ItemStack(FryingPanMod.GLUTTONY_SILVERWARE));
+		context.assertTrue(KitchenTestHooks.gluttonyBleed(target) >= 1, "polish bleeds");
+		with.apply("napkin", new ItemStack(FryingPanMod.GLUTTONY_SILVERWARE));
+		context.assertTrue(player.getAbsorptionAmount() >= 2.0F, "napkin absorbs");
+		// 들고 있는 동안만 켜지는 효과
+		ItemStack pan = new ItemStack(FryingPanMod.FRYING_PAN);
+		kr.fryingpan.Attachments.attach(pan, "grip_light");
+		kr.fryingpan.Attachments.attach(pan, "nightscope");
+		player.setStackInHand(Hand.MAIN_HAND, pan);
+		kr.fryingpan.Attachments.refreshPassives(player);
+		context.assertTrue(player.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).hasModifier(FryingPanMod.id("attach_speed")), "light grip speeds up");
+		context.assertTrue(player.hasStatusEffect(StatusEffects.NIGHT_VISION), "night scope sees in the dark");
+		player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+		kr.fryingpan.Attachments.refreshPassives(player);
+		context.assertTrue(!player.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).hasModifier(FryingPanMod.id("attach_speed"))
+				&& !player.hasStatusEffect(StatusEffects.NIGHT_VISION), "put away: effects off");
+		KitchenTestHooks.purgatoryClear();
+		KitchenTestHooks.gluttonyClear();
+		context.complete();
+	}
+
 }

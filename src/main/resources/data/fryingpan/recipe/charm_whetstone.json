@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "fryingpan:ember_crystal",
+    "minecraft:flint",
+    "minecraft:obsidian"
+  ],
+  "result": {
+    "id": "fryingpan:charm_whetstone",
+    "count": 1
+  }
+}

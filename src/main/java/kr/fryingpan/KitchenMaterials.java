@@ -62,11 +62,9 @@ public final class KitchenMaterials {
 	public static Item WITCH_THREAD;
 	public static Item CURSED_WHEAT;
 	public static Item BLACK_IRON_TACK;
-	public static Item CHARM_EGG;
-	public static Item CHARM_SALT;
-	public static Item CHARM_CHILI;
-	public static Item CHARM_HERB;
-	public static Item CHARM_GARLIC;
+
+	/** 무기 부착물: 이름(egg, scope ...) → 아이템. 정의는 Attachments.ALL */
+	public static final java.util.Map<String, Item> CHARMS = new java.util.LinkedHashMap<>();
 
 	public static final RegistryKey<PlacedFeature> CHROME_FEATURE =
 			RegistryKey.of(RegistryKeys.PLACED_FEATURE, FryingPanMod.id("ore_chrome"));
@@ -98,11 +96,10 @@ public final class KitchenMaterials {
 		BLACK_IRON_TACK = material("black_iron_tack", new Item.Settings().rarity(Rarity.UNCOMMON).fireproof());
 
 		// 무기 부착물
-		CHARM_EGG = material("charm_egg", new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON));
-		CHARM_SALT = material("charm_salt", new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON));
-		CHARM_CHILI = material("charm_chili", new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON));
-		CHARM_HERB = material("charm_herb", new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON));
-		CHARM_GARLIC = material("charm_garlic", new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON));
+		for (Attachments.Def def : Attachments.ALL) {
+			CHARMS.put(def.id(), material("charm_" + def.id(), new Item.Settings().maxCount(16)
+					.rarity(def.weapon() == null ? Rarity.UNCOMMON : Rarity.RARE)));
+		}
 
 		ArmorMaterial chef = armorMaterial("chef", 3.0F);
 		ArmorMaterial master = armorMaterial("master_chef", 3.5F);

@@ -401,6 +401,7 @@ public class FryingPanMod implements ModInitializer {
 				(payload, context) -> LadleSkills.attack(context.player()));
 		LadleSkills.register();
 		LadleGeyser.register();
+		Attachments.register();
 		PayloadTypeRegistry.playC2S().register(AttachActionPayload.ID, AttachActionPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(AttachActionPayload.ID,
 				(payload, context) -> Attachments.handleAction(context.player(), payload.slot()));
