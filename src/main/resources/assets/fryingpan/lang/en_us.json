@@ -937,7 +937,7 @@
 	"item.fryingpan.charm_bellows": "Bellows Grip Attachment",
 	"tooltip.fryingpan.charm_bellows": "Grip attachment (Purgatory Cleaver only): fire resistance while held",
 	"item.fryingpan.charm_napkin": "Silk Napkin Grip Attachment",
-	"tooltip.fryingpan.charm_napkin": "Grip attachment (Silverware of Gluttony only): tops up 2 absorption on every hit",
+	"tooltip.fryingpan.charm_napkin": "Grip attachment (Silverware of Gluttony only): grants 4 absorption (5s) on a hit",
 	"screen.fryingpan.attach_empty": "Empty",
 	"screen.fryingpan.attach_only": "Dedicated attachment",
 	"screen.fryingpan.attach_click_remove": "Click to remove",

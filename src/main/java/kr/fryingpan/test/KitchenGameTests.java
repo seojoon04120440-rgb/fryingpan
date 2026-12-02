@@ -5455,7 +5455,7 @@ public class KitchenGameTests implements FabricGameTest {
 		with.apply("polish", new ItemStack(FryingPanMod.GLUTTONY_SILVERWARE));
 		context.assertTrue(KitchenTestHooks.gluttonyBleed(target) >= 1, "polish bleeds");
 		with.apply("napkin", new ItemStack(FryingPanMod.GLUTTONY_SILVERWARE));
-		context.assertTrue(player.getAbsorptionAmount() >= 2.0F, "napkin absorbs");
+		context.assertTrue(player.hasStatusEffect(StatusEffects.ABSORPTION) && player.getAbsorptionAmount() >= 4.0F, "napkin absorbs");
 		// 들고 있는 동안만 켜지는 효과
 		ItemStack pan = new ItemStack(FryingPanMod.FRYING_PAN);
 		kr.fryingpan.Attachments.attach(pan, "grip_light");

@@ -937,7 +937,7 @@
 	"item.fryingpan.charm_bellows": "풀무 손잡이 부착물",
 	"tooltip.fryingpan.charm_bellows": "손잡이 부착물 (연옥의 식칼 전용): 들고 있는 동안 화염 저항",
 	"item.fryingpan.charm_napkin": "은 냅킨 손잡이 부착물",
-	"tooltip.fryingpan.charm_napkin": "손잡이 부착물 (포식의 은식기 세트 전용): 타격 시 흡수 체력 2를 채움",
+	"tooltip.fryingpan.charm_napkin": "손잡이 부착물 (포식의 은식기 세트 전용): 타격 시 흡수 체력 4를 채움 (5초)",
 	"screen.fryingpan.attach_empty": "비어 있음",
 	"screen.fryingpan.attach_only": "전용 부착물",
 	"screen.fryingpan.attach_click_remove": "눌러서 빼기",

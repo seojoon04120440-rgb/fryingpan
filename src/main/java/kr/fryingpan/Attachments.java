@@ -378,8 +378,8 @@ public final class Attachments {
 					}
 				}
 				case "napkin" -> {
-					if (direct && player.getAbsorptionAmount() < 2.0F) {
-						player.setAbsorptionAmount(2.0F);
+					if (direct && !player.hasStatusEffect(StatusEffects.ABSORPTION)) { // 최대 흡수 체력은 효과가 정한다.
+						player.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 100, 0, false, true, true));
 					}
 				}
 				default -> {
