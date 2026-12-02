@@ -166,6 +166,12 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> BLEEDING_EDGE = key("bleeding_edge");
 	public static final RegistryKey<Enchantment> MASTER_FINISH = key("master_finish");
 
+	// 대형 바비큐 꼬챙이
+	public static final RegistryKey<Enchantment> GRILL_MASTER = key("grill_master");
+	public static final RegistryKey<Enchantment> LONG_SPIT = key("long_spit");
+	public static final RegistryKey<Enchantment> SEAR_MASTER = key("sear_master");
+	public static final RegistryKey<Enchantment> INFERNO_SPIT = key("inferno_spit");
+
 	// 에스프레소 머신
 	public static final RegistryKey<Enchantment> DOUBLE_SHOT = key("double_shot");
 	public static final RegistryKey<Enchantment> BIG_BOILER = key("big_boiler");

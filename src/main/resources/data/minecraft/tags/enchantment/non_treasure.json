@@ -131,6 +131,10 @@
 		"fryingpan:keen_grain",
 		"fryingpan:fine_hone",
 		"fryingpan:bleeding_edge",
-		"fryingpan:master_finish"
+		"fryingpan:master_finish",
+		"fryingpan:grill_master",
+		"fryingpan:long_spit",
+		"fryingpan:sear_master",
+		"fryingpan:inferno_spit"
 	]
 }

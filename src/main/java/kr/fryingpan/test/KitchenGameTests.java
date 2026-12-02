@@ -61,6 +61,8 @@ import kr.fryingpan.BasketConfig;
 import kr.fryingpan.CarverConfig;
 import kr.fryingpan.CarverFlurry;
 import kr.fryingpan.CarverItem;
+import kr.fryingpan.SkewerConfig;
+import kr.fryingpan.SkewerInferno;
 import kr.fryingpan.BasketHaul;
 import kr.fryingpan.FryBasketItem;
 import kr.fryingpan.WaffleConfig;
@@ -1345,8 +1347,8 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 33, "every item once: " + shown.size());
-		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 29, "weapons");
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 34, "every item once: " + shown.size());
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 30, "weapons");
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
 				.equals(List.of(FryingPanMod.HEX_DOLL, FryingPanMod.PURGATORY_CLEAVER, FryingPanMod.GLUTTONY_SILVERWARE,
 						FryingPanMod.HOURGLASS_RUIN)), "legendary weapons");
@@ -1491,7 +1493,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 33 * 9, "thirty-three full rows: " + shown.size());
+		context.assertTrue(shown.size() == 34 * 9, "thirty-four full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1661,7 +1663,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 132, "enchantments: " + enchants);
+		context.assertTrue(enchants == 136, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1669,7 +1671,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 92, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 93, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1747,6 +1749,7 @@ public class KitchenGameTests implements FabricGameTest {
 			KitchenTestHooks.basketHaul(player);
 		});
 		reports(context, FryingPanMod.CHEF_CARVER, KitchenTestHooks::carverFlurry);
+		reports(context, FryingPanMod.ROTISSERIE_SKEWER, KitchenTestHooks::skewerInferno);
 		reports(context, FryingPanMod.ESPRESSO_MACHINE, player -> {
 			KitchenTestHooks.espressoOverdose(player);
 			player.setHealth(0.0F); // 다음 시험에 과다 섭취가 남지 않게
@@ -3195,6 +3198,118 @@ public class KitchenGameTests implements FabricGameTest {
 		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(carver), "sharpness");
 		craft(context, FryingPanMod.CHEF_CARVER, Items.AIR, Items.AIR, KitchenMaterials.CHROME_INGOT,
 				Items.AIR, KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT, Items.STICK, Items.IRON_INGOT, Items.AIR);
+		context.complete();
+	}
+
+	private static PlayerEntity spitCook(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.ROTISSERIE_SKEWER));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "skewerthrust", tickLimit = 120)
+	public void skewerThrustPiercesEveryoneInTheLine(TestContext context) {
+		floor(context);
+		PlayerEntity player = spitCook(context);
+		HuskEntity first = dummy(context, 3.5F, 3.4F);
+		HuskEntity second = dummy(context, 3.5F, 4.9F);
+		HuskEntity far = dummy(context, 3.5F, 7.5F);
+		HuskEntity side = dummy(context, 5.5F, 3.4F);
+		second.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(20.0);
+		KitchenTestHooks.skewerAttack(player);
+		KitchenTestHooks.skewerAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(first.getHealth() == 300.0F, "the thrust takes a moment");
+		context.waitAndRun(SkewerConfig.HIT_DELAY + 1, () -> {
+			context.assertTrue(300.0F - first.getHealth() >= SkewerConfig.DAMAGE * 0.8F, "front: " + first.getHealth());
+			context.assertTrue(300.0F - second.getHealth() >= 4.0F, "armor pierced: " + second.getHealth());
+			context.assertTrue(far.getHealth() == 300.0F, "beyond the reach");
+			context.assertTrue(side.getHealth() == 300.0F, "off the line");
+			context.assertTrue(KitchenTestHooks.skewerHeat(player) == 1, "heat: " + KitchenTestHooks.skewerHeat(player));
+		});
+		context.waitAndRun(SkewerConfig.INTERVAL + SkewerConfig.HIT_DELAY + 2, () -> {
+			KitchenTestHooks.skewerFill(player, 3);
+			KitchenTestHooks.skewerAttack(player);
+		});
+		context.waitAndRun(SkewerConfig.INTERVAL * 2 + SkewerConfig.HIT_DELAY + 4, () -> {
+			context.assertTrue(first.isOnFire(), "hot skewer ignites");
+			KitchenTestHooks.skewerClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "skewerlunge", tickLimit = 120)
+	public void skewerLungePiercesBurnsAndWeakensArmor(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = spitCook(context);
+		HuskEntity target = dummy(context, 3.5F, 4.2F);
+		context.assertTrue(KitchenTestHooks.skewerLunge(world, player), "lunged");
+		context.assertTrue(!KitchenTestHooks.skewerLunge(world, player), "needs a breather");
+		context.waitAndRun(SkewerConfig.LUNGE_TICKS + 3, () -> {
+			context.assertTrue(300.0F - target.getHealth() >= SkewerConfig.LUNGE_DAMAGE * 0.8F, "damage: " + target.getHealth());
+			context.assertTrue(target.isOnFire(), "burning");
+			context.assertTrue(KitchenTestHooks.skewerWeakened(target), "armor weakened");
+			context.assertTrue(KitchenTestHooks.skewerHeat(player) >= 1, "heat gained");
+			KitchenTestHooks.skewerClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "skewerinferno", tickLimit = 140)
+	public void skewerInfernoSpinsThenBlasts(TestContext context) {
+		floor(context);
+		PlayerEntity player = spitCook(context);
+		HuskEntity target = dummy(context, 3.5F, 2.6F);
+		HuskEntity far = dummy(context, 3.5F, 30.0F);
+		float[] health = new float[1];
+		KitchenTestHooks.skewerFill(player, 4);
+		KitchenTestHooks.skewerInferno(player);
+		context.assertTrue(SkewerInferno.isActive(player), "spinning");
+		context.assertTrue(KitchenTestHooks.skewerHeat(player) == 0, "heat stored in the cast");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.ROTISSERIE_SKEWER) > 0, "cooldown");
+		context.waitAndRun(SkewerConfig.BLAST_AT - 2, () -> {
+			health[0] = target.getHealth();
+			context.assertTrue(health[0] < 300.0F, "the spin cut: " + health[0]);
+			context.assertTrue(SkewerInferno.isActive(player), "not blasted yet");
+		});
+		context.waitAndRun(SkewerConfig.BLAST_AT + 3, () -> {
+			context.assertTrue(!SkewerInferno.isActive(player), "over");
+			context.assertTrue(health[0] - target.getHealth() >= SkewerConfig.BLAST_DAMAGE * 0.8F,
+					"blast: " + (health[0] - target.getHealth()));
+			context.assertTrue(target.isOnFire(), "burning");
+			context.assertTrue(far.getHealth() == 300.0F, "out of reach");
+			KitchenTestHooks.skewerClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "skewercancel", tickLimit = 80)
+	public void skewerInfernoStopsWhenPutAway(TestContext context) {
+		floor(context);
+		PlayerEntity player = spitCook(context);
+		HuskEntity target = dummy(context, 3.5F, 6.8F);
+		KitchenTestHooks.skewerInferno(player);
+		context.waitAndRun(2, () -> player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY));
+		context.waitAndRun(SkewerConfig.BLAST_AT + 4, () -> {
+			context.assertTrue(!SkewerInferno.isActive(player), "stopped");
+			context.assertTrue(target.getHealth() == 300.0F, "no blast: " + target.getHealth());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "skewerextras", tickLimit = 20)
+	public void skewerHasEnchantsAndRecipe(TestContext context) {
+		ItemStack skewer = new ItemStack(FryingPanMod.ROTISSERIE_SKEWER);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.GRILL_MASTER, KitchenEnchants.LONG_SPIT,
+				KitchenEnchants.SEAR_MASTER, KitchenEnchants.INFERNO_SPIT)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(skewer)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.CHEF_CARVER)), "skewer only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(skewer), "sharpness");
+		craft(context, FryingPanMod.ROTISSERIE_SKEWER, Items.AIR, Items.AIR, KitchenMaterials.CHROME_INGOT,
+				Items.AIR, Items.BLAZE_ROD, Items.AIR, Items.IRON_INGOT, KitchenMaterials.CHROME_INGOT, Items.AIR);
 		context.complete();
 	}
 

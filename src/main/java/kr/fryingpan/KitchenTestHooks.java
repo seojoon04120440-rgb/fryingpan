@@ -498,6 +498,34 @@ public final class KitchenTestHooks {
 		CarverSkills.clearZones();
 	}
 
+	public static void skewerAttack(PlayerEntity player) {
+		SkewerSkills.attack(player);
+	}
+
+	public static boolean skewerLunge(ServerWorld world, PlayerEntity player) {
+		return SkewerSkills.lunge(world, player);
+	}
+
+	public static void skewerInferno(PlayerEntity player) {
+		SkewerInferno.tryStart(player);
+	}
+
+	public static int skewerHeat(PlayerEntity player) {
+		return SkewerSkills.heat(player);
+	}
+
+	public static void skewerFill(PlayerEntity player, int amount) {
+		SkewerSkills.addHeat(player, amount);
+	}
+
+	public static boolean skewerWeakened(net.minecraft.entity.LivingEntity target) {
+		return SkewerSkills.weakened(target);
+	}
+
+	public static void skewerClear() {
+		SkewerSkills.clearZones();
+	}
+
 	public static String basketZones() {
 		return BasketSkills.zones();
 	}

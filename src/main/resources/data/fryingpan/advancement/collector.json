@@ -344,6 +344,16 @@
 					}
 				]
 			}
+		},
+		"rotisserie_skewer": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:rotisserie_skewer"
+					}
+				]
+			}
 		}
 	}
 }
