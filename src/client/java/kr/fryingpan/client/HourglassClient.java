@@ -256,7 +256,7 @@ public final class HourglassClient {
 
 	private static void play(int entityId, int anim) {
 		MinecraftClient client = MinecraftClient.getInstance();
-		if (client.world == null || anim < HourglassAnim.THROW || anim >= HourglassAnim.COUNT) {
+		if (client.world == null || anim < HourglassAnim.STRIKE || anim >= HourglassAnim.COUNT) {
 			return;
 		}
 		PLAYS.put(entityId, new Play(anim, Util.getMeasuringTimeMs()));
