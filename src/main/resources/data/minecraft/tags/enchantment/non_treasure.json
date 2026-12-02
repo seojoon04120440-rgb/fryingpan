@@ -111,6 +111,10 @@
 		"fryingpan:thick_noodle",
 		"fryingpan:big_dough",
 		"fryingpan:extruder_pressure",
-		"fryingpan:pasta_master"
+		"fryingpan:pasta_master",
+		"fryingpan:temper_art",
+		"fryingpan:black_flame",
+		"fryingpan:steel_parry",
+		"fryingpan:furnace_lord"
 	]
 }

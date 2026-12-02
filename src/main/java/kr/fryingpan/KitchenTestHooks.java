@@ -494,4 +494,48 @@ public final class KitchenTestHooks {
 		NoodleSkills.clear();
 		NoodleFeast.clear();
 	}
+
+	public static void purgatoryAttack(PlayerEntity player) {
+		PurgatorySkills.attack(player);
+	}
+
+	public static boolean purgatoryGuard(PlayerEntity player) {
+		return PurgatorySkills.guard((ServerWorld) player.getWorld(), player);
+	}
+
+	public static void purgatorySkill(PlayerEntity player, int index) {
+		PurgatorySkills.skill(player, index);
+	}
+
+	public static int purgatoryCooldown(PlayerEntity player, int index) {
+		return PurgatorySkills.cooldownLeft(player, index);
+	}
+
+	public static void purgatoryJudgment(PlayerEntity player) {
+		PurgatoryJudgment.tryStart(player);
+	}
+
+	public static boolean purgatoryJudging(PlayerEntity player) {
+		return PurgatoryJudgment.isActive(player);
+	}
+
+	public static int purgatoryHeat(PlayerEntity player) {
+		return PurgatorySkills.heat(player);
+	}
+
+	public static void purgatoryHeatAdd(PlayerEntity player, int amount) {
+		PurgatorySkills.addHeat(player, amount);
+	}
+
+	public static int purgatoryScorch(net.minecraft.entity.LivingEntity target) {
+		return PurgatorySkills.scorches(target);
+	}
+
+	public static boolean purgatoryShredded(net.minecraft.entity.LivingEntity target) {
+		return PurgatorySkills.isShredded(target);
+	}
+
+	public static void purgatoryClear() {
+		PurgatorySkills.clearZones();
+	}
 }

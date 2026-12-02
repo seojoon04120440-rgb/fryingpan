@@ -54,6 +54,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item ESPRESSO_MACHINE;
 	public static Item WAFFLE_IRON;
 	public static Item NOODLE_MAKER;
+	public static Item PURGATORY_CLEAVER;
 	public static Item HEX_DOLL;
 
 	public static final RegistryKey<ItemGroup> KITCHEN_GROUP =
@@ -75,7 +76,7 @@ public class FryingPanMod implements ModInitializer {
 
 	/** 전설 무기: 크리에이티브 탭에서 일반 무기 바로 아래의 따로 된 구역에 보인다. */
 	static List<Item> legendaryWeapons() {
-		return List.of(HEX_DOLL);
+		return List.of(HEX_DOLL, PURGATORY_CLEAVER);
 	}
 
 	/** 일반 무기와 전설 무기 모두 */
@@ -237,6 +238,12 @@ public class FryingPanMod implements ModInitializer {
 						.rarity(net.minecraft.util.Rarity.EPIC).fireproof()
 						.enchantable(PanConfig.ENCHANTABILITY)));
 
+		RegistryKey<Item> purgatoryKey = RegistryKey.of(RegistryKeys.ITEM, id("purgatory_cleaver"));
+		PURGATORY_CLEAVER = Registry.register(Registries.ITEM, purgatoryKey,
+				new PurgatoryCleaverItem(new Item.Settings().registryKey(purgatoryKey).maxCount(1)
+						.rarity(net.minecraft.util.Rarity.EPIC).fireproof()
+						.enchantable(PanConfig.ENCHANTABILITY)));
+
 		KitchenMaterials.register();
 		KitchenFoods.register();
 		KitchenDrops.register();
@@ -355,7 +362,14 @@ public class FryingPanMod implements ModInitializer {
 		ServerPlayNetworking.registerGlobalReceiver(HexSwingPayload.ID,
 				(payload, context) -> HexSkills.attack(context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(HexSkillPayload.ID,
-				(payload, context) -> HexSkills.skill(context.player(), payload.skill()));
+				(payload, context) -> {
+					// 전설 무기는 키 슬롯을 함께 쓴다. 지금 든 무기의 스킬만 나간다.
+					if (context.player().getMainHandStack().isOf(PURGATORY_CLEAVER)) {
+						PurgatorySkills.skill(context.player(), payload.skill());
+					} else {
+						HexSkills.skill(context.player(), payload.skill());
+					}
+				});
 		PayloadTypeRegistry.playS2C().register(ChainsawAnimPayload.ID, ChainsawAnimPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(ChainsawStatePayload.ID, ChainsawStatePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(ChainsawDashPayload.ID, ChainsawDashPayload.CODEC);
@@ -395,6 +409,13 @@ public class FryingPanMod implements ModInitializer {
 				(payload, context) -> NoodleSkills.attack(context.player()));
 		NoodleSkills.register();
 		NoodleFeast.register();
+		PayloadTypeRegistry.playS2C().register(PurgatoryAnimPayload.ID, PurgatoryAnimPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(PurgatoryStatePayload.ID, PurgatoryStatePayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(PurgatorySwingPayload.ID, PurgatorySwingPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(PurgatorySwingPayload.ID,
+				(payload, context) -> PurgatorySkills.attack(context.player()));
+		PurgatorySkills.register();
+		PurgatoryJudgment.register();
 		PayloadTypeRegistry.playS2C().register(EspressoAnimPayload.ID, EspressoAnimPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(EspressoStatePayload.ID, EspressoStatePayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(EspressoSwingPayload.ID, EspressoSwingPayload.CODEC);
@@ -462,6 +483,7 @@ public class FryingPanMod implements ModInitializer {
 					LadleGeyser.tryStart(context.player());
 					WafflePress.tryStart(context.player());
 					NoodleFeast.tryStart(context.player());
+					PurgatoryJudgment.tryStart(context.player());
 					EspressoOverdose.tryStart(context.player());
 					HexFinisher.tryStart(context.player());
 				});

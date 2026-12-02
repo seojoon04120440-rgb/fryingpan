@@ -129,6 +129,11 @@ public final class HexDollClient {
 		HudRenderCallback.EVENT.register((context, tickCounter) -> hud(context));
 	}
 
+	/** 전설 무기 공용 키 슬롯 i 번의 현재 키 이름 (연옥의 식칼 화면 표시용) */
+	static Text keyLabel(int i) {
+		return KEYS[i].getBoundKeyLocalizedText();
+	}
+
 	static ItemStack tack() {
 		if (tack == null) {
 			tack = new ItemStack(KitchenMaterials.BLACK_IRON_TACK);
@@ -154,7 +159,8 @@ public final class HexDollClient {
 	/** 전용 키: 인형을 들고 있을 때만 서버에 알린다. 눌림은 언제나 비워서 나중에 몰려 나가지 않게 한다. */
 	private static void keys(MinecraftClient client) {
 		boolean holds = client.player != null && client.currentScreen == null && !client.player.isSpectator()
-				&& client.player.getMainHandStack().isOf(FryingPanMod.HEX_DOLL);
+				&& (client.player.getMainHandStack().isOf(FryingPanMod.HEX_DOLL)
+						|| client.player.getMainHandStack().isOf(FryingPanMod.PURGATORY_CLEAVER));
 		for (int i = 0; i < KEYS.length; i++) {
 			boolean pressed = false;
 			while (KEYS[i].wasPressed()) {

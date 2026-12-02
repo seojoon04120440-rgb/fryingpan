@@ -53,6 +53,8 @@ import kr.fryingpan.EspressoMachineItem;
 import kr.fryingpan.EspressoOverdose;
 import kr.fryingpan.LadleGeyser;
 import kr.fryingpan.NoodleConfig;
+import kr.fryingpan.PurgatoryConfig;
+import kr.fryingpan.PurgatoryCleaverItem;
 import kr.fryingpan.NoodleFeast;
 import kr.fryingpan.NoodleMakerItem;
 import kr.fryingpan.WaffleConfig;
@@ -1333,10 +1335,10 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 28, "every item once: " + shown.size());
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 29, "every item once: " + shown.size());
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 27, "weapons");
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
-				.equals(List.of(FryingPanMod.HEX_DOLL)), "legendary weapons");
+				.equals(List.of(FryingPanMod.HEX_DOLL, FryingPanMod.PURGATORY_CLEAVER)), "legendary weapons");
 		context.assertTrue(KitchenTabLayout.Section.LEGENDARY.ordinal()
 				== KitchenTabLayout.Section.WEAPONS.ordinal() + 1, "legendary sits right below the weapons");
 		// 화면 배치: 구역마다 빈 배너 줄 하나, 그다음 줄부터 그 구역의 아이템
@@ -1478,7 +1480,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 28 * 9, "twenty-eight full rows: " + shown.size());
+		context.assertTrue(shown.size() == 29 * 9, "twenty-nine full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1648,7 +1650,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 112, "enchantments: " + enchants);
+		context.assertTrue(enchants == 116, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1656,7 +1658,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 72, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 73, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1736,6 +1738,10 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.NOODLE_MAKER, player -> {
 			KitchenTestHooks.noodleFeast(player);
 			player.setHealth(0.0F); // 다음 시험에 과다 섭취가 남지 않게
+		});
+		reports(context, FryingPanMod.PURGATORY_CLEAVER, player -> {
+			KitchenTestHooks.purgatoryJudgment(player);
+			player.setHealth(0.0F); // 다음 시험에 심판이 남지 않게
 		});
 		reports(context, FryingPanMod.HEX_DOLL, player -> {
 			KitchenTestHooks.hexFinish(player);
@@ -3100,6 +3106,168 @@ public class KitchenGameTests implements FabricGameTest {
 		}
 		craft(context, FryingPanMod.NOODLE_MAKER, Items.IRON_INGOT, KitchenMaterials.CHROME_INGOT, KitchenMaterials.CHROME_INGOT,
 				Items.AIR, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.CHROME_INGOT, Items.STICK, Items.AIR, Items.AIR);
+		context.complete();
+	}
+
+	private static PlayerEntity purgatory(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.PURGATORY_CLEAVER));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "purgatoryslash", tickLimit = 400)
+	public void purgatorySlashBuildsHeatAndBlackFlame(TestContext context) {
+		floor(context);
+		PlayerEntity player = purgatory(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		HuskEntity far = dummy(context, 3.5F, 9.0F);
+		KitchenTestHooks.purgatoryAttack(player);
+		KitchenTestHooks.purgatoryAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the swing takes a moment");
+		context.waitAndRun(PurgatoryConfig.HIT_DELAY + 1, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - PurgatoryConfig.DAMAGE + 1.0F, "slashed: " + target.getHealth());
+			context.assertTrue(far.getHealth() == 300.0F, "short reach");
+			context.assertTrue(KitchenTestHooks.purgatoryHeat(player) >= PurgatoryConfig.HEAT_PER_HIT, "heat: " + KitchenTestHooks.purgatoryHeat(player));
+			context.assertTrue(KitchenTestHooks.purgatoryScorch(target) >= 1, "black flame");
+			KitchenTestHooks.purgatoryHeatAdd(player, 100);
+			context.assertTrue(PurgatoryCleaverItem.look(player.getMainHandStack()) == PurgatoryCleaverItem.BLAZE, "white hot");
+		});
+		context.waitAndRun(PurgatoryConfig.HIT_DELAY + PurgatoryConfig.SCORCH_TICKS + 30, () -> {
+			context.assertTrue(KitchenTestHooks.purgatoryScorch(target) == 0, "flame out");
+			context.assertTrue(target.getHealth() < 300.0F - PurgatoryConfig.DAMAGE - 1.0F, "burned too: " + target.getHealth());
+		});
+		context.waitAndRun(PurgatoryConfig.HIT_DELAY + PurgatoryConfig.SCORCH_TICKS + 30 + PurgatoryConfig.HEAT_HOLD_TICKS
+				+ PurgatoryConfig.HEAT_COOL_EVERY * 110, () -> {
+			context.assertTrue(KitchenTestHooks.purgatoryHeat(player) < 5, "cooled: " + KitchenTestHooks.purgatoryHeat(player));
+			context.assertTrue(PurgatoryCleaverItem.look(player.getMainHandStack()) == PurgatoryCleaverItem.COLD, "cold again");
+			KitchenTestHooks.purgatoryClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "purgatoryguard", tickLimit = 80)
+	public void purgatoryParryBlocksFrontAttackAndCounters(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = purgatory(context);
+		HuskEntity front = dummy(context, 3.5F, 2.2F);
+		HuskEntity back = dummy(context, 3.5F, -1.4F);
+		context.assertTrue(KitchenTestHooks.purgatoryGuard(player), "guard up");
+		float health = player.getHealth();
+		context.assertTrue(!player.damage(world, world.getDamageSources().mobAttack(front), 6.0F), "front blocked");
+		context.assertTrue(player.getHealth() == health, "no damage taken");
+		context.waitAndRun(3, () -> {
+			context.assertTrue(front.getHealth() < 300.0F, "countered: " + front.getHealth());
+			context.assertTrue(KitchenTestHooks.purgatoryHeat(player) >= PurgatoryConfig.PARRY_HEAT, "heat from parry");
+		});
+		context.waitAndRun(PurgatoryConfig.PARRY_TICKS + 4, () -> {
+			player.timeUntilRegen = 0;
+			context.assertTrue(player.damage(world, world.getDamageSources().mobAttack(back), 6.0F) || player.getHealth() < health,
+					"guard ended");
+			KitchenTestHooks.purgatoryClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "purgatoryskills", tickLimit = 200)
+	public void purgatorySkillsTemperQuenchAndForge(TestContext context) {
+		floor(context);
+		PlayerEntity player = purgatory(context);
+		HuskEntity near = dummy(context, 3.5F, 2.6F);
+		KitchenTestHooks.purgatorySkill(player, 0); // 화염 담금질
+		context.assertTrue(KitchenTestHooks.purgatoryHeat(player) == PurgatoryConfig.EMBER_HEAT, "ember heat: " + KitchenTestHooks.purgatoryHeat(player));
+		context.assertTrue(KitchenTestHooks.purgatoryCooldown(player, 0) > 0, "ember cooldown");
+		context.assertTrue(near.getHealth() < 300.0F, "ember burst: " + near.getHealth());
+		context.waitAndRun(12, () -> {
+			KitchenTestHooks.purgatorySkill(player, 1); // 냉각 경화
+			context.assertTrue(KitchenTestHooks.purgatoryHeat(player) == PurgatoryConfig.EMBER_HEAT - PurgatoryConfig.QUENCH_COST, "quench spends heat");
+			context.assertTrue(player.hasStatusEffect(StatusEffects.RESISTANCE), "hardened");
+			context.assertTrue(near.hasStatusEffect(StatusEffects.SLOWNESS), "steam slows");
+		});
+		context.waitAndRun(24, () -> {
+			KitchenTestHooks.purgatorySkill(player, 4); // 온도가 모자라 안 나간다.
+			context.assertTrue(KitchenTestHooks.purgatoryCooldown(player, 4) == 0, "forge needs heat");
+			KitchenTestHooks.purgatoryHeatAdd(player, 60);
+			player.setHealth(8.0F);
+			KitchenTestHooks.purgatorySkill(player, 4); // 불꽃 제련 회수
+			context.assertTrue(player.getHealth() > 12.0F, "healed: " + player.getHealth());
+			context.assertTrue(KitchenTestHooks.purgatoryCooldown(player, 4) > 0, "forge cooldown");
+			KitchenTestHooks.purgatoryClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "purgatoryiaido", tickLimit = 120)
+	public void purgatoryIaidoDashesThroughAndLeavesAFlameLine(TestContext context) {
+		floor(context);
+		PlayerEntity player = purgatory(context);
+		HuskEntity target = dummy(context, 3.5F, 4.2F);
+		double startZ = player.getZ();
+		KitchenTestHooks.purgatorySkill(player, 2);
+		context.assertTrue(player.getZ() - startZ > 4.0, "dashed: " + (player.getZ() - startZ));
+		context.assertTrue(target.getHealth() < 300.0F - PurgatoryConfig.IAIDO_DAMAGE + 1.0F, "cut on the way: " + target.getHealth());
+		float[] after = new float[1];
+		after[0] = target.getHealth();
+		context.waitAndRun(PurgatoryConfig.IAIDO_DELAY + 3, () -> {
+			context.assertTrue(target.getHealth() < after[0], "the afterglow line burst: " + target.getHealth());
+			KitchenTestHooks.purgatoryClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "purgatoryfurnace", tickLimit = 120)
+	public void purgatoryFurnaceCleaveLiftsAndShreds(TestContext context) {
+		floor(context);
+		PlayerEntity player = purgatory(context);
+		HuskEntity target = dummy(context, 3.5F, 6.0F);
+		HuskEntity aside = dummy(context, 9.5F, 6.0F);
+		KitchenTestHooks.purgatorySkill(player, 3);
+		context.assertTrue(target.getHealth() == 300.0F, "windup first");
+		context.waitAndRun(PurgatoryConfig.FURNACE_DELAY + 2, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - PurgatoryConfig.FURNACE_DAMAGE + 1.0F, "cleaved: " + target.getHealth());
+			context.assertTrue(aside.getHealth() == 300.0F, "narrow lane");
+			context.assertTrue(KitchenTestHooks.purgatoryShredded(target), "armor shredded");
+			context.assertTrue(KitchenTestHooks.purgatoryScorch(target) >= 2, "burning");
+			KitchenTestHooks.purgatoryClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "purgatoryjudge", tickLimit = 200)
+	public void purgatoryJudgmentChargesThenSlashesThreeTimes(TestContext context) {
+		floor(context);
+		PlayerEntity player = purgatory(context);
+		HuskEntity target = dummy(context, 3.5F, 7.0F);
+		HuskEntity aside = dummy(context, 10.5F, 7.0F);
+		KitchenTestHooks.purgatoryHeatAdd(player, 60);
+		KitchenTestHooks.purgatoryJudgment(player);
+		context.assertTrue(KitchenTestHooks.purgatoryJudging(player), "charging");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.PURGATORY_CLEAVER) > 0, "cooldown");
+		context.assertTrue(target.getHealth() == 300.0F, "charge first");
+		context.waitAndRun(PurgatoryConfig.JUDGE_CHARGE + 14, () -> {
+			context.assertTrue(!KitchenTestHooks.purgatoryJudging(player), "over");
+			context.assertTrue(target.getHealth() < 300.0F - PurgatoryConfig.JUDGE_FINAL - 2 * PurgatoryConfig.JUDGE_SLASH, "three cuts and a finish: " + target.getHealth());
+			context.assertTrue(aside.getHealth() == 300.0F, "narrow lane");
+			context.assertTrue(KitchenTestHooks.purgatoryHeat(player) == 0, "heat spent");
+			context.assertTrue(KitchenTestHooks.purgatoryScorch(target) == PurgatoryConfig.MAX_SCORCH, "scorched");
+			KitchenTestHooks.purgatoryClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "purgatoryextras", tickLimit = 20)
+	public void purgatoryHasEnchantsAndRecipe(TestContext context) {
+		ItemStack cleaver = new ItemStack(FryingPanMod.PURGATORY_CLEAVER);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.TEMPER_ART, KitchenEnchants.BLACK_FLAME,
+				KitchenEnchants.STEEL_PARRY, KitchenEnchants.FURNACE_LORD)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(cleaver)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.HEX_DOLL)), "cleaver only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		craft(context, FryingPanMod.PURGATORY_CLEAVER, Items.OBSIDIAN, KitchenMaterials.EMBER_CRYSTAL, Items.OBSIDIAN,
+				KitchenMaterials.CHROME_INGOT, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.CHROME_INGOT,
+				Items.NETHERITE_INGOT, KitchenMaterials.MAD_CHEF_CORE, Items.NETHERITE_INGOT);
 		context.complete();
 	}
 

@@ -294,6 +294,16 @@
 					}
 				]
 			}
+		},
+		"purgatory_cleaver": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:purgatory_cleaver"
+					}
+				]
+			}
 		}
 	}
 }
