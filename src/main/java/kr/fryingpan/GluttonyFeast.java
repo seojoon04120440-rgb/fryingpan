@@ -34,6 +34,7 @@ public final class GluttonyFeast {
 		Vec3d dir;
 		int stacks;
 		int age;
+		final List<Phantoms.Ghost> plates = new java.util.ArrayList<>();
 	}
 
 	private static final Map<UUID, Cast> CASTS = new HashMap<>();
@@ -74,6 +75,11 @@ public final class GluttonyFeast {
 		cast.dir = Vec3d.fromPolar(0.0F, player.getYaw());
 		cast.stacks = GluttonySkills.stacks(player);
 		CASTS.put(player.getUuid(), cast);
+		for (int i = 0; i < 10; i++) { // 머리 위에 환영 식기의 군단이 펼쳐진다.
+			int slot = i;
+			cast.plates.add(Phantoms.spawn(world, FryingPanMod.GLUTTONY_SILVERWARE, i % 2 == 0 ? Phantoms.A : Phantoms.B, cast.from,
+					new org.joml.Quaternionf(), 1.0F, 1 << 20, ghost -> orbit(cast, ghost, slot)));
+		}
 		GluttonySkills.busy(player, GluttonyConfig.FEAST_CHARGE + FINALE + 6);
 		GluttonySkills.send(player, GluttonyAnim.FEAST);
 		GluttonySkills.markDirty(player);
@@ -87,6 +93,7 @@ public final class GluttonyFeast {
 			PlayerEntity owner = cast.owner;
 			if (owner.isRemoved() || owner.getWorld() != cast.world || !GluttonySkills.usable(owner)
 					|| owner.getMainHandStack() != cast.stack || !update(cast)) {
+				cast.plates.forEach(Phantoms.Ghost::kill);
 				CASTS.remove(owner.getUuid(), cast);
 				GluttonySkills.markDirty(owner);
 				GluttonySkills.refresh(owner);
@@ -99,14 +106,6 @@ public final class GluttonyFeast {
 		ServerWorld world = cast.world;
 		PlayerEntity owner = cast.owner;
 		if (age < GluttonyConfig.FEAST_CHARGE) { // 허공에 환영 식기의 군단이 펼쳐진다.
-			double spread = Math.min(1.0, age / 14.0);
-			for (int i = 0; i < 24; i++) {
-				double a = Math.PI * 2.0 * i / 24.0 + age * 0.05;
-				double r = 1.6 + 3.2 * spread * (i % 3) / 2.0;
-				double h = 2.2 + 0.6 * Math.sin(a * 3.0 + age * 0.2) + (i % 3) * 0.4;
-				world.spawnParticles(i % 4 == 0 ? ParticleTypes.WITCH : ParticleTypes.END_ROD, owner.getX() + Math.cos(a) * r,
-						owner.getY() + h, owner.getZ() + Math.sin(a) * r, 1, 0.0, 0.0, 0.0, 0.0);
-			}
 			if (age % 4 == 0) {
 				ShearSkills.play(world, owner.getPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, 0.9F, 0.5F + age * 0.04F);
 			}
@@ -135,8 +134,8 @@ public final class GluttonyFeast {
 				GluttonySkills.addBleed(world, owner, stack, target, 1);
 			}
 		}
-		for (double d = 1.0; d <= GluttonyConfig.FEAST_LENGTH; d += 0.9) { // 위에서 비스듬히 쏟아지는 은식기 폭우
-			for (double side = -GluttonyConfig.FEAST_WIDTH; side <= GluttonyConfig.FEAST_WIDTH; side += 1.3) {
+		for (double d = 1.0; d <= GluttonyConfig.FEAST_LENGTH; d += 2.0) { // 위에서 비스듬히 쏟아지는 은식기 폭우
+			for (double side = -GluttonyConfig.FEAST_WIDTH; side <= GluttonyConfig.FEAST_WIDTH; side += 2.6) {
 				double x = cast.from.x + cast.dir.x * d + cast.dir.z * side;
 				double z = cast.from.z + cast.dir.z * d - cast.dir.x * side;
 				world.spawnParticles(ParticleTypes.END_ROD, x, cast.from.y + 3.0 - (d % 3.0), z, 1, 0.1, 0.5, 0.1, 0.0);
@@ -145,9 +144,26 @@ public final class GluttonyFeast {
 				}
 			}
 		}
+		for (int k = 0; k < 2; k++) { // 대기하던 접시가 앞으로 쏟아진다.
+			int at = index * 2 + k;
+			if (at < cast.plates.size()) {
+				double side = (k == 0 ? -1.0 : 1.0) * (1.0 + index * 0.5);
+				Vec3d to = cast.from.add(cast.dir.multiply(5.0 + index * 2.5)).add(cast.dir.z * side, 0.6, -cast.dir.x * side);
+				GluttonySkills.launch(cast.plates.get(at), to, 5);
+			}
+		}
 		ShearSkills.play(world, cast.from.add(cast.dir.multiply(4.0)), SoundEvents.BLOCK_CHAIN_BREAK, 1.2F, 0.7F + index * 0.1F);
 		ShearSkills.play(world, cast.from.add(cast.dir.multiply(6.0)), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.0F, 1.6F);
 		HitFeel.shake(owner, 0.8F);
+	}
+
+	private static void orbit(Cast cast, Phantoms.Ghost ghost, int slot) {
+		double charge = Math.min(1.0, ghost.age / (double) GluttonyConfig.FEAST_CHARGE);
+		double a = ghost.age * (0.12 + 0.18 * charge) + Math.PI * 2.0 * slot / 10.0;
+		double r = 1.4 + 2.4 * charge;
+		Vec3d base = cast.owner.getPos();
+		ghost.pos = base.add(Math.cos(a) * r, 2.4 + 0.5 * Math.sin(a * 2.0 + slot) + 0.5 * charge, Math.sin(a) * r);
+		ghost.rot = new org.joml.Quaternionf().rotationY((float) -a).rotateX((float) (Math.PI / 2.0 - 0.5)).rotateZ(ghost.age * 0.3F);
 	}
 
 	private static List<LivingEntity> lane(ServerWorld world, PlayerEntity owner, Cast cast) {
@@ -179,9 +195,18 @@ public final class GluttonyFeast {
 		owner.heal(Math.min(GluttonyConfig.FEAST_HEAL_CAP, healed + 2.0F + cast.stacks * 0.5F));
 		GluttonySkills.spendAllStacks(owner);
 		GluttonySkills.refillAll(owner);
+		for (int i = 0; i < 4; i++) { // 사방에서 거대한 칼날이 중심으로 꽂힌다.
+			double a = Math.PI * 0.5 * i + Math.PI * 0.25;
+			Vec3d start = center.add(Math.cos(a) * 9.0, 7.0, Math.sin(a) * 9.0);
+			org.joml.Vector3f dirv = new org.joml.Vector3f((float) (center.x - start.x), (float) (center.y + 1.0 - start.y), (float) (center.z - start.z)).normalize();
+			org.joml.Quaternionf aim = new org.joml.Quaternionf().rotationTo(new org.joml.Vector3f(0.0F, 1.0F, 0.0F), dirv);
+			Phantoms.spawn(world, FryingPanMod.GLUTTONY_SILVERWARE, Phantoms.C, start, aim, 6.0F, 7, ghost -> {
+				ghost.pos = start.lerp(center.add(0.0, 1.0, 0.0), Math.min(1.0, ghost.age / 5.0));
+			});
+		}
 		for (int i = 0; i < 4; i++) { // 교차하는 거대한 식기의 폭발
 			double a = Math.PI * 0.5 * i + Math.PI * 0.25;
-			for (double r = 0.5; r <= GluttonyConfig.FEAST_RADIUS; r += 0.6) {
+			for (double r = 0.5; r <= GluttonyConfig.FEAST_RADIUS; r += 1.5) {
 				world.spawnParticles(ParticleTypes.END_ROD, center.x + Math.cos(a) * r, center.y + 0.6, center.z + Math.sin(a) * r, 1, 0.05, 0.05, 0.05, 0.0);
 				world.spawnParticles(ParticleTypes.WITCH, center.x + Math.cos(a) * r, center.y + 0.6, center.z + Math.sin(a) * r, 1, 0.1, 0.1, 0.1, 0.0);
 			}

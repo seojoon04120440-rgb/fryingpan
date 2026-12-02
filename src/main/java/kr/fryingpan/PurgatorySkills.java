@@ -287,11 +287,11 @@ public final class PurgatorySkills {
 		Vec3d tip = player.getEyePos().add(0.0, -0.5, 0.0).add(player.getRotationVector().multiply(range - 1.2));
 		boolean hot = heat(player) >= 60;
 		boolean flip = (world.getServer().getTicks() / 8) % 2 == 0;
-		LegendFx.crescent(world, player.getPos().add(0.0, 1.15, 0.0), Vec3d.fromPolar(0.0F, player.getYaw()), range - 0.9,
-				flip ? -62.0 : 62.0, flip ? 62.0 : -62.0, flip ? 0.9 : -0.9, 16,
-				hot ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME, ParticleTypes.LAVA);
+		// 거대한 불꽃 식칼이 호를 그리며 휩쓸고 지나간다. (온도가 높으면 영혼불 칼날)
+		Phantoms.sweep(world, player.getPos().add(0.0, 1.2, 0.0), Vec3d.fromPolar(0.0F, player.getYaw()), 1.5 + (range - 1.5) * 0.5,
+				flip ? -70.0 : 70.0, flip ? 70.0 : -70.0, (float) (range * 0.9), 5, hot, flip ? 0.6 : -0.6);
 		world.spawnParticles(ParticleTypes.SWEEP_ATTACK, tip.x, tip.y, tip.z, 3, 0.6, 0.2, 0.6, 0.0);
-		world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, tip.x, tip.y, tip.z, 6 + heat(player) / 10, 0.7, 0.2, 0.7, 0.03);
+		world.spawnParticles(hot ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME, tip.x, tip.y, tip.z, 3 + heat(player) / 25, 0.6, 0.2, 0.6, 0.03);
 		if (gained > 0) {
 			addHeat(player, Math.min(gained, PurgatoryConfig.HEAT_PER_SWING + perHit));
 			ShearSkills.play(world, tip, SoundEvents.BLOCK_ANVIL_LAND, 0.6F, 0.7F);
@@ -434,16 +434,22 @@ public final class PurgatorySkills {
 			}
 		}
 		Vec3d p = player.getPos();
-		for (int i = 0; i < 24; i++) { // 발밑에서 번지는 불길의 고리
-			double a = Math.PI * 2.0 * i / 24.0;
-			world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, p.x + Math.cos(a) * 2.2, p.y + 0.15, p.z + Math.sin(a) * 2.2,
-					2, 0.05, 0.1, 0.05, 0.04);
-			world.spawnParticles(ParticleTypes.FLAME, p.x + Math.cos(a) * 1.2, p.y + 0.3, p.z + Math.sin(a) * 1.2,
-					1, 0.05, 0.4, 0.05, 0.05);
+		for (int i = 0; i < 3; i++) { // 몸 둘레를 도는 불꽃 식칼 셋: 화염 담금질 동안 곁을 지킨다.
+			int slot = i;
+			Phantoms.Ghost blade = Phantoms.pointing(world, p, new Vec3d(0.0, 1.0, 0.0), 1.6F, PurgatoryConfig.EMBER_TICKS, false);
+			blade.step = g -> {
+				double a = g.age * 0.18 + Math.PI * 2.0 * slot / 3.0;
+				g.pos = player.getPos().add(Math.cos(a) * 1.7, 1.2 + 0.25 * Math.sin(g.age * 0.15 + slot), Math.sin(a) * 1.7);
+				Vec3d tangent = new Vec3d(-Math.sin(a), 0.4, Math.cos(a)).normalize();
+				g.rot = new org.joml.Quaternionf().rotationTo(new org.joml.Vector3f(0.0F, 1.0F, 0.0F),
+						new org.joml.Vector3f((float) tangent.x, (float) tangent.y, (float) tangent.z)).rotateY((float) (Math.PI / 2.0));
+				if (!usable(player)) {
+					g.kill();
+				}
+			};
 		}
 		LegendFx.shockwave(world, p, PurgatoryConfig.EMBER_RADIUS, 5, 0.2, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.FLAME);
-		LegendFx.pillar(world, p, 3.5, 0.35, ParticleTypes.FLAME, ParticleTypes.LAVA);
-		LegendFx.burst(world, p.add(0.0, 0.8, 0.0), 26, 0.25, ParticleTypes.FLAME);
+		LegendFx.pillar(world, p, 3.0, 0.3, ParticleTypes.FLAME, ParticleTypes.LAVA);
 		ShearSkills.play(world, p, SoundEvents.ENTITY_BLAZE_SHOOT, 1.2F, 0.5F);
 		ShearSkills.play(world, p, SoundEvents.BLOCK_LAVA_POP, 1.0F, 0.6F);
 		HitFeel.shake(player, 1.0F);
@@ -477,15 +483,9 @@ public final class PurgatorySkills {
 			}
 		}
 		Vec3d p = player.getPos();
-		for (int i = 0; i < 30; i++) {
-			double a = Math.PI * 2.0 * i / 30.0;
-			double r = PurgatoryConfig.QUENCH_RADIUS * 0.8;
-			world.spawnParticles(ParticleTypes.CLOUD, p.x + Math.cos(a) * r, p.y + 0.4, p.z + Math.sin(a) * r, 2, 0.1, 0.2, 0.1, 0.05);
-			world.spawnParticles(ParticleTypes.WHITE_SMOKE, p.x + Math.cos(a) * r * 0.5, p.y + 0.8, p.z + Math.sin(a) * r * 0.5, 1, 0.1, 0.3, 0.1, 0.02);
-		}
+		Phantoms.chop(world, p, 4.5F, 3, 14, true, player.getYaw()); // 푸른 식칼이 땅에 꽂혀 열을 식힌다.
 		LegendFx.shockwave(world, p, PurgatoryConfig.QUENCH_RADIUS, 6, 0.3, ParticleTypes.CLOUD, ParticleTypes.SNOWFLAKE);
-		LegendFx.burst(world, p.add(0.0, 0.6, 0.0), 30, 0.3, ParticleTypes.WHITE_SMOKE);
-		LegendFx.spiral(world, p, 1.4, 3.0, 2.0, ParticleTypes.END_ROD);
+		LegendFx.burst(world, p.add(0.0, 0.6, 0.0), 20, 0.3, ParticleTypes.WHITE_SMOKE);
 		LegendFx.slam(world, p, 0.8F);
 		HitFeel.shake(player, 1.4F);
 		ShearSkills.play(world, p, SoundEvents.BLOCK_LAVA_EXTINGUISH, 1.6F, 0.6F);
@@ -518,17 +518,16 @@ public final class PurgatorySkills {
 		}
 		crossed.addAll(Targets.find(world, player, body.offset(moved.add(forward)).expand(0.6, 0.5, 0.6), false));
 		Vec3d end = start.add(moved);
-		for (double t = 0.0; t <= 1.0; t += 0.05) {
-			Vec3d at = start.lerp(end, t).add(0.0, 1.0, 0.0);
-			world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y, at.z, 3, 0.1, 0.3, 0.1, 0.0);
-			world.spawnParticles(ParticleTypes.SMOKE, at.x, at.y - 0.3, at.z, 2, 0.1, 0.1, 0.1, 0.0);
+		for (int i = 0; i < 6; i++) { // 지나간 길에 잔상 식칼이 차례로 남았다 사라진다.
+			Vec3d at = start.lerp(end, (i + 0.5) / 6.0).add(0.0, 1.1, 0.0);
+			LegendFx.later(world, i, () -> Phantoms.pointing(world, at, forward, 2.6F, 7, true));
 		}
 		LegendFx.jagged(world, start.add(0.0, 1.0, 0.0), end.add(0.0, 1.0, 0.0), 0.5, ParticleTypes.SOUL_FIRE_FLAME);
 		LegendFx.burst(world, start.add(0.0, 0.9, 0.0), 14, 0.2, ParticleTypes.LARGE_SMOKE);
 		player.requestTeleport(end.x, end.y, end.z);
 		player.onLanding();
 		LegendFx.burst(world, end.add(0.0, 1.0, 0.0), 22, 0.35, ParticleTypes.SOUL_FIRE_FLAME);
-		LegendFx.crescent(world, end.add(0.0, 1.0, 0.0), forward, 1.6, -80.0, 80.0, 0.0, 18, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.FLAME);
+		Phantoms.sweep(world, end.add(0.0, 1.1, 0.0), forward, 1.6, -80.0, 80.0, 3.4F, 5, true, 0.0);
 		HitFeel.shake(player, 1.0F);
 		int gained = 0;
 		for (LivingEntity target : crossed) {
@@ -588,7 +587,7 @@ public final class PurgatorySkills {
 			int tick = now + i;
 			DELAYED.add(new Delayed(tick, () -> {
 				Vec3d tip = player.getEyePos().add(0.0, 0.5, 0.0);
-				world.spawnParticles(ParticleTypes.FLAME, tip.x, tip.y, tip.z, 5, 0.3, 0.3, 0.3, 0.02);
+				world.spawnParticles(ParticleTypes.FLAME, tip.x, tip.y, tip.z, 2, 0.3, 0.3, 0.3, 0.02);
 			}));
 		}
 		DELAYED.add(new Delayed(now + PurgatoryConfig.FURNACE_DELAY, () -> {
@@ -609,23 +608,21 @@ public final class PurgatorySkills {
 				addScorch(world, player, stack, target, 2);
 				shred(world, target);
 			}
-			for (double d = 1.0; d <= PurgatoryConfig.FURNACE_LENGTH; d += 0.8) { // 달려가는 균열
+			for (double d = 1.0; d <= PurgatoryConfig.FURNACE_LENGTH; d += 1.6) { // 달려가는 균열
 				Vec3d at = from.add(dir.multiply(d));
-				for (double side = -1.0; side <= 1.0; side += 1.0) {
-					world.spawnParticles(ParticleTypes.LAVA, at.x + dir.z * side, at.y + 0.2, at.z - dir.x * side, 2, 0.1, 0.1, 0.1, 0.0);
-				}
-				world.spawnParticles(ParticleTypes.FLAME, at.x, at.y + 0.3, at.z, 6, 0.3, 0.6, 0.3, 0.1);
-				world.spawnParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.5, at.z, 2, 0.3, 0.5, 0.3, 0.02);
+				world.spawnParticles(ParticleTypes.LAVA, at.x, at.y + 0.2, at.z, 2, 0.4, 0.1, 0.4, 0.0);
+				world.spawnParticles(ParticleTypes.FLAME, at.x, at.y + 0.3, at.z, 3, 0.3, 0.5, 0.3, 0.08);
 			}
-			Vec3d tip = from.add(dir.multiply(PurgatoryConfig.FURNACE_LENGTH));
-			for (double d = 1.5; d <= PurgatoryConfig.FURNACE_LENGTH; d += 1.6) { // 균열을 따라 불기둥이 차례로 솟는다.
+			for (double d = 2.0; d <= PurgatoryConfig.FURNACE_LENGTH + 0.1; d += 2.6) { // 앞으로 줄지어 거대한 식칼이 차례로 내리꽂힌다.
 				Vec3d spot = from.add(dir.multiply(d));
-				LegendFx.later(world, (int) (d / 1.6), () -> {
-					LegendFx.pillar(world, spot, 4.5, 0.4, ParticleTypes.FLAME, ParticleTypes.LAVA);
+				int wait = (int) (d / 2.6);
+				LegendFx.later(world, wait, () -> {
+					Phantoms.chop(world, spot, 3.8F, 2, 7, false, player.getYaw());
 					LegendFx.burst(world, spot.add(0.0, 0.4, 0.0), 8, 0.3, ParticleTypes.LAVA);
-					ShearSkills.play(world, spot, SoundEvents.BLOCK_LAVA_POP, 0.7F, 0.6F);
+					ShearSkills.play(world, spot, SoundEvents.BLOCK_ANVIL_LAND, 0.7F, 0.6F);
 				});
 			}
+			Vec3d tip = from.add(dir.multiply(PurgatoryConfig.FURNACE_LENGTH));
 			LegendFx.shockwave(world, from, 4.0, 4, 0.2, ParticleTypes.FLAME, ParticleTypes.SMOKE);
 			LegendFx.slam(world, from.add(dir.multiply(2.0)), 1.0F);
 			world.spawnParticles(ParticleTypes.EXPLOSION, tip.x, tip.y + 0.4, tip.z, 2, 0.6, 0.2, 0.6, 0.0);
@@ -674,14 +671,12 @@ public final class PurgatorySkills {
 		Vec3d p = player.getPos().add(0.0, 1.0, 0.0);
 		for (int blade = 0; blade < 6; blade++) { // 둘레로 뻗어 나가는 불꽃 칼날 6자루
 			double a = Math.PI * 2.0 * blade / 6.0;
-			for (double r = 0.8; r <= PurgatoryConfig.FORGE_RADIUS; r += 0.5) {
-				world.spawnParticles(ParticleTypes.FLAME, p.x + Math.cos(a) * r, p.y + (r * 0.05), p.z + Math.sin(a) * r, 1, 0.03, 0.03, 0.03, 0.01);
-				world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, p.x + Math.cos(a + 0.2) * r, p.y, p.z + Math.sin(a + 0.2) * r, 1, 0.02, 0.02, 0.02, 0.0);
-			}
+			Vec3d out = new Vec3d(Math.cos(a), 0.0, Math.sin(a));
+			Phantoms.Ghost ghost = Phantoms.pointing(world, p, out, 2.4F, 12, blade % 2 == 1);
+			Vec3d origin = p;
+			ghost.step = g -> g.pos = origin.add(out.multiply(1.0 + PurgatoryConfig.FORGE_RADIUS * 0.6 * Math.min(1.0, g.age / 6.0)));
 		}
 		world.spawnParticles(ParticleTypes.HEART, player.getX(), player.getBodyY(1.1), player.getZ(), 4, 0.4, 0.4, 0.4, 0.0);
-		LegendFx.spiral(world, player.getPos(), 1.6, 3.4, 2.5, ParticleTypes.FLAME);
-		LegendFx.spiral(world, player.getPos(), 1.0, 3.0, 3.0, ParticleTypes.SOUL_FIRE_FLAME);
 		LegendFx.shockwave(world, player.getPos(), PurgatoryConfig.FORGE_RADIUS, 5, 0.25, ParticleTypes.FLAME, ParticleTypes.LAVA);
 		HitFeel.shake(player, 1.0F);
 		ShearSkills.play(world, player.getPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 1.0F, 0.6F);

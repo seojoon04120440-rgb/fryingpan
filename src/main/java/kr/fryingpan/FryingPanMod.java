@@ -428,6 +428,7 @@ public class FryingPanMod implements ModInitializer {
 		WaffleSkills.register();
 		WafflePress.register();
 		LegendFx.register();
+		Phantoms.register();
 		PayloadTypeRegistry.playS2C().register(NoodleAnimPayload.ID, NoodleAnimPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(NoodleStatePayload.ID, NoodleStatePayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(NoodleSwingPayload.ID, NoodleSwingPayload.CODEC);

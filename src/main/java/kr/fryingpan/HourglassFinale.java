@@ -31,6 +31,7 @@ public final class HourglassFinale {
 		ItemStack stack;
 		Vec3d center;
 		int age;
+		Phantoms.Ghost[] clock;
 	}
 
 	private static final Map<UUID, Cast> CASTS = new HashMap<>();
@@ -69,6 +70,8 @@ public final class HourglassFinale {
 		cast.stack = stack;
 		cast.center = player.getPos();
 		CASTS.put(player.getUuid(), cast);
+		cast.clock = Phantoms.clock(world, cast.center.add(0.0, 11.0, 0.0), new org.joml.Quaternionf().rotationX((float) (-Math.PI / 2.0)), 14.0F,
+				HourglassConfig.EPOCH_CHARGE + HourglassConfig.EPOCH_COLLAPSE, 6.0, null); // 머리 위에 거대한 시계가 열린다.
 		HourglassSkills.busy(player, HourglassConfig.EPOCH_CHARGE + HourglassConfig.EPOCH_COLLAPSE + 6);
 		HourglassSkills.send(player, HourglassAnim.EPOCH);
 		HourglassSkills.markDirty(player);
@@ -87,6 +90,11 @@ public final class HourglassFinale {
 			if (owner.isRemoved() || owner.getWorld() != cast.world || !HourglassSkills.usable(owner)
 					|| owner.getMainHandStack() != cast.stack || !update(cast)) {
 				CASTS.remove(owner.getUuid(), cast);
+				if (cast.clock != null) {
+					for (Phantoms.Ghost ghost : cast.clock) {
+						ghost.kill();
+					}
+				}
 				HourglassSkills.markDirty(owner);
 				HourglassSkills.refresh(owner);
 			}
@@ -100,11 +108,7 @@ public final class HourglassFinale {
 		Vec3d c = cast.center;
 		if (age < HourglassConfig.EPOCH_CHARGE) { // 모래가 바깥에서 안으로 빨려 든다.
 			double r = HourglassConfig.EPOCH_RADIUS * (1.0 - age / (double) HourglassConfig.EPOCH_CHARGE) + 1.0;
-			for (int i = 0; i < 20; i++) {
-				double a = Math.PI * 2.0 * i / 20.0 + age * 0.2;
-				world.spawnParticles(i % 3 == 0 ? ParticleTypes.REVERSE_PORTAL : ParticleTypes.WAX_ON, c.x + Math.cos(a) * r,
-						c.y + 0.4 + (i % 4) * 0.6, c.z + Math.sin(a) * r, 1, 0.0, 0.0, 0.0, 0.0);
-			}
+			world.spawnParticles(ParticleTypes.REVERSE_PORTAL, c.x, c.y + 0.6, c.z, 6, r * 0.5, 0.6, r * 0.5, 0.05);
 			if (age % 4 == 0) {
 				ShearSkills.play(world, c, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, 1.0F, 0.5F + age * 0.03F);
 			}
@@ -117,13 +121,6 @@ public final class HourglassFinale {
 		for (int pulse : HourglassConfig.EPOCH_PULSES) {
 			if (step == pulse) {
 				rain(cast);
-			}
-		}
-		if (step % 3 == 0) { // 멈춘 시간의 고리
-			for (int i = 0; i < 24; i++) {
-				double a = Math.PI * 2.0 * i / 24.0 + step * 0.05;
-				world.spawnParticles(ParticleTypes.WAX_ON, c.x + Math.cos(a) * HourglassConfig.EPOCH_RADIUS, c.y + 0.2 + (step % 9) * 0.25,
-						c.z + Math.sin(a) * HourglassConfig.EPOCH_RADIUS, 1, 0.0, 0.0, 0.0, 0.0);
 			}
 		}
 		if (step == HourglassConfig.EPOCH_COLLAPSE) {
@@ -183,14 +180,6 @@ public final class HourglassFinale {
 				target.velocityModified = true;
 				Vec3d away = target.getPos().subtract(c);
 				Strikes.knockback(world, owner, cast.stack, target, 0.8, away.x, away.z);
-			}
-		}
-		for (int i = 0; i < 6; i++) { // 무너지는 모래시계: 중심에서 퍼지는 고리
-			double r = 1.5 + i * 1.5;
-			for (int k = 0; k < 24; k++) {
-				double a = Math.PI * 2.0 * k / 24.0;
-				world.spawnParticles(i % 2 == 0 ? ParticleTypes.WAX_ON : ParticleTypes.REVERSE_PORTAL, c.x + Math.cos(a) * r, c.y + 0.5,
-						c.z + Math.sin(a) * r, 1, 0.05, 0.05, 0.05, 0.0);
 			}
 		}
 		world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 0.6, c.z, 1, 0.0, 0.0, 0.0, 0.0);

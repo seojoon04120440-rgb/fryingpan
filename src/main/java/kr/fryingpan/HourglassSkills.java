@@ -31,6 +31,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Vec3d;
+import org.joml.Quaternionf;
 
 /**
  * 멸망의 모래시계. 맞힌 적에게 시간 균열이 쌓여 느려지고, 균열이 깊을수록 시간 계열 피해가 커진다.
@@ -250,15 +251,11 @@ public final class HourglassSkills {
 		Vec3d chest = player.getPos().add(0.0, 1.25, 0.0);
 		Vec3d facing = Vec3d.fromPolar(0.0F, player.getYaw());
 		boolean flip = state.alt;
+		// 눈앞에 시계가 나타나 바늘을 휙 돌리면 모래가 쏟아져 나간다.
+		Phantoms.clock(world, chest.add(facing.multiply(2.4)).add(0.0, 0.15, 0.0), Phantoms.facing(player.getYaw()).rotateZ(flip ? 0.45F : -0.45F),
+				2.8F, 7, flip ? -1.0 : 1.0, null);
 		LegendFx.crescent(world, chest, facing, HourglassConfig.STRIKE_RANGE - 1.0, flip ? -70.0 : 70.0, flip ? 70.0 : -70.0,
-				flip ? 0.8 : -0.8, 18, ParticleTypes.WAX_ON, ParticleTypes.SCULK_SOUL);
-		LegendFx.crescent(world, chest.add(0.0, 0.1, 0.0), facing, HourglassConfig.STRIKE_RANGE - 2.0, flip ? -60.0 : 60.0, flip ? 60.0 : -60.0,
-				flip ? 0.5 : -0.5, 12, ParticleTypes.END_ROD, ParticleTypes.REVERSE_PORTAL);
-		for (int i = 0; i < 12; i++) { // 흩날려 떨어지는 모래알
-			double d = 1.0 + world.random.nextDouble() * (HourglassConfig.STRIKE_RANGE - 1.0);
-			Vec3d grain = chest.add(facing.multiply(d)).add((world.random.nextDouble() - 0.5) * 2.4, world.random.nextDouble() * 0.8, (world.random.nextDouble() - 0.5) * 2.4);
-			world.spawnParticles(ParticleTypes.WAX_ON, grain.x, grain.y, grain.z, 0, 0.0, -0.4, 0.0, 0.1);
-		}
+				flip ? 0.8 : -0.8, 14, ParticleTypes.WAX_ON, ParticleTypes.REVERSE_PORTAL);
 		world.spawnParticles(ParticleTypes.SWEEP_ATTACK, tip.x, tip.y, tip.z, 1, 0.0, 0.0, 0.0, 0.0);
 		ShearSkills.play(world, tip, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, 1.0F, 0.6F);
 		ShearSkills.play(world, tip, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 0.9F, 0.6F);
@@ -290,14 +287,9 @@ public final class HourglassSkills {
 				Stuns.stun(world, target, HourglassConfig.SLOW_STUN);
 			}
 		}
-		for (double d = 1.0; d <= HourglassConfig.SLOW_RANGE; d += 0.8) { // 퍼져 나가는 시간 왜곡 파동
-			double width = d * 0.38;
-			for (double side = -width; side <= width; side += 0.9) {
-				double x = eye.x + look.x * d + look.z * side;
-				double z = eye.z + look.z * d - look.x * side;
-				world.spawnParticles(ParticleTypes.REVERSE_PORTAL, x, eye.y - 0.6, z, 1, 0.1, 0.3, 0.1, 0.02);
-			}
-		}
+		Vec3d front = eye.add(look.multiply(HourglassConfig.SLOW_RANGE * 0.6)).add(0.0, -0.4, 0.0);
+		Phantoms.clock(world, front, Phantoms.facing(player.getYaw()), 6.0F, 18, 0.8, null); // 거대한 시계가 나타나 바늘이 느려지다 멈춘다.
+		LegendFx.shockwave(world, player.getPos().add(look.multiply(2.0)), HourglassConfig.SLOW_RANGE, 5, 0.2, ParticleTypes.REVERSE_PORTAL, ParticleTypes.END_ROD);
 		ShearSkills.play(world, eye, SoundEvents.BLOCK_BEACON_DEACTIVATE, 1.0F, 0.5F);
 		ShearSkills.play(world, eye, SoundEvents.BLOCK_AMETHYST_CLUSTER_BREAK, 1.0F, 0.4F);
 		return true;
@@ -355,8 +347,8 @@ public final class HourglassSkills {
 		field.endAt = now + HourglassConfig.FIELD_TICKS;
 		field.nextHit = now + 4;
 		FIELDS.add(field);
+		Phantoms.clock(world, field.center.add(0.0, 0.08, 0.0), Phantoms.flat(), (float) HourglassConfig.FIELD_RADIUS * 2.2F, HourglassConfig.FIELD_TICKS, -9.0, null);
 		LegendFx.shockwave(world, field.center, HourglassConfig.FIELD_RADIUS, 5, 0.15, ParticleTypes.WAX_ON, ParticleTypes.SCULK_SOUL);
-		LegendFx.spiral(world, field.center, 2.0, 4.0, 2.0, ParticleTypes.REVERSE_PORTAL);
 		HitFeel.shake(player, 0.8F);
 		send(player, HourglassAnim.DECAY);
 		ShearSkills.play(world, field.center, SoundEvents.BLOCK_BEACON_ACTIVATE, 1.2F, 0.5F);
@@ -367,17 +359,10 @@ public final class HourglassSkills {
 	private static void fieldTick(Field field, int now) {
 		ServerWorld world = field.world;
 		Vec3d c = field.center;
-		double spin = now * 0.12;
-		for (int i = 0; i < 18; i++) { // 가장자리를 도는 모래 고리와 안쪽에서 가라앉는 모래
-			double a = spin + Math.PI * 2.0 * i / 18.0;
-			world.spawnParticles(ParticleTypes.WAX_ON, c.x + Math.cos(a) * HourglassConfig.FIELD_RADIUS, c.y + 0.15,
-					c.z + Math.sin(a) * HourglassConfig.FIELD_RADIUS, 1, 0.0, 0.0, 0.0, 0.0);
-		}
-		for (int i = 0; i < 6; i++) {
+		for (int i = 0; i < 2; i++) { // 가라앉는 모래알
 			double a = world.random.nextDouble() * Math.PI * 2.0;
 			double r = Math.sqrt(world.random.nextDouble()) * HourglassConfig.FIELD_RADIUS;
-			world.spawnParticles(ParticleTypes.REVERSE_PORTAL, c.x + Math.cos(a) * r, c.y + 0.3 + world.random.nextDouble() * 1.6,
-					c.z + Math.sin(a) * r, 1, 0.0, -0.05, 0.0, 0.01);
+			world.spawnParticles(ParticleTypes.WAX_ON, c.x + Math.cos(a) * r, c.y + 0.3 + world.random.nextDouble() * 1.4, c.z + Math.sin(a) * r, 0, 0.0, -0.3, 0.0, 0.1);
 		}
 		if (now < field.nextHit) {
 			return;
@@ -413,11 +398,7 @@ public final class HourglassSkills {
 			}
 			world.spawnParticles(ParticleTypes.REVERSE_PORTAL, target.getX(), target.getBodyY(0.5), target.getZ(), 16, 0.4, 0.5, 0.4, 0.3);
 		}
-		for (int i = 0; i < 28; i++) { // 안으로 말려 들어갔다가 퍼지는 모래 고리
-			double a = Math.PI * 2.0 * i / 28.0;
-			world.spawnParticles(ParticleTypes.WAX_ON, player.getX() + Math.cos(a) * HourglassConfig.RECKON_RADIUS,
-					player.getBodyY(0.5), player.getZ() + Math.sin(a) * HourglassConfig.RECKON_RADIUS, 1, 0.0, 0.0, 0.0, 0.0);
-		}
+		Phantoms.clock(world, player.getPos().add(0.0, 0.1, 0.0), Phantoms.flat(), (float) HourglassConfig.RECKON_RADIUS * 2.0F, 12, 1.0, null); // 바늘이 한 바퀴 돌아 12시에 닿는 순간 정산
 		LegendFx.shockwave(world, player.getPos(), HourglassConfig.RECKON_RADIUS, 6, 0.4, ParticleTypes.WAX_ON, ParticleTypes.REVERSE_PORTAL);
 		LegendFx.pillar(world, player.getPos(), 5.0, 0.4, ParticleTypes.SCULK_SOUL, ParticleTypes.END_ROD);
 		LegendFx.burst(world, player.getPos().add(0.0, 1.0, 0.0), 40, 0.5, ParticleTypes.WAX_ON);
@@ -447,16 +428,15 @@ public final class HourglassSkills {
 		float missing = Math.max(0.0F, back.health() - player.getHealth());
 		state.busyUntil = now + 8;
 		send(player, HourglassAnim.REWIND);
-		for (double t = 0.0; t <= 1.0; t += 0.08) { // 되감기는 시간의 궤적
+		for (double t = 0.0; t <= 1.0; t += 0.2) { // 되감기는 시간의 궤적
 			Vec3d at = from.lerp(back.pos(), t);
-			world.spawnParticles(ParticleTypes.REVERSE_PORTAL, at.x, at.y + 1.0, at.z, 3, 0.2, 0.5, 0.2, 0.1);
-			world.spawnParticles(ParticleTypes.WAX_ON, at.x, at.y + 1.0, at.z, 1, 0.2, 0.4, 0.2, 0.0);
+			world.spawnParticles(ParticleTypes.REVERSE_PORTAL, at.x, at.y + 1.0, at.z, 2, 0.2, 0.5, 0.2, 0.1);
 		}
-		LegendFx.spiral(world, from, 1.3, 3.5, 3.0, ParticleTypes.REVERSE_PORTAL);
+		Phantoms.clock(world, from.add(0.0, 1.3, 0.0), Phantoms.facing(player.getYaw()), 4.0F, 10, -3.0, null); // 떠나는 자리: 바늘이 거꾸로 감긴다.
+		Phantoms.clock(world, back.pos().add(0.0, 1.3, 0.0), Phantoms.facing(player.getYaw()), 4.0F, 14, -3.0, null);
 		LegendFx.shockwave(world, from, 3.5, 4, 0.2, ParticleTypes.WAX_ON, ParticleTypes.END_ROD);
 		player.requestTeleport(back.pos().x, back.pos().y, back.pos().z);
-		LegendFx.pillar(world, back.pos(), 6.0, 0.4, ParticleTypes.END_ROD, ParticleTypes.WAX_ON);
-		LegendFx.shockwave(world, back.pos(), 3.0, 4, 0.2, ParticleTypes.END_ROD, ParticleTypes.WAX_ON);
+		LegendFx.pillar(world, back.pos(), 5.0, 0.4, ParticleTypes.END_ROD, ParticleTypes.WAX_ON);
 		player.fallDistance = 0.0F;
 		player.setVelocity(Vec3d.ZERO);
 		player.velocityModified = true;
@@ -484,16 +464,14 @@ public final class HourglassSkills {
 		Vec3d dir = Vec3d.fromPolar(0.0F, player.getYaw());
 		send(player, HourglassAnim.SUNDER);
 		ShearSkills.play(world, from, SoundEvents.ENTITY_EVOKER_PREPARE_ATTACK, 1.2F, 0.5F);
-		for (int i = 0; i < HourglassConfig.SUNDER_DELAY; i++) { // 갈라지기 전에 땅에서 모래가 번쩍인다.
-			double reach = HourglassConfig.SUNDER_LENGTH * (i + 1) / HourglassConfig.SUNDER_DELAY;
-			DELAYED.add(new Delayed(now + i, () -> {
-				for (double d = reach - 2.0; d <= reach; d += 0.7) {
-					Vec3d at = from.add(dir.multiply(d));
-					world.spawnParticles(ParticleTypes.WAX_ON, at.x, at.y + 0.2, at.z, 2, 0.3, 0.1, 0.3, 0.0);
-					world.spawnParticles(ParticleTypes.REVERSE_PORTAL, at.x, at.y + 0.5, at.z, 2, 0.2, 0.4, 0.2, 0.05);
-				}
-			}));
-		}
+		Vec3d spot = from.add(dir.multiply(HourglassConfig.SUNDER_LENGTH * 0.5));
+		int delay = HourglassConfig.SUNDER_DELAY;
+		Phantoms.spawn(world, FryingPanMod.HOURGLASS_RUIN, Phantoms.C, spot.add(0.0, 14.0, 0.0), new Quaternionf().rotationZ((float) Math.PI), 8.0F, delay + 3, ghost -> {
+			double t = Math.min(1.0, ghost.age / (double) delay); // 하늘에서 거대한 시간 바늘이 내리꽂힌다.
+			ghost.pos = spot.add(0.0, 3.4 + 10.0 * (1.0 - t * t), 0.0);
+			ghost.rot = new Quaternionf().rotationY((float) Math.atan2(-dir.x, dir.z)).rotateZ((float) Math.PI);
+		});
+		Phantoms.clock(world, spot.add(0.0, 0.1, 0.0), Phantoms.flat(), (float) HourglassConfig.SUNDER_WIDTH * 3.0F + 4.0F, delay + 6, 0.5, null);
 		DELAYED.add(new Delayed(now + HourglassConfig.SUNDER_DELAY, () -> {
 			if (!player.isAlive() || player.getWorld() != world) {
 				return;
@@ -513,9 +491,9 @@ public final class HourglassSkills {
 				target.setVelocity(toward.x / flat * sign, 0.3, toward.z / flat * sign);
 				target.velocityModified = true;
 			}
-			for (double d = 1.0; d <= HourglassConfig.SUNDER_LENGTH; d += 0.7) {
+			for (double d = 1.0; d <= HourglassConfig.SUNDER_LENGTH; d += 1.4) {
 				Vec3d at = from.add(dir.multiply(d));
-				for (double side = -HourglassConfig.SUNDER_WIDTH; side <= HourglassConfig.SUNDER_WIDTH; side += 1.5) {
+				for (double side = -HourglassConfig.SUNDER_WIDTH; side <= HourglassConfig.SUNDER_WIDTH; side += 3.0) {
 					world.spawnParticles(ParticleTypes.WAX_ON, at.x + dir.z * side, at.y + 0.4, at.z - dir.x * side, 1, 0.1, 0.5, 0.1, 0.1);
 				}
 				world.spawnParticles(ParticleTypes.SCULK_SOUL, at.x, at.y + 0.8, at.z, 1, 0.2, 0.6, 0.2, 0.02);
@@ -528,7 +506,6 @@ public final class HourglassSkills {
 					ShearSkills.play(world, spot, SoundEvents.BLOCK_SAND_BREAK, 0.8F, 0.5F);
 				});
 			}
-			LegendFx.crescent(world, from.add(0.0, 1.2, 0.0).add(dir.multiply(2.5)), dir, 3.0, -85.0, 85.0, 0.0, 24, ParticleTypes.END_ROD, ParticleTypes.WAX_ON);
 			LegendFx.slam(world, from.add(dir.multiply(4.0)), 1.0F);
 			ShearSkills.play(world, from.add(dir.multiply(5.0)), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1.0F, 0.7F);
 			ShearSkills.play(world, from.add(dir.multiply(3.0)), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.4F, 0.4F);
@@ -556,11 +533,17 @@ public final class HourglassSkills {
 		}
 		state.dirty = true;
 		send(player, HourglassAnim.HASTE);
-		for (int i = 0; i < 24; i++) { // 위로 솟구치는 모래
-			double a = Math.PI * 2.0 * i / 24.0;
-			world.spawnParticles(ParticleTypes.WAX_ON, player.getX() + Math.cos(a) * 1.6, player.getY() + 0.2, player.getZ() + Math.sin(a) * 1.6, 0, 0.0, 1.0, 0.0, 0.25);
+		for (int i = 0; i < 3; i++) { // 몸 둘레를 빠르게 도는 작은 시계 셋
+			int slot = i;
+			Phantoms.Ghost[] pair = Phantoms.clock(world, player.getPos(), Phantoms.facing(player.getYaw()), 1.5F, HourglassConfig.HASTE_TICKS, 14.0, null);
+			Phantoms.Step handStep = pair[1].step;
+			pair[0].step = g -> orbitClock(player, g, slot, false);
+			pair[1].step = g -> {
+				handStep.run(g);
+				orbitClock(player, g, slot, true);
+			};
 		}
-		LegendFx.spiral(world, player.getPos(), 1.6, 4.0, 3.0, ParticleTypes.WAX_ON);
+		LegendFx.pillar(world, player.getPos(), 5.0, 0.5, ParticleTypes.END_ROD, ParticleTypes.WAX_ON);
 		LegendFx.shockwave(world, player.getPos(), HourglassConfig.HASTE_RADIUS, 6, 0.2, ParticleTypes.END_ROD, ParticleTypes.REVERSE_PORTAL);
 		LegendFx.pillar(world, player.getPos(), 7.0, 0.5, ParticleTypes.END_ROD, ParticleTypes.WAX_ON);
 		HitFeel.shake(player, 1.0F);
@@ -568,6 +551,16 @@ public final class HourglassSkills {
 		ShearSkills.play(world, player.getPos(), SoundEvents.ITEM_TRIDENT_RIPTIDE_1.value(), 0.8F, 1.4F);
 		player.sendMessage(Text.translatable("message.fryingpan.hourglass_haste").formatted(Formatting.GOLD, Formatting.BOLD), true);
 		return true;
+	}
+
+	private static void orbitClock(PlayerEntity player, Phantoms.Ghost g, int slot, boolean hand) {
+		double a = g.age * 0.2 + Math.PI * 2.0 * slot / 3.0;
+		g.pos = player.getPos().add(Math.cos(a) * 1.4, 1.1 + 0.3 * Math.sin(g.age * 0.1 + slot), Math.sin(a) * 1.4);
+		if (!hand) {
+			g.rot = new Quaternionf().rotationY((float) (-a + Math.PI / 2.0));
+		} else {
+			g.rot = new Quaternionf().rotationY((float) (-a + Math.PI / 2.0)).rotateZ(-g.age * 0.6F);
+		}
 	}
 
 	// ------------------------------------------------------------ 겉모습

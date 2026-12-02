@@ -1,27 +1,41 @@
 {
-	"model": {
-		"type": "minecraft:range_dispatch",
-		"property": "minecraft:custom_model_data",
-		"index": 0,
-		"fallback": {
-			"type": "minecraft:model",
-			"model": "fryingpan:item/purgatory_cleaver"
-		},
-		"entries": [
-			{
-				"threshold": 1,
-				"model": {
-					"type": "minecraft:model",
-					"model": "fryingpan:item/purgatory_cleaver_hot"
-				}
-			},
-			{
-				"threshold": 2,
-				"model": {
-					"type": "minecraft:model",
-					"model": "fryingpan:item/purgatory_cleaver_blaze"
-				}
-			}
-		]
-	}
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "fryingpan:item/purgatory_cleaver"
+    },
+    "entries": [
+      {
+        "threshold": 1,
+        "model": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/purgatory_cleaver_hot"
+        }
+      },
+      {
+        "threshold": 2,
+        "model": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/purgatory_cleaver_blaze"
+        }
+      },
+      {
+        "threshold": 10,
+        "model": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/phantom_cleaver"
+        }
+      },
+      {
+        "threshold": 11,
+        "model": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/phantom_cleaver_soul"
+        }
+      }
+    ]
+  }
 }

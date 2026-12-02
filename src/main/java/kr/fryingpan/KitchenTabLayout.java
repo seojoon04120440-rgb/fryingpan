@@ -15,7 +15,7 @@ public final class KitchenTabLayout {
 
 	/** 위에서부터 보이는 순서 */
 	public enum Section {
-		WEAPONS, LEGENDARY, ARMOR, MATERIALS, INGREDIENTS, DISHES, PLAY;
+		WEAPONS, LEGENDARY, ATTACHMENTS, ARMOR, MATERIALS, INGREDIENTS, DISHES, PLAY;
 
 		public String id() {
 			return name().toLowerCase(java.util.Locale.ROOT);
@@ -33,10 +33,12 @@ public final class KitchenTabLayout {
 		return switch (section) {
 			case WEAPONS -> FryingPanMod.weapons();
 			case LEGENDARY -> FryingPanMod.legendaryWeapons();
+			case ATTACHMENTS -> List.copyOf(KitchenMaterials.CHARMS.values());
 			case ARMOR -> List.of(KitchenMaterials.CHEF_HAT, KitchenMaterials.CHEF_JACKET, KitchenMaterials.CHEF_PANTS,
 					KitchenMaterials.CHEF_BOOTS, KitchenMaterials.MASTER_CHEF_HAT);
 			case MATERIALS -> KitchenMaterials.all().stream()
-					.filter(item -> item != KitchenMaterials.SUSPICIOUS_RECIPE && !items(Section.ARMOR).contains(item))
+					.filter(item -> item != KitchenMaterials.SUSPICIOUS_RECIPE && !items(Section.ARMOR).contains(item)
+						&& !KitchenMaterials.CHARMS.containsValue(item))
 					.toList();
 			case INGREDIENTS -> List.of(KitchenFoods.RAW_PORK_CUTLET, KitchenFoods.TRIMMED_PRIME_BEEF,
 					KitchenFoods.PREPPED_CHICKEN_DRUMSTICK, KitchenFoods.WHIPPED_MERINGUE_BATTER,

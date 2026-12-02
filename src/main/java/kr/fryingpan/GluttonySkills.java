@@ -29,6 +29,8 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * 포식의 은식기 세트. 허공에 떠 있는 은식기 6자루를 염동력으로 쏘고 거둔다.
@@ -62,6 +64,9 @@ public final class GluttonySkills {
 		boolean wasHeld;
 		boolean dirty = true;
 		final int[] ready = new int[5];
+		final List<Phantoms.Ghost> plates = new ArrayList<>();
+		final List<Phantoms.Ghost> shields = new ArrayList<>();
+		boolean dark;
 	}
 
 	private static final class Bleed {
@@ -310,7 +315,7 @@ public final class GluttonySkills {
 				HitFeel.shake(player, 0.7F);
 			}
 		}
-		streak(world, hand, end);
+		flyKnife(world, hand, end, state.alt);
 		ShearSkills.play(world, hand, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 0.6F, 1.8F);
 	}
 
@@ -405,9 +410,14 @@ public final class GluttonySkills {
 		player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, GluttonyConfig.AEGIS_TICKS, 1, false, true, true));
 		state.dirty = true;
 		send(player, GluttonyAnim.AEGIS);
+		state.shields.forEach(Phantoms.Ghost::kill);
+		state.shields.clear();
+		for (int i = 0; i < 6; i++) { // 몸 둘레를 도는 거대한 은접시 방패
+			int slot = i;
+			state.shields.add(Phantoms.spawn(world, FryingPanMod.GLUTTONY_SILVERWARE, i % 2 == 0 ? Phantoms.A : Phantoms.B, player.getPos(),
+					new Quaternionf(), 1.55F, GluttonyConfig.AEGIS_TICKS, ghost -> orbitShield(player, ghost, slot)));
+		}
 		LegendFx.shockwave(world, player.getPos(), 4.0, 5, 0.2, ParticleTypes.END_ROD, ParticleTypes.WITCH);
-		LegendFx.spiral(world, player.getPos(), 1.5, 3.2, 2.0, ParticleTypes.END_ROD);
-		LegendFx.burst(world, player.getPos().add(0.0, 1.0, 0.0), 24, 0.3, ParticleTypes.END_ROD);
 		HitFeel.shake(player, 0.8F);
 		ShearSkills.play(world, player.getPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, 1.4F, 0.6F);
 		ShearSkills.play(world, player.getPos(), SoundEvents.ITEM_ARMOR_EQUIP_IRON, 1.0F, 1.4F);
@@ -418,14 +428,6 @@ public final class GluttonySkills {
 	private static void aegisTick(ServerWorld world, State state, int now) {
 		PlayerEntity player = state.player;
 		ItemStack stack = player.getMainHandStack();
-		double spin = now * 0.5;
-		for (int i = 0; i < 6; i++) {
-			double a = spin + Math.PI * 2.0 * i / 6.0;
-			world.spawnParticles(ParticleTypes.END_ROD, player.getX() + Math.cos(a) * 2.2, player.getBodyY(0.55) + 0.1 * Math.sin(a * 2.0),
-					player.getZ() + Math.sin(a) * 2.2, 1, 0.0, 0.0, 0.0, 0.0);
-			world.spawnParticles(ParticleTypes.ENCHANTED_HIT, player.getX() + Math.cos(a + 0.4) * 2.8, player.getBodyY(0.4),
-					player.getZ() + Math.sin(a + 0.4) * 2.8, 1, 0.0, 0.0, 0.0, 0.0);
-		}
 		if (now < state.nextAegis) {
 			return;
 		}
@@ -471,7 +473,7 @@ public final class GluttonySkills {
 						}
 					}
 				}
-				streak(world, hand, end);
+				flyPlate(world, hand, end, index % 2 == 1);
 				ShearSkills.play(world, hand, SoundEvents.ITEM_TRIDENT_THROW, 0.7F, 1.2F + index * 0.08F);
 			}));
 		}
@@ -494,6 +496,12 @@ public final class GluttonySkills {
 		vortex.endAt = now + GluttonyConfig.VORTEX_TICKS;
 		vortex.nextHit = now + GluttonyConfig.VORTEX_EVERY;
 		VORTEXES.add(vortex);
+		for (int i = 0; i < 6; i++) { // 중심을 도는 은접시와 칼의 회오리
+			int slot = i;
+			Vec3d center = vortex.center;
+			Phantoms.spawn(world, FryingPanMod.GLUTTONY_SILVERWARE, i % 2 == 0 ? Phantoms.A : Phantoms.C, center, new Quaternionf(), i % 2 == 0 ? 1.0F : 1.5F,
+					GluttonyConfig.VORTEX_TICKS, ghost -> orbitVortex(center, ghost, slot));
+		}
 		LegendFx.shockwave(world, vortex.center, GluttonyConfig.VORTEX_RADIUS, 5, 0.2, ParticleTypes.WITCH, ParticleTypes.END_ROD);
 		LegendFx.pillar(world, vortex.center, 5.0, 0.5, ParticleTypes.END_ROD, ParticleTypes.WITCH);
 		HitFeel.shake(player, 0.8F);
@@ -507,15 +515,8 @@ public final class GluttonySkills {
 		ServerWorld world = vortex.world;
 		PlayerEntity owner = vortex.owner;
 		Vec3d c = vortex.center;
-		double spin = now * 0.45;
-		for (int i = 0; i < 10; i++) { // 위로 갈수록 좁아지는 식기의 소용돌이
-			double t = i / 10.0;
-			double a = spin + t * Math.PI * 3.0;
-			double r = GluttonyConfig.VORTEX_RADIUS * (1.0 - t * 0.7) * 0.55;
-			world.spawnParticles(ParticleTypes.END_ROD, c.x + Math.cos(a) * r, c.y + 0.2 + t * 2.6, c.z + Math.sin(a) * r, 1, 0.0, 0.0, 0.0, 0.0);
-			if (i % 3 == 0) {
-				world.spawnParticles(ParticleTypes.WITCH, c.x + Math.cos(a + 3.0) * r, c.y + 0.4 + t * 2.4, c.z + Math.sin(a + 3.0) * r, 1, 0.0, 0.0, 0.0, 0.0);
-			}
+		if (now % 4 == 0) {
+			world.spawnParticles(ParticleTypes.END_ROD, c.x, c.y + 0.3, c.z, 2, GluttonyConfig.VORTEX_RADIUS * 0.4, 0.2, GluttonyConfig.VORTEX_RADIUS * 0.4, 0.02);
 		}
 		boolean pulse = now >= vortex.nextHit;
 		if (pulse) {
@@ -554,19 +555,15 @@ public final class GluttonySkills {
 		Vec3d spot = new Vec3d(at.x, at.y, at.z);
 		send(player, GluttonyAnim.GUILLOTINE);
 		ShearSkills.play(world, spot, SoundEvents.ENTITY_EVOKER_PREPARE_ATTACK, 1.4F, 0.6F);
-		for (int i = 0; i < GluttonyConfig.GUILLOTINE_DELAY; i++) { // 머리 위에서 칼날이 내려오는 예고
-			int step = i;
-			DELAYED.add(new Delayed(now + i, () -> {
-				double drop = 7.0 * (1.0 - step / (double) GluttonyConfig.GUILLOTINE_DELAY);
-				for (int k = 0; k < 14; k++) {
-					double a = Math.PI * 2.0 * k / 14.0;
-					world.spawnParticles(ParticleTypes.END_ROD, spot.x + Math.cos(a) * GluttonyConfig.GUILLOTINE_RADIUS, spot.y + 0.1, spot.z + Math.sin(a) * GluttonyConfig.GUILLOTINE_RADIUS, 1, 0.0, 0.0, 0.0, 0.0);
-				}
-				for (double dy = 0.0; dy < 3.0; dy += 0.6) {
-					world.spawnParticles(ParticleTypes.END_ROD, spot.x, spot.y + drop + dy, spot.z, 1, 0.05, 0.0, 0.05, 0.0);
-				}
-				world.spawnParticles(ParticleTypes.WITCH, spot.x, spot.y + drop + 0.5, spot.z, 2, 0.3, 0.1, 0.3, 0.0);
-			}));
+		int delay = GluttonyConfig.GUILLOTINE_DELAY;
+		Phantoms.spawn(world, FryingPanMod.GLUTTONY_SILVERWARE, Phantoms.C, spot.add(0.0, 10.0, 0.0), new Quaternionf().rotationZ((float) Math.PI), 5.0F,
+				delay + 1, ghost -> { // 머리 위에서 거대한 칼날이 떨어진다. (끝이 땅에 닿는 순간 피해)
+					double t = Math.min(1.0, ghost.age / (double) delay);
+					ghost.pos = spot.add(0.0, 2.4 + 8.0 * (1.0 - t * t), 0.0);
+					ghost.rot = new Quaternionf().rotationZ((float) Math.PI).rotateY(ghost.age * 0.05F);
+				});
+		for (int i = 0; i < delay; i += 3) { // 떨어질 자리 표시
+			DELAYED.add(new Delayed(now + i, () -> LegendFx.ring(world, spot, GluttonyConfig.GUILLOTINE_RADIUS, 14, 0.1, ParticleTypes.END_ROD)));
 		}
 		DELAYED.add(new Delayed(now + GluttonyConfig.GUILLOTINE_DELAY, () -> {
 			if (!player.isAlive() || player.getWorld() != world) {
@@ -580,9 +577,9 @@ public final class GluttonySkills {
 					addBleed(world, player, stack, target, 2);
 				}
 			}
-			LegendFx.pillar(world, spot, 10.0, 0.9, ParticleTypes.END_ROD, ParticleTypes.WITCH);
+			LegendFx.pillar(world, spot, 6.0, 0.7, ParticleTypes.END_ROD, ParticleTypes.WITCH);
 			LegendFx.shockwave(world, spot, GluttonyConfig.GUILLOTINE_RADIUS * 1.8, 6, 0.2, ParticleTypes.END_ROD, ParticleTypes.CRIT);
-			LegendFx.burst(world, spot.add(0.0, 0.8, 0.0), 50, 0.5, ParticleTypes.END_ROD);
+			LegendFx.burst(world, spot.add(0.0, 0.8, 0.0), 30, 0.5, ParticleTypes.END_ROD);
 			LegendFx.slam(world, spot, 1.1F);
 			world.spawnParticles(ParticleTypes.EXPLOSION, spot.x, spot.y + 0.3, spot.z, 2, 0.8, 0.1, 0.8, 0.0);
 			world.spawnParticles(ParticleTypes.CRIT, spot.x, spot.y + 0.5, spot.z, 30, 1.2, 0.5, 1.2, 0.4);
@@ -654,6 +651,10 @@ public final class GluttonySkills {
 			state.aegisUntil = 0;
 			state.stacks = 0;
 			state.flying.clear();
+			state.plates.forEach(Phantoms.Ghost::kill);
+			state.plates.clear();
+			state.shields.forEach(Phantoms.Ghost::kill);
+			state.shields.clear();
 			state.dirty = true;
 			java.util.Arrays.fill(state.ready, 0);
 		});
@@ -697,6 +698,10 @@ public final class GluttonySkills {
 			PlayerEntity player = state.player;
 			if (player.isRemoved() || !player.isAlive() || !(player.getWorld() instanceof ServerWorld world)) {
 				STATES.remove(player.getUuid(), state);
+				state.plates.forEach(Phantoms.Ghost::kill);
+				state.plates.clear();
+				state.shields.forEach(Phantoms.Ghost::kill);
+				state.shields.clear();
 				toSelf(player, new GluttonyStatePayload(0, GluttonyConfig.UTENSILS, 0, List.of(0, 0, 0, 0, 0, 0)));
 				continue;
 			}
@@ -726,15 +731,7 @@ public final class GluttonySkills {
 				state.aegisUntil = 0;
 				state.dirty = true;
 			}
-			if (held && now % 3 == 0 && now >= state.aegisUntil) { // 곁에 떠 있는 은식기: 남은 수만큼 보인다.
-				int ready = GluttonyConfig.UTENSILS - state.flying.size();
-				for (int i = 0; i < ready; i++) {
-					double a = now * 0.12 + Math.PI * 2.0 * i / GluttonyConfig.UTENSILS;
-					world.spawnParticles(state.stacks >= 4 && i % 2 == 0 ? ParticleTypes.WITCH : ParticleTypes.END_ROD,
-							player.getX() + Math.cos(a) * 1.25, player.getBodyY(0.75) + 0.18 * Math.sin(a * 2.0 + now * 0.1),
-							player.getZ() + Math.sin(a) * 1.25, 1, 0.0, 0.0, 0.0, 0.0);
-				}
-			}
+			halo(world, state, held && now >= state.aegisUntil);
 			if (state.dirty && held) {
 				state.dirty = false;
 				List<Integer> cooldowns = new ArrayList<>();
@@ -760,6 +757,87 @@ public final class GluttonySkills {
 				world.spawnParticles(ParticleTypes.DAMAGE_INDICATOR, target.getX(), target.getBodyY(0.7), target.getZ(), 1, 0.2, 0.3, 0.2, 0.0);
 			}
 		}
+	}
+
+	/** 등 뒤에 부채꼴로 대기하는 접시: 남은 은식기 수만큼 보이고, 앞시야를 가리지 않는다. */
+	private static void halo(ServerWorld world, State state, boolean show) {
+		PlayerEntity player = state.player;
+	boolean dark = state.stacks >= 4;
+		int want = show ? GluttonyConfig.UTENSILS - state.flying.size() : 0;
+		if (dark != state.dark) {
+			state.plates.forEach(Phantoms.Ghost::kill);
+			state.plates.clear();
+			state.dark = dark;
+		}
+		while (state.plates.size() > want) {
+			state.plates.remove(state.plates.size() - 1).kill();
+		}
+		while (state.plates.size() < want) {
+			Phantoms.Ghost plate = Phantoms.spawn(world, FryingPanMod.GLUTTONY_SILVERWARE, dark ? Phantoms.B : Phantoms.A,
+					player.getPos().add(0.0, 1.2, 0.0), new Quaternionf(), 0.6F, 1 << 20, null);
+			plate.step = ghost -> standby(state, ghost);
+			state.plates.add(plate);
+		}
+	}
+
+	private static void standby(State state, Phantoms.Ghost ghost) {
+		PlayerEntity player = state.player;
+		int n = state.plates.size();
+		int i = state.plates.indexOf(ghost);
+		if (i < 0 || player.isRemoved()) {
+			ghost.kill();
+			return;
+		}
+		double yaw = Math.toRadians(player.bodyYaw);
+		Vec3d forward = new Vec3d(-Math.sin(yaw), 0.0, Math.cos(yaw));
+		Vec3d side = new Vec3d(Math.cos(yaw), 0.0, Math.sin(yaw));
+		double fan = (i - (n - 1) / 2.0) * 0.42;
+		Vec3d base = player.getPos().add(0.0, player.isSneaking() ? 1.0 : 1.25, 0.0).subtract(forward.multiply(0.8 + 0.12 * Math.abs(fan)));
+		ghost.pos = base.add(side.multiply(Math.sin(fan) * 1.25)).add(0.0, Math.cos(fan) * 0.5 + 0.06 * Math.sin(ghost.age * 0.15 + i), 0.0);
+		ghost.rot = new Quaternionf().rotationY((float) -yaw).rotateZ((float) -fan).rotateZ(ghost.age * 0.07F);
+	}
+
+	private static void orbitShield(PlayerEntity player, Phantoms.Ghost ghost, int slot) {
+		double a = ghost.age * 0.22 + Math.PI * 2.0 * slot / 6.0;
+		ghost.pos = player.getPos().add(Math.cos(a) * 2.3, 1.1 + 0.15 * Math.sin(ghost.age * 0.2 + slot), Math.sin(a) * 2.3);
+		ghost.rot = new Quaternionf().rotationY((float) (-a + Math.PI / 2.0)).rotateZ(ghost.age * 0.1F);
+	}
+
+	private static void orbitVortex(Vec3d center, Phantoms.Ghost ghost, int slot) {
+		double r = GluttonyConfig.VORTEX_RADIUS * (0.35 + 0.35 * (slot % 3) / 2.0);
+		double a = ghost.age * (0.35 + 0.05 * (slot % 3)) + Math.PI * 2.0 * slot / 6.0;
+		ghost.pos = center.add(Math.cos(a) * r, 0.7 + 0.5 * slot / 2.0 + 0.3 * Math.sin(ghost.age * 0.2 + slot), Math.sin(a) * r);
+		ghost.rot = new Quaternionf().rotationY((float) -a).rotateX((float) (Math.PI / 2.0)).rotateZ(ghost.age * 0.5F);
+	}
+
+	static void flyPlate(ServerWorld world, Vec3d from, Vec3d to, boolean dark) {
+		int life = MathHelper.clamp((int) (from.distanceTo(to) / 1.8), 3, 9);
+		Phantoms.spawn(world, FryingPanMod.GLUTTONY_SILVERWARE, dark ? Phantoms.B : Phantoms.A, from, new Quaternionf(), 0.75F, life, ghost -> {
+			ghost.pos = from.lerp(to, Math.min(1.0, ghost.age / (double) life));
+			ghost.rot = new Quaternionf().rotateX((float) (Math.PI / 2.0)).rotateZ(ghost.age * 1.4F);
+		});
+		world.spawnParticles(ParticleTypes.END_ROD, to.x, to.y, to.z, 3, 0.15, 0.15, 0.15, 0.02);
+	}
+
+	static void flyKnife(ServerWorld world, Vec3d from, Vec3d to, boolean fork) {
+		int life = MathHelper.clamp((int) (from.distanceTo(to) / 2.2), 3, 9);
+		Vec3d dir = to.subtract(from).normalize();
+		Quaternionf aim = new Quaternionf().rotationTo(new Vector3f(0.0F, 1.0F, 0.0F), new Vector3f((float) dir.x, (float) dir.y, (float) dir.z));
+		Phantoms.spawn(world, FryingPanMod.GLUTTONY_SILVERWARE, fork ? Phantoms.D : Phantoms.C, from, aim, 1.1F, life, ghost -> {
+			ghost.pos = from.lerp(to, Math.min(1.0, ghost.age / (double) life));
+		});
+		world.spawnParticles(ParticleTypes.CRIT, to.x, to.y, to.z, 3, 0.15, 0.15, 0.15, 0.1);
+	}
+
+	/** 이미 떠 있는 환영을 목표로 쏘아 보낸다. */
+	static void launch(Phantoms.Ghost ghost, Vec3d to, int ticks) {
+		Vec3d from = ghost.pos;
+		int start = ghost.age;
+		ghost.life = start + ticks;
+		ghost.step = g -> {
+			g.pos = from.lerp(to, Math.min(1.0, (g.age - start) / (double) ticks));
+			g.rot = new Quaternionf().rotateX((float) (Math.PI / 2.0)).rotateZ(g.age * 1.4F);
+		};
 	}
 
 	static void send(PlayerEntity player, int anim) {
