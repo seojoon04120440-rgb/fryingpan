@@ -3242,7 +3242,7 @@ public class KitchenGameTests implements FabricGameTest {
 		floor(context);
 		ServerWorld world = context.getWorld();
 		PlayerEntity player = spitCook(context);
-		HuskEntity target = dummy(context, 3.5F, 4.2F);
+		HuskEntity target = dummy(context, 3.5F, 2.4F); // 시험용 플레이어는 움직이지 않으니 닿는 거리에 둔다.
 		context.assertTrue(KitchenTestHooks.skewerLunge(world, player), "lunged");
 		context.assertTrue(!KitchenTestHooks.skewerLunge(world, player), "needs a breather");
 		context.waitAndRun(SkewerConfig.LUNGE_TICKS + 3, () -> {
