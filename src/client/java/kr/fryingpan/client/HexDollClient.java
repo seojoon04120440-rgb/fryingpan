@@ -163,7 +163,8 @@ public final class HexDollClient {
 						|| client.player.getMainHandStack().isOf(FryingPanMod.PURGATORY_CLEAVER)
 						|| client.player.getMainHandStack().isOf(FryingPanMod.GLUTTONY_SILVERWARE)
 						|| client.player.getMainHandStack().isOf(FryingPanMod.HOURGLASS_RUIN)
-						|| client.player.getMainHandStack().isOf(FryingPanMod.BANQUET_HARVESTER));
+						|| client.player.getMainHandStack().isOf(FryingPanMod.BANQUET_HARVESTER)
+						|| client.player.getMainHandStack().isOf(FryingPanMod.TWIN_CARVERS));
 		for (int i = 0; i < KEYS.length; i++) {
 			boolean pressed = false;
 			while (KEYS[i].wasPressed()) {

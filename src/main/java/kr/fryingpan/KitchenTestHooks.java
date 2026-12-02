@@ -794,4 +794,53 @@ public final class KitchenTestHooks {
 	public static void harvestClear() {
 		HarvestSkills.clear();
 	}
+
+	public static void twinAttack(PlayerEntity player) {
+		TwinSkills.attack(player);
+	}
+
+	public static boolean twinCross(PlayerEntity player) {
+		return TwinSkills.cross((ServerWorld) player.getWorld(), player);
+	}
+
+	public static void twinSkill(PlayerEntity player, int index) {
+		TwinSkills.skill(player, index);
+	}
+
+	public static int twinCooldown(PlayerEntity player, int index) {
+		return TwinSkills.cooldownLeft(player, index);
+	}
+
+	public static void twinFinale(PlayerEntity player) {
+		TwinFinale.tryStart(player);
+	}
+
+	public static boolean twinFinaling(PlayerEntity player) {
+		return TwinFinale.isActive(player);
+	}
+
+	public static int twinStacks(PlayerEntity player) {
+		return TwinSkills.stacks(player);
+	}
+
+	public static void twinAddStacks(PlayerEntity player, int amount) {
+		TwinSkills.addStacks(player, player.getMainHandStack(), amount);
+	}
+
+	public static boolean twinMarked(net.minecraft.entity.LivingEntity target) {
+		return TwinSkills.marked(target);
+	}
+
+	public static boolean twinBleeding(net.minecraft.entity.LivingEntity target) {
+		return TwinSkills.bleeding(target);
+	}
+
+	public static boolean twinTrancing(PlayerEntity player) {
+		return TwinSkills.trancing(player);
+	}
+
+	public static void twinClear() {
+		TwinSkills.clear();
+	}
+
 }

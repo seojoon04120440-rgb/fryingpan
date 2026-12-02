@@ -1,0 +1,29 @@
+{
+  "parent": "fryingpan:banquet_harvester",
+  "display": {
+    "icon": {
+      "id": "fryingpan:twin_carvers"
+    },
+    "title": {
+      "translate": "advancement.fryingpan.twin_carvers"
+    },
+    "description": {
+      "translate": "advancement.fryingpan.twin_carvers.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "fryingpan:twin_carvers"
+          }
+        ]
+      }
+    }
+  }
+}

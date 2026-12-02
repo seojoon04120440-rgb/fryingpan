@@ -47,7 +47,8 @@ public final class FirstPersonRigs {
 				|| item == FryingPanMod.PURGATORY_CLEAVER
 				|| item == FryingPanMod.GLUTTONY_SILVERWARE
 				|| item == FryingPanMod.HOURGLASS_RUIN
-				|| item == FryingPanMod.BANQUET_HARVESTER;
+				|| item == FryingPanMod.BANQUET_HARVESTER
+				|| item == FryingPanMod.TWIN_CARVERS;
 	}
 
 	/** 직접 그렸으면 true. false 면 바닐라가 그린다. */
@@ -141,6 +142,8 @@ public final class FirstPersonRigs {
 			return HourglassClient.motionKey(player);
 		} else if (weapon == FryingPanMod.BANQUET_HARVESTER) {
 			return HarvestClient.motionKey(player);
+		} else if (weapon == FryingPanMod.TWIN_CARVERS) {
+			return TwinClient.motionKey(player);
 		}
 		return ToasterClient.motionKey(player);
 	}
@@ -196,6 +199,8 @@ public final class FirstPersonRigs {
 			return HourglassClient.firstPerson(player, tickDelta);
 		} else if (weapon == FryingPanMod.BANQUET_HARVESTER) {
 			return HarvestClient.firstPerson(player, tickDelta);
+		} else if (weapon == FryingPanMod.TWIN_CARVERS) {
+			return TwinClient.firstPerson(player, tickDelta);
 		}
 		return ToasterClient.firstPerson(player, tickDelta);
 	}

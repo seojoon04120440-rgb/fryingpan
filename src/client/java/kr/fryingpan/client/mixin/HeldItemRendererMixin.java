@@ -8,6 +8,7 @@ import kr.fryingpan.client.FirstPersonRigs;
 import kr.fryingpan.client.FryingPanAnimation;
 import kr.fryingpan.client.GloveFirstPerson;
 import kr.fryingpan.client.CarverClient;
+import kr.fryingpan.client.TwinClient;
 import kr.fryingpan.client.KnifeClient;
 import kr.fryingpan.client.SauceClient;
 import kr.fryingpan.client.GrabClient;
@@ -61,6 +62,10 @@ public abstract class HeldItemRendererMixin {
 		// 카빙 나이프는 반대 손에 연마봉을 함께 든다. 칼은 아래에서 그대로 그린다.
 		if (item.isOf(FryingPanMod.CHEF_CARVER) && player.getOffHandStack().isEmpty()) {
 			CarverClient.renderRodFirstPerson((HeldItemRenderer) (Object) this, player, tickDelta, equipProgress, matrices,
+					vertexConsumers, light);
+		}
+		if (item.isOf(FryingPanMod.TWIN_CARVERS) && player.getOffHandStack().isEmpty()) {
+			TwinClient.renderDawnFirstPerson((HeldItemRenderer) (Object) this, player, tickDelta, equipProgress, matrices,
 					vertexConsumers, light);
 		}
 		// 한 손 무기의 전용 모션: 평소에는 바닐라에 맡기고, 동작 중이거나 돌아가는 중일 때만 직접 그린다.

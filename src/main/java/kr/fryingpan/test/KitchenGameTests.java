@@ -108,6 +108,8 @@ import kr.fryingpan.KitchenTestHooks;
 import kr.fryingpan.GluttonyConfig;
 import kr.fryingpan.HarvestConfig;
 import kr.fryingpan.HarvestItem;
+import kr.fryingpan.TwinConfig;
+import kr.fryingpan.TwinItem;
 import kr.fryingpan.HourglassConfig;
 import kr.fryingpan.HourglassItem;
 import kr.fryingpan.SilverwareItem;
@@ -1351,11 +1353,11 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 36, "every item once: " + shown.size());
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 37, "every item once: " + shown.size());
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 31, "weapons");
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
 				.equals(List.of(FryingPanMod.HEX_DOLL, FryingPanMod.PURGATORY_CLEAVER, FryingPanMod.GLUTTONY_SILVERWARE,
-						FryingPanMod.HOURGLASS_RUIN, FryingPanMod.BANQUET_HARVESTER)), "legendary weapons");
+						FryingPanMod.HOURGLASS_RUIN, FryingPanMod.BANQUET_HARVESTER, FryingPanMod.TWIN_CARVERS)), "legendary weapons");
 		context.assertTrue(KitchenTabLayout.Section.LEGENDARY.ordinal()
 				== KitchenTabLayout.Section.WEAPONS.ordinal() + 1, "legendary sits right below the weapons");
 		// 화면 배치: 구역마다 빈 배너 줄 하나, 그다음 줄부터 그 구역의 아이템
@@ -1497,7 +1499,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 36 * 9, "thirty-six full rows: " + shown.size());
+		context.assertTrue(shown.size() == 37 * 9, "thirty-seven full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1667,7 +1669,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 144, "enchantments: " + enchants);
+		context.assertTrue(enchants == 148, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1675,7 +1677,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 95, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 96, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1778,6 +1780,10 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.BANQUET_HARVESTER, player -> {
 			KitchenTestHooks.harvestFinale(player);
 			player.setHealth(0.0F); // 다음 시험에 사신이 남지 않게
+		});
+		reports(context, FryingPanMod.TWIN_CARVERS, player -> {
+			KitchenTestHooks.twinFinale(player);
+			player.setHealth(0.0F); // 다음 시험에 종막이 남지 않게
 		});
 		reports(context, FryingPanMod.HEX_DOLL, player -> {
 			KitchenTestHooks.hexFinish(player);
@@ -4175,6 +4181,113 @@ public class KitchenGameTests implements FabricGameTest {
 		craft(context, FryingPanMod.BANQUET_HARVESTER, KitchenMaterials.CHROME_INGOT, Items.NETHERITE_INGOT, KitchenMaterials.CURSED_WHEAT,
 				Items.AIR, KitchenMaterials.KITCHEN_CORE, Items.NETHERITE_INGOT,
 				Items.AIR, KitchenMaterials.MAD_CHEF_CORE, Items.AIR);
+		context.complete();
+	}
+
+
+	private static PlayerEntity twin(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.TWIN_CARVERS));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "twinstrike", tickLimit = 260)
+	public void twinCarvingStacksAndBleeds(TestContext context) {
+		floor(context);
+		PlayerEntity player = twin(context);
+		HuskEntity target = dummy(context, 3.5F, 3.0F);
+		KitchenTestHooks.twinAttack(player);
+		KitchenTestHooks.twinAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the swing takes a moment");
+		context.waitAndRun(TwinConfig.HIT_DELAY + 2, () -> {
+			context.assertTrue(target.getHealth() < 300.0F, "carved: " + target.getHealth());
+			context.assertTrue(KitchenTestHooks.twinStacks(player) >= 1, "stack gained: " + KitchenTestHooks.twinStacks(player));
+			context.assertTrue(KitchenTestHooks.twinBleeding(target), "night blade bleeds");
+		});
+		context.waitAndRun(TwinConfig.HIT_DELAY + 2 + TwinConfig.BLEED_EVERY + 4, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - 6.0F, "bled: " + target.getHealth());
+			KitchenTestHooks.twinClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "twinmark", tickLimit = 200)
+	public void twinMarkCrossAndDash(TestContext context) {
+		floor(context);
+		PlayerEntity player = twin(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		KitchenTestHooks.twinSkill(player, 0); // 자정의 틈새 표식
+		context.assertTrue(KitchenTestHooks.twinMarked(target), "marked");
+		context.assertTrue(KitchenTestHooks.twinCooldown(player, 0) > 0, "mark cooldown");
+		context.waitAndRun(10, () -> {
+			context.assertTrue(KitchenTestHooks.twinCross(player), "cross slash");
+			context.assertTrue(!KitchenTestHooks.twinCross(player), "cross cooldown");
+		});
+		context.waitAndRun(10 + TwinConfig.CROSS_DELAY + 6, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - 6.0F, "crossed: " + target.getHealth());
+			KitchenTestHooks.twinSkill(player, 1); // 여명의 그림자 순보
+			context.assertTrue(KitchenTestHooks.twinCooldown(player, 1) > 0, "step cooldown");
+			KitchenTestHooks.twinClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "twinarea", tickLimit = 220)
+	public void twinWhirlRainAndTrance(TestContext context) {
+		floor(context);
+		PlayerEntity player = twin(context);
+		HuskEntity target = dummy(context, 3.5F, 3.0F);
+		KitchenTestHooks.twinSkill(player, 2); // 쌍날 칼날 폭풍
+		context.assertTrue(KitchenTestHooks.twinCooldown(player, 2) > 0, "whirl cooldown");
+		context.waitAndRun(TwinConfig.WHIRL_PULSES * TwinConfig.WHIRL_EVERY + 6, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - 6.0F, "whirled: " + target.getHealth());
+			KitchenTestHooks.twinSkill(player, 3); // 새벽의 검우 강하
+			context.assertTrue(KitchenTestHooks.twinCooldown(player, 3) > 0, "rain cooldown");
+		});
+		context.waitAndRun(TwinConfig.WHIRL_PULSES * TwinConfig.WHIRL_EVERY + 6 + 24, () -> {
+			KitchenTestHooks.twinSkill(player, 4); // 무아의 연회 각성
+			context.assertTrue(KitchenTestHooks.twinTrancing(player), "trancing");
+			context.assertTrue(TwinItem.look(player.getMainHandStack()) == TwinItem.AWAKE, "awake look");
+			KitchenTestHooks.twinClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "twinfinale", tickLimit = 200)
+	public void twinFinaleCarvesAThousandNights(TestContext context) {
+		floor(context);
+		PlayerEntity player = twin(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		KitchenTestHooks.twinAddStacks(player, 5);
+		KitchenTestHooks.twinFinale(player);
+		context.assertTrue(KitchenTestHooks.twinFinaling(player), "charging");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.TWIN_CARVERS) > 0, "cooldown");
+		context.assertTrue(TwinItem.look(player.getMainHandStack()) == TwinItem.FINALE, "finale look");
+		context.waitAndRun(TwinConfig.FINALE_CHARGE + TwinConfig.FINALE_FALL + 4, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - TwinConfig.FINALE_DAMAGE * 0.8F, "carved: " + target.getHealth());
+			context.assertTrue(KitchenTestHooks.twinStacks(player) == 0, "stacks spent: " + KitchenTestHooks.twinStacks(player));
+		});
+		context.waitAndRun(TwinConfig.FINALE_CHARGE + TwinConfig.FINALE_FALL + 16, () -> {
+			context.assertTrue(!KitchenTestHooks.twinFinaling(player), "over");
+			context.assertTrue(TwinItem.look(player.getMainHandStack()) == TwinItem.PLAIN, "plain again");
+			KitchenTestHooks.twinClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "twinextras", tickLimit = 20)
+	public void twinHasEnchantsAndRecipe(TestContext context) {
+		ItemStack knives = new ItemStack(FryingPanMod.TWIN_CARVERS);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.MIDNIGHT_EDGE, KitchenEnchants.DAWN_TEMPO,
+				KitchenEnchants.CROSS_CARVING, KitchenEnchants.THOUSAND_NIGHTS)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(knives)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.BANQUET_HARVESTER)), "twin only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		craft(context, FryingPanMod.TWIN_CARVERS, KitchenMaterials.CHROME_INGOT, Items.ECHO_SHARD, KitchenMaterials.CHROME_INGOT,
+				Items.NETHERITE_INGOT, KitchenMaterials.KITCHEN_CORE, Items.NETHERITE_INGOT,
+				KitchenMaterials.CHROME_INGOT, KitchenMaterials.MAD_CHEF_CORE, KitchenMaterials.CHROME_INGOT);
 		context.complete();
 	}
 

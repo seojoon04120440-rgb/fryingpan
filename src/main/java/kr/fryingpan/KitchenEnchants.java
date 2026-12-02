@@ -201,6 +201,10 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> SOUL_GRANARY = key("soul_granary");
 	public static final RegistryKey<Enchantment> FAMISHED_SCYTHE = key("famished_scythe");
 	public static final RegistryKey<Enchantment> GRIM_HARVEST = key("grim_harvest");
+	public static final RegistryKey<Enchantment> MIDNIGHT_EDGE = key("midnight_edge");
+	public static final RegistryKey<Enchantment> DAWN_TEMPO = key("dawn_tempo");
+	public static final RegistryKey<Enchantment> CROSS_CARVING = key("cross_carving");
+	public static final RegistryKey<Enchantment> THOUSAND_NIGHTS = key("thousand_nights");
 	public static final RegistryKey<Enchantment> BIG_DOUGH = key("big_dough");
 	public static final RegistryKey<Enchantment> EXTRUDER_PRESSURE = key("extruder_pressure");
 	public static final RegistryKey<Enchantment> PASTA_MASTER = key("pasta_master");

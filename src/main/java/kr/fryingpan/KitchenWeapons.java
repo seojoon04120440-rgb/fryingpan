@@ -32,6 +32,7 @@ public final class KitchenWeapons {
 				|| stack.isOf(FryingPanMod.GLUTTONY_SILVERWARE)
 				|| stack.isOf(FryingPanMod.HOURGLASS_RUIN)
 				|| stack.isOf(FryingPanMod.BANQUET_HARVESTER)
+				|| stack.isOf(FryingPanMod.TWIN_CARVERS)
 				|| stack.isOf(FryingPanMod.HEX_DOLL);
 	}
 
