@@ -27,6 +27,8 @@ final class Phantoms {
 	static final int C = 12;
 	static final int D = 13;
 
+	static final String TAG = "fryingpan_phantom";
+
 	interface Step {
 		void run(Ghost ghost);
 	}
@@ -152,6 +154,7 @@ final class Phantoms {
 		ghost.life = life;
 		ghost.step = step;
 		ghost.prop = GiantPins.spawnProp(world, pos, 0.0F, stack(item, model), 0.01F);
+		ghost.prop.addCommandTag(TAG);
 		ALL.add(ghost);
 		return ghost;
 	}
