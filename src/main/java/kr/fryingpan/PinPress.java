@@ -69,7 +69,7 @@ final class PinPress {
 			return;
 		}
 		READY_AT.put(player.getUuid(), now + PinConfig.PRESS_COOLDOWN);
-		SkillCooldowns.start(player, FryingPanMod.ROLLING_PIN, PinConfig.PRESS_COOLDOWN, true);
+		SkillCooldowns.start(player, FryingPanMod.ROLLING_PIN, PinConfig.PRESS_COOLDOWN);
 
 		// 조준한 지점에서 살짝 앞으로 당긴 뒤 바닥을 찾는다.
 		Vec3d aim = player.raycast(PinConfig.PRESS_RANGE, 1.0F, false).getPos()
@@ -90,6 +90,7 @@ final class PinPress {
 		PRESSES.add(press);
 
 		player.swingHand(Hand.MAIN_HAND, true);
+		KitchenMotion.send(player, KitchenMotion.PIN_PRESS);
 		player.sendMessage(Text.translatable("message.fryingpan.press").formatted(Formatting.GOLD), true);
 		world.playSound(null, aim.x, y, aim.z,
 				SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.PLAYERS, 1.0F, 0.5F);

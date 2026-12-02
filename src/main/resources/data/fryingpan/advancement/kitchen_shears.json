@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:knife_block",
+	"display": {
+		"icon": {
+			"id": "fryingpan:kitchen_shears"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.kitchen_shears"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.kitchen_shears.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:kitchen_shears"
+					}
+				]
+			}
+		}
+	}
+}

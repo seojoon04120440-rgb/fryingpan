@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:redstone",
+    "minecraft:glass_pane",
+    "fryingpan:chrome_ingot"
+  ],
+  "result": {
+    "id": "fryingpan:charm_reddot",
+    "count": 1
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:custom_model_data",
+        "index": 0,
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/gluttony_silverware"
+        },
+        "entries": [
+          {
+            "threshold": 1,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware_starved"
+            }
+          },
+          {
+            "threshold": 2,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware_ravenous"
+            }
+          },
+          {
+            "threshold": 10,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/phantom_plate"
+            }
+          },
+          {
+            "threshold": 11,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/phantom_plate_dark"
+            }
+          },
+          {
+            "threshold": 12,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/phantom_knife"
+            }
+          },
+          {
+            "threshold": 13,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/phantom_fork"
+            }
+          }
+        ]
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 0,
+        "cases": [
+          {
+            "when": "scope",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__scope"
+            }
+          },
+          {
+            "when": "reddot",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__reddot"
+            }
+          },
+          {
+            "when": "nightscope",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__nightscope"
+            }
+          },
+          {
+            "when": "monocle",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__monocle"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 1,
+        "cases": [
+          {
+            "when": "suppressor",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__suppressor"
+            }
+          },
+          {
+            "when": "brake",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__brake"
+            }
+          },
+          {
+            "when": "flash",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__flash"
+            }
+          },
+          {
+            "when": "polish",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__polish"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 2,
+        "cases": [
+          {
+            "when": "grip_light",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__grip_light"
+            }
+          },
+          {
+            "when": "grip_stable",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__grip_stable"
+            }
+          },
+          {
+            "when": "grip_weight",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__grip_weight"
+            }
+          },
+          {
+            "when": "napkin",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__napkin"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 3,
+        "cases": [
+          {
+            "when": "egg",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__egg"
+            }
+          },
+          {
+            "when": "salt",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__salt"
+            }
+          },
+          {
+            "when": "chili",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__chili"
+            }
+          },
+          {
+            "when": "herb",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__herb"
+            }
+          },
+          {
+            "when": "garlic",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/gluttony_silverware__garlic"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
+  }
+}

@@ -1,11 +1,11 @@
 package kr.fryingpan.client;
 
+import kr.fryingpan.FryingPanMod;
 import kr.fryingpan.CleaverAnim;
 import kr.fryingpan.CleaverConfig;
+import kr.fryingpan.motion.Keyframes;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
 
 /** 1인칭 중식도 모션: 3단 난도질, 발도 자세와 일섬, 만칼 난무 */
 public final class CleaverFirstPerson {
@@ -38,15 +38,20 @@ public final class CleaverFirstPerson {
 	private CleaverFirstPerson() {
 	}
 
-	/** 지금 전용 자세를 그려야 하는지 */
-	public static boolean isActive(AbstractClientPlayerEntity player) {
-		return player.isUsingItem() || CleaverAnimState.get(player.getId()) != null;
+	/** 보조 손의 음식을 먹는 것은 모으기가 아니다. */
+	private static boolean charging(AbstractClientPlayerEntity player) {
+		return player.isUsingItem() && player.getActiveItem().isOf(FryingPanMod.CHINESE_CLEAVER);
 	}
 
-	public static void apply(AbstractClientPlayerEntity player, float tickDelta, int side, MatrixStack matrices) {
+	/** 지금 1인칭 동작. 평소 자세면 null */
+	static Object motionKey(AbstractClientPlayerEntity player) {
+		return charging(player) ? "charge" : CleaverAnimState.get(player.getId());
+	}
+
+	static float[] firstPerson(AbstractClientPlayerEntity player, float tickDelta) {
 		float[] pose = REST.clone();
 		CleaverAnimState.Play play = CleaverAnimState.get(player.getId());
-		if (player.isUsingItem()) { // 허리춤으로 당겨 모으기
+		if (charging(player)) { // 허리춤으로 당겨 모으기
 			float time = player.getItemUseTime() + tickDelta;
 			float pull = MathHelper.clamp(time / CleaverConfig.CHARGE_TICKS, 0.0F, 1.0F);
 			pull = 1.0F - (1.0F - pull) * (1.0F - pull);
@@ -57,35 +62,9 @@ public final class CleaverFirstPerson {
 				pose[0] += MathHelper.sin(time * 2.9F) * 0.006F;
 				pose[1] += MathHelper.cos(time * 3.7F) * 0.005F;
 			}
-		} else if (play != null) {
-			sample(play.anim(), MathHelper.clamp(play.progress(), 0.0F, 1.0F), pose);
+		} else if (play != null && play.anim() >= CleaverAnim.SLASH && play.anim() <= CleaverAnim.STORM) {
+			Keyframes.sample(KEYS[play.anim()], MathHelper.clamp(play.progress(), 0.0F, 1.0F), pose);
 		}
-		matrices.translate(side * (0.56F + pose[0]), -0.52F + pose[1], -0.72F + pose[2]);
-		// 손잡이를 축으로 회전
-		float px = side * 0.0F;
-		float py = -0.08F;
-		matrices.translate(px, py, 0.0F);
-		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * pose[4]));
-		matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * pose[5]));
-		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pose[3]));
-		matrices.translate(-px, -py, 0.0F);
-	}
-
-	private static void sample(int anim, float t, float[] pose) {
-		if (anim < CleaverAnim.SLASH || anim > CleaverAnim.STORM) {
-			return;
-		}
-		float[][] keys = KEYS[anim];
-		int i = 0;
-		while (i < keys.length - 2 && t >= keys[i + 1][0]) {
-			i++;
-		}
-		float[] a = keys[i];
-		float[] b = keys[i + 1];
-		float f = MathHelper.clamp((t - a[0]) / Math.max(0.0001F, b[0] - a[0]), 0.0F, 1.0F);
-		f = f * f * (3.0F - 2.0F * f);
-		for (int k = 0; k < 6; k++) {
-			pose[k] = MathHelper.lerp(f, a[k + 1], b[k + 1]);
-		}
+		return pose;
 	}
 }

@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"fryingpan:gourmet_coin",
+		"fryingpan:gourmet_coin",
+		"fryingpan:gourmet_coin",
+		"fryingpan:gourmet_coin"
+	],
+	"result": {
+		"id": "fryingpan:ember_crystal",
+		"count": 2
+	}
+}

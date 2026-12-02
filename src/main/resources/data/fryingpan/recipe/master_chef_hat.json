@@ -1,0 +1,10 @@
+{
+	"type": "minecraft:smithing_transform",
+	"template": "fryingpan:mad_chef_core",
+	"base": "fryingpan:chef_hat",
+	"addition": "fryingpan:ember_crystal",
+	"result": {
+		"id": "fryingpan:master_chef_hat",
+		"count": 1
+	}
+}

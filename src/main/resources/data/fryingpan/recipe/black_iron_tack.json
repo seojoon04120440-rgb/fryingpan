@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"minecraft:netherite_scrap",
+		"fryingpan:chrome_ingot",
+		"minecraft:iron_ingot"
+	],
+	"result": {
+		"id": "fryingpan:black_iron_tack",
+		"count": 2
+	}
+}

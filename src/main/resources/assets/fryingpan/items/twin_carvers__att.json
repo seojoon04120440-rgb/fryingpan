@@ -1,0 +1,170 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:custom_model_data",
+        "index": 0,
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/twin_carvers"
+        },
+        "entries": [
+          {
+            "threshold": 1,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/twin_carvers_awake"
+            }
+          },
+          {
+            "threshold": 2,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/twin_carvers_finale"
+            }
+          }
+        ]
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 0,
+        "cases": [
+          {
+            "when": "scope",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/twin_carvers__scope"
+            }
+          },
+          {
+            "when": "reddot",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/twin_carvers__reddot"
+            }
+          },
+          {
+            "when": "nightscope",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/twin_carvers__nightscope"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 1,
+        "cases": [
+          {
+            "when": "suppressor",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/twin_carvers__suppressor"
+            }
+          },
+          {
+            "when": "brake",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/twin_carvers__brake"
+            }
+          },
+          {
+            "when": "flash",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/twin_carvers__flash"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 2,
+        "cases": [
+          {
+            "when": "grip_light",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/twin_carvers__grip_light"
+            }
+          },
+          {
+            "when": "grip_stable",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/twin_carvers__grip_stable"
+            }
+          },
+          {
+            "when": "grip_weight",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/twin_carvers__grip_weight"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 3,
+        "cases": [
+          {
+            "when": "egg",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/twin_carvers__egg"
+            }
+          },
+          {
+            "when": "salt",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/twin_carvers__salt"
+            }
+          },
+          {
+            "when": "chili",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/twin_carvers__chili"
+            }
+          },
+          {
+            "when": "herb",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/twin_carvers__herb"
+            }
+          },
+          {
+            "when": "garlic",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/twin_carvers__garlic"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
+  }
+}

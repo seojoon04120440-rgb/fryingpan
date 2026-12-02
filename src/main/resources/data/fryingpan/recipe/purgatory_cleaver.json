@@ -1,0 +1,21 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"OEO",
+		"CKC",
+		"NMN"
+	],
+	"key": {
+		"O": "minecraft:obsidian",
+		"E": "fryingpan:ember_crystal",
+		"C": "fryingpan:chrome_ingot",
+		"K": "fryingpan:kitchen_core",
+		"N": "minecraft:netherite_ingot",
+		"M": "fryingpan:mad_chef_core"
+	},
+	"result": {
+		"id": "fryingpan:purgatory_cleaver",
+		"count": 1
+	}
+}

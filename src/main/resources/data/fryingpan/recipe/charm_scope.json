@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:spyglass",
+    "fryingpan:chrome_ingot",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "fryingpan:charm_scope",
+    "count": 1
+  }
+}

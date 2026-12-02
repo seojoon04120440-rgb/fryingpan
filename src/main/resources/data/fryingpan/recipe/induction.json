@@ -3,15 +3,15 @@
 	"category": "equipment",
 	"pattern": [
 		"GGG",
-		"DRD",
-		"IBI"
+		"DKD",
+		"CRC"
 	],
 	"key": {
 		"G": "minecraft:black_stained_glass",
 		"D": "minecraft:diamond",
-		"R": "minecraft:redstone_block",
-		"I": "minecraft:iron_ingot",
-		"B": "minecraft:iron_block"
+		"K": "fryingpan:kitchen_core",
+		"C": "fryingpan:chrome_ingot",
+		"R": "minecraft:redstone_block"
 	},
 	"result": {
 		"id": "fryingpan:induction",

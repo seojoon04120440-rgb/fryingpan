@@ -69,7 +69,9 @@ final class TorchFlame {
 		if (elapsed % TorchConfig.FLAME_INTERVAL == 0) {
 			burn(world, player, torch, eye, look, range);
 		}
-		cookDrops(world, player, eye, look, range);
+		if (elapsed % 2 == 0) { // 떨어진 아이템 검색은 두 틱에 한 번
+			cookDrops(world, player, eye, look, range);
+		}
 	}
 
 	private static void spray(ServerWorld world, PlayerEntity player, Vec3d eye, Vec3d look, double range) {
@@ -81,7 +83,7 @@ final class TorchFlame {
 		Vec3d direction = eye.add(look.multiply(range)).subtract(nozzle).normalize();
 		Random random = player.getRandom();
 		double speed = range * 0.065;
-		for (int i = 0; i < 9; i++) {
+		for (int i = 0; i < 4; i++) {
 			// 개수 0 으로 보내면 뒤의 세 값이 날아가는 방향이 된다.
 			world.spawnParticles(ParticleTypes.FLAME, nozzle.x, nozzle.y, nozzle.z, 0,
 					direction.x + random.nextGaussian() * 0.16,
@@ -89,7 +91,7 @@ final class TorchFlame {
 					direction.z + random.nextGaussian() * 0.16,
 					speed * (0.7 + random.nextDouble() * 0.5));
 		}
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; i < 1; i++) {
 			world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, nozzle.x, nozzle.y, nozzle.z, 0,
 					direction.x + random.nextGaussian() * 0.05,
 					direction.y + random.nextGaussian() * 0.05,
@@ -140,8 +142,8 @@ final class TorchFlame {
 					|| !player.canSee(item)) {
 				continue;
 			}
-			int heat = HEAT.merge(item, 1, Integer::sum);
-			if (heat % 5 == 0) {
+			int heat = HEAT.merge(item, 2, Integer::sum);
+			if (heat % 6 == 0) {
 				world.spawnParticles(ParticleTypes.SMOKE, item.getX(), item.getY() + 0.3, item.getZ(),
 						4, 0.1, 0.1, 0.1, 0.01);
 			}

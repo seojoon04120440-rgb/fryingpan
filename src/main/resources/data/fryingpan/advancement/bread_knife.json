@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:rotisserie_skewer",
+	"display": {
+		"icon": {
+			"id": "fryingpan:bread_knife"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.bread_knife"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.bread_knife.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:bread_knife"
+					}
+				]
+			}
+		}
+	}
+}

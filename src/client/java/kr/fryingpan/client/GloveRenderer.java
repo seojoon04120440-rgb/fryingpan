@@ -102,6 +102,26 @@ final class GloveRenderer {
 				x0, SHOULDER, z1, x1, SHOULDER, z1, x1, SHOULDER, z0, x0, SHOULDER, z0);
 	}
 
+	/** 맨팔 전체 (1인칭용). 윗부분에 손까지 이어 그린다. */
+	static void drawArm(MatrixStack matrices, VertexConsumer consumer, int light, int overlay,
+			boolean right, boolean slim, boolean layer) {
+		drawUpperArm(matrices, consumer, light, overlay, right, slim, layer);
+		MatrixStack.Entry entry = matrices.peek();
+		float grow = layer ? 0.25F : 0.0F;
+		float a = armX(-3.0F, right, slim);
+		float b = armX(1.0F, right, slim);
+		float x0 = Math.min(a, b) - grow;
+		float x1 = Math.max(a, b) + grow;
+		float z0 = -2.0F - grow;
+		float z1 = 2.0F + grow;
+		int u = right ? 40 : (layer ? 48 : 32);
+		int v = right ? (layer ? 32 : 16) : 48;
+		int w = slim ? 3 : 4;
+		sides(consumer, entry, light, overlay, u, v + 10, w, 6, x0, 4.0F, z0, x1, 10.0F + grow, z1);
+		skin(consumer, entry, light, overlay, u + 4 + w, v, w, 4, 0, 1, 0,
+				x0, 10.0F + grow, z0, x1, 10.0F + grow, z0, x1, 10.0F + grow, z1, x0, 10.0F + grow, z1);
+	}
+
 	/** 스킨 전개도: 옆면 네 개가 한 줄에 -x, 앞, +x, 뒤 순서로 놓인다. */
 	private static void sides(VertexConsumer consumer, MatrixStack.Entry entry, int light, int overlay,
 			int u, int v, int w, int rows, float x0, float y0, float z0, float x1, float y1, float z1) {

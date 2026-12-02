@@ -91,6 +91,15 @@ final class GiantPins {
 		accessor.fryingpan$setStartInterpolation(0);
 	}
 
+	/** 길쭉하게 늘인다. 모델의 z 가 length 칸, 굵기는 girth 배. */
+	static void stretch(DisplayEntity.ItemDisplayEntity prop, Quaternionf rotation, float girth, float length) {
+		DisplayEntityAccessor accessor = (DisplayEntityAccessor) prop;
+		accessor.fryingpan$setTransformation(new AffineTransformation(new Vector3f(), new Quaternionf(rotation),
+				new Vector3f(girth, girth, length), new Quaternionf()));
+		accessor.fryingpan$setInterpolationDuration(1);
+		accessor.fryingpan$setStartInterpolation(0);
+	}
+
 	static void remove(Entity pin) {
 		LIVE.remove(pin.getUuid());
 		pin.discard();

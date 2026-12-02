@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:meat_hook",
+	"display": {
+		"icon": {
+			"id": "fryingpan:pizza_cutter"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.pizza_cutter"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.pizza_cutter.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:pizza_cutter"
+					}
+				]
+			}
+		}
+	}
+}

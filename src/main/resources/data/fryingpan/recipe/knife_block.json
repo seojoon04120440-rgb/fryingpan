@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"CIC",
+		"LKL",
+		"LLL"
+	],
+	"key": {
+		"C": "fryingpan:chrome_ingot",
+		"I": "minecraft:iron_ingot",
+		"K": "fryingpan:kitchen_core",
+		"L": "#minecraft:logs"
+	},
+	"result": {
+		"id": "fryingpan:knife_block",
+		"count": 1
+	}
+}

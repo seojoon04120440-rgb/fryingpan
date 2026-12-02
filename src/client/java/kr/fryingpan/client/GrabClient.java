@@ -86,7 +86,7 @@ public final class GrabClient {
 	private static void render(DrawContext context) {
 		MinecraftClient client = MinecraftClient.getInstance();
 		int role = role();
-		if (client.player == null || role == GrabStatePayload.NONE) {
+		if (client.player == null || client.options.hudHidden || role == GrabStatePayload.NONE) {
 			return;
 		}
 		int x = context.getScaledWindowWidth() / 2;

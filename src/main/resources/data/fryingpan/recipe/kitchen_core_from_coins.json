@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"CCC",
+		"C C",
+		"CCC"
+	],
+	"key": {
+		"C": "fryingpan:gourmet_coin"
+	},
+	"result": {
+		"id": "fryingpan:kitchen_core",
+		"count": 1
+	}
+}

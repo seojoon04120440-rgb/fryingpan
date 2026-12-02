@@ -1,0 +1,198 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:custom_model_data",
+        "index": 0,
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "fryingpan:item/hourglass_ruin"
+        },
+        "entries": [
+          {
+            "threshold": 1,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hourglass_ruin_inverted"
+            }
+          },
+          {
+            "threshold": 2,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hourglass_ruin_ruin"
+            }
+          },
+          {
+            "threshold": 10,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/phantom_clock"
+            }
+          },
+          {
+            "threshold": 11,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/phantom_clock_hand"
+            }
+          },
+          {
+            "threshold": 12,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/phantom_time_needle"
+            }
+          },
+          {
+            "threshold": 13,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/phantom_clock_cyan"
+            }
+          }
+        ]
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 0,
+        "cases": [
+          {
+            "when": "scope",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hourglass_ruin__scope"
+            }
+          },
+          {
+            "when": "reddot",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hourglass_ruin__reddot"
+            }
+          },
+          {
+            "when": "nightscope",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hourglass_ruin__nightscope"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 1,
+        "cases": [
+          {
+            "when": "suppressor",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hourglass_ruin__suppressor"
+            }
+          },
+          {
+            "when": "brake",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hourglass_ruin__brake"
+            }
+          },
+          {
+            "when": "flash",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hourglass_ruin__flash"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 2,
+        "cases": [
+          {
+            "when": "grip_light",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hourglass_ruin__grip_light"
+            }
+          },
+          {
+            "when": "grip_stable",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hourglass_ruin__grip_stable"
+            }
+          },
+          {
+            "when": "grip_weight",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hourglass_ruin__grip_weight"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 3,
+        "cases": [
+          {
+            "when": "egg",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hourglass_ruin__egg"
+            }
+          },
+          {
+            "when": "salt",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hourglass_ruin__salt"
+            }
+          },
+          {
+            "when": "chili",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hourglass_ruin__chili"
+            }
+          },
+          {
+            "when": "herb",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hourglass_ruin__herb"
+            }
+          },
+          {
+            "when": "garlic",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/hourglass_ruin__garlic"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
+  }
+}

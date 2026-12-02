@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:glowstone_dust",
+    "minecraft:glass_pane",
+    "fryingpan:chrome_ingot"
+  ],
+  "result": {
+    "id": "fryingpan:charm_flash",
+    "count": 1
+  }
+}

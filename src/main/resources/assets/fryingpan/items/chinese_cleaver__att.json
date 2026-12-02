@@ -1,0 +1,149 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "fryingpan:item/chinese_cleaver"
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 0,
+        "cases": [
+          {
+            "when": "scope",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/chinese_cleaver__scope"
+            }
+          },
+          {
+            "when": "reddot",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/chinese_cleaver__reddot"
+            }
+          },
+          {
+            "when": "nightscope",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/chinese_cleaver__nightscope"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 1,
+        "cases": [
+          {
+            "when": "suppressor",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/chinese_cleaver__suppressor"
+            }
+          },
+          {
+            "when": "brake",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/chinese_cleaver__brake"
+            }
+          },
+          {
+            "when": "flash",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/chinese_cleaver__flash"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 2,
+        "cases": [
+          {
+            "when": "grip_light",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/chinese_cleaver__grip_light"
+            }
+          },
+          {
+            "when": "grip_stable",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/chinese_cleaver__grip_stable"
+            }
+          },
+          {
+            "when": "grip_weight",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/chinese_cleaver__grip_weight"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 3,
+        "cases": [
+          {
+            "when": "egg",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/chinese_cleaver__egg"
+            }
+          },
+          {
+            "when": "salt",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/chinese_cleaver__salt"
+            }
+          },
+          {
+            "when": "chili",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/chinese_cleaver__chili"
+            }
+          },
+          {
+            "when": "herb",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/chinese_cleaver__herb"
+            }
+          },
+          {
+            "when": "garlic",
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/chinese_cleaver__garlic"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
+  }
+}

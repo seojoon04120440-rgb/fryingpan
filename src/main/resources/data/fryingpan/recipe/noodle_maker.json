@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"ICC",
+		" KC",
+		"S  "
+	],
+	"key": {
+		"C": "fryingpan:chrome_ingot",
+		"K": "fryingpan:kitchen_core",
+		"I": "minecraft:iron_ingot",
+		"S": "minecraft:stick"
+	},
+	"result": {
+		"id": "fryingpan:noodle_maker",
+		"count": 1
+	}
+}

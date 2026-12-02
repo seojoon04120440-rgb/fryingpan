@@ -1,0 +1,40 @@
+{
+  "textures": {
+    "c": "fryingpan:item/charm_nightscope",
+    "particle": "fryingpan:item/charm_nightscope"
+  },
+  "elements": [
+    {
+      "from": [
+        10.5,
+        10.5,
+        7.5
+      ],
+      "to": [
+        15.5,
+        15.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#c"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#c"
+        }
+      }
+    }
+  ]
+}

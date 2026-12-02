@@ -1,0 +1,10 @@
+{
+	"replace": false,
+	"values": [
+		"fryingpan:chef_hat",
+		"fryingpan:master_chef_hat",
+		"fryingpan:chef_jacket",
+		"fryingpan:chef_pants",
+		"fryingpan:chef_boots"
+	]
+}

@@ -65,10 +65,11 @@ final class SpecialAttack {
 			return;
 		}
 		READY_AT.put(player.getUuid(), now + PanConfig.SPECIAL_COOLDOWN);
-		SkillCooldowns.start(player, FryingPanMod.FRYING_PAN, PanConfig.SPECIAL_COOLDOWN, true);
+		SkillCooldowns.start(player, FryingPanMod.FRYING_PAN, PanConfig.SPECIAL_COOLDOWN);
 		ACTIVE.put(player.getUuid(), new Slam());
 
 		player.stopUsingItem();
+		KitchenMotion.send(player, KitchenMotion.PAN_RISE);
 		Vec3d look = player.getRotationVector(0.0F, player.getYaw());
 		launch(player, look.x * 0.7, 0.9, look.z * 0.7);
 		play(player, SoundEvents.ITEM_FIRECHARGE_USE, 1.0F, 0.8F);
@@ -102,6 +103,7 @@ final class SpecialAttack {
 			if (slam.age == DIVE_AT && !player.isOnGround()) {
 				Vec3d look = player.getRotationVector(0.0F, player.getYaw());
 				player.swingHand(Hand.MAIN_HAND, true); // 내려찍기 모션
+				KitchenMotion.send(player, KitchenMotion.PAN_CRASH);
 				launch(player, look.x * 0.45, -1.5, look.z * 0.45);
 			}
 
@@ -110,6 +112,7 @@ final class SpecialAttack {
 			if (landed || neverJumped || slam.age >= TIMEOUT) {
 				if (slam.age < DIVE_AT || !slam.leftGround) {
 					player.swingHand(Hand.MAIN_HAND, true);
+					KitchenMotion.send(player, KitchenMotion.PAN_CRASH);
 				}
 				impact(world, player);
 				slam.graceLeft = FALL_GRACE;
@@ -132,10 +135,10 @@ final class SpecialAttack {
 		world.spawnParticles(ParticleTypes.EXPLOSION, x, y + 0.5, z, 3, 0.8, 0.2, 0.8, 0.0);
 		world.spawnParticles(ParticleTypes.LAVA, x, y + 0.2, z, 24, 1.2, 0.1, 1.2, 0.0);
 		for (double r = 1.5; r <= radius; r += 1.75) {
-			for (int i = 0; i < 32; i++) {
-				double angle = Math.PI * 2 * i / 32;
+			for (int i = 0; i < 20; i++) {
+				double angle = Math.PI * 2 * i / 20;
 				world.spawnParticles(ParticleTypes.FLAME,
-						x + Math.cos(angle) * r, y + 0.15, z + Math.sin(angle) * r, 2, 0.05, 0.05, 0.05, 0.03);
+						x + Math.cos(angle) * r, y + 0.15, z + Math.sin(angle) * r, 3, 0.15, 0.05, 0.15, 0.03);
 			}
 		}
 

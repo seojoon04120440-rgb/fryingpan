@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:jigsaw",
+	"biomes": "#fryingpan:has_structure/infernal_furnace",
+	"max_distance_from_center": 80,
+	"size": 1,
+	"spawn_overrides": {},
+	"start_pool": "fryingpan:infernal_furnace",
+	"step": "surface_structures",
+	"use_expansion_hack": false,
+	"start_height": {
+		"absolute": 33
+	}
+}

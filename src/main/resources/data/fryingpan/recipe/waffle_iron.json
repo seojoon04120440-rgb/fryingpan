@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"CI ",
+		"IKI",
+		" IC"
+	],
+	"key": {
+		"C": "fryingpan:chrome_ingot",
+		"K": "fryingpan:kitchen_core",
+		"I": "minecraft:iron_ingot"
+	},
+	"result": {
+		"id": "fryingpan:waffle_iron",
+		"count": 1
+	}
+}

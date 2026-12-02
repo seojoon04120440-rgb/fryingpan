@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:meat_tenderizer",
+	"display": {
+		"icon": {
+			"id": "fryingpan:meat_hook"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.meat_hook"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.meat_hook.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:meat_hook"
+					}
+				]
+			}
+		}
+	}
+}

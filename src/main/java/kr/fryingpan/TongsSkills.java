@@ -157,6 +157,7 @@ public final class TongsSkills {
 		if (timers == null || timers.player != player) {
 			timers = new Timers();
 			timers.player = player;
+			timers.grabReadyAt = SkillCooldowns.readyAt(player, FryingPanMod.KITCHEN_TONGS);
 			TIMERS.put(player.getUuid(), timers);
 		}
 		return timers;
@@ -295,7 +296,7 @@ public final class TongsSkills {
 	private static boolean canGrab(ServerWorld world, LivingEntity target) {
 		EntityType<?> type = target.getType();
 		return type != EntityType.WITHER && type != EntityType.ENDER_DRAGON && type != EntityType.WARDEN
-				&& type != EntityType.ELDER_GUARDIAN && !isHeld(target)
+				&& type != EntityType.ELDER_GUARDIAN && type != KitchenBoss.MAD_CHEF && !isHeld(target)
 				&& IMMUNE.getOrDefault(target.getUuid(), 0) <= world.getServer().getTicks();
 	}
 
@@ -353,6 +354,7 @@ public final class TongsSkills {
 		ModelFlag.set(tongs, true);
 		drag(grab);
 		sendState(grab, now);
+		KitchenMotion.send(player, KitchenMotion.TONGS_GRAB);
 		clang(world, player, 0.7F);
 		play(world, player, SoundEvents.BLOCK_CHAIN_PLACE, 1.0F, 0.8F);
 		player.sendMessage(Text.translatable("message.fryingpan.grabbed", target.getDisplayName())
@@ -510,7 +512,7 @@ public final class TongsSkills {
 
 		Timers timers = timers(caster);
 		timers.grabReadyAt = now + TongsConfig.GRAB_COOLDOWN;
-		SkillCooldowns.start(caster, FryingPanMod.KITCHEN_TONGS, TongsConfig.GRAB_COOLDOWN, false);
+		SkillCooldowns.start(caster, FryingPanMod.KITCHEN_TONGS, TongsConfig.GRAB_COOLDOWN);
 		if (reason == End.THROW) {
 			timers.flipReadyAt = now + TongsConfig.FLIP_COOLDOWN; // 누르고 있어도 바로 뒤집지 않게
 		} else {

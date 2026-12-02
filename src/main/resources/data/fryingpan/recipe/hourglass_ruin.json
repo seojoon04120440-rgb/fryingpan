@@ -1,0 +1,21 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"CEC",
+		"KRK",
+		"NMN"
+	],
+	"key": {
+		"C": "fryingpan:chrome_ingot",
+		"E": "minecraft:echo_shard",
+		"K": "fryingpan:kitchen_core",
+		"R": "minecraft:clock",
+		"N": "minecraft:netherite_ingot",
+		"M": "fryingpan:mad_chef_core"
+	},
+	"result": {
+		"id": "fryingpan:hourglass_ruin",
+		"count": 1
+	}
+}

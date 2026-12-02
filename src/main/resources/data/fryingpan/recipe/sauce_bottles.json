@@ -4,14 +4,15 @@
 	"pattern": [
 		"R Y",
 		"DSD",
-		"DBD"
+		"CKC"
 	],
 	"key": {
 		"R": "minecraft:red_dye",
 		"Y": "minecraft:yellow_dye",
 		"D": "minecraft:diamond",
 		"S": "minecraft:slime_ball",
-		"B": "minecraft:iron_block"
+		"C": "fryingpan:chrome_ingot",
+		"K": "fryingpan:kitchen_core"
 	},
 	"result": {
 		"id": "fryingpan:sauce_bottles",

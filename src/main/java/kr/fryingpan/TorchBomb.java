@@ -80,7 +80,7 @@ final class TorchBomb {
 		player.stopUsingItem();
 		player.getItemCooldownManager().set(torch, reload);
 		RELOADS.add(new Reload(player, world.getServer().getTicks() + reload));
-		SkillCooldowns.start(player, FryingPanMod.CULINARY_TORCH, reload, false);
+		SkillCooldowns.start(player, FryingPanMod.CULINARY_TORCH, reload);
 
 		Bomb bomb = new Bomb();
 		bomb.owner = player;
@@ -95,6 +95,7 @@ final class TorchBomb {
 		BOMBS.add(bomb);
 
 		player.swingHand(Hand.MAIN_HAND, true);
+		KitchenMotion.send(player, KitchenMotion.TORCH_THROW);
 		world.playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.8F, 1.6F);
 	}

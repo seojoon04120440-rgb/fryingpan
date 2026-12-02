@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"C C",
+		"IKI",
+		" B "
+	],
+	"key": {
+		"C": "fryingpan:chrome_ingot",
+		"I": "minecraft:iron_ingot",
+		"K": "fryingpan:kitchen_core",
+		"B": "minecraft:iron_block"
+	},
+	"result": {
+		"id": "fryingpan:cast_iron_wok",
+		"count": 1
+	}
+}

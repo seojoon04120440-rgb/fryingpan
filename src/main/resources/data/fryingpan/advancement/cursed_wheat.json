@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:root",
+	"display": {
+		"icon": {
+			"id": "fryingpan:cursed_wheat"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.cursed_wheat"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.cursed_wheat.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:cursed_wheat"
+					}
+				]
+			}
+		}
+	}
+}

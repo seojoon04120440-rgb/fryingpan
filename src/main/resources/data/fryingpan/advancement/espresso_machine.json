@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:bone_ladle",
+	"display": {
+		"icon": {
+			"id": "fryingpan:espresso_machine"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.espresso_machine"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.espresso_machine.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:espresso_machine"
+					}
+				]
+			}
+		}
+	}
+}

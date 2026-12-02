@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:kitchen_shears",
+	"display": {
+		"icon": {
+			"id": "fryingpan:cheese_grater"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.cheese_grater"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.cheese_grater.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:cheese_grater"
+					}
+				]
+			}
+		}
+	}
+}

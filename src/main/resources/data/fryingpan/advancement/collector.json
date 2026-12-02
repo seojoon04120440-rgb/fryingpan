@@ -1,0 +1,399 @@
+{
+	"parent": "fryingpan:mad_chef",
+	"display": {
+		"icon": {
+			"id": "fryingpan:master_chef_hat"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.collector"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.collector.desc"
+		},
+		"frame": "challenge",
+		"show_toast": true,
+		"announce_to_chat": true
+	},
+	"criteria": {
+		"frying_pan": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:frying_pan"
+					}
+				]
+			}
+		},
+		"rolling_pin": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:rolling_pin"
+					}
+				]
+			}
+		},
+		"hand_mixer": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:hand_mixer"
+					}
+				]
+			}
+		},
+		"culinary_torch": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:culinary_torch"
+					}
+				]
+			}
+		},
+		"kitchen_tongs": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:kitchen_tongs"
+					}
+				]
+			}
+		},
+		"rubber_gloves": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:rubber_gloves"
+					}
+				]
+			}
+		},
+		"chinese_cleaver": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:chinese_cleaver"
+					}
+				]
+			}
+		},
+		"knife_block": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:knife_block"
+					}
+				]
+			}
+		},
+		"kitchen_shears": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:kitchen_shears"
+					}
+				]
+			}
+		},
+		"cheese_grater": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:cheese_grater"
+					}
+				]
+			}
+		},
+		"induction": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:induction"
+					}
+				]
+			}
+		},
+		"toaster_launcher": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:toaster_launcher"
+					}
+				]
+			}
+		},
+		"microwave_cannon": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:microwave_cannon"
+					}
+				]
+			}
+		},
+		"wok_burner": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:wok_burner"
+					}
+				]
+			}
+		},
+		"refrigerator": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:refrigerator"
+					}
+				]
+			}
+		},
+		"meat_tenderizer": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:meat_tenderizer"
+					}
+				]
+			}
+		},
+		"meat_hook": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:meat_hook"
+					}
+				]
+			}
+		},
+		"pizza_cutter": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:pizza_cutter"
+					}
+				]
+			}
+		},
+		"pizza_wheel": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:pizza_wheel"
+					}
+				]
+			}
+		},
+		"cast_iron_wok": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:cast_iron_wok"
+					}
+				]
+			}
+		},
+		"sauce_bottles": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:sauce_bottles"
+					}
+				]
+			}
+		},
+		"electric_chainsaw": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:electric_chainsaw"
+					}
+				]
+			}
+		},
+		"pressure_cooker": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:pressure_cooker"
+					}
+				]
+			}
+		},
+		"bone_ladle": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:bone_ladle"
+					}
+				]
+			}
+		},
+		"espresso_machine": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:espresso_machine"
+					}
+				]
+			}
+		},
+		"waffle_iron": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:waffle_iron"
+					}
+				]
+			}
+		},
+		"noodle_maker": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:noodle_maker"
+					}
+				]
+			}
+		},
+		"hex_doll": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:hex_doll"
+					}
+				]
+			}
+		},
+		"purgatory_cleaver": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:purgatory_cleaver"
+					}
+				]
+			}
+		},
+		"gluttony_silverware": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:gluttony_silverware"
+					}
+				]
+			}
+		},
+		"hourglass_ruin": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:hourglass_ruin"
+					}
+				]
+			}
+		},
+		"fry_basket": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:fry_basket"
+					}
+				]
+			}
+		},
+		"chef_carver": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:chef_carver"
+					}
+				]
+			}
+		},
+		"rotisserie_skewer": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:rotisserie_skewer"
+					}
+				]
+			}
+		},
+		"bread_knife": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:bread_knife"
+					}
+				]
+			}
+		},
+		"banquet_harvester": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:banquet_harvester"
+					}
+				]
+			}
+		},
+		"twin_carvers": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:twin_carvers"
+					}
+				]
+			}
+		},
+		"revolving_scythe": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:revolving_scythe"
+					}
+				]
+			}
+		}
+	}
+}

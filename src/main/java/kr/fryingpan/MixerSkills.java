@@ -88,6 +88,7 @@ public final class MixerSkills {
 		if (state == null || state.player != player) {
 			state = new State();
 			state.player = player;
+			state.turboReadyAt = SkillCooldowns.readyAt(player, FryingPanMod.HAND_MIXER);
 			STATES.put(player.getUuid(), state);
 		}
 		return state;
@@ -193,10 +194,10 @@ public final class MixerSkills {
 		side = side.lengthSquared() < 1.0E-4 ? new Vec3d(1.0, 0.0, 0.0) : side.normalize();
 		Vec3d up = side.crossProduct(look);
 		Vec3d start = eye.add(0.0, -0.3, 0.0);
-		for (int i = 0; i < 12; i++) {
-			double phase = (i / 12.0 - elapsed * 0.07) % 1.0;
+		for (int i = 0; i < 6; i++) {
+			double phase = (i / 6.0 - elapsed * 0.07) % 1.0;
 			double distance = 1.5 + (phase < 0.0 ? phase + 1.0 : phase) * (range - 1.5);
-			double angle = elapsed * 0.6 + i * 1.6;
+			double angle = elapsed * 0.6 + i * 3.2;
 			double radius = 0.2 + distance * 0.22;
 			Vec3d around = side.multiply(Math.cos(angle)).add(up.multiply(Math.sin(angle)));
 			Vec3d turn = up.multiply(Math.cos(angle)).subtract(side.multiply(Math.sin(angle)));
@@ -252,9 +253,10 @@ public final class MixerSkills {
 		state.turboEnd = now + MixerConfig.TURBO_TICKS;
 		state.cooling = KitchenEnchants.level(mixer, KitchenEnchants.COOLING_FAN);
 		state.turboReadyAt = now + MixerConfig.TURBO_COOLDOWN - MixerConfig.COOLING_COOLDOWN * state.cooling;
-		SkillCooldowns.start(player, FryingPanMod.HAND_MIXER, state.turboReadyAt - now, false);
+		SkillCooldowns.start(player, FryingPanMod.HAND_MIXER, state.turboReadyAt - now);
 		setTurboSpeed(player, true);
 		ModelFlag.set(mixer, true);
+		KitchenMotion.send(player, KitchenMotion.MIXER_TURBO);
 		player.sendMessage(Text.translatable("message.fryingpan.turbo").formatted(Formatting.AQUA), true);
 		play(world, player, SoundEvents.BLOCK_BEACON_ACTIVATE, 1.0F, 1.8F);
 		world.spawnParticles(ParticleTypes.ELECTRIC_SPARK,

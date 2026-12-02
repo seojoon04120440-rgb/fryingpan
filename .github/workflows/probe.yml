@@ -13,13 +13,8 @@ jobs:
       - name: signatures
         run: |
           jars=$(find .gradle ~/.gradle/caches/fabric-loom -name 'minecraft*.jar' -path '*yarn*' ! -name '*sources*' | tr '\n' ':')
-          echo "$jars"
-          fab=$(find .gradle ~/.gradle/caches -name '*.jar' \( -name 'fabric-object-builder*' -o -name 'fabric-rendering-v1*' -o -name 'fabric-biome-api*' \) ! -name '*sources*' | grep -v intermediary | tr '\n' ':')
-          cp="$jars$fab"
+          cp="$jars"
           m=net.minecraft
-          for c in $m.item.ArmorItem $m.item.equipment.ArmorMaterial $m.item.equipment.ArmorMaterials $m.item.equipment.EquipmentType $m.item.equipment.EquipmentAssetKeys 'net.minecraft.entity.EntityType$Builder' $m.entity.mob.HostileEntity $m.entity.boss.ServerBossBar $m.entity.ai.goal.MeleeAttackGoal $m.client.render.entity.BipedEntityRenderer $m.client.render.entity.MobEntityRenderer $m.client.render.entity.state.BipedEntityRenderState $m.client.render.entity.model.BipedEntityModel $m.block.ExperienceDroppingBlock \
-            net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry net.fabricmc.fabric.api.biome.v1.BiomeModifications net.fabricmc.fabric.api.biome.v1.BiomeSelectors; do echo "=== $c"; javap -cp "$cp" "$c" | grep -vE '^\s+private' ; done
-          for c in $m.entity.mob.MobEntity $m.entity.LivingEntity; do echo "=== $c"; javap -cp "$cp" -protected "$c" | grep -E ' (damage|dropLoot|mobTick|tickMovement|initialize|canImmediatelyDespawn|cannotDespawn|setPersistent|initGoals|initEquipment|createMobAttributes|createLivingAttributes|readCustomDataFromNbt|writeCustomDataToNbt|onDeath|setEquipmentDropChance|equipStack|onStartedTrackingBy|onStoppedTrackingBy|setBaby|getLootTableKey|tryAttack|getAmbientSound|getHurtSound)\('; done
-          echo "=== entity"; javap -cp "$cp" -protected $m.entity.Entity | grep -E ' (onStartedTrackingBy|onStoppedTrackingBy|setCustomName|isOnGround|isTouchingWaterOrRain|isWet|isOnFire|isSubmergedInWater|getWorld|discard)\('
-          echo "=== item"; javap -cp "$cp" 'net.minecraft.item.Item$Settings' | grep -vE '^\s+private'
+          for c in $m.client.render.SkyRendering $m.client.render.WorldRenderer $m.client.render.RenderLayer $m.server.world.ServerWorld $m.world.World $m.client.render.LightmapTextureManager $m.client.render.GameRenderer; do echo "=== $c"; javap -p -cp "$cp" "$c" | grep -iE 'sun|celestial|sky|time|ambient|night|light|class ' | head -60; done
+          echo "=== SkyRendering code"; javap -p -c -cp "$cp" $m.client.render.SkyRendering | grep -iE 'sun|celestial|invoke|Method|getstatic|putstatic' | head -80
           echo "=== END"

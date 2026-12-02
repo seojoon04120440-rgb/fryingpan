@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:waffle_iron",
+	"display": {
+		"icon": {
+			"id": "fryingpan:noodle_maker"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.noodle_maker"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.noodle_maker.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:noodle_maker"
+					}
+				]
+			}
+		}
+	}
+}

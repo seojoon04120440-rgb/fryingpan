@@ -71,6 +71,7 @@ public final class HammerSkills {
 		if (state == null || state.player != player) {
 			state = new State();
 			state.player = player;
+			state.rushReadyAt = SkillCooldowns.readyAt(player, FryingPanMod.MEAT_TENDERIZER);
 			STATES.put(player.getUuid(), state);
 		}
 		return state;
@@ -258,7 +259,7 @@ public final class HammerSkills {
 		state.quakeAt = -1;
 		state.rushReadyAt = now + HammerConfig.RUSH_COOLDOWN
 				- HammerConfig.MINCE_COOLDOWN * KitchenEnchants.level(stack, KitchenEnchants.MINCE_GOD);
-		SkillCooldowns.start(player, FryingPanMod.MEAT_TENDERIZER, state.rushReadyAt - now, false);
+		SkillCooldowns.start(player, FryingPanMod.MEAT_TENDERIZER, state.rushReadyAt - now);
 		Vec3d forward = Vec3d.fromPolar(0.0F, player.getYaw());
 		player.setVelocity(forward.x * 0.45, 0.32, forward.z * 0.45); // 짧게 도약
 		player.velocityModified = true;

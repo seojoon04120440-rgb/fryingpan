@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "fryingpan:ember_crystal",
+    "minecraft:leather",
+    "minecraft:blaze_powder"
+  ],
+  "result": {
+    "id": "fryingpan:charm_bellows",
+    "count": 1
+  }
+}

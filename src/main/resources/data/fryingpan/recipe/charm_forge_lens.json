@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "fryingpan:ember_crystal",
+    "minecraft:glass_pane",
+    "fryingpan:chrome_ingot"
+  ],
+  "result": {
+    "id": "fryingpan:charm_forge_lens",
+    "count": 1
+  }
+}

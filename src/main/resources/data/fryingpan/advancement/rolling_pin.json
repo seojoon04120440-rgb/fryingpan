@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:frying_pan",
+	"display": {
+		"icon": {
+			"id": "fryingpan:rolling_pin"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.rolling_pin"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.rolling_pin.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:rolling_pin"
+					}
+				]
+			}
+		}
+	}
+}

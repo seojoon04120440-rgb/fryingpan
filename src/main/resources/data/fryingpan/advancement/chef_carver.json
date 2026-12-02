@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:fry_basket",
+	"display": {
+		"icon": {
+			"id": "fryingpan:chef_carver"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.chef_carver"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.chef_carver.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:chef_carver"
+					}
+				]
+			}
+		}
+	}
+}

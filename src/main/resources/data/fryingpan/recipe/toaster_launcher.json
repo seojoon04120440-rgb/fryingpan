@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"C C",
+		"DKD",
+		"CRC"
+	],
+	"key": {
+		"C": "fryingpan:chrome_ingot",
+		"D": "minecraft:diamond",
+		"K": "fryingpan:kitchen_core",
+		"R": "minecraft:redstone_block"
+	},
+	"result": {
+		"id": "fryingpan:toaster_launcher",
+		"count": 1
+	}
+}

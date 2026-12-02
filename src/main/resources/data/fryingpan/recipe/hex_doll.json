@@ -1,0 +1,20 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"TMT",
+		"WKW",
+		"PWP"
+	],
+	"key": {
+		"T": "fryingpan:witch_thread",
+		"M": "fryingpan:mad_chef_core",
+		"W": "fryingpan:cursed_wheat",
+		"K": "fryingpan:kitchen_core",
+		"P": "fryingpan:black_iron_tack"
+	},
+	"result": {
+		"id": "fryingpan:hex_doll",
+		"count": 1
+	}
+}

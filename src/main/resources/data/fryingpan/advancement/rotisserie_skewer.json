@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:chef_carver",
+	"display": {
+		"icon": {
+			"id": "fryingpan:rotisserie_skewer"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.rotisserie_skewer"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.rotisserie_skewer.desc"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:rotisserie_skewer"
+					}
+				]
+			}
+		}
+	}
+}

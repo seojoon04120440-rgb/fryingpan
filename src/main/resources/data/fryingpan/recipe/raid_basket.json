@@ -1,0 +1,20 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		" B ",
+		"CAP",
+		"III"
+	],
+	"key": {
+		"B": "minecraft:bread",
+		"C": "minecraft:carrot",
+		"A": "minecraft:apple",
+		"P": "minecraft:potato",
+		"I": "minecraft:iron_ingot"
+	},
+	"result": {
+		"id": "fryingpan:raid_basket",
+		"count": 1
+	}
+}
