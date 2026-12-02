@@ -254,7 +254,7 @@ public final class GluttonyClient {
 
 	private static void play(int entityId, int anim) {
 		MinecraftClient client = MinecraftClient.getInstance();
-		if (client.world == null || anim < GluttonyAnim.SWING_SIDE || anim >= GluttonyAnim.COUNT) {
+		if (client.world == null || anim < GluttonyAnim.THROW || anim >= GluttonyAnim.COUNT) {
 			return;
 		}
 		PLAYS.put(entityId, new Play(anim, Util.getMeasuringTimeMs()));
