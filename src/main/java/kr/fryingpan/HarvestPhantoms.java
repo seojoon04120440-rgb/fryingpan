@@ -38,6 +38,11 @@ final class HarvestPhantoms {
 		return new Quaternionf().setFromNormalized(new Matrix3f(x, y, z));
 	}
 
+	/** 낫을 눕히지 않고 세운다: 자루 끝이 위를 향하고 살짝 d 쪽으로 기운다. */
+	static Vec3d upright(Vec3d d) {
+		return new Vec3d(0.0, 1.0, 0.0).add(d.multiply(0.25));
+	}
+
 	static Vec3d forward(PlayerEntity player) {
 		return Vec3d.fromPolar(0.0F, player.getYaw());
 	}
@@ -95,7 +100,7 @@ final class HarvestPhantoms {
 			Vec3d d = turn(fwd, a);
 			Vec3d move = turn(fwd, a + (to > from ? 90.0 : -90.0));
 			Vec3d at = c.add(d.multiply(lead ? 2.7 : 2.5)).add(0.0, 0.25 * Math.sin(t * Math.PI), 0.0);
-			Quaternionf rot = orient(d, move);
+			Quaternionf rot = orient(upright(d), move);
 			float s = lead ? size * 1.12F : size;
 			if (i == 0) {
 				scythe(world, at, rot, s, 9, true, null);
@@ -130,7 +135,7 @@ final class HarvestPhantoms {
 				Vec3d move = new Vec3d(-Math.sin(a), 0.0, Math.cos(a));
 				double r = 2.0 + 0.7 * ease(g.age / 5.0);
 				g.pos = player.getPos().add(0.0, 1.2, 0.0).add(d.multiply(r));
-				g.rot = orient(d, move);
+				g.rot = orient(upright(d), move);
 			});
 		}
 		ring(world, player.getPos().add(0.0, 0.08, 0.0), 6.4F, 13, 0.3, g -> g.pos = player.getPos().add(0.0, 0.08, 0.0));
@@ -187,7 +192,7 @@ final class HarvestPhantoms {
 					Vec3d d = new Vec3d(Math.cos(a), 0.0, Math.sin(a));
 					Vec3d move = d.crossProduct(new Vec3d(0.0, dir, 0.0)).multiply(-1.0);
 					g.pos = c.add(d.multiply(reach * ease(g.age / 8.0)));
-					g.rot = orient(d, move);
+					g.rot = orient(upright(d), move);
 				});
 			}
 		}
@@ -259,10 +264,10 @@ final class HarvestPhantoms {
 		Phantoms.Ghost scythe = scythe(world, pivot, new Quaternionf(), size, life, false, g -> {
 			double theta;
 			if (g.age < charge) {
-				theta = -105.0 - 6.0 * ease(g.age / (double) charge) + 1.5 * Math.sin(g.age * 0.7);
+				theta = -25.0 - 12.0 * ease(g.age / (double) charge) + 1.5 * Math.sin(g.age * 0.7);
 			} else {
 				double t = Math.min(1.0, (g.age - charge) / (double) fall);
-				theta = -111.0 + 226.0 * t * t;
+				theta = -37.0 + 135.0 * t * t;
 			}
 			double rad = Math.toRadians(theta);
 			Vec3d shaft = fwd.multiply(Math.sin(rad)).add(0.0, Math.cos(rad), 0.0);

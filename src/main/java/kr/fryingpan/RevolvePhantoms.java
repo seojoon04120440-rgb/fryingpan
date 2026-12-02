@@ -62,29 +62,21 @@ final class RevolvePhantoms {
 
 	/** 한 자루가 부채꼴로 휩쓸고, 지나간 자리에 같은 색 잔상이 차례로 남는다. 뒤따르는 반대 색 잔상이 교차감을 준다. */
 	static void slash(ServerWorld world, PlayerEntity player, boolean dawn, int stacks) {
+		// 양날낫이 세로로 선 채 제자리에서 맹렬히 돌며 앞을 훑는다. 자루가 세워져 있어 두 날이 번갈아 휘두른다.
 		Vec3d fwd = HarvestPhantoms.forward(player);
-		Vec3d c = player.getPos().add(0.0, 1.2, 0.0);
-		int count = 5 + stacks / 4;
-		double from = dawn ? 74.0 : -74.0;
-		double to = -from;
-		float size = 1.9F + Math.min(10, stacks) * 0.03F;
-		for (int i = 0; i < count; i++) {
-			double t = i / (double) (count - 1);
-			double a = from + (to - from) * t;
-			boolean lead = i == count - 1;
-			Vec3d d = HarvestPhantoms.turn(fwd, a);
-			Vec3d move = HarvestPhantoms.turn(fwd, a + (to > from ? 90.0 : -90.0));
-			Vec3d at = c.add(d.multiply(2.1)).add(0.0, 0.2 * Math.sin(t * Math.PI), 0.0);
-			Quaternionf rot = aim(d, move);
-			boolean other = !lead && i % 2 == 1; // 홀수 잔상은 반대 칼의 색
-			float s = lead ? size * 1.1F : size;
-			if (i == 0) {
-				knife(world, at, rot, s, 8, dawn != other, null);
-			} else {
-				LegendFx.later(world, i, () -> knife(world, at, rot, s, 8, dawn != other, null));
-			}
+		Vec3d c = player.getPos().add(0.0, 1.0, 0.0).add(fwd.multiply(2.0));
+		float size = 2.3F + Math.min(10, stacks) * 0.03F;
+		double yaw = Math.toDegrees(Math.atan2(-fwd.x, fwd.z));
+		double dir = dawn ? -1.0 : 1.0;
+		for (int i = 0; i < 2; i++) {
+			boolean second = i == 1;
+			knife(world, c, new Quaternionf(), size, 7, dawn != second, g -> {
+				double a = Math.toRadians(yaw + dir * (-150.0 + g.age * 55.0) + (second ? 180.0 : 0.0));
+				g.pos = c;
+				g.rot = new Quaternionf().rotationY((float) a);
+			});
 		}
-		arc(world, c.add(fwd.multiply(2.2)).add(0.0, -0.1, 0.0), fwd, 7.0F, 6, dawn ? -0.4F : 0.4F, dawn);
+		ring(world, player.getPos().add(0.0, 0.08, 0.0), 4.4F, 7, dir * 0.5, g -> g.pos = player.getPos().add(0.0, 0.08, 0.0));
 	}
 
 	/** 쌍검 환영이 교차 연타: 두 칼이 X 로 엇갈려 앞으로 쓸고 지나간다. */
@@ -161,20 +153,16 @@ final class RevolvePhantoms {
 
 	/** 쌍검 여덟 자루가 고리를 이루어 고속으로 돈다. 바깥 고리는 어둡게, 안쪽 고리는 밝게 거꾸로 돈다. */
 	static void whirl(ServerWorld world, PlayerEntity player, double radius, int life) {
-		for (int layer = 0; layer < 2; layer++) {
-			int n = layer == 0 ? 6 : 4;
-			double dir = layer == 0 ? 1.0 : -1.0;
-			double reach = layer == 0 ? radius * 0.62 : radius * 0.36;
-			for (int i = 0; i < n; i++) {
-				double base = 360.0 * i / n + layer * 30.0;
-				knife(world, player.getPos(), new Quaternionf(), layer == 0 ? 2.1F : 1.6F, life, layer == 1, g -> {
-					double a = Math.toRadians(base + dir * g.age * 34.0);
-					Vec3d d = new Vec3d(Math.cos(a), 0.0, Math.sin(a));
-					Vec3d tangent = new Vec3d(-Math.sin(a) * dir, 0.0, Math.cos(a) * dir);
-					g.pos = player.getPos().add(0.0, 1.0 + 0.15 * Math.sin(g.age * 0.3 + base), 0.0).add(d.multiply(reach * ease(g.age / 5.0)));
-					g.rot = aim(tangent, new Vec3d(0.0, 1.0, 0.0));
-				});
-			}
+		// 세 겹의 양날낫이 위아래로 쌓여 서로 다른 속도로 돌며 영혼을 빨아들이는 회오리를 이룬다.
+		for (int layer = 0; layer < 3; layer++) {
+			double height = 0.5 + layer * 0.9;
+			double dir = layer % 2 == 0 ? 1.0 : -1.0;
+			float size = 2.4F + layer * 0.5F;
+			boolean pale = layer == 1;
+			knife(world, player.getPos(), new Quaternionf(), size, life, pale, g -> {
+				g.pos = player.getPos().add(0.0, height + 0.4, 0.0);
+				g.rot = new Quaternionf().rotationY((float) (dir * g.age * (0.55 + 0.12 * (height))));
+			});
 		}
 		ring(world, player.getPos().add(0.0, 0.08, 0.0), (float) (radius * 2.2), life, 0.25, g -> g.pos = player.getPos().add(0.0, 0.08, 0.0));
 	}
@@ -216,7 +204,7 @@ final class RevolvePhantoms {
 				double a = Math.toRadians(base + g.age * 9.0);
 				Vec3d d = new Vec3d(Math.cos(a), 0.0, Math.sin(a));
 				g.pos = player.getPos().add(0.0, 1.5 + 0.2 * Math.sin(g.age * 0.2 + base), 0.0).add(d.multiply(1.3));
-				g.rot = aim(new Vec3d(-Math.sin(a), 0.35, Math.cos(a)).normalize(), new Vec3d(0.0, 1.0, 0.0));
+				g.rot = aim(HarvestPhantoms.upright(new Vec3d(-Math.sin(a), 0.0, Math.cos(a))), new Vec3d(-Math.sin(a), 0.0, Math.cos(a)));
 			});
 		}
 	}
