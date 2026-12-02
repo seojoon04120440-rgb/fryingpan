@@ -43,7 +43,8 @@ public final class FirstPersonRigs {
 				|| item == FryingPanMod.BONE_LADLE || item == FryingPanMod.ESPRESSO_MACHINE
 				|| item == FryingPanMod.WAFFLE_IRON || item == FryingPanMod.NOODLE_MAKER
 				|| item == FryingPanMod.PURGATORY_CLEAVER
-				|| item == FryingPanMod.GLUTTONY_SILVERWARE;
+				|| item == FryingPanMod.GLUTTONY_SILVERWARE
+				|| item == FryingPanMod.HOURGLASS_RUIN;
 	}
 
 	/** 직접 그렸으면 true. false 면 바닐라가 그린다. */
@@ -125,6 +126,8 @@ public final class FirstPersonRigs {
 			return PurgatoryClient.motionKey(player);
 		} else if (weapon == FryingPanMod.GLUTTONY_SILVERWARE) {
 			return GluttonyClient.motionKey(player);
+		} else if (weapon == FryingPanMod.HOURGLASS_RUIN) {
+			return HourglassClient.motionKey(player);
 		}
 		return ToasterClient.motionKey(player);
 	}
@@ -168,6 +171,8 @@ public final class FirstPersonRigs {
 			return PurgatoryClient.firstPerson(player, tickDelta);
 		} else if (weapon == FryingPanMod.GLUTTONY_SILVERWARE) {
 			return GluttonyClient.firstPerson(player, tickDelta);
+		} else if (weapon == FryingPanMod.HOURGLASS_RUIN) {
+			return HourglassClient.firstPerson(player, tickDelta);
 		}
 		return ToasterClient.firstPerson(player, tickDelta);
 	}

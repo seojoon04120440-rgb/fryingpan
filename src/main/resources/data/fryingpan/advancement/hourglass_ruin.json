@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:gluttony_silverware",
+	"display": {
+		"icon": {
+			"id": "fryingpan:hourglass_ruin"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.hourglass_ruin"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.hourglass_ruin.desc"
+		},
+		"frame": "challenge",
+		"show_toast": true,
+		"announce_to_chat": true
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:hourglass_ruin"
+					}
+				]
+			}
+		}
+	}
+}

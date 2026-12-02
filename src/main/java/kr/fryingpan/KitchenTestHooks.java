@@ -586,4 +586,48 @@ public final class KitchenTestHooks {
 	public static void gluttonyClear() {
 		GluttonySkills.clear();
 	}
+
+	public static void hourglassAttack(PlayerEntity player) {
+		HourglassSkills.attack(player);
+	}
+
+	public static boolean hourglassSlow(PlayerEntity player) {
+		return HourglassSkills.slow((ServerWorld) player.getWorld(), player);
+	}
+
+	public static void hourglassSkill(PlayerEntity player, int index) {
+		HourglassSkills.skill(player, index);
+	}
+
+	public static int hourglassCooldown(PlayerEntity player, int index) {
+		return HourglassSkills.cooldownLeft(player, index);
+	}
+
+	public static void hourglassEpoch(PlayerEntity player) {
+		HourglassFinale.tryStart(player);
+	}
+
+	public static boolean hourglassEpoching(PlayerEntity player) {
+		return HourglassFinale.isActive(player);
+	}
+
+	public static int hourglassCracks(net.minecraft.entity.LivingEntity target) {
+		return HourglassSkills.cracks(target);
+	}
+
+	public static void hourglassCracksAdd(PlayerEntity player, net.minecraft.entity.LivingEntity target, int amount) {
+		HourglassSkills.addCrack((ServerWorld) player.getWorld(), player.getMainHandStack(), target, amount);
+	}
+
+	public static boolean hourglassHasted(PlayerEntity player) {
+		return HourglassSkills.hasted(player);
+	}
+
+	public static int hourglassHistory(PlayerEntity player) {
+		return HourglassSkills.historyTicks(player);
+	}
+
+	public static void hourglassClear() {
+		HourglassSkills.clear();
+	}
 }

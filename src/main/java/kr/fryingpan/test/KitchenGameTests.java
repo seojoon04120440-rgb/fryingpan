@@ -96,6 +96,8 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.mob.PathAwareEntity;
 import kr.fryingpan.KitchenTestHooks;
 import kr.fryingpan.GluttonyConfig;
+import kr.fryingpan.HourglassConfig;
+import kr.fryingpan.HourglassItem;
 import kr.fryingpan.SilverwareItem;
 import kr.fryingpan.MixerSkills;
 import kr.fryingpan.RecipeUnlock;
@@ -1337,10 +1339,11 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 30, "every item once: " + shown.size());
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 31, "every item once: " + shown.size());
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 27, "weapons");
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
-				.equals(List.of(FryingPanMod.HEX_DOLL, FryingPanMod.PURGATORY_CLEAVER, FryingPanMod.GLUTTONY_SILVERWARE)), "legendary weapons");
+				.equals(List.of(FryingPanMod.HEX_DOLL, FryingPanMod.PURGATORY_CLEAVER, FryingPanMod.GLUTTONY_SILVERWARE,
+						FryingPanMod.HOURGLASS_RUIN)), "legendary weapons");
 		context.assertTrue(KitchenTabLayout.Section.LEGENDARY.ordinal()
 				== KitchenTabLayout.Section.WEAPONS.ordinal() + 1, "legendary sits right below the weapons");
 		// 화면 배치: 구역마다 빈 배너 줄 하나, 그다음 줄부터 그 구역의 아이템
@@ -1482,7 +1485,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 30 * 9, "thirty full rows: " + shown.size());
+		context.assertTrue(shown.size() == 31 * 9, "thirty-one full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1652,7 +1655,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 120, "enchantments: " + enchants);
+		context.assertTrue(enchants == 124, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1660,7 +1663,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 89, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 90, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1748,6 +1751,10 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.GLUTTONY_SILVERWARE, player -> {
 			KitchenTestHooks.gluttonyFeast(player);
 			player.setHealth(0.0F); // 다음 시험에 만찬이 남지 않게
+		});
+		reports(context, FryingPanMod.HOURGLASS_RUIN, player -> {
+			KitchenTestHooks.hourglassEpoch(player);
+			player.setHealth(0.0F); // 다음 시험에 종말의 시각이 남지 않게
 		});
 		reports(context, FryingPanMod.HEX_DOLL, player -> {
 			KitchenTestHooks.hexFinish(player);
@@ -3414,6 +3421,148 @@ public class KitchenGameTests implements FabricGameTest {
 		}
 		craft(context, FryingPanMod.GLUTTONY_SILVERWARE, KitchenMaterials.CHROME_INGOT, Items.NETHER_STAR, KitchenMaterials.CHROME_INGOT,
 				KitchenMaterials.BLACK_IRON_TACK, KitchenMaterials.KITCHEN_CORE, KitchenMaterials.BLACK_IRON_TACK,
+				Items.NETHERITE_INGOT, KitchenMaterials.MAD_CHEF_CORE, Items.NETHERITE_INGOT);
+		context.complete();
+	}
+
+	private static PlayerEntity hourglass(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.HOURGLASS_RUIN));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hourglassstrike", tickLimit = 260)
+	public void hourglassStrikeCracksSlowsAndFades(TestContext context) {
+		floor(context);
+		PlayerEntity player = hourglass(context);
+		HuskEntity target = dummy(context, 3.5F, 3.5F);
+		HuskEntity far = dummy(context, 3.5F, 7.0F);
+		KitchenTestHooks.hourglassAttack(player);
+		KitchenTestHooks.hourglassAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the swing takes a moment");
+		context.waitAndRun(HourglassConfig.HIT_DELAY + 1, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - HourglassConfig.STRIKE_DAMAGE + 1.0F, "struck: " + target.getHealth());
+			context.assertTrue(far.getHealth() == 300.0F, "short reach");
+			context.assertTrue(KitchenTestHooks.hourglassCracks(target) == 1, "one rift: " + KitchenTestHooks.hourglassCracks(target));
+			KitchenTestHooks.hourglassCracksAdd(player, target, 4);
+			context.assertTrue(KitchenTestHooks.hourglassCracks(target) == 5, "five rifts");
+			context.assertTrue(target.hasStatusEffect(StatusEffects.SLOWNESS) && target.hasStatusEffect(StatusEffects.WEAKNESS),
+					"slowed and weakened");
+		});
+		context.waitAndRun(HourglassConfig.HIT_DELAY + 1 + HourglassConfig.SLOW_COOLDOWN, () -> {
+			context.assertTrue(KitchenTestHooks.hourglassSlow(player), "wave sent");
+			context.assertTrue(!KitchenTestHooks.hourglassSlow(player), "cooldown");
+			context.assertTrue(Stuns.isStunned(target), "halted for a moment");
+			context.assertTrue(target.hasStatusEffect(StatusEffects.SLOWNESS), "slowed by the wave");
+			context.assertTrue(KitchenTestHooks.hourglassCracks(target) >= 6, "rifts: " + KitchenTestHooks.hourglassCracks(target));
+		});
+		context.waitAndRun(HourglassConfig.HIT_DELAY + 1 + HourglassConfig.SLOW_COOLDOWN + HourglassConfig.CRACK_HOLD + 14, () -> {
+			context.assertTrue(KitchenTestHooks.hourglassCracks(target) == 0, "rifts faded");
+			context.assertTrue(!Stuns.isStunned(target), "free again");
+			KitchenTestHooks.hourglassClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hourglassreckon", tickLimit = 220)
+	public void hourglassFieldReckoningAndRewind(TestContext context) {
+		floor(context);
+		PlayerEntity player = hourglass(context);
+		HuskEntity target = dummy(context, 3.5F, 6.0F);
+		net.minecraft.util.math.Vec3d start = player.getPos();
+		KitchenTestHooks.hourglassSkill(player, 0); // 쇠퇴의 모래장은 앞 5칸 지점
+		context.assertTrue(KitchenTestHooks.hourglassCooldown(player, 0) > 0, "field cooldown");
+		context.waitAndRun(HourglassConfig.FIELD_EVERY + 6, () -> {
+			context.assertTrue(target.getHealth() < 300.0F, "eaten away: " + target.getHealth());
+			context.assertTrue(target.hasStatusEffect(StatusEffects.SLOWNESS), "slowed in the field");
+			KitchenTestHooks.hourglassCracksAdd(player, target, 4);
+			float before = target.getHealth();
+			KitchenTestHooks.hourglassSkill(player, 1); // 인과 정산
+			context.assertTrue(before - target.getHealth() > HourglassConfig.RECKON_BASE, "reckoned: " + (before - target.getHealth()));
+			context.assertTrue(KitchenTestHooks.hourglassCracks(target) == 0, "rifts spent");
+			context.assertTrue(KitchenTestHooks.hourglassCooldown(player, 1) > 0, "reckon cooldown");
+		});
+		context.waitAndRun(HourglassConfig.FIELD_EVERY + 20, () -> {
+			player.setPosition(start.x, start.y, start.z + 2.5);
+			player.setHealth(8.0F);
+			player.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(StatusEffects.POISON, 200, 1));
+			KitchenTestHooks.hourglassSkill(player, 2); // 시간 회귀
+			context.assertTrue(player.getPos().distanceTo(start) < 1.0, "back where it was: " + player.getPos() + " " + start);
+			context.assertTrue(player.getHealth() > 8.0F + HourglassConfig.REWIND_FLAT, "restored: " + player.getHealth());
+			context.assertTrue(!player.hasStatusEffect(StatusEffects.POISON), "cleansed");
+			context.assertTrue(KitchenTestHooks.hourglassCooldown(player, 2) > 0, "rewind cooldown");
+			KitchenTestHooks.hourglassClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hourglasssunder", tickLimit = 200)
+	public void hourglassSunderAndInvertedHaste(TestContext context) {
+		floor(context);
+		PlayerEntity player = hourglass(context);
+		HuskEntity target = dummy(context, 3.5F, 7.0F);
+		HuskEntity behind = dummy(context, 3.5F, 0.0F);
+		KitchenTestHooks.hourglassSkill(player, 3); // 모래 폭풍 단절
+		context.assertTrue(KitchenTestHooks.hourglassCooldown(player, 3) > 0, "sunder cooldown");
+		context.assertTrue(target.getHealth() == 300.0F, "the fault takes a moment");
+		context.waitAndRun(HourglassConfig.SUNDER_DELAY + 2, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - HourglassConfig.SUNDER_DAMAGE * 0.5F, "split: " + target.getHealth());
+			context.assertTrue(KitchenTestHooks.hourglassCracks(target) >= 2, "rifts: " + KitchenTestHooks.hourglassCracks(target));
+			context.assertTrue(KitchenTestHooks.purgatoryShredded(target), "armor weakened");
+			context.assertTrue(behind.getHealth() == 300.0F, "behind is safe");
+		});
+		context.waitAndRun(HourglassConfig.SUNDER_DELAY + 8, () -> {
+			int rifts = KitchenTestHooks.hourglassCracks(target);
+			KitchenTestHooks.hourglassSkill(player, 4); // 반전과 가속
+			context.assertTrue(KitchenTestHooks.hourglassHasted(player), "hasted");
+			context.assertTrue(player.hasStatusEffect(StatusEffects.SPEED), "speed");
+			context.assertTrue(HourglassItem.look(player.getMainHandStack()) == HourglassItem.INVERTED, "sand flows upward");
+			context.assertTrue(KitchenTestHooks.hourglassCracks(target) > rifts, "enemy time stretched");
+			context.assertTrue(KitchenTestHooks.hourglassCooldown(player, 3) < HourglassConfig.COOLDOWN[3] - 60, "cooldown rewound");
+			KitchenTestHooks.hourglassClear();
+			KitchenTestHooks.purgatoryClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hourglassepoch", tickLimit = 200)
+	public void hourglassEpochFreezesThenCollapses(TestContext context) {
+		floor(context);
+		PlayerEntity player = hourglass(context);
+		HuskEntity target = dummy(context, 3.5F, 6.0F);
+		KitchenTestHooks.hourglassCracksAdd(player, target, 4);
+		KitchenTestHooks.hourglassEpoch(player);
+		context.assertTrue(KitchenTestHooks.hourglassEpoching(player), "charging");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.HOURGLASS_RUIN) > 0, "cooldown");
+		context.assertTrue(HourglassItem.look(player.getMainHandStack()) == HourglassItem.RUIN, "ruin look");
+		context.assertTrue(target.getHealth() == 300.0F, "charge first");
+		context.waitAndRun(HourglassConfig.EPOCH_CHARGE + 3, () -> {
+			context.assertTrue(Stuns.isStunned(target), "time stops");
+			context.assertTrue(KitchenTestHooks.hourglassCracks(target) >= 6, "rifts deepen: " + KitchenTestHooks.hourglassCracks(target));
+		});
+		context.waitAndRun(HourglassConfig.EPOCH_CHARGE + HourglassConfig.EPOCH_COLLAPSE + 4, () -> {
+			context.assertTrue(!KitchenTestHooks.hourglassEpoching(player), "over");
+			context.assertTrue(target.getHealth() < 300.0F - HourglassConfig.EPOCH_FINAL * 0.8F, "collapsed: " + target.getHealth());
+			context.assertTrue(KitchenTestHooks.hourglassCracks(target) == 0, "rifts spent");
+			context.assertTrue(!Stuns.isStunned(target), "released");
+			context.assertTrue(HourglassItem.look(player.getMainHandStack()) == HourglassItem.PLAIN, "plain again");
+			KitchenTestHooks.hourglassClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "hourglassextras", tickLimit = 20)
+	public void hourglassHasEnchantsAndRecipe(TestContext context) {
+		ItemStack glass = new ItemStack(FryingPanMod.HOURGLASS_RUIN);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.TEMPORAL_EDGE, KitchenEnchants.DEEP_RIFT,
+				KitchenEnchants.SWIFT_SAND, KitchenEnchants.EPOCH_LORD)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(glass)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.GLUTTONY_SILVERWARE)), "hourglass only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		craft(context, FryingPanMod.HOURGLASS_RUIN, KitchenMaterials.CHROME_INGOT, Items.ECHO_SHARD, KitchenMaterials.CHROME_INGOT,
+				KitchenMaterials.KITCHEN_CORE, Items.CLOCK, KitchenMaterials.KITCHEN_CORE,
 				Items.NETHERITE_INGOT, KitchenMaterials.MAD_CHEF_CORE, Items.NETHERITE_INGOT);
 		context.complete();
 	}

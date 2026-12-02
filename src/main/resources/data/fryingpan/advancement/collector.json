@@ -314,6 +314,16 @@
 					}
 				]
 			}
+		},
+		"hourglass_ruin": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:hourglass_ruin"
+					}
+				]
+			}
 		}
 	}
 }

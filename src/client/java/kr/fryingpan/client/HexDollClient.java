@@ -161,7 +161,8 @@ public final class HexDollClient {
 		boolean holds = client.player != null && client.currentScreen == null && !client.player.isSpectator()
 				&& (client.player.getMainHandStack().isOf(FryingPanMod.HEX_DOLL)
 						|| client.player.getMainHandStack().isOf(FryingPanMod.PURGATORY_CLEAVER)
-						|| client.player.getMainHandStack().isOf(FryingPanMod.GLUTTONY_SILVERWARE));
+						|| client.player.getMainHandStack().isOf(FryingPanMod.GLUTTONY_SILVERWARE)
+						|| client.player.getMainHandStack().isOf(FryingPanMod.HOURGLASS_RUIN));
 		for (int i = 0; i < KEYS.length; i++) {
 			boolean pressed = false;
 			while (KEYS[i].wasPressed()) {
