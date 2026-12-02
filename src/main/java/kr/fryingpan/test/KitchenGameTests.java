@@ -4223,7 +4223,7 @@ public class KitchenGameTests implements FabricGameTest {
 			context.assertTrue(KitchenTestHooks.twinCross(player), "cross slash");
 			context.assertTrue(!KitchenTestHooks.twinCross(player), "cross cooldown");
 		});
-		context.waitAndRun(10 + TwinConfig.CROSS_DELAY + 6, () -> {
+		context.waitAndRun(10 + 16, () -> {
 			context.assertTrue(target.getHealth() < 300.0F - 6.0F, "crossed: " + target.getHealth());
 			KitchenTestHooks.twinSkill(player, 1); // 여명의 그림자 순보
 			context.assertTrue(KitchenTestHooks.twinCooldown(player, 1) > 0, "step cooldown");

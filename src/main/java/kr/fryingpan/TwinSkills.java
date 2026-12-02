@@ -57,7 +57,7 @@ public final class TwinSkills {
 		int nextDecay;
 		int swingReadyAt;
 		int hitAt = -1;
-		boolean alt;       // true 면 이번 휘두르기는 새벽의 절단기
+		boolean alt = true; // true 면 이번 휘두르기는 새벽의 절단기 (처음엔 true 로 시작해 첫 휘두르기가 밤의 칼날)
 		int swings;
 		ItemStack swingStack;
 		int busyUntil;
