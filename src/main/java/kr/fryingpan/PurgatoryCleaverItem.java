@@ -74,11 +74,16 @@ public class PurgatoryCleaverItem extends Item {
 
 	@Override
 	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+		tooltip.add(Text.translatable("tooltip.fryingpan.legendary").formatted(Formatting.GOLD, Formatting.BOLD));
+		tooltip.add(Text.translatable("tooltip.fryingpan.lore_purgatory1").formatted(Formatting.RED, Formatting.ITALIC));
+		tooltip.add(Text.translatable("tooltip.fryingpan.lore_purgatory2").formatted(Formatting.RED, Formatting.ITALIC));
 		tooltip.add(Text.translatable("tooltip.fryingpan.purgatory_heat").formatted(Formatting.GOLD));
 		tooltip.add(Text.translatable("tooltip.fryingpan.purgatory_swing").formatted(Formatting.GRAY));
 		tooltip.add(Text.translatable("tooltip.fryingpan.purgatory_guard").formatted(Formatting.YELLOW));
 		tooltip.add(Text.translatable("tooltip.fryingpan.purgatory_keys").formatted(Formatting.RED));
 		tooltip.add(Text.translatable("tooltip.fryingpan.purgatory_judgment").formatted(Formatting.LIGHT_PURPLE));
 		tooltip.add(Text.translatable("tooltip.fryingpan.unbreakable").formatted(Formatting.AQUA));
+		tooltip.add(Text.translatable("tooltip.fryingpan.legendary_info1").formatted(Formatting.GOLD));
+		tooltip.add(Text.translatable("tooltip.fryingpan.legendary_info2").formatted(Formatting.GOLD));
 	}
 }

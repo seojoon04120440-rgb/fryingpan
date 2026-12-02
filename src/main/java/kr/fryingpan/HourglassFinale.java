@@ -140,6 +140,8 @@ public final class HourglassFinale {
 			HourglassSkills.addCrack(world, cast.stack, target, 2);
 			world.spawnParticles(ParticleTypes.REVERSE_PORTAL, target.getX(), target.getBodyY(0.5), target.getZ(), 14, 0.4, 0.6, 0.4, 0.2);
 		}
+		LegendFx.shockwave(world, cast.center, HourglassConfig.EPOCH_RADIUS, 8, 0.3, ParticleTypes.END_ROD, ParticleTypes.REVERSE_PORTAL);
+		LegendFx.pillar(world, cast.center, 14.0, 1.0, ParticleTypes.REVERSE_PORTAL, ParticleTypes.END_ROD);
 		ShearSkills.play(world, cast.center, SoundEvents.BLOCK_BEACON_DEACTIVATE, 1.6F, 0.4F);
 		ShearSkills.play(world, cast.center, SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 0.5F, 1.6F);
 		HitFeel.shake(cast.owner, 1.0F);
@@ -157,6 +159,8 @@ public final class HourglassFinale {
 				world.spawnParticles(ParticleTypes.SCULK_SOUL, target.getX(), target.getY() + 2.5 - i * 0.5, target.getZ(), 1, 0.2, 0.1, 0.2, 0.0);
 			}
 		}
+		LegendFx.shockwave(world, cast.center, HourglassConfig.EPOCH_RADIUS * 0.8, 4, 0.5, ParticleTypes.WAX_ON, ParticleTypes.SCULK_SOUL);
+		LegendFx.spiral(world, cast.center, HourglassConfig.EPOCH_RADIUS * 0.5, 9.0, 3.0, ParticleTypes.WAX_ON);
 		ShearSkills.play(world, cast.center, SoundEvents.BLOCK_SAND_BREAK, 1.4F, 0.4F);
 		ShearSkills.play(world, cast.center, SoundEvents.BLOCK_AMETHYST_CLUSTER_BREAK, 1.2F, 0.5F);
 		HitFeel.shake(cast.owner, 0.8F);
@@ -190,6 +194,11 @@ public final class HourglassFinale {
 			}
 		}
 		world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 0.6, c.z, 1, 0.0, 0.0, 0.0, 0.0);
+		LegendFx.shockwave(world, c, HourglassConfig.EPOCH_RADIUS + 3.0, 9, 0.3, ParticleTypes.END_ROD, ParticleTypes.WAX_ON);
+		LegendFx.pillar(world, c, 18.0, 1.4, ParticleTypes.SCULK_SOUL, ParticleTypes.END_ROD);
+		LegendFx.burst(world, c.add(0.0, 1.0, 0.0), 90, 0.8, ParticleTypes.WAX_ON);
+		LegendFx.burst(world, c.add(0.0, 1.0, 0.0), 50, 0.6, ParticleTypes.REVERSE_PORTAL);
+		LegendFx.slam(world, c, 1.5F);
 		ShearSkills.play(world, c, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1.8F, 0.5F);
 		ShearSkills.play(world, c, SoundEvents.ENTITY_WITHER_BREAK_BLOCK, 1.0F, 0.5F);
 		ShearSkills.play(world, c, SoundEvents.BLOCK_ANVIL_LAND, 1.4F, 0.4F);

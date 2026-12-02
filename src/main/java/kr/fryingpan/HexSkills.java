@@ -481,7 +481,10 @@ public final class HexSkills {
 					Math.round((HexDollConfig.RESONANCE_WITHER + extra) * scale), 1), player);
 		}
 		world.spawnParticles(HexCurse.PURPLE, target.getX(), target.getBodyY(0.5), target.getZ(), 30, 0.35, 0.5,
-				0.35, 0.0);
+				0.35, 0.0);		LegendFx.shockwave(world, target.getPos(), 3.5, 5, 0.25, ParticleTypes.WITCH, ParticleTypes.SOUL_FIRE_FLAME);
+		LegendFx.pillar(world, target.getPos(), 4.0, 0.5, HexCurse.PURPLE, ParticleTypes.SCULK_SOUL);
+		LegendFx.burst(world, target.getPos().add(0.0, target.getHeight() * 0.5, 0.0), 36, 0.5, ParticleTypes.WITCH);
+		LegendFx.slam(world, target.getPos(), 0.7F);
 	}
 
 	static void ring(ServerWorld world, Vec3d center, double radius, ParticleEffect particle, int count) {
@@ -572,12 +575,16 @@ public final class HexSkills {
 		double z = target.getZ();
 		switch (skill) {
 			case EYE -> {
+				LegendFx.burst(world, target.getPos().add(0.0, target.getHeight() * 0.9, 0.0), 22, 0.35, ParticleTypes.SQUID_INK);
+				LegendFx.pillar(world, target.getPos(), 3.0, 0.3, ParticleTypes.SMOKE, ParticleTypes.WITCH);
 				world.spawnParticles(ParticleTypes.SQUID_INK, x, target.getEyeY(), z, 20, 0.2, 0.15, 0.2, 0.08);
 				if (loud) {
 					ShearSkills.play(world, target.getPos(), SoundEvents.ENTITY_SQUID_SQUIRT, 1.0F, 0.6F);
 				}
 			}
 			case HEART -> {
+				LegendFx.shockwave(world, target.getPos(), 2.5, 4, 0.2, ParticleTypes.CRIMSON_SPORE, ParticleTypes.SOUL_FIRE_FLAME);
+				LegendFx.burst(world, target.getPos().add(0.0, target.getHeight() * 0.65, 0.0), 24, 0.4, HexCurse.BLOOD);
 				world.spawnParticles(HexCurse.BLOOD, x, target.getBodyY(0.65), z, 30, 0.25, 0.25, 0.25, 0.0);
 				world.spawnParticles(ParticleTypes.DAMAGE_INDICATOR, x, target.getBodyY(0.65), z, 6, 0.2, 0.2, 0.2,
 						0.1);
@@ -586,6 +593,8 @@ public final class HexSkills {
 				}
 			}
 			case LEGS -> {
+				LegendFx.spiral(world, target.getPos(), 1.0, 2.0, 2.0, ParticleTypes.SOUL_FIRE_FLAME);
+				LegendFx.shockwave(world, target.getPos(), 2.2, 3, 0.15, ParticleTypes.SCULK_SOUL, ParticleTypes.SOUL_FIRE_FLAME);
 				ring(world, target.getPos().add(0.0, 0.15, 0.0), 1.0, ParticleTypes.SOUL_FIRE_FLAME, 16);
 				world.spawnParticles(ParticleTypes.SCULK_SOUL, x, target.getY() + 0.2, z, 6, 0.3, 0.1, 0.3, 0.03);
 				if (loud) {
@@ -593,6 +602,8 @@ public final class HexSkills {
 				}
 			}
 			default -> {
+				LegendFx.spiral(world, target.getPos(), 0.9, target.getHeight() + 0.8, 2.5, ParticleTypes.WITCH);
+				LegendFx.burst(world, target.getPos().add(0.0, target.getHeight() * 0.8, 0.0), 20, 0.3, ParticleTypes.WITCH);
 				world.spawnParticles(ParticleTypes.WITCH, x, target.getBodyY(0.78), z, 24, 0.25, 0.1, 0.25, 0.1);
 				world.spawnParticles(ParticleTypes.SMOKE, x, target.getBodyY(0.78), z, 12, 0.2, 0.1, 0.2, 0.03);
 				if (loud) {

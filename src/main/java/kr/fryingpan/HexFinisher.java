@@ -240,6 +240,11 @@ public final class HexFinisher {
 			world.spawnParticles(HexCurse.VOID, at.x, cast.center.y + height, at.z, 18, 0.5, 0.2, 0.5, 0.0);
 		}
 		world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+		LegendFx.shockwave(world, cast.center, HexDollConfig.FINISH_RADIUS, 9, 0.3, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.WITCH);
+		LegendFx.pillar(world, cast.center, 16.0, 1.3, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.SCULK_SOUL);
+		LegendFx.spiral(world, cast.center, HexDollConfig.FINISH_RADIUS * 0.4, 9.0, 3.0, ParticleTypes.WITCH);
+		LegendFx.burst(world, at, 90, 0.8, ParticleTypes.SOUL_FIRE_FLAME);
+		LegendFx.slam(world, cast.center, 1.5F);
 		world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y, at.z, 120, 0.4, 0.5, 0.4, 0.3);
 		world.spawnParticles(ParticleTypes.SCULK_SOUL, at.x, at.y, at.z, 40, 2.0, 1.0, 2.0, 0.1);
 		world.spawnParticles(ParticleTypes.WITCH, at.x, at.y, at.z, 90, 2.5, 1.0, 2.5, 0.3);

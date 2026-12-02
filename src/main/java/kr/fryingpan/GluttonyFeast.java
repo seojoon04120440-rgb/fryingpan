@@ -187,6 +187,12 @@ public final class GluttonyFeast {
 			}
 		}
 		world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y + 0.6, center.z, 1, 0.0, 0.0, 0.0, 0.0);
+		LegendFx.shockwave(world, center, GluttonyConfig.FEAST_RADIUS + 3.0, 8, 0.3, ParticleTypes.END_ROD, ParticleTypes.WITCH);
+		LegendFx.pillar(world, center, 14.0, 1.2, ParticleTypes.END_ROD, ParticleTypes.WITCH);
+		LegendFx.spiral(world, center, GluttonyConfig.FEAST_RADIUS * 0.6, 8.0, 3.0, ParticleTypes.END_ROD);
+		LegendFx.burst(world, center.add(0.0, 1.0, 0.0), 80, 0.7, ParticleTypes.END_ROD);
+		LegendFx.burst(world, center.add(0.0, 1.0, 0.0), 40, 0.5, ParticleTypes.WITCH);
+		LegendFx.slam(world, center, 1.5F);
 		world.spawnParticles(ParticleTypes.HEART, owner.getX(), owner.getBodyY(1.1), owner.getZ(), 6, 0.5, 0.5, 0.5, 0.0);
 		ShearSkills.play(world, center, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1.6F, 0.6F);
 		ShearSkills.play(world, center, SoundEvents.BLOCK_ANVIL_LAND, 1.4F, 0.5F);

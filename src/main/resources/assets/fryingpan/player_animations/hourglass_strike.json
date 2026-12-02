@@ -74,63 +74,63 @@
 			},
 			{
 				"tick": 3,
-				"easing": "easeInCubic",
+				"easing": "easeInOutSine",
 				"rightArm": {
-					"pitch": -140
+					"pitch": -110
 				}
 			},
 			{
 				"tick": 3,
-				"easing": "easeInCubic",
+				"easing": "easeInOutSine",
 				"rightArm": {
-					"yaw": -6
+					"yaw": -30
 				}
 			},
 			{
 				"tick": 3,
-				"easing": "easeInCubic",
+				"easing": "easeInOutSine",
 				"rightArm": {
-					"roll": 0
+					"roll": -60
 				}
 			},
 			{
 				"tick": 3,
-				"easing": "easeInCubic",
+				"easing": "easeInOutSine",
 				"leftArm": {
 					"pitch": -26
 				}
 			},
 			{
 				"tick": 3,
-				"easing": "easeInCubic",
+				"easing": "easeInOutSine",
 				"leftArm": {
 					"yaw": 28
 				}
 			},
 			{
 				"tick": 3,
-				"easing": "easeInCubic",
+				"easing": "easeInOutSine",
 				"leftArm": {
 					"roll": 0
 				}
 			},
 			{
 				"tick": 3,
-				"easing": "easeInCubic",
+				"easing": "easeInOutSine",
 				"body": {
-					"yaw": 8
+					"yaw": 10
 				}
 			},
 			{
 				"tick": 3,
-				"easing": "easeInCubic",
+				"easing": "easeInOutSine",
 				"body": {
-					"pitch": -6
+					"pitch": -4
 				}
 			},
 			{
 				"tick": 3,
-				"easing": "easeInCubic",
+				"easing": "easeInOutSine",
 				"body": {
 					"z": 0.0
 				}
@@ -139,21 +139,21 @@
 				"tick": 5,
 				"easing": "easeOutExpo",
 				"rightArm": {
-					"pitch": -52
+					"pitch": -62
 				}
 			},
 			{
 				"tick": 5,
 				"easing": "easeOutExpo",
 				"rightArm": {
-					"yaw": -2
+					"yaw": 14
 				}
 			},
 			{
 				"tick": 5,
 				"easing": "easeOutExpo",
 				"rightArm": {
-					"roll": 0
+					"roll": 60
 				}
 			},
 			{
@@ -181,7 +181,7 @@
 				"tick": 5,
 				"easing": "easeOutExpo",
 				"body": {
-					"yaw": -10
+					"yaw": -12
 				}
 			},
 			{
@@ -195,28 +195,28 @@
 				"tick": 5,
 				"easing": "easeOutExpo",
 				"body": {
-					"z": -0.14
+					"z": -0.1
 				}
 			},
 			{
 				"tick": 8,
 				"easing": "easeInOutSine",
 				"rightArm": {
-					"pitch": -56
+					"pitch": -58
 				}
 			},
 			{
 				"tick": 8,
 				"easing": "easeInOutSine",
 				"rightArm": {
-					"yaw": -4
+					"yaw": 6
 				}
 			},
 			{
 				"tick": 8,
 				"easing": "easeInOutSine",
 				"rightArm": {
-					"roll": 0
+					"roll": 24
 				}
 			},
 			{

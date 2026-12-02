@@ -103,5 +103,7 @@ public class HexDollItem extends Item {
 					.formatted(i == HexSkills.FINISH ? Formatting.DARK_RED : Formatting.RED));
 		}
 		tooltip.add(Text.translatable("tooltip.fryingpan.unbreakable").formatted(Formatting.AQUA));
+		tooltip.add(Text.translatable("tooltip.fryingpan.legendary_info1").formatted(Formatting.GOLD));
+		tooltip.add(Text.translatable("tooltip.fryingpan.legendary_info2").formatted(Formatting.GOLD));
 	}
 }

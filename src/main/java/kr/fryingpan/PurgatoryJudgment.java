@@ -106,6 +106,10 @@ public final class PurgatoryJudgment {
 						1, 0.0, 0.0, 0.0, 0.0);
 				world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, top.x, top.y + 0.2, top.z, 1, 0.1, 0.4, 0.1, 0.01);
 			}
+			if (age % 5 == 0) {
+				LegendFx.spiral(world, owner.getPos(), 2.2 * (1.0 - age / (double) PurgatoryConfig.JUDGE_CHARGE) + 0.5, 4.5, 2.0, ParticleTypes.SOUL_FIRE_FLAME);
+				LegendFx.ring(world, owner.getPos(), 3.5 * (1.0 - age / (double) PurgatoryConfig.JUDGE_CHARGE) + 0.8, 18, 0.1, ParticleTypes.FLAME);
+			}
 			if (age % 4 == 0) {
 				ShearSkills.play(world, owner.getPos(), SoundEvents.BLOCK_LAVA_POP, 0.9F, 0.5F + age * 0.03F);
 			}
@@ -150,6 +154,12 @@ public final class PurgatoryJudgment {
 				}
 			}
 		}
+		Vec3d chest = cast.from.add(0.0, 1.1, 0.0);
+		for (int arc = 0; arc < 2 + index; arc++) { // 앞으로 쏟아지는 거대한 초승달 참격
+			LegendFx.crescent(world, chest.add(cast.dir.multiply(1.4 + arc * 2.6)), cast.dir, 2.2 + arc * 1.3 + index * 0.6,
+					-70.0, 70.0, (index - 1) * 1.2, 22, last ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME,
+					last ? ParticleTypes.LAVA : ParticleTypes.SOUL_FIRE_FLAME);
+		}
 		// 참격 파동: 갈수록 두껍고 붉다.
 		for (double d = 1.0; d <= PurgatoryConfig.JUDGE_LENGTH; d += 0.7) {
 			Vec3d at = cast.from.add(cast.dir.multiply(d));
@@ -170,6 +180,12 @@ public final class PurgatoryJudgment {
 		ShearSkills.play(world, cast.from.add(cast.dir.multiply(4.0)), SoundEvents.BLOCK_ANVIL_LAND, 1.2F, 0.5F);
 		if (last) {
 			Vec3d end = cast.from.add(cast.dir.multiply(PurgatoryConfig.JUDGE_LENGTH));
+			LegendFx.pillar(world, end, 12.0, 0.8, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.FLAME);
+			LegendFx.pillar(world, cast.from, 6.0, 0.5, ParticleTypes.FLAME, ParticleTypes.LAVA);
+			LegendFx.shockwave(world, end, 9.0, 7, 0.25, ParticleTypes.FLAME, ParticleTypes.SOUL_FIRE_FLAME);
+			LegendFx.burst(world, end.add(0.0, 1.0, 0.0), 60, 0.6, ParticleTypes.LAVA);
+			LegendFx.burst(world, end.add(0.0, 1.0, 0.0), 40, 0.5, ParticleTypes.SOUL_FIRE_FLAME);
+			LegendFx.slam(world, end, 1.4F);
 			world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, end.x, end.y + 0.6, end.z, 1, 0.0, 0.0, 0.0, 0.0);
 			ShearSkills.play(world, cast.from.add(cast.dir.multiply(6.0)), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1.6F, 0.5F);
 			ShearSkills.play(world, cast.from, SoundEvents.ENTITY_WITHER_BREAK_BLOCK, 0.8F, 0.6F);

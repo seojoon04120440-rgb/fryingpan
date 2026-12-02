@@ -246,10 +246,20 @@ public final class HourglassSkills {
 				hitAny = true;
 			}
 		}
-		world.spawnParticles(ParticleTypes.SWEEP_ATTACK, tip.x, tip.y, tip.z, 1, 0.0, 0.0, 0.0, 0.0);
-		for (int i = 0; i < 6; i++) {
-			world.spawnParticles(ParticleTypes.WAX_ON, tip.x, tip.y, tip.z, 1, 0.5, 0.4, 0.5, 0.2);
+		// 모래시계를 기울여 쏟아낸 모래가 초승달 모양으로 휩쓸고 지나간다.
+		Vec3d chest = player.getPos().add(0.0, 1.25, 0.0);
+		Vec3d facing = Vec3d.fromPolar(0.0F, player.getYaw());
+		boolean flip = state.alt;
+		LegendFx.crescent(world, chest, facing, HourglassConfig.STRIKE_RANGE - 1.0, flip ? -70.0 : 70.0, flip ? 70.0 : -70.0,
+				flip ? 0.8 : -0.8, 18, ParticleTypes.WAX_ON, ParticleTypes.SCULK_SOUL);
+		LegendFx.crescent(world, chest.add(0.0, 0.1, 0.0), facing, HourglassConfig.STRIKE_RANGE - 2.0, flip ? -60.0 : 60.0, flip ? 60.0 : -60.0,
+				flip ? 0.5 : -0.5, 12, ParticleTypes.END_ROD, ParticleTypes.REVERSE_PORTAL);
+		for (int i = 0; i < 12; i++) { // 흩날려 떨어지는 모래알
+			double d = 1.0 + world.random.nextDouble() * (HourglassConfig.STRIKE_RANGE - 1.0);
+			Vec3d grain = chest.add(facing.multiply(d)).add((world.random.nextDouble() - 0.5) * 2.4, world.random.nextDouble() * 0.8, (world.random.nextDouble() - 0.5) * 2.4);
+			world.spawnParticles(ParticleTypes.WAX_ON, grain.x, grain.y, grain.z, 0, 0.0, -0.4, 0.0, 0.1);
 		}
+		world.spawnParticles(ParticleTypes.SWEEP_ATTACK, tip.x, tip.y, tip.z, 1, 0.0, 0.0, 0.0, 0.0);
 		ShearSkills.play(world, tip, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, 1.0F, 0.6F);
 		ShearSkills.play(world, tip, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 0.9F, 0.6F);
 		if (hitAny) {
@@ -345,6 +355,9 @@ public final class HourglassSkills {
 		field.endAt = now + HourglassConfig.FIELD_TICKS;
 		field.nextHit = now + 4;
 		FIELDS.add(field);
+		LegendFx.shockwave(world, field.center, HourglassConfig.FIELD_RADIUS, 5, 0.15, ParticleTypes.WAX_ON, ParticleTypes.SCULK_SOUL);
+		LegendFx.spiral(world, field.center, 2.0, 4.0, 2.0, ParticleTypes.REVERSE_PORTAL);
+		HitFeel.shake(player, 0.8F);
 		send(player, HourglassAnim.DECAY);
 		ShearSkills.play(world, field.center, SoundEvents.BLOCK_BEACON_ACTIVATE, 1.2F, 0.5F);
 		ShearSkills.play(world, field.center, SoundEvents.BLOCK_SAND_BREAK, 1.2F, 0.5F);
@@ -405,6 +418,9 @@ public final class HourglassSkills {
 			world.spawnParticles(ParticleTypes.WAX_ON, player.getX() + Math.cos(a) * HourglassConfig.RECKON_RADIUS,
 					player.getBodyY(0.5), player.getZ() + Math.sin(a) * HourglassConfig.RECKON_RADIUS, 1, 0.0, 0.0, 0.0, 0.0);
 		}
+		LegendFx.shockwave(world, player.getPos(), HourglassConfig.RECKON_RADIUS, 6, 0.4, ParticleTypes.WAX_ON, ParticleTypes.REVERSE_PORTAL);
+		LegendFx.pillar(world, player.getPos(), 5.0, 0.4, ParticleTypes.SCULK_SOUL, ParticleTypes.END_ROD);
+		LegendFx.burst(world, player.getPos().add(0.0, 1.0, 0.0), 40, 0.5, ParticleTypes.WAX_ON);
 		ShearSkills.play(world, player.getPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1.0F, 1.4F);
 		ShearSkills.play(world, player.getPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, 1.2F, 0.5F);
 		HitFeel.shake(player, 1.3F);
@@ -436,7 +452,11 @@ public final class HourglassSkills {
 			world.spawnParticles(ParticleTypes.REVERSE_PORTAL, at.x, at.y + 1.0, at.z, 3, 0.2, 0.5, 0.2, 0.1);
 			world.spawnParticles(ParticleTypes.WAX_ON, at.x, at.y + 1.0, at.z, 1, 0.2, 0.4, 0.2, 0.0);
 		}
+		LegendFx.spiral(world, from, 1.3, 3.5, 3.0, ParticleTypes.REVERSE_PORTAL);
+		LegendFx.shockwave(world, from, 3.5, 4, 0.2, ParticleTypes.WAX_ON, ParticleTypes.END_ROD);
 		player.requestTeleport(back.pos().x, back.pos().y, back.pos().z);
+		LegendFx.pillar(world, back.pos(), 6.0, 0.4, ParticleTypes.END_ROD, ParticleTypes.WAX_ON);
+		LegendFx.shockwave(world, back.pos(), 3.0, 4, 0.2, ParticleTypes.END_ROD, ParticleTypes.WAX_ON);
 		player.fallDistance = 0.0F;
 		player.setVelocity(Vec3d.ZERO);
 		player.velocityModified = true;
@@ -500,6 +520,16 @@ public final class HourglassSkills {
 				}
 				world.spawnParticles(ParticleTypes.SCULK_SOUL, at.x, at.y + 0.8, at.z, 1, 0.2, 0.6, 0.2, 0.02);
 			}
+			for (double d = 1.5; d <= HourglassConfig.SUNDER_LENGTH; d += 1.6) { // 단층을 따라 모래 기둥이 차례로 솟는다.
+				Vec3d spot = from.add(dir.multiply(d));
+				LegendFx.later(world, (int) (d / 1.6), () -> {
+					LegendFx.pillar(world, spot, 5.0, 0.45, ParticleTypes.WAX_ON, ParticleTypes.SCULK_SOUL);
+					LegendFx.burst(world, spot.add(0.0, 0.5, 0.0), 8, 0.3, ParticleTypes.REVERSE_PORTAL);
+					ShearSkills.play(world, spot, SoundEvents.BLOCK_SAND_BREAK, 0.8F, 0.5F);
+				});
+			}
+			LegendFx.crescent(world, from.add(0.0, 1.2, 0.0).add(dir.multiply(2.5)), dir, 3.0, -85.0, 85.0, 0.0, 24, ParticleTypes.END_ROD, ParticleTypes.WAX_ON);
+			LegendFx.slam(world, from.add(dir.multiply(4.0)), 1.0F);
 			ShearSkills.play(world, from.add(dir.multiply(5.0)), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1.0F, 0.7F);
 			ShearSkills.play(world, from.add(dir.multiply(3.0)), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.4F, 0.4F);
 			HitFeel.shake(player, 1.4F);
@@ -530,6 +560,10 @@ public final class HourglassSkills {
 			double a = Math.PI * 2.0 * i / 24.0;
 			world.spawnParticles(ParticleTypes.WAX_ON, player.getX() + Math.cos(a) * 1.6, player.getY() + 0.2, player.getZ() + Math.sin(a) * 1.6, 0, 0.0, 1.0, 0.0, 0.25);
 		}
+		LegendFx.spiral(world, player.getPos(), 1.6, 4.0, 3.0, ParticleTypes.WAX_ON);
+		LegendFx.shockwave(world, player.getPos(), HourglassConfig.HASTE_RADIUS, 6, 0.2, ParticleTypes.END_ROD, ParticleTypes.REVERSE_PORTAL);
+		LegendFx.pillar(world, player.getPos(), 7.0, 0.5, ParticleTypes.END_ROD, ParticleTypes.WAX_ON);
+		HitFeel.shake(player, 1.0F);
 		ShearSkills.play(world, player.getPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 1.2F, 1.5F);
 		ShearSkills.play(world, player.getPos(), SoundEvents.ITEM_TRIDENT_RIPTIDE_1.value(), 0.8F, 1.4F);
 		player.sendMessage(Text.translatable("message.fryingpan.hourglass_haste").formatted(Formatting.GOLD, Formatting.BOLD), true);

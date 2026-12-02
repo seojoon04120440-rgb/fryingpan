@@ -74,12 +74,16 @@ public class SilverwareItem extends Item {
 
 	@Override
 	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+		tooltip.add(Text.translatable("tooltip.fryingpan.legendary").formatted(Formatting.GOLD, Formatting.BOLD));
 		tooltip.add(Text.translatable("tooltip.fryingpan.gluttony_lore").formatted(Formatting.DARK_PURPLE, Formatting.ITALIC));
+		tooltip.add(Text.translatable("tooltip.fryingpan.gluttony_lore2").formatted(Formatting.DARK_PURPLE, Formatting.ITALIC));
 		tooltip.add(Text.translatable("tooltip.fryingpan.gluttony_stack").formatted(Formatting.GOLD));
 		tooltip.add(Text.translatable("tooltip.fryingpan.gluttony_swing").formatted(Formatting.GRAY));
 		tooltip.add(Text.translatable("tooltip.fryingpan.gluttony_fork").formatted(Formatting.YELLOW));
 		tooltip.add(Text.translatable("tooltip.fryingpan.gluttony_keys").formatted(Formatting.RED));
 		tooltip.add(Text.translatable("tooltip.fryingpan.gluttony_feast").formatted(Formatting.LIGHT_PURPLE));
 		tooltip.add(Text.translatable("tooltip.fryingpan.unbreakable").formatted(Formatting.AQUA));
+		tooltip.add(Text.translatable("tooltip.fryingpan.legendary_info1").formatted(Formatting.GOLD));
+		tooltip.add(Text.translatable("tooltip.fryingpan.legendary_info2").formatted(Formatting.GOLD));
 	}
 }

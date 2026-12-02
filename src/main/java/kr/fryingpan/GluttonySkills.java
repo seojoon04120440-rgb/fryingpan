@@ -405,6 +405,10 @@ public final class GluttonySkills {
 		player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, GluttonyConfig.AEGIS_TICKS, 1, false, true, true));
 		state.dirty = true;
 		send(player, GluttonyAnim.AEGIS);
+		LegendFx.shockwave(world, player.getPos(), 4.0, 5, 0.2, ParticleTypes.END_ROD, ParticleTypes.WITCH);
+		LegendFx.spiral(world, player.getPos(), 1.5, 3.2, 2.0, ParticleTypes.END_ROD);
+		LegendFx.burst(world, player.getPos().add(0.0, 1.0, 0.0), 24, 0.3, ParticleTypes.END_ROD);
+		HitFeel.shake(player, 0.8F);
 		ShearSkills.play(world, player.getPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, 1.4F, 0.6F);
 		ShearSkills.play(world, player.getPos(), SoundEvents.ITEM_ARMOR_EQUIP_IRON, 1.0F, 1.4F);
 		player.sendMessage(Text.translatable("message.fryingpan.gluttony_aegis").formatted(Formatting.GRAY, Formatting.BOLD), true);
@@ -471,6 +475,8 @@ public final class GluttonySkills {
 				ShearSkills.play(world, hand, SoundEvents.ITEM_TRIDENT_THROW, 0.7F, 1.2F + index * 0.08F);
 			}));
 		}
+		LegendFx.crescent(world, player.getEyePos().add(dir.multiply(1.0)), dir, 1.8, -75.0, 75.0, 0.0, 18, ParticleTypes.END_ROD, ParticleTypes.WITCH);
+		LegendFx.burst(world, player.getEyePos().add(dir.multiply(1.2)), 20, 0.4, ParticleTypes.END_ROD);
 		send(player, GluttonyAnim.BARRAGE);
 		player.sendMessage(Text.translatable("message.fryingpan.gluttony_barrage").formatted(Formatting.GRAY, Formatting.BOLD), true);
 		return true;
@@ -488,6 +494,9 @@ public final class GluttonySkills {
 		vortex.endAt = now + GluttonyConfig.VORTEX_TICKS;
 		vortex.nextHit = now + GluttonyConfig.VORTEX_EVERY;
 		VORTEXES.add(vortex);
+		LegendFx.shockwave(world, vortex.center, GluttonyConfig.VORTEX_RADIUS, 5, 0.2, ParticleTypes.WITCH, ParticleTypes.END_ROD);
+		LegendFx.pillar(world, vortex.center, 5.0, 0.5, ParticleTypes.END_ROD, ParticleTypes.WITCH);
+		HitFeel.shake(player, 0.8F);
 		send(player, GluttonyAnim.VORTEX);
 		ShearSkills.play(world, vortex.center, SoundEvents.ENTITY_EVOKER_CAST_SPELL, 1.4F, 0.6F);
 		ShearSkills.play(world, vortex.center, SoundEvents.BLOCK_AMETHYST_CLUSTER_BREAK, 1.2F, 0.5F);
@@ -571,6 +580,10 @@ public final class GluttonySkills {
 					addBleed(world, player, stack, target, 2);
 				}
 			}
+			LegendFx.pillar(world, spot, 10.0, 0.9, ParticleTypes.END_ROD, ParticleTypes.WITCH);
+			LegendFx.shockwave(world, spot, GluttonyConfig.GUILLOTINE_RADIUS * 1.8, 6, 0.2, ParticleTypes.END_ROD, ParticleTypes.CRIT);
+			LegendFx.burst(world, spot.add(0.0, 0.8, 0.0), 50, 0.5, ParticleTypes.END_ROD);
+			LegendFx.slam(world, spot, 1.1F);
 			world.spawnParticles(ParticleTypes.EXPLOSION, spot.x, spot.y + 0.3, spot.z, 2, 0.8, 0.1, 0.8, 0.0);
 			world.spawnParticles(ParticleTypes.CRIT, spot.x, spot.y + 0.5, spot.z, 30, 1.2, 0.5, 1.2, 0.4);
 			world.spawnParticles(ParticleTypes.WITCH, spot.x, spot.y + 0.5, spot.z, 20, 1.4, 0.4, 1.4, 0.2);
@@ -614,6 +627,8 @@ public final class GluttonySkills {
 			}
 		}
 		world.spawnParticles(ParticleTypes.HEART, player.getX(), player.getBodyY(1.1), player.getZ(), Math.min(6, 1 + spent), 0.4, 0.4, 0.4, 0.0);
+		LegendFx.spiral(world, from, 1.4, 3.2, 3.0, ParticleTypes.WITCH);
+		LegendFx.shockwave(world, from, 3.5, 4, 0.2, ParticleTypes.WITCH, ParticleTypes.END_ROD);
 		ShearSkills.play(world, from, SoundEvents.ITEM_TRIDENT_RETURN, 1.2F, 0.8F);
 		ShearSkills.play(world, from, SoundEvents.ENTITY_PLAYER_BURP, 0.8F, 0.7F);
 		send(player, GluttonyAnim.DEVOUR);

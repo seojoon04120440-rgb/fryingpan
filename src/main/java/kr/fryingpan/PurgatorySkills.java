@@ -285,6 +285,11 @@ public final class PurgatorySkills {
 			world.spawnParticles(ParticleTypes.SMALL_FLAME, at.x, at.y, at.z, 8, 0.3, 0.3, 0.3, 0.04);
 		}
 		Vec3d tip = player.getEyePos().add(0.0, -0.5, 0.0).add(player.getRotationVector().multiply(range - 1.2));
+		boolean hot = heat(player) >= 60;
+		boolean flip = (world.getServer().getTicks() / 8) % 2 == 0;
+		LegendFx.crescent(world, player.getPos().add(0.0, 1.15, 0.0), Vec3d.fromPolar(0.0F, player.getYaw()), range - 0.9,
+				flip ? -62.0 : 62.0, flip ? 62.0 : -62.0, flip ? 0.9 : -0.9, 16,
+				hot ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME, ParticleTypes.LAVA);
 		world.spawnParticles(ParticleTypes.SWEEP_ATTACK, tip.x, tip.y, tip.z, 3, 0.6, 0.2, 0.6, 0.0);
 		world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, tip.x, tip.y, tip.z, 6 + heat(player) / 10, 0.7, 0.2, 0.7, 0.03);
 		if (gained > 0) {
@@ -436,8 +441,12 @@ public final class PurgatorySkills {
 			world.spawnParticles(ParticleTypes.FLAME, p.x + Math.cos(a) * 1.2, p.y + 0.3, p.z + Math.sin(a) * 1.2,
 					1, 0.05, 0.4, 0.05, 0.05);
 		}
+		LegendFx.shockwave(world, p, PurgatoryConfig.EMBER_RADIUS, 5, 0.2, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.FLAME);
+		LegendFx.pillar(world, p, 3.5, 0.35, ParticleTypes.FLAME, ParticleTypes.LAVA);
+		LegendFx.burst(world, p.add(0.0, 0.8, 0.0), 26, 0.25, ParticleTypes.FLAME);
 		ShearSkills.play(world, p, SoundEvents.ENTITY_BLAZE_SHOOT, 1.2F, 0.5F);
 		ShearSkills.play(world, p, SoundEvents.BLOCK_LAVA_POP, 1.0F, 0.6F);
+		HitFeel.shake(player, 1.0F);
 		send(player, PurgatoryAnim.EMBER);
 		player.sendMessage(Text.translatable("message.fryingpan.purgatory_ember").formatted(Formatting.GOLD,
 				Formatting.BOLD), true);
@@ -474,6 +483,11 @@ public final class PurgatorySkills {
 			world.spawnParticles(ParticleTypes.CLOUD, p.x + Math.cos(a) * r, p.y + 0.4, p.z + Math.sin(a) * r, 2, 0.1, 0.2, 0.1, 0.05);
 			world.spawnParticles(ParticleTypes.WHITE_SMOKE, p.x + Math.cos(a) * r * 0.5, p.y + 0.8, p.z + Math.sin(a) * r * 0.5, 1, 0.1, 0.3, 0.1, 0.02);
 		}
+		LegendFx.shockwave(world, p, PurgatoryConfig.QUENCH_RADIUS, 6, 0.3, ParticleTypes.CLOUD, ParticleTypes.SNOWFLAKE);
+		LegendFx.burst(world, p.add(0.0, 0.6, 0.0), 30, 0.3, ParticleTypes.WHITE_SMOKE);
+		LegendFx.spiral(world, p, 1.4, 3.0, 2.0, ParticleTypes.END_ROD);
+		LegendFx.slam(world, p, 0.8F);
+		HitFeel.shake(player, 1.4F);
 		ShearSkills.play(world, p, SoundEvents.BLOCK_LAVA_EXTINGUISH, 1.6F, 0.6F);
 		ShearSkills.play(world, p, SoundEvents.ENTITY_GENERIC_SPLASH, 1.2F, 0.7F);
 		ShearSkills.play(world, p, SoundEvents.BLOCK_ANVIL_USE, 0.8F, 0.8F);
@@ -509,8 +523,13 @@ public final class PurgatorySkills {
 			world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y, at.z, 3, 0.1, 0.3, 0.1, 0.0);
 			world.spawnParticles(ParticleTypes.SMOKE, at.x, at.y - 0.3, at.z, 2, 0.1, 0.1, 0.1, 0.0);
 		}
+		LegendFx.jagged(world, start.add(0.0, 1.0, 0.0), end.add(0.0, 1.0, 0.0), 0.5, ParticleTypes.SOUL_FIRE_FLAME);
+		LegendFx.burst(world, start.add(0.0, 0.9, 0.0), 14, 0.2, ParticleTypes.LARGE_SMOKE);
 		player.requestTeleport(end.x, end.y, end.z);
 		player.onLanding();
+		LegendFx.burst(world, end.add(0.0, 1.0, 0.0), 22, 0.35, ParticleTypes.SOUL_FIRE_FLAME);
+		LegendFx.crescent(world, end.add(0.0, 1.0, 0.0), forward, 1.6, -80.0, 80.0, 0.0, 18, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.FLAME);
+		HitFeel.shake(player, 1.0F);
 		int gained = 0;
 		for (LivingEntity target : crossed) {
 			if (!ShearSkills.mayHit(player, target) || !cut(world, player, stack, target, PurgatoryConfig.IAIDO_DAMAGE)) {
@@ -544,6 +563,9 @@ public final class PurgatorySkills {
 			Vec3d at = from.add(dir.multiply(d));
 			world.spawnParticles(ParticleTypes.FLAME, at.x, at.y + 0.6, at.z, 4, 0.2, 0.5, 0.2, 0.06);
 			world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y + 0.9, at.z, 3, 0.15, 0.4, 0.15, 0.04);
+		}
+		for (double d = 1.0; d <= length; d += 2.0) {
+			LegendFx.pillar(world, from.add(dir.multiply(d)), 3.0, 0.25, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.FLAME);
 		}
 		for (LivingEntity target : lane(world, owner, from, dir, length, PurgatoryConfig.IAIDO_WIDTH)) {
 			if (flameDamage(world, owner, stack, target, PurgatoryConfig.IAIDO_LINE * multiplier(owner)) && target.isAlive()) {
@@ -596,6 +618,16 @@ public final class PurgatorySkills {
 				world.spawnParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.5, at.z, 2, 0.3, 0.5, 0.3, 0.02);
 			}
 			Vec3d tip = from.add(dir.multiply(PurgatoryConfig.FURNACE_LENGTH));
+			for (double d = 1.5; d <= PurgatoryConfig.FURNACE_LENGTH; d += 1.6) { // 균열을 따라 불기둥이 차례로 솟는다.
+				Vec3d spot = from.add(dir.multiply(d));
+				LegendFx.later(world, (int) (d / 1.6), () -> {
+					LegendFx.pillar(world, spot, 4.5, 0.4, ParticleTypes.FLAME, ParticleTypes.LAVA);
+					LegendFx.burst(world, spot.add(0.0, 0.4, 0.0), 8, 0.3, ParticleTypes.LAVA);
+					ShearSkills.play(world, spot, SoundEvents.BLOCK_LAVA_POP, 0.7F, 0.6F);
+				});
+			}
+			LegendFx.shockwave(world, from, 4.0, 4, 0.2, ParticleTypes.FLAME, ParticleTypes.SMOKE);
+			LegendFx.slam(world, from.add(dir.multiply(2.0)), 1.0F);
 			world.spawnParticles(ParticleTypes.EXPLOSION, tip.x, tip.y + 0.4, tip.z, 2, 0.6, 0.2, 0.6, 0.0);
 			ShearSkills.play(world, from.add(dir.multiply(2.0)), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1.0F, 0.6F);
 			ShearSkills.play(world, from.add(dir.multiply(5.0)), SoundEvents.BLOCK_ANVIL_LAND, 1.2F, 0.5F);
@@ -648,6 +680,10 @@ public final class PurgatorySkills {
 			}
 		}
 		world.spawnParticles(ParticleTypes.HEART, player.getX(), player.getBodyY(1.1), player.getZ(), 4, 0.4, 0.4, 0.4, 0.0);
+		LegendFx.spiral(world, player.getPos(), 1.6, 3.4, 2.5, ParticleTypes.FLAME);
+		LegendFx.spiral(world, player.getPos(), 1.0, 3.0, 3.0, ParticleTypes.SOUL_FIRE_FLAME);
+		LegendFx.shockwave(world, player.getPos(), PurgatoryConfig.FORGE_RADIUS, 5, 0.25, ParticleTypes.FLAME, ParticleTypes.LAVA);
+		HitFeel.shake(player, 1.0F);
 		ShearSkills.play(world, player.getPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 1.0F, 0.6F);
 		ShearSkills.play(world, player.getPos(), SoundEvents.ITEM_FIRECHARGE_USE, 1.4F, 0.5F);
 		ShearSkills.play(world, player.getPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.2F, 0.5F);

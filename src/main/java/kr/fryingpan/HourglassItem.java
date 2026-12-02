@@ -74,12 +74,16 @@ public class HourglassItem extends Item {
 
 	@Override
 	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+		tooltip.add(Text.translatable("tooltip.fryingpan.legendary").formatted(Formatting.GOLD, Formatting.BOLD));
 		tooltip.add(Text.translatable("tooltip.fryingpan.hourglass_lore").formatted(Formatting.GOLD, Formatting.ITALIC));
+		tooltip.add(Text.translatable("tooltip.fryingpan.hourglass_lore2").formatted(Formatting.GOLD, Formatting.ITALIC));
 		tooltip.add(Text.translatable("tooltip.fryingpan.hourglass_crack").formatted(Formatting.DARK_AQUA));
 		tooltip.add(Text.translatable("tooltip.fryingpan.hourglass_swing").formatted(Formatting.GRAY));
 		tooltip.add(Text.translatable("tooltip.fryingpan.hourglass_slow").formatted(Formatting.YELLOW));
 		tooltip.add(Text.translatable("tooltip.fryingpan.hourglass_keys").formatted(Formatting.RED));
 		tooltip.add(Text.translatable("tooltip.fryingpan.hourglass_epoch").formatted(Formatting.LIGHT_PURPLE));
 		tooltip.add(Text.translatable("tooltip.fryingpan.unbreakable").formatted(Formatting.AQUA));
+		tooltip.add(Text.translatable("tooltip.fryingpan.legendary_info1").formatted(Formatting.GOLD));
+		tooltip.add(Text.translatable("tooltip.fryingpan.legendary_info2").formatted(Formatting.GOLD));
 	}
 }
