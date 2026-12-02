@@ -334,6 +334,16 @@
 					}
 				]
 			}
+		},
+		"chef_carver": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:chef_carver"
+					}
+				]
+			}
 		}
 	}
 }

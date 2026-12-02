@@ -12,6 +12,7 @@ import kr.fryingpan.client.LadleClient;
 import kr.fryingpan.client.WaffleClient;
 import kr.fryingpan.client.NoodleClient;
 import kr.fryingpan.client.BasketClient;
+import kr.fryingpan.client.CarverClient;
 import kr.fryingpan.client.PurgatoryClient;
 import kr.fryingpan.client.GluttonyClient;
 import kr.fryingpan.client.HourglassClient;
@@ -161,6 +162,12 @@ public abstract class BipedEntityModelMixin {
 		}
 		if (player.getMainHandStack().isOf(FryingPanMod.FRY_BASKET)) {
 			if (BasketClient.isPosing(player)) {
+				ci.cancel();
+			}
+			return;
+		}
+		if (player.getMainHandStack().isOf(FryingPanMod.CHEF_CARVER)) {
+			if (CarverClient.isPosing(player)) {
 				ci.cancel();
 			}
 			return;

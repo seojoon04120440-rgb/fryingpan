@@ -58,6 +58,9 @@ import kr.fryingpan.PurgatoryCleaverItem;
 import kr.fryingpan.NoodleFeast;
 import kr.fryingpan.NoodleMakerItem;
 import kr.fryingpan.BasketConfig;
+import kr.fryingpan.CarverConfig;
+import kr.fryingpan.CarverFlurry;
+import kr.fryingpan.CarverItem;
 import kr.fryingpan.BasketHaul;
 import kr.fryingpan.FryBasketItem;
 import kr.fryingpan.WaffleConfig;
@@ -1342,8 +1345,8 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 32, "every item once: " + shown.size());
-		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 28, "weapons");
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 33, "every item once: " + shown.size());
+		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 29, "weapons");
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
 				.equals(List.of(FryingPanMod.HEX_DOLL, FryingPanMod.PURGATORY_CLEAVER, FryingPanMod.GLUTTONY_SILVERWARE,
 						FryingPanMod.HOURGLASS_RUIN)), "legendary weapons");
@@ -1488,7 +1491,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 32 * 9, "thirty-two full rows: " + shown.size());
+		context.assertTrue(shown.size() == 33 * 9, "thirty-three full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1658,7 +1661,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 128, "enchantments: " + enchants);
+		context.assertTrue(enchants == 132, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1666,7 +1669,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 91, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 92, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1743,6 +1746,7 @@ public class KitchenGameTests implements FabricGameTest {
 			KitchenTestHooks.basketFill(player, 3);
 			KitchenTestHooks.basketHaul(player);
 		});
+		reports(context, FryingPanMod.CHEF_CARVER, KitchenTestHooks::carverFlurry);
 		reports(context, FryingPanMod.ESPRESSO_MACHINE, player -> {
 			KitchenTestHooks.espressoOverdose(player);
 			player.setHealth(0.0F); // 다음 시험에 과다 섭취가 남지 않게
@@ -3080,6 +3084,117 @@ public class KitchenGameTests implements FabricGameTest {
 		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(basket), "sharpness");
 		craft(context, FryingPanMod.FRY_BASKET, KitchenMaterials.CHROME_INGOT, Items.IRON_BARS, KitchenMaterials.CHROME_INGOT,
 				Items.IRON_BARS, KitchenMaterials.KITCHEN_CORE, Items.IRON_BARS, Items.AIR, Items.STICK, Items.AIR);
+		context.complete();
+	}
+
+	private static PlayerEntity carverChef(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.CHEF_CARVER));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "carverswing", tickLimit = 200)
+	public void carverCrossCarvesBleedsAndBuildsKeenness(TestContext context) {
+		floor(context);
+		PlayerEntity player = carverChef(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		HuskEntity far = dummy(context, 3.5F, 7.0F);
+		KitchenTestHooks.carverAttack(player);
+		KitchenTestHooks.carverAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the swing takes a moment");
+		context.waitAndRun(CarverConfig.SECOND_DELAY + 2, () -> {
+			float lost = 300.0F - target.getHealth();
+			context.assertTrue(lost >= CarverConfig.DAMAGE * 2 * 0.8F, "two slashes: " + lost);
+			context.assertTrue(far.getHealth() == 300.0F, "limited reach");
+			context.assertTrue(KitchenTestHooks.carverEdge(player) == 2, "keenness: " + KitchenTestHooks.carverEdge(player));
+			context.assertTrue(KitchenTestHooks.carverBleeds(target) >= 1, "bleeding");
+			context.assertTrue(CarverItem.look(player.getMainHandStack()) == CarverItem.EMPTY, "plain blade");
+		});
+		context.waitAndRun(CarverConfig.SECOND_DELAY + 30, () -> {
+			context.assertTrue(300.0F - target.getHealth() > CarverConfig.DAMAGE * 2.4F, "the bleed keeps cutting");
+			KitchenTestHooks.carverClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "carverhone", tickLimit = 160)
+	public void carverHoneBuffsAndGuaranteesCrits(TestContext context) {
+		floor(context);
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = carverChef(context);
+		HuskEntity target = dummy(context, 3.5F, 3.4F);
+		float[] health = new float[1];
+		context.assertTrue(KitchenTestHooks.carverHone(world, player), "honed");
+		context.assertTrue(!KitchenTestHooks.carverHone(world, player), "needs to cool");
+		context.assertTrue(KitchenTestHooks.carverCrits(player) == CarverConfig.HONE_CRITS, "crits ready");
+		context.assertTrue(player.hasStatusEffect(StatusEffects.STRENGTH) && player.hasStatusEffect(StatusEffects.HASTE)
+				&& player.hasStatusEffect(StatusEffects.SPEED), "buffs");
+		context.assertTrue(CarverItem.look(player.getMainHandStack()) == CarverItem.HONED, "glowing blade");
+		health[0] = target.getHealth();
+		KitchenTestHooks.carverAttack(player);
+		context.waitAndRun(CarverConfig.SECOND_DELAY + 2, () -> {
+			context.assertTrue(300.0F - health[0] < 0.0F || target.getHealth() < health[0] - CarverConfig.DAMAGE * 2 * CarverConfig.CRIT_MULT * 0.8F,
+					"crit slashes: " + target.getHealth());
+			context.assertTrue(KitchenTestHooks.carverCrits(player) == CarverConfig.HONE_CRITS - 2, "crits spent: " + KitchenTestHooks.carverCrits(player));
+			context.assertTrue(KitchenTestHooks.carverBleeds(target) >= 2, "extra bleed");
+			KitchenTestHooks.carverClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "carverflurry", tickLimit = 120)
+	public void carverFlurryCutsRepeatedlyAndFinishesWithAnX(TestContext context) {
+		floor(context);
+		PlayerEntity player = carverChef(context);
+		HuskEntity target = dummy(context, 3.5F, 4.2F);
+		HuskEntity far = dummy(context, 3.5F, 24.0F);
+		float[] health = new float[1];
+		KitchenTestHooks.carverFlurry(player);
+		context.assertTrue(CarverFlurry.isActive(player), "rushing in");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.CHEF_CARVER) > 0, "cooldown");
+		context.waitAndRun(CarverConfig.FINISH_AT - 2, () -> {
+			health[0] = target.getHealth();
+			context.assertTrue(health[0] < 300.0F, "flurry slashes landed: " + health[0]);
+			context.assertTrue(CarverFlurry.isActive(player), "not finished yet");
+		});
+		context.waitAndRun(CarverConfig.FINISH_AT + 3, () -> {
+			context.assertTrue(!CarverFlurry.isActive(player), "over");
+			context.assertTrue(health[0] - target.getHealth() >= CarverConfig.FINISH_DAMAGE * 0.7F,
+					"finisher: " + (health[0] - target.getHealth()));
+			context.assertTrue(KitchenTestHooks.carverBleeds(target) == 0, "bleed burst");
+			context.assertTrue(far.getHealth() == 300.0F, "out of reach");
+			KitchenTestHooks.carverClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "carvercancel", tickLimit = 60)
+	public void carverFlurryStopsWhenPutAway(TestContext context) {
+		floor(context);
+		PlayerEntity player = carverChef(context);
+		HuskEntity target = dummy(context, 3.5F, 5.0F);
+		KitchenTestHooks.carverFlurry(player);
+		context.waitAndRun(2, () -> player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY));
+		context.waitAndRun(CarverConfig.FINISH_AT + 4, () -> {
+			context.assertTrue(!CarverFlurry.isActive(player), "stopped");
+			context.assertTrue(target.getHealth() == 300.0F, "no finisher: " + target.getHealth());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "carverextras", tickLimit = 20)
+	public void carverHasEnchantsAndRecipe(TestContext context) {
+		ItemStack carver = new ItemStack(FryingPanMod.CHEF_CARVER);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.KEEN_GRAIN, KitchenEnchants.FINE_HONE,
+				KitchenEnchants.BLEEDING_EDGE, KitchenEnchants.MASTER_FINISH)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(carver)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.FRY_BASKET)), "carver only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		context.assertTrue(enchantment(context, Enchantments.SHARPNESS).value().isAcceptableItem(carver), "sharpness");
+		craft(context, FryingPanMod.CHEF_CARVER, Items.AIR, Items.AIR, KitchenMaterials.CHROME_INGOT,
+				Items.AIR, KitchenMaterials.CHROME_INGOT, Items.IRON_INGOT, Items.STICK, Items.IRON_INGOT, Items.AIR);
 		context.complete();
 	}
 

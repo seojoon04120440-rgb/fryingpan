@@ -127,6 +127,10 @@
 		"fryingpan:crisp_fry",
 		"fryingpan:big_basket",
 		"fryingpan:oil_splatter",
-		"fryingpan:double_fry"
+		"fryingpan:double_fry",
+		"fryingpan:keen_grain",
+		"fryingpan:fine_hone",
+		"fryingpan:bleeding_edge",
+		"fryingpan:master_finish"
 	]
 }

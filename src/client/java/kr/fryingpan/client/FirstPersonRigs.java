@@ -42,7 +42,7 @@ public final class FirstPersonRigs {
 				|| item == FryingPanMod.ELECTRIC_CHAINSAW || item == FryingPanMod.PRESSURE_COOKER
 				|| item == FryingPanMod.BONE_LADLE || item == FryingPanMod.ESPRESSO_MACHINE
 				|| item == FryingPanMod.WAFFLE_IRON || item == FryingPanMod.NOODLE_MAKER
-				|| item == FryingPanMod.FRY_BASKET
+				|| item == FryingPanMod.FRY_BASKET || item == FryingPanMod.CHEF_CARVER
 				|| item == FryingPanMod.PURGATORY_CLEAVER
 				|| item == FryingPanMod.GLUTTONY_SILVERWARE
 				|| item == FryingPanMod.HOURGLASS_RUIN;
@@ -125,6 +125,8 @@ public final class FirstPersonRigs {
 			return NoodleClient.motionKey(player);
 		} else if (weapon == FryingPanMod.FRY_BASKET) {
 			return BasketClient.motionKey(player);
+		} else if (weapon == FryingPanMod.CHEF_CARVER) {
+			return CarverClient.motionKey(player);
 		} else if (weapon == FryingPanMod.PURGATORY_CLEAVER) {
 			return PurgatoryClient.motionKey(player);
 		} else if (weapon == FryingPanMod.GLUTTONY_SILVERWARE) {
@@ -172,6 +174,8 @@ public final class FirstPersonRigs {
 			return NoodleClient.firstPerson(player, tickDelta);
 		} else if (weapon == FryingPanMod.FRY_BASKET) {
 			return BasketClient.firstPerson(player, tickDelta);
+		} else if (weapon == FryingPanMod.CHEF_CARVER) {
+			return CarverClient.firstPerson(player, tickDelta);
 		} else if (weapon == FryingPanMod.PURGATORY_CLEAVER) {
 			return PurgatoryClient.firstPerson(player, tickDelta);
 		} else if (weapon == FryingPanMod.GLUTTONY_SILVERWARE) {

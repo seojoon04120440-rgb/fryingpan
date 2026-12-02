@@ -470,6 +470,34 @@ public final class KitchenTestHooks {
 		WafflePress.tryStart(player);
 	}
 
+	public static void carverAttack(PlayerEntity player) {
+		CarverSkills.attack(player);
+	}
+
+	public static boolean carverHone(ServerWorld world, PlayerEntity player) {
+		return CarverSkills.hone(world, player);
+	}
+
+	public static void carverFlurry(PlayerEntity player) {
+		CarverFlurry.tryStart(player);
+	}
+
+	public static int carverEdge(PlayerEntity player) {
+		return CarverSkills.edge(player);
+	}
+
+	public static int carverCrits(PlayerEntity player) {
+		return CarverSkills.crits(player);
+	}
+
+	public static int carverBleeds(net.minecraft.entity.LivingEntity target) {
+		return CarverSkills.bleeds(target);
+	}
+
+	public static void carverClear() {
+		CarverSkills.clearZones();
+	}
+
 	public static String basketZones() {
 		return BasketSkills.zones();
 	}

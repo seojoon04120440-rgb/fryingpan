@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"  C",
+		" CI",
+		"SI "
+	],
+	"key": {
+		"C": "fryingpan:chrome_ingot",
+		"I": "minecraft:iron_ingot",
+		"S": "minecraft:stick"
+	},
+	"result": {
+		"id": "fryingpan:chef_carver",
+		"count": 1
+	}
+}

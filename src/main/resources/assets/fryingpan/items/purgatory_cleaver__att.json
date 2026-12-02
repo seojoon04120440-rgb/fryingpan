@@ -24,6 +24,20 @@
               "type": "minecraft:model",
               "model": "fryingpan:item/purgatory_cleaver_blaze"
             }
+          },
+          {
+            "threshold": 10,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/phantom_cleaver"
+            }
+          },
+          {
+            "threshold": 11,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/phantom_cleaver_soul"
+            }
           }
         ]
       },

@@ -160,6 +160,12 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> OIL_SPLATTER = key("oil_splatter");
 	public static final RegistryKey<Enchantment> DOUBLE_FRY = key("double_fry");
 
+	// 셰프 카빙 나이프
+	public static final RegistryKey<Enchantment> KEEN_GRAIN = key("keen_grain");
+	public static final RegistryKey<Enchantment> FINE_HONE = key("fine_hone");
+	public static final RegistryKey<Enchantment> BLEEDING_EDGE = key("bleeding_edge");
+	public static final RegistryKey<Enchantment> MASTER_FINISH = key("master_finish");
+
 	// 에스프레소 머신
 	public static final RegistryKey<Enchantment> DOUBLE_SHOT = key("double_shot");
 	public static final RegistryKey<Enchantment> BIG_BOILER = key("big_boiler");

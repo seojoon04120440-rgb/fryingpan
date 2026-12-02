@@ -24,6 +24,34 @@
               "type": "minecraft:model",
               "model": "fryingpan:item/hourglass_ruin_ruin"
             }
+          },
+          {
+            "threshold": 10,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/phantom_clock"
+            }
+          },
+          {
+            "threshold": 11,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/phantom_clock_hand"
+            }
+          },
+          {
+            "threshold": 12,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/phantom_time_needle"
+            }
+          },
+          {
+            "threshold": 13,
+            "model": {
+              "type": "minecraft:model",
+              "model": "fryingpan:item/phantom_clock_cyan"
+            }
           }
         ]
       },
