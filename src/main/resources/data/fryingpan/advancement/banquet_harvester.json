@@ -1,0 +1,29 @@
+{
+	"parent": "fryingpan:hourglass_ruin",
+	"display": {
+		"icon": {
+			"id": "fryingpan:banquet_harvester"
+		},
+		"title": {
+			"translate": "advancement.fryingpan.banquet_harvester"
+		},
+		"description": {
+			"translate": "advancement.fryingpan.banquet_harvester.desc"
+		},
+		"frame": "challenge",
+		"show_toast": true,
+		"announce_to_chat": true
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:banquet_harvester"
+					}
+				]
+			}
+		}
+	}
+}

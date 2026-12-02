@@ -746,4 +746,52 @@ public final class KitchenTestHooks {
 	public static void hourglassClear() {
 		HourglassSkills.clear();
 	}
+
+	public static void harvestAttack(PlayerEntity player) {
+		HarvestSkills.attack(player);
+	}
+
+	public static boolean harvestSpin(PlayerEntity player) {
+		return HarvestSkills.spin((ServerWorld) player.getWorld(), player);
+	}
+
+	public static void harvestSkill(PlayerEntity player, int index) {
+		HarvestSkills.skill(player, index);
+	}
+
+	public static int harvestCooldown(PlayerEntity player, int index) {
+		return HarvestSkills.cooldownLeft(player, index);
+	}
+
+	public static void harvestFinale(PlayerEntity player) {
+		HarvestFinale.tryStart(player);
+	}
+
+	public static boolean harvestFinaling(PlayerEntity player) {
+		return HarvestFinale.isActive(player);
+	}
+
+	public static int harvestStacks(PlayerEntity player) {
+		return HarvestSkills.stacks(player);
+	}
+
+	public static void harvestAddStacks(PlayerEntity player, int amount) {
+		HarvestSkills.addStacks(player, player.getMainHandStack(), amount);
+	}
+
+	public static boolean harvestMarked(net.minecraft.entity.LivingEntity target) {
+		return HarvestSkills.marked(target);
+	}
+
+	public static boolean harvestBleeding(net.minecraft.entity.LivingEntity target) {
+		return HarvestSkills.bleeding(target);
+	}
+
+	public static boolean harvestInverting(PlayerEntity player) {
+		return HarvestSkills.inverting(player);
+	}
+
+	public static void harvestClear() {
+		HarvestSkills.clear();
+	}
 }

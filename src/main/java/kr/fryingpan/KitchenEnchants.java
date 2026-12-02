@@ -196,6 +196,11 @@ public final class KitchenEnchants {
 	public static final RegistryKey<Enchantment> DEEP_RIFT = key("deep_rift");
 	public static final RegistryKey<Enchantment> SWIFT_SAND = key("swift_sand");
 	public static final RegistryKey<Enchantment> EPOCH_LORD = key("epoch_lord");
+	// 만찬의 수확자
+	public static final RegistryKey<Enchantment> REAPING_EDGE = key("reaping_edge");
+	public static final RegistryKey<Enchantment> SOUL_GRANARY = key("soul_granary");
+	public static final RegistryKey<Enchantment> FAMISHED_SCYTHE = key("famished_scythe");
+	public static final RegistryKey<Enchantment> GRIM_HARVEST = key("grim_harvest");
 	public static final RegistryKey<Enchantment> BIG_DOUGH = key("big_dough");
 	public static final RegistryKey<Enchantment> EXTRUDER_PRESSURE = key("extruder_pressure");
 	public static final RegistryKey<Enchantment> PASTA_MASTER = key("pasta_master");

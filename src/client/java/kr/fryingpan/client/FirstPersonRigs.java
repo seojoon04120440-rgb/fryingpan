@@ -46,7 +46,8 @@ public final class FirstPersonRigs {
 				|| item == FryingPanMod.ROTISSERIE_SKEWER || item == FryingPanMod.BREAD_KNIFE
 				|| item == FryingPanMod.PURGATORY_CLEAVER
 				|| item == FryingPanMod.GLUTTONY_SILVERWARE
-				|| item == FryingPanMod.HOURGLASS_RUIN;
+				|| item == FryingPanMod.HOURGLASS_RUIN
+				|| item == FryingPanMod.BANQUET_HARVESTER;
 	}
 
 	/** 직접 그렸으면 true. false 면 바닐라가 그린다. */
@@ -138,6 +139,8 @@ public final class FirstPersonRigs {
 			return GluttonyClient.motionKey(player);
 		} else if (weapon == FryingPanMod.HOURGLASS_RUIN) {
 			return HourglassClient.motionKey(player);
+		} else if (weapon == FryingPanMod.BANQUET_HARVESTER) {
+			return HarvestClient.motionKey(player);
 		}
 		return ToasterClient.motionKey(player);
 	}
@@ -191,6 +194,8 @@ public final class FirstPersonRigs {
 			return GluttonyClient.firstPerson(player, tickDelta);
 		} else if (weapon == FryingPanMod.HOURGLASS_RUIN) {
 			return HourglassClient.firstPerson(player, tickDelta);
+		} else if (weapon == FryingPanMod.BANQUET_HARVESTER) {
+			return HarvestClient.firstPerson(player, tickDelta);
 		}
 		return ToasterClient.firstPerson(player, tickDelta);
 	}

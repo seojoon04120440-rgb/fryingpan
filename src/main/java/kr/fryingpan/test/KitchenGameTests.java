@@ -106,6 +106,8 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.mob.PathAwareEntity;
 import kr.fryingpan.KitchenTestHooks;
 import kr.fryingpan.GluttonyConfig;
+import kr.fryingpan.HarvestConfig;
+import kr.fryingpan.HarvestItem;
 import kr.fryingpan.HourglassConfig;
 import kr.fryingpan.HourglassItem;
 import kr.fryingpan.SilverwareItem;
@@ -1349,11 +1351,11 @@ public class KitchenGameTests implements FabricGameTest {
 		Set<Item> all = new HashSet<>(KitchenMaterials.all());
 		all.addAll(KitchenFoods.all());
 		all.addAll(KitchenRewards.all());
-		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 35, "every item once: " + shown.size());
+		context.assertTrue(shown.containsAll(all) && shown.size() == all.size() + 36, "every item once: " + shown.size());
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.WEAPONS).size() == 31, "weapons");
 		context.assertTrue(KitchenTabLayout.items(KitchenTabLayout.Section.LEGENDARY)
 				.equals(List.of(FryingPanMod.HEX_DOLL, FryingPanMod.PURGATORY_CLEAVER, FryingPanMod.GLUTTONY_SILVERWARE,
-						FryingPanMod.HOURGLASS_RUIN)), "legendary weapons");
+						FryingPanMod.HOURGLASS_RUIN, FryingPanMod.BANQUET_HARVESTER)), "legendary weapons");
 		context.assertTrue(KitchenTabLayout.Section.LEGENDARY.ordinal()
 				== KitchenTabLayout.Section.WEAPONS.ordinal() + 1, "legendary sits right below the weapons");
 		// 화면 배치: 구역마다 빈 배너 줄 하나, 그다음 줄부터 그 구역의 아이템
@@ -1495,7 +1497,7 @@ public class KitchenGameTests implements FabricGameTest {
 		ItemGroup kitchen = Registries.ITEM_GROUP.get(FryingPanMod.KITCHEN_GROUP.getValue());
 		kitchen.updateEntries(display);
 		List<Item> weapons = kitchen.getDisplayStacks().stream().map(ItemStack::getItem).limit(15).toList();
-		context.assertTrue(shown.size() == 35 * 9, "thirty-five full rows: " + shown.size());
+		context.assertTrue(shown.size() == 36 * 9, "thirty-six full rows: " + shown.size());
 		Set<String> best = new HashSet<>();
 		for (int row = 0; row < 15; row++) {
 			ItemStack weapon = shown.get(row * 9);
@@ -1665,7 +1667,7 @@ public class KitchenGameTests implements FabricGameTest {
 			}
 			enchants++;
 		}
-		context.assertTrue(enchants == 140, "enchantments: " + enchants);
+		context.assertTrue(enchants == 144, "enchantments: " + enchants);
 		context.complete();
 	}
 
@@ -1673,7 +1675,7 @@ public class KitchenGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "recipebook")
 	public void joiningUnlocksEveryModRecipe(TestContext context) {
 		List<RecipeEntry<?>> recipes = RecipeUnlock.recipes(context.getWorld().getServer());
-		context.assertTrue(recipes.size() == 94, "mod recipes: " + recipes.size());
+		context.assertTrue(recipes.size() == 95, "mod recipes: " + recipes.size());
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		long locked = recipes.stream().filter(entry -> !player.getRecipeBook().isUnlocked(entry.id())).count();
 		context.getWorld().getServer().getPlayerManager().remove(player);
@@ -1772,6 +1774,10 @@ public class KitchenGameTests implements FabricGameTest {
 		reports(context, FryingPanMod.HOURGLASS_RUIN, player -> {
 			KitchenTestHooks.hourglassEpoch(player);
 			player.setHealth(0.0F); // 다음 시험에 종말의 시각이 남지 않게
+		});
+		reports(context, FryingPanMod.BANQUET_HARVESTER, player -> {
+			KitchenTestHooks.harvestFinale(player);
+			player.setHealth(0.0F); // 다음 시험에 사신이 남지 않게
 		});
 		reports(context, FryingPanMod.HEX_DOLL, player -> {
 			KitchenTestHooks.hexFinish(player);
@@ -4041,6 +4047,134 @@ public class KitchenGameTests implements FabricGameTest {
 		craft(context, FryingPanMod.HOURGLASS_RUIN, KitchenMaterials.CHROME_INGOT, Items.ECHO_SHARD, KitchenMaterials.CHROME_INGOT,
 				KitchenMaterials.KITCHEN_CORE, Items.CLOCK, KitchenMaterials.KITCHEN_CORE,
 				Items.NETHERITE_INGOT, KitchenMaterials.MAD_CHEF_CORE, Items.NETHERITE_INGOT);
+		context.complete();
+	}
+
+	private static PlayerEntity harvester(TestContext context) {
+		PlayerEntity player = player(context, 3.5, 0.8, 0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(FryingPanMod.BANQUET_HARVESTER));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "harveststrike", tickLimit = 260)
+	public void harvestSweepStacksBleedsAndSpinPulls(TestContext context) {
+		floor(context);
+		PlayerEntity player = harvester(context);
+		HuskEntity target = dummy(context, 3.5F, 3.5F);
+		HuskEntity far = dummy(context, 3.5F, 7.2F);
+		KitchenTestHooks.harvestAttack(player);
+		KitchenTestHooks.harvestAttack(player); // 간격이 안 지나 무시된다.
+		context.assertTrue(target.getHealth() == 300.0F, "the swing takes a moment");
+		float[] seen = new float[1];
+		context.waitAndRun(HarvestConfig.HIT_DELAY + 2, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - 5.0F, "reaped: " + target.getHealth());
+			context.assertTrue(far.getHealth() == 300.0F, "short reach");
+			context.assertTrue(KitchenTestHooks.harvestStacks(player) >= 1, "stack gained: " + KitchenTestHooks.harvestStacks(player));
+			context.assertTrue(KitchenTestHooks.harvestBleeding(target), "bleeding");
+			seen[0] = target.getHealth();
+		});
+		context.waitAndRun(HarvestConfig.HIT_DELAY + 2 + HarvestConfig.BLEED_EVERY + 4, () -> {
+			context.assertTrue(target.getHealth() < seen[0], "bled: " + target.getHealth() + " < " + seen[0]);
+			context.assertTrue(KitchenTestHooks.harvestSpin(player), "spin");
+			context.assertTrue(!KitchenTestHooks.harvestSpin(player), "spin cooldown");
+			seen[0] = target.getHealth();
+		});
+		context.waitAndRun(HarvestConfig.HIT_DELAY + 2 + HarvestConfig.BLEED_EVERY + 4 + HarvestConfig.SPIN_PULSES[1] + 3, () -> {
+			context.assertTrue(target.getHealth() < seen[0], "spun: " + target.getHealth());
+			KitchenTestHooks.harvestClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "harvestmark", tickLimit = 200)
+	public void harvestMarkDoublesStacksAndDashStarts(TestContext context) {
+		floor(context);
+		PlayerEntity player = harvester(context);
+		HuskEntity target = dummy(context, 3.5F, 3.5F);
+		KitchenTestHooks.harvestSkill(player, 0); // 수확의 표식
+		context.assertTrue(KitchenTestHooks.harvestMarked(target), "marked");
+		context.assertTrue(KitchenTestHooks.harvestCooldown(player, 0) > 0, "mark cooldown");
+		context.waitAndRun(10, () -> {
+			KitchenTestHooks.harvestAttack(player);
+		});
+		context.waitAndRun(10 + HarvestConfig.HIT_DELAY + 2, () -> {
+			context.assertTrue(KitchenTestHooks.harvestStacks(player) >= 2, "marked hits stack twice: " + KitchenTestHooks.harvestStacks(player));
+			KitchenTestHooks.harvestSkill(player, 1); // 사신의 돌진 베기
+			context.assertTrue(KitchenTestHooks.harvestCooldown(player, 1) > 0, "dash cooldown");
+			KitchenTestHooks.harvestClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "harvestarea", tickLimit = 220)
+	public void harvestNovaFetterAndInversion(TestContext context) {
+		floor(context);
+		PlayerEntity player = harvester(context);
+		HuskEntity near = dummy(context, 3.5F, 3.0F);
+		HuskEntity bound = dummy(context, 3.5F, 6.6F);
+		KitchenTestHooks.harvestSkill(player, 2); // 스택이 모자라면 나가지 않는다.
+		context.assertTrue(KitchenTestHooks.harvestCooldown(player, 2) == 0, "needs stacks");
+		KitchenTestHooks.harvestSkill(player, 3); // 기근의 족쇄
+		context.assertTrue(KitchenTestHooks.harvestCooldown(player, 3) > 0, "fetter cooldown");
+		context.waitAndRun(HarvestConfig.FETTER_DELAY + 3, () -> {
+			context.assertTrue(Stuns.isStunned(bound), "bound");
+			context.assertTrue(bound.hasStatusEffect(StatusEffects.SLOWNESS), "slowed");
+		});
+		context.waitAndRun(16, () -> {
+			KitchenTestHooks.harvestAddStacks(player, 6);
+			context.assertTrue(KitchenTestHooks.harvestStacks(player) >= 6, "stacks: " + KitchenTestHooks.harvestStacks(player));
+			int before = KitchenTestHooks.harvestStacks(player);
+			float health = near.getHealth();
+			KitchenTestHooks.harvestSkill(player, 2); // 영혼 수확 파동
+			context.assertTrue(near.getHealth() < health - 4.0F, "wave: " + near.getHealth());
+			context.assertTrue(KitchenTestHooks.harvestStacks(player) < before, "stacks spent: " + KitchenTestHooks.harvestStacks(player));
+			context.assertTrue(KitchenTestHooks.harvestCooldown(player, 2) > 0, "wave cooldown");
+		});
+		context.waitAndRun(34, () -> {
+			KitchenTestHooks.harvestSkill(player, 4); // 풍요의 역전
+			context.assertTrue(KitchenTestHooks.harvestInverting(player), "inverting");
+			context.assertTrue(player.hasStatusEffect(StatusEffects.SPEED), "swift");
+			KitchenTestHooks.harvestClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "harvestfinale", tickLimit = 200)
+	public void harvestFinaleReapsEverything(TestContext context) {
+		floor(context);
+		PlayerEntity player = harvester(context);
+		HuskEntity target = dummy(context, 3.5F, 5.0F);
+		KitchenTestHooks.harvestAddStacks(player, 5);
+		KitchenTestHooks.harvestFinale(player);
+		context.assertTrue(KitchenTestHooks.harvestFinaling(player), "charging");
+		context.assertTrue(SkillCooldowns.remaining(player, FryingPanMod.BANQUET_HARVESTER) > 0, "cooldown");
+		context.assertTrue(HarvestItem.look(player.getMainHandStack()) == HarvestItem.REAPING, "reaping look");
+		context.assertTrue(target.getHealth() == 300.0F, "charge first");
+		context.waitAndRun(HarvestConfig.FINALE_CHARGE + HarvestConfig.FINALE_FALL + 4, () -> {
+			context.assertTrue(target.getHealth() < 300.0F - HarvestConfig.FINALE_DAMAGE * 0.8F, "reaped: " + target.getHealth());
+			context.assertTrue(KitchenTestHooks.harvestStacks(player) == 0, "stacks spent: " + KitchenTestHooks.harvestStacks(player));
+		});
+		context.waitAndRun(HarvestConfig.FINALE_CHARGE + HarvestConfig.FINALE_FALL + 16, () -> {
+			context.assertTrue(!KitchenTestHooks.harvestFinaling(player), "over");
+			context.assertTrue(HarvestItem.look(player.getMainHandStack()) == HarvestItem.PLAIN, "plain again");
+			KitchenTestHooks.harvestClear();
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "harvestextras", tickLimit = 20)
+	public void harvestHasEnchantsAndRecipe(TestContext context) {
+		ItemStack scythe = new ItemStack(FryingPanMod.BANQUET_HARVESTER);
+		for (RegistryKey<Enchantment> key : List.of(KitchenEnchants.REAPING_EDGE, KitchenEnchants.SOUL_GRANARY,
+				KitchenEnchants.FAMISHED_SCYTHE, KitchenEnchants.GRIM_HARVEST)) {
+			RegistryEntry<Enchantment> entry = enchantment(context, key);
+			context.assertTrue(entry.value().isAcceptableItem(scythe)
+					&& !entry.value().isAcceptableItem(new ItemStack(FryingPanMod.HOURGLASS_RUIN)), "scythe only: " + key.getValue());
+			context.assertTrue(entry.isIn(EnchantmentTags.IN_ENCHANTING_TABLE), "table: " + key.getValue());
+		}
+		craft(context, FryingPanMod.BANQUET_HARVESTER, KitchenMaterials.CHROME_INGOT, Items.NETHERITE_INGOT, KitchenMaterials.CURSED_WHEAT,
+				Items.AIR, KitchenMaterials.KITCHEN_CORE, Items.NETHERITE_INGOT,
+				Items.AIR, KitchenMaterials.MAD_CHEF_CORE, Items.AIR);
 		context.complete();
 	}
 

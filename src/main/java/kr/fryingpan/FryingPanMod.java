@@ -61,6 +61,7 @@ public class FryingPanMod implements ModInitializer {
 	public static Item PURGATORY_CLEAVER;
 	public static Item GLUTTONY_SILVERWARE;
 	public static Item HOURGLASS_RUIN;
+	public static Item BANQUET_HARVESTER;
 	public static Item HEX_DOLL;
 
 	public static final RegistryKey<ItemGroup> KITCHEN_GROUP =
@@ -82,7 +83,7 @@ public class FryingPanMod implements ModInitializer {
 
 	/** 전설 무기: 크리에이티브 탭에서 일반 무기 바로 아래의 따로 된 구역에 보인다. */
 	static List<Item> legendaryWeapons() {
-		return List.of(HEX_DOLL, PURGATORY_CLEAVER, GLUTTONY_SILVERWARE, HOURGLASS_RUIN);
+		return List.of(HEX_DOLL, PURGATORY_CLEAVER, GLUTTONY_SILVERWARE, HOURGLASS_RUIN, BANQUET_HARVESTER);
 	}
 
 	/** 일반 무기와 전설 무기 모두 */
@@ -282,6 +283,12 @@ public class FryingPanMod implements ModInitializer {
 						.rarity(net.minecraft.util.Rarity.EPIC).fireproof()
 						.enchantable(PanConfig.ENCHANTABILITY)));
 
+		RegistryKey<Item> harvesterKey = RegistryKey.of(RegistryKeys.ITEM, id("banquet_harvester"));
+		BANQUET_HARVESTER = Registry.register(Registries.ITEM, harvesterKey,
+				new HarvestItem(new Item.Settings().registryKey(harvesterKey).maxCount(1)
+						.rarity(net.minecraft.util.Rarity.EPIC).fireproof()
+						.enchantable(PanConfig.ENCHANTABILITY)));
+
 		KitchenMaterials.register();
 		KitchenFoods.register();
 		KitchenDrops.register();
@@ -408,6 +415,8 @@ public class FryingPanMod implements ModInitializer {
 						GluttonySkills.skill(context.player(), payload.skill());
 					} else if (context.player().getMainHandStack().isOf(HOURGLASS_RUIN)) {
 						HourglassSkills.skill(context.player(), payload.skill());
+					} else if (context.player().getMainHandStack().isOf(BANQUET_HARVESTER)) {
+						HarvestSkills.skill(context.player(), payload.skill());
 					} else {
 						HexSkills.skill(context.player(), payload.skill());
 					}
@@ -503,6 +512,13 @@ public class FryingPanMod implements ModInitializer {
 				(payload, context) -> HourglassSkills.attack(context.player()));
 		HourglassSkills.register();
 		HourglassFinale.register();
+		PayloadTypeRegistry.playS2C().register(HarvestAnimPayload.ID, HarvestAnimPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(HarvestStatePayload.ID, HarvestStatePayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(HarvestSwingPayload.ID, HarvestSwingPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(HarvestSwingPayload.ID,
+				(payload, context) -> HarvestSkills.attack(context.player()));
+		HarvestSkills.register();
+		HarvestFinale.register();
 		PayloadTypeRegistry.playS2C().register(EspressoAnimPayload.ID, EspressoAnimPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(EspressoStatePayload.ID, EspressoStatePayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(EspressoSwingPayload.ID, EspressoSwingPayload.CODEC);
@@ -577,6 +593,7 @@ public class FryingPanMod implements ModInitializer {
 					PurgatoryJudgment.tryStart(context.player());
 					GluttonyFeast.tryStart(context.player());
 					HourglassFinale.tryStart(context.player());
+					HarvestFinale.tryStart(context.player());
 					EspressoOverdose.tryStart(context.player());
 					HexFinisher.tryStart(context.player());
 				});

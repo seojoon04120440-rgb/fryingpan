@@ -364,6 +364,16 @@
 					}
 				]
 			}
+		},
+		"banquet_harvester": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "fryingpan:banquet_harvester"
+					}
+				]
+			}
 		}
 	}
 }

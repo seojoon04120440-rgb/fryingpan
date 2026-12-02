@@ -1,0 +1,20 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"CNW",
+		" KN",
+		" M "
+	],
+	"key": {
+		"C": "fryingpan:chrome_ingot",
+		"N": "minecraft:netherite_ingot",
+		"W": "fryingpan:cursed_wheat",
+		"K": "fryingpan:kitchen_core",
+		"M": "fryingpan:mad_chef_core"
+	},
+	"result": {
+		"id": "fryingpan:banquet_harvester",
+		"count": 1
+	}
+}

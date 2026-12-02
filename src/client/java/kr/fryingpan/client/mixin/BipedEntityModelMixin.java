@@ -17,6 +17,7 @@ import kr.fryingpan.client.BreadClient;
 import kr.fryingpan.client.SkewerClient;
 import kr.fryingpan.client.PurgatoryClient;
 import kr.fryingpan.client.GluttonyClient;
+import kr.fryingpan.client.HarvestClient;
 import kr.fryingpan.client.HourglassClient;
 import kr.fryingpan.client.PressureClient;
 import kr.fryingpan.client.HammerClient;
@@ -158,6 +159,12 @@ public abstract class BipedEntityModelMixin {
 		}
 		if (player.getMainHandStack().isOf(FryingPanMod.HOURGLASS_RUIN)) {
 			if (HourglassClient.isPosing(player)) {
+				ci.cancel();
+			}
+			return;
+		}
+		if (player.getMainHandStack().isOf(FryingPanMod.BANQUET_HARVESTER)) {
+			if (HarvestClient.isPosing(player)) {
 				ci.cancel();
 			}
 			return;
