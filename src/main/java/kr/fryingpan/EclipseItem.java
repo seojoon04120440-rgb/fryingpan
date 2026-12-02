@@ -55,7 +55,7 @@ public class EclipseItem extends Item {
 			return ActionResult.PASS;
 		}
 		if (world instanceof ServerWorld serverWorld) {
-			return EclipseSkills.cross(serverWorld, user) ? ActionResult.SUCCESS : ActionResult.FAIL;
+			return EclipseSkills.arc(serverWorld, user) ? ActionResult.SUCCESS : ActionResult.FAIL;
 		}
 		return ActionResult.SUCCESS;
 	}
