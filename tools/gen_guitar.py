@@ -1,12 +1,16 @@
-"""디스토션 일렉기타 3D 모델과 텍스처를 만든다 (사진 속 슈퍼스트랫 참고, 상표 글자 없음).
+"""디스토션 일렉기타 3D 모델과 텍스처를 만든다 (사용자 사진과 같은 계열 슈퍼스트랫 참고, 상표 글자 없음).
 
-모델 좌표 (1칸 = 1/16 블록): X 는 몸통 너비(-X 가 저음 현/줄감개 쪽), Y 는 길이(+Y 가 헤드),
-Z 는 두께(+Z 가 앞면, 줄이 보이는 쪽). 전체 길이 48칸 (y -16 ~ 32).
+설계 좌표 (1칸 ≈ 2cm): X 는 몸통 너비(-X 가 저음 현/줄감개 쪽), Y 는 길이(+Y 가 헤드),
+Z 는 두께(+Z 가 앞면, 줄이 보이는 쪽). 실제 비율(스케일 33칸, 바디 22칸)을 넣으려면 마인크래프트의
+좌표 한계(-16~32)를 넘으므로, 다 만든 뒤 (8,8,8)을 중심으로 0.8배 줄여 모델에 쓴다 (MODEL_SHRINK).
 
-- 무광 갈색 마호가니 바디, 비대칭 더블 컷어웨이 (저음 쪽 뿔이 길다)
-- 검은 하드웨어: 험버커 2개, 고정 브릿지, 노브 2개, 5단 스위치, 스트랩 버튼
-- 어두운 지판 + 24프렛 + 샤크핀 인레이, 하얀 너트, 6줄
-- 뾰족한 검은 헤드스톡, 한쪽 6줄감개
+- 바디: 제품 정면 사진에서 뽑은 윤곽(길고 안으로 휜 저음 쪽 뿔, 깊은 U자 컷어웨이, 짧은 고음 쪽 뿔,
+  넓은 하단). 앞뒤 가장자리를 한 단 깎아 둥글린 듯한 라운드오버, 무광 월넛 결
+- 검은 하드웨어: 링 달린 험버커 2개(덮개), 새들 6개 고정 브릿지, 노브 2개, 비스듬한 5단 스위치,
+  옆면 출력 잭, 스트랩 버튼. 뒷면: 넥 볼트 4개, 컨트롤 캐비티 덮개, 줄 관통 구멍 6개
+- 넥(그대로): 어두운 지판 + 24프렛 + 샤크핀 인레이, 하얀 너트
+- 헤드: 오른쪽(고음 쪽)으로 기운 뾰족한 칼날 모양, 앞면만 검정이고 옆·뒤는 메이플, 왼쪽 가장자리를
+  따라 비스듬히 늘어선 6줄감개와 바깥으로 튀어나온 검은 손잡이, 거의 곧게 올라가는 줄
 
 출력: models/item/*.json, textures/item/*.png, items/*.json, textures/entity/guitar_strap.png
 사용법: python3 tools/gen_guitar.py [미리보기.png]
@@ -17,20 +21,24 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "soundwave")
 TEX = 256
 RNG = np.random.default_rng(7)
+MODEL_SHRINK = 0.8
 
-# ---------------------------------------------------------------- 치수
+# ---------------------------------------------------------------- 치수 (설계 좌표)
 
 BODY_Z = (7.0, 9.2)
+BEVEL = 0.3            # 가장자리 라운드오버 폭
+BEVEL_FRONT = 8.92     # 앞면 라운드오버가 시작하는 높이
+BEVEL_BACK = 7.25
 NECK_Z = (7.5, 8.95)
 BOARD_Z = (8.95, 9.4)
 FRET_Z = (9.4, 9.5)
 STRING_Z = (9.56, 9.64)
-HEAD_Z = (8.15, 8.95)
+HEAD_Z = (8.15, 8.9)
 NUT_Y = 22.0
 SADDLE_Y = -11.4
 BOARD_END = -3.5
@@ -40,52 +48,63 @@ SCALE = NUT_Y - SADDLE_Y
 FRETS = [NUT_Y - SCALE * (1 - 2 ** (-n / 12)) for n in range(1, 25)]
 INLAYS = [1, 3, 5, 7, 9, 12, 15, 17, 19, 21, 24]
 
-# 사진에서 따온 바디 윤곽 (사진 픽셀 → 모델 좌표)
-_PHOTO = [(395, 1378), (420, 1395), (468, 1440), (515, 1530), (556, 1622), (578, 1700), (648, 1700),
-          (690, 1690), (735, 1640), (790, 1570), (830, 1520), (852, 1500), (862, 1540), (855, 1620),
-          (840, 1700), (860, 1800), (895, 1900), (890, 2000), (860, 2100), (790, 2175), (700, 2205),
-          (600, 2210), (500, 2190), (420, 2140), (350, 2050), (325, 1950), (335, 1850), (370, 1760),
-          (365, 1680), (340, 1600), (335, 1520), (350, 1450), (375, 1395)]
+# 제품 정면 사진에서 뽑은 바디 윤곽 (사진 1px = 1/48.7칸, 지판 끝·새들 위치로 맞춤). 반시계 방향.
+BODY = [(2.95, 4.75), (2.16, 3.91), (1.75, 3.19), (1.44, 1.92), (1.44, 0.67), (1.58, -0.34), (2.47, -3.56),
+        (2.61, -5.08), (2.36, -6.23), (1.64, -8.08), (1.07, -9.31), (0.49, -11.08), (0.35, -11.98),
+        (0.35, -13.07), (0.49, -13.75), (0.7, -14.24), (1.48, -15.41), (2.4, -16.25), (2.75, -16.5),
+        (3.82, -17.01), (4.99, -17.32), (6.2, -17.48), (7.9, -17.52), (10.74, -17.48), (12.08, -17.28),
+        (13.18, -16.91), (14.13, -16.29), (14.79, -15.49), (15.16, -14.67), (15.4, -13.29), (15.36, -12.1),
+        (14.95, -10.36), (14.38, -8.84), (13.55, -7.18), (13.25, -6.31), (13.29, -5.14), (13.49, -4.51),
+        (14.33, -2.66), (14.58, -1.59), (14.64, -0.32), (14.38, 0.52), (13.78, 1.35), (13.6, 0.2),
+        (13.49, -0.52), (13.33, -1.06), (12.92, -1.84), (12.38, -2.39), (11.67, -2.82), (11.36, -2.93),
+        (10.78, -2.93), (10.49, -2.82), (10.17, -2.62), (9.88, -2.27), (9.37, -2.31), (6.55, -0.07),
+        (6.26, -0.07), (5.87, -0.5), (5.57, -0.65), (4.91, -0.6), (4.58, -0.44), (4.17, -0.07), (3.62, 0.75),
+        (3.31, 1.67), (3.21, 2.37), (3.21, 4.12)]
+BODY_X = (0.2, 15.6)
+BODY_Y = (-17.7, 5.0)
+
+# 헤드: 사진(1px = 1/74칸, 너트·넥 폭으로 맞춤)에서 딴 윤곽. 왼쪽 아래가 넓고 위로 갈수록 오른쪽으로 기운다.
+HEAD = [(6.85, 22.0), (6.24, 22.57), (5.91, 23.38), (8.11, 30.77), (9.08, 31.05), (9.38, 30.85), (9.85, 31.6),
+        (9.62, 29.6), (9.49, 27.97), (9.32, 24.6), (9.15, 22.0)]
+POSTS = [(STRINGS_X[i] - 0.13, 24.35 + i * (30.2 - 24.35) / 5) for i in range(6)]
+
+# 하드웨어 (사진 위치)
+PICKUPS = [-4.55, -8.75]
+BRIDGE_Y = (-12.45, -10.3)
+KNOBS = [(11.36, -9.62), (13.92, -11.96)]
+SWITCH = (12.49, -8.22)
+JACK_Y = -14.4
 
 
-def photo(px, py):
-    return 8 + (px - 612) * 0.02388, 32.7 - (py - 190) * 0.02388
-
-
-BODY = [photo(*p) for p in _PHOTO]
-HEAD = [(6.85, 22.0), (5.9, 23.1), (5.9, 29.3), (8.2, 30.5), (10.9, 32.0), (10.35, 30.6), (9.95, 28.8),
-        (9.55, 26.6), (9.3, 24.4), (9.15, 22.0)]
-PICKUPS = [-5.7, -8.9]
-KNOBS = [photo(752, 1937), photo(850, 2000)]
-SWITCH = photo(815, 1880)
-TUNER_X = 6.35
-
-
-def tuner_y(i):
-    """i 번째 줄(0=저음)의 줄감개: 줄이 너트에서 22.5도로 꺾여 들어가는 자리"""
-    return NUT_Y + (STRINGS_X[i] - TUNER_X) / math.tan(math.radians(22.5))
+def head_left(y):
+    """헤드 왼쪽 가장자리의 x (줄감개 손잡이 자리)"""
+    (x0, y0), (x1, y1) = HEAD[2], HEAD[3]
+    return x0 + (y - y0) * (x1 - x0) / (y1 - y0)
 
 
 # ---------------------------------------------------------------- 텍스처 영역 (px)
 
-R_BODY = (0, 0, 140, 200)      # 바디 앞면/뒷면: x 1..15, y 3.8..-16.2 → 10px/칸
+R_BODY = (0, 0, 140, 200)      # 바디 앞면/뒷면
 R_BOARD = (144, 0, 168, 256)   # 지판
 R_HEAD = (172, 0, 232, 110)    # 헤드 앞면
 R_PICKUP = (0, 228, 64, 256)
 R_BRIDGE = (64, 228, 128, 256)
+R_RING = (128, 228, 176, 256)  # 픽업 링
+R_CAVITY = (176, 228, 208, 256)
 SWATCH = {
     "black": (0, 208), "chrome": (16, 208), "neck": (32, 208), "edge": (48, 208), "white": (64, 208),
     "board": (80, 208), "knob": (96, 208), "headback": (112, 208), "strap_btn": (128, 208),
-    "switch": (144, 208), "tip": (160, 208),
+    "switch": (144, 208), "tip": (160, 208), "bevel": (176, 208), "jack": (192, 208), "metal": (208, 208),
+    "button": (224, 208),
 }
 
 
 def body_uv(x, y):
-    return (x - 1.0) * 10, (3.8 - y) * 10
+    return (x - BODY_X[0]) / (BODY_X[1] - BODY_X[0]) * 140, (BODY_Y[1] - y) / (BODY_Y[1] - BODY_Y[0]) * 200
 
 
 def head_uv(x, y):
-    return (x - 5.9) * 12, (32.0 - y) * 11
+    return (x - 5.8) * 14, (31.5 - y) * 11.5
 
 
 def board_uv(x, y):
@@ -103,27 +122,32 @@ def paint():
         img[y0:y1, x0:x1, :3] = np.clip(base + n, 0, 255)
         img[y0:y1, x0:x1, 3] = 255
 
-    # 무광 마호가니: 세로 결 + 미세한 얼룩 + 가장자리로 갈수록 살짝 어둡게
+    # 무광 월넛(마호가니): 세로로 길게 흐르는 결, 어두운 띠, 밝은 반점, 가장자리 그늘
     x0, y0, x1, y1 = R_BODY
     h, w = y1 - y0, x1 - x0
-    xs = np.arange(w)[None, :]
-    ys = np.arange(h)[:, None]
-    grain = (np.sin(xs * 0.9 + np.sin(ys * 0.045) * 3.0 + RNG.normal(0, 0.15, (1, w)) * 6) * 0.5
-             + np.sin(xs * 2.3 + ys * 0.02) * 0.2)
-    blotch = np.repeat(np.repeat(RNG.normal(0, 1, (h // 10 + 1, w // 10 + 1)), 10, 0), 10, 1)[:h, :w]
-    shade = 1 + grain * 0.06 + blotch * 0.025 + RNG.normal(0, 0.03, (h, w))
-    base = np.array([104, 60, 40], dtype=np.float32)
-    # 가장자리 그늘(윤곽선과의 거리)
+    xs = np.arange(w)[None, :].astype(np.float32)
+    ys = np.arange(h)[:, None].astype(np.float32)
+    warp = np.sin(ys * 0.035 + xs * 0.01) * 4.0 + np.sin(ys * 0.011) * 6.0
+    grain = (np.sin((xs + warp) * 0.75 + RNG.normal(0, 0.2, (1, w)) * 5) * 0.5
+             + np.sin((xs + warp * 0.6) * 2.1) * 0.25)
+    bands = np.repeat(RNG.normal(0, 1, (1, w // 6 + 1)), 6, 1)[:, :w]
+    bands = np.asarray(Image.fromarray(((bands + 3) * 40).clip(0, 255).astype(np.uint8)).resize((w, h)),
+                       dtype=np.float32) / 40 - 3
+    fleck = (RNG.random((h, w)) > 0.985) * 0.12
+    shade = 1 + grain * 0.07 + bands * 0.06 + fleck + RNG.normal(0, 0.025, (h, w))
+    # 저음 쪽 아래에 사진처럼 어두운 결 띠
+    dark = np.exp(-(((xs - w * 0.2) / (w * 0.12)) ** 2 + ((ys - h * 0.85) / (h * 0.15)) ** 2))
+    shade *= 1 - dark * 0.22
+    base = np.array([112, 74, 50], dtype=np.float32)
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).polygon([body_uv(x, y) for x, y in BODY], fill=255)
-    from PIL import ImageFilter
-    blur = np.asarray(mask.filter(ImageFilter.GaussianBlur(5)), dtype=np.float32) / 255
-    edge = np.clip(blur * 1.6 - 0.25, 0, 1)
-    rgb = base[None, None, :] * shade[..., None] * (0.72 + 0.28 * edge[..., None])
+    blur = np.asarray(mask.filter(ImageFilter.GaussianBlur(3)), dtype=np.float32) / 255
+    edge = np.clip(blur * 1.8 - 0.4, 0, 1)
+    rgb = base[None, None, :] * shade[..., None] * (0.62 + 0.38 * edge[..., None])
     img[y0:y1, x0:x1, :3] = np.clip(rgb, 0, 255)
     img[y0:y1, x0:x1, 3] = 255
 
-    # 지판: 어두운 로즈우드 + 은색 프렛 + 샤크핀 인레이
+    # 지판: 어두운 로즈우드 + 은색 프렛 + 샤크핀 인레이 (넥은 그대로)
     x0, y0, x1, y1 = R_BOARD
     h, w = y1 - y0, x1 - x0
     wood = np.array([46, 30, 24], dtype=np.float32)
@@ -139,7 +163,6 @@ def paint():
             u1, v_bot = board_uv(NECK_X[1] - 0.25, fy)
             v_top += (v_bot - v_top) * 0.18
             v_bot -= (v_bot - v_top) * 0.12
-            # 저음 쪽이 높고 고음 쪽으로 갈수록 낮아지는 상어 지느러미
             d.polygon([(u0, v_top), (u0, v_bot), (u1, v_bot), (u1, v_bot - (v_bot - v_top) * 0.18)],
                       fill=(236, 234, 224, 255))
             d.line([(u0, v_top), (u1, v_bot - (v_bot - v_top) * 0.18)], fill=(214, 220, 216, 255))
@@ -148,52 +171,55 @@ def paint():
         _, v = board_uv(NECK_X[0], fy)
         d.line([(x0, v), (x1 - 1, v)], fill=(214, 214, 220, 255))
         d.line([(x0, v + 1), (x1 - 1, v + 1)], fill=(120, 120, 128, 255))
-    # 지판 가장자리 바인딩처럼 살짝 밝게
     d.line([(x0, 0), (x0, 255)], fill=(70, 50, 40, 255))
     d.line([(x1 - 1, 0), (x1 - 1, 255)], fill=(70, 50, 40, 255))
 
-    # 헤드 앞면: 검은 유광 + 추상적인 흰 줄무늬 (글자 없음)
+    # 헤드 앞면: 무광 검정 (글자·로고 없음), 가장자리만 살짝 밝게
     hx0, hy0, hx1, hy1 = R_HEAD
-    d.rectangle([hx0, hy0, hx1 - 1, hy1 - 1], fill=(20, 20, 22, 255))
-    for i in range(0, 60, 3):
-        d.line([(hx0 + i, hy0), (hx0 + i + 20, hy1)], fill=(26, 26, 30, 255))
-    sw = [head_uv(x, y) for x, y in [(8.0, 29.6), (9.3, 30.15), (10.4, 31.2), (9.4, 30.5), (8.2, 30.0)]]
-    d.polygon([(hx0 + u, hy0 + v) for u, v in sw], fill=(225, 225, 228, 255))
-    sw2 = [head_uv(x, y) for x, y in [(8.6, 28.2), (9.5, 28.9), (8.7, 28.5)]]
-    d.polygon([(hx0 + u, hy0 + v) for u, v in sw2], fill=(200, 200, 205, 255))
+    d.rectangle([hx0, hy0, hx1 - 1, hy1 - 1], fill=(22, 22, 24, 255))
+    d.polygon([(hx0 + u, hy0 + v) for u, v in (head_uv(x, y) for x, y in HEAD)], outline=(44, 44, 48, 255))
     img = np.asarray(pil, dtype=np.float32).copy()
+    hx0, hy0, hx1, hy1 = R_HEAD
+    img[hy0:hy1, hx0:hx1, :3] += RNG.normal(0, 2.0, (hy1 - hy0, hx1 - hx0, 1))
 
     fill((0, 208, 16, 224), (24, 24, 26), 3)        # black
     fill((16, 208, 32, 224), (196, 198, 206), 6)    # chrome
-    fill((32, 208, 48, 224), (168, 120, 70), 5)     # neck (메이플 뒷면)
-    fill((48, 208, 64, 224), (70, 38, 26), 3)       # edge
+    fill((32, 208, 48, 224), (190, 150, 98), 5)     # neck (메이플)
+    fill((48, 208, 64, 224), (62, 38, 26), 3)       # edge (바디 옆면)
     fill((64, 208, 80, 224), (240, 238, 230), 2)    # white
     fill((80, 208, 96, 224), (40, 26, 21), 3)       # board side
-    fill((96, 208, 112, 224), (30, 30, 32), 2)      # knob
+    fill((96, 208, 112, 224), (26, 26, 28), 2)      # knob
     fill((112, 208, 128, 224), (16, 16, 18), 2)     # headback
-    fill((128, 208, 144, 224), (150, 152, 160), 4)  # strap button
+    fill((128, 208, 144, 224), (30, 30, 33), 3)     # strap button (검은 버튼)
     fill((144, 208, 160, 224), (12, 12, 12), 1)     # switch
-    fill((160, 208, 176, 224), (236, 236, 238), 2)  # tip
+    fill((160, 208, 176, 224), (18, 18, 20), 2)     # tip
+    fill((176, 208, 192, 224), (84, 54, 36), 3)     # bevel (둥글린 가장자리)
+    fill((192, 208, 208, 224), (36, 36, 40), 2)     # jack plate
+    fill((208, 208, 224, 224), (66, 66, 72), 4)     # metal (검은 크롬: 포스트·새들)
+    fill((224, 208, 240, 224), (34, 34, 38), 3)     # button (줄감개 손잡이)
     pil = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGBA")
     d = ImageDraw.Draw(pil)
-    # 노브 윗면 흰 점
-    d.rectangle([103, 209, 105, 212], fill=(230, 230, 230, 255))
-    # 험버커 윗면: 코일 두 개 × 폴피스 6개
+    d.rectangle([103, 209, 105, 212], fill=(150, 150, 150, 255))   # 노브 표시점
+    # 험버커 덮개: 무광 검정 덮개 (폴피스가 보이지 않는 타입), 가장자리 경사
     px0, py0, px1, py1 = R_PICKUP
-    d.rectangle([px0, py0, px1 - 1, py1 - 1], fill=(18, 18, 20, 255))
-    d.rectangle([px0, py0, px1 - 1, py1 - 1], outline=(34, 34, 38, 255))
-    for row in (py0 + 8, py0 + 19):
-        d.rectangle([px0 + 3, row - 5, px1 - 4, row + 4], fill=(26, 26, 30, 255))
-        for i in range(6):
-            cx = px0 + 7 + i * 10
-            d.ellipse([cx - 2, row - 2, cx + 2, row + 2], fill=(170, 172, 180, 255))
-    # 브릿지 윗면: 새들 6개
+    d.rectangle([px0, py0, px1 - 1, py1 - 1], fill=(20, 20, 22, 255))
+    d.rectangle([px0, py0, px1 - 1, py1 - 1], outline=(38, 38, 42, 255))
+    d.rectangle([px0 + 2, py0 + 2, px1 - 3, py1 - 3], outline=(28, 28, 31, 255))
+    # 픽업 링: 검정 + 네 귀퉁이 나사
+    rx0, ry0, rx1, ry1 = R_RING
+    d.rectangle([rx0, ry0, rx1 - 1, ry1 - 1], fill=(14, 14, 15, 255))
+    for cx, cy in ((rx0 + 3, ry0 + 3), (rx1 - 4, ry0 + 3), (rx0 + 3, ry1 - 4), (rx1 - 4, ry1 - 4)):
+        d.rectangle([cx - 1, cy - 1, cx + 1, cy + 1], fill=(60, 60, 66, 255))
+    # 브릿지 바닥판
     bx0, by0, bx1, by1 = R_BRIDGE
     d.rectangle([bx0, by0, bx1 - 1, by1 - 1], fill=(22, 22, 24, 255))
-    for i in range(6):
-        cx = bx0 + 8 + i * 9.6
-        d.rectangle([cx - 3, by0 + 6, cx + 3, by0 + 20], fill=(46, 46, 52, 255))
-        d.line([(cx - 3, by0 + 12), (cx + 3, by0 + 12)], fill=(90, 90, 98, 255))
+    for cx in (bx0 + 3, bx1 - 4):
+        d.rectangle([cx - 1, by1 - 6, cx + 1, by1 - 4], fill=(56, 56, 62, 255))
+    # 캐비티 덮개 (뒷면): 검은 판 + 나사
+    cx0, cy0, cx1, cy1 = R_CAVITY
+    d.rectangle([cx0, cy0, cx1 - 1, cy1 - 1], fill=(30, 30, 33, 255))
+    for cx, cy in ((cx0 + 3, cy0 + 3), (cx1 - 4, cy0 + 3), (cx0 + 3, cy1 - 4), (cx1 - 4, cy1 - 4)):
+        d.rectangle([cx - 1, cy - 1, cx + 1, cy + 1], fill=(120, 120, 126, 255))
     return pil
 
 
@@ -211,14 +237,12 @@ def swatch(name):
     return px_uv(x + 2, y + 2, x + 14, y + 14)
 
 
-def box(frm, to, faces, rotation=None, name=None):
-    el = {"from": [round(v, 4) for v in frm], "to": [round(v, 4) for v in to], "faces": {}}
+def box(frm, to, faces, rotation=None):
+    el = {"from": list(frm), "to": list(to), "faces": {}}
     for face, uv in faces.items():
         el["faces"][face] = {"uv": uv, "texture": "#t"}
     if rotation:
         el["rotation"] = rotation
-    if name:
-        el["name"] = name
     ELEMENTS.append(el)
     return el
 
@@ -229,117 +253,203 @@ def solid(frm, to, name, rotation=None, skip=()):
     return box(frm, to, faces, rotation)
 
 
-def polygon_rows(poly, y0, y1, step):
-    """다각형을 높이 step 짜리 가로 띠로 자른다: [(y_lo, y_hi, x_lo, x_hi), ...]"""
+RES = 40  # 윤곽을 칸당 40px 로 그려 가로 띠로 자른다.
+
+
+def outline_mask(poly, inset=0.0):
+    w = int((BODY_X[1] - BODY_X[0] + 2) * RES)
+    h = int(56.0 * RES)
+    m = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(m).polygon([((x - BODY_X[0] + 1) * RES, (34.0 - y) * RES) for x, y in poly], fill=255)
+    if inset > 0:
+        k = int(inset * RES) * 2 + 1
+        m = m.filter(ImageFilter.MinFilter(k))
+    return np.asarray(m) > 127
+
+
+def mask_rows(mask, y0, y1, step):
+    """[(y_lo, y_hi, x_lo, x_hi)]: 띠 가운데 줄에서 채워진 구간"""
     rows = []
     y = y0
     while y < y1 - 1e-6:
         mid = y + step / 2
-        xs = []
-        for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
-            if (ay <= mid < by) or (by <= mid < ay):
-                xs.append(ax + (mid - ay) * (bx - ax) / (by - ay))
-        xs.sort()
-        for a, b in zip(xs[0::2], xs[1::2]):
-            if b - a > 0.05:
-                rows.append((y, min(y + step, y1), a, b))
+        r = int((34.0 - mid) * RES)
+        if 0 <= r < mask.shape[0]:
+            line = mask[r]
+            diff = np.diff(np.concatenate([[0], line.astype(np.int8), [0]]))
+            starts = np.where(diff == 1)[0]
+            ends = np.where(diff == -1)[0]
+            for a, b in zip(starts, ends):
+                xa = a / RES + BODY_X[0] - 1
+                xb = b / RES + BODY_X[0] - 1
+                if xb - xa > 0.08:
+                    rows.append((y, min(y + step, y1), xa, xb))
         y += step
     return rows
 
 
-def build_guitar():
+def slab(rows, z0, z1, front, back, side):
+    for (ya, yb, xa, xb) in rows:
+        faces = {"east": side, "west": side, "up": side, "down": side}
+        if front:
+            fu0, fv1 = body_uv(xa, ya)
+            fu1, fv0 = body_uv(xb, yb)
+            faces["south"] = px_uv(fu0, fv0, fu1, fv1)
+        if back:
+            fu0, fv1 = body_uv(xa, ya)
+            fu1, fv0 = body_uv(xb, yb)
+            faces["north"] = px_uv(fu1, fv0, fu0, fv1)
+        box((xa, ya, z0), (xb, yb, z1), faces)
+
+
+def head_rows(step):
+    w = 12 * RES
+    m = Image.new("L", (w, 14 * RES), 0)
+    ImageDraw.Draw(m).polygon([((x - 2.0) * RES, (34.0 - y) * RES) for x, y in HEAD], fill=255)
+    a = np.asarray(m) > 127
+    rows = []
+    y = NUT_Y + 0.3
+    while y < 31.6:
+        r = int((34.0 - (y + step / 2)) * RES)
+        diff = np.diff(np.concatenate([[0], a[r].astype(np.int8), [0]]))
+        for s, e in zip(np.where(diff == 1)[0], np.where(diff == -1)[0]):
+            if (e - s) / RES > 0.06:
+                rows.append((y, y + step, s / RES + 2.0, e / RES + 2.0))
+        y += step
+    return rows
+
+
+def build_guitar(model=True):
+    """model=True 면 마인크래프트 모델 좌표(0.8배), False 면 설계 좌표"""
     ELEMENTS.clear()
-    # 바디: 0.5칸 띠. 앞뒤 면은 하나의 나뭇결 텍스처를 나눠 쓴다.
-    ys = [p[1] for p in BODY]
-    for (ya, yb, xa, xb) in polygon_rows(BODY, min(ys), max(ys), 0.5):
-        fu0, fv1 = body_uv(xa, ya)
-        fu1, fv0 = body_uv(xb, yb)
-        front = px_uv(fu0, fv0, fu1, fv1)
-        back = px_uv(fu1, fv0, fu0, fv1)
-        edge = swatch("edge")
-        box((xa, ya, BODY_Z[0]), (xb, yb, BODY_Z[1]),
-            {"south": front, "north": back, "east": edge, "west": edge, "up": edge, "down": edge})
-    # 앞면 가장자리를 살짝 깎은 듯한 테두리 (윤곽 안쪽으로 0.25 얇은 판)
-    # 넥: 뒷면(메이플), 지판(어두운 나무 + 프렛 + 인레이)
+    step = 0.3
+    # 바디: 가운데 몸통 + 한 단 안쪽으로 들어간 앞·뒤 판 = 둥글린 가장자리
+    side = swatch("edge")
+    bevel = swatch("bevel")
+    full = outline_mask(BODY)
+    inner = outline_mask(BODY, BEVEL)
+    slab(mask_rows(full, BODY_Y[0], BODY_Y[1], step), BEVEL_BACK, BEVEL_FRONT, True, True, side)
+    slab(mask_rows(inner, BODY_Y[0], BODY_Y[1], step), BEVEL_FRONT, BODY_Z[1], True, False, bevel)
+    slab(mask_rows(inner, BODY_Y[0], BODY_Y[1], step), BODY_Z[0], BEVEL_BACK, False, True, bevel)
+
+    # 넥 (그대로): 메이플 뒷면, 지판, 프렛, 너트
     solid((NECK_X[0] + 0.1, -4.6, NECK_Z[0]), (NECK_X[1] - 0.1, NUT_Y, NECK_Z[1]), "neck")
     solid((NECK_X[0] + 0.45, -4.6, NECK_Z[0] - 0.35), (NECK_X[1] - 0.45, NUT_Y - 1.0, NECK_Z[0]), "neck")
     b0 = board_uv(NECK_X[0], NUT_Y)
     b1 = board_uv(NECK_X[1], BOARD_END)
     board = px_uv(b0[0], b0[1], b1[0], b1[1])
-    side = swatch("board")
+    bside = swatch("board")
     box((NECK_X[0], BOARD_END, BOARD_Z[0]), (NECK_X[1], NUT_Y, BOARD_Z[1]),
-        {"south": board, "east": side, "west": side, "down": side, "up": side})
-    for fy in FRETS:  # 살짝 솟은 프렛
+        {"south": board, "east": bside, "west": bside, "down": bside, "up": bside})
+    for fy in FRETS:
         solid((NECK_X[0] + 0.02, fy - 0.06, FRET_Z[0]), (NECK_X[1] - 0.02, fy + 0.06, FRET_Z[1]), "chrome",
               skip=("north",))
-    # 너트
     solid((NECK_X[0], NUT_Y - 0.05, BOARD_Z[0]), (NECK_X[1], NUT_Y + 0.35, STRING_Z[0] + 0.02), "white")
-    # 헤드스톡
-    for (ya, yb, xa, xb) in polygon_rows(HEAD, NUT_Y + 0.3, 32.0, 0.25):
+
+    # 헤드: 앞면만 검정, 옆·뒤는 메이플
+    maple = swatch("neck")
+    for (ya, yb, xa, xb) in head_rows(0.2):
         u0, v1 = head_uv(xa, ya)
         u1, v0 = head_uv(xb, yb)
         face = px_uv(R_HEAD[0] + u0, R_HEAD[1] + v0, R_HEAD[0] + u1, R_HEAD[1] + v1)
-        dark = swatch("headback")
         box((xa, ya, HEAD_Z[0]), (xb, yb, HEAD_Z[1]),
-            {"south": face, "north": dark, "east": dark, "west": dark, "up": dark, "down": dark})
-    # 헤드와 넥 사이 볼류트
-    solid((NECK_X[0] + 0.3, NUT_Y - 0.2, HEAD_Z[0] - 0.4), (NECK_X[1] - 0.3, NUT_Y + 1.2, HEAD_Z[0] + 0.2), "neck")
-    # 줄감개: 앞면의 포스트 + 옆으로 튀어나온 손잡이
-    for i in range(6):
-        ty = tuner_y(i)
-        solid((TUNER_X - 0.22, ty - 0.22, HEAD_Z[1]), (TUNER_X + 0.22, ty + 0.22, HEAD_Z[1] + 0.55), "chrome")
-        solid((TUNER_X - 0.3, ty - 0.3, HEAD_Z[1]), (TUNER_X + 0.3, ty + 0.3, HEAD_Z[1] + 0.18), "black")
-        solid((5.0, ty - 0.12, HEAD_Z[0] + 0.25), (5.95, ty + 0.12, HEAD_Z[0] + 0.55), "chrome")  # 축
-        solid((4.25, ty - 0.42, HEAD_Z[0] + 0.15), (5.0, ty + 0.42, HEAD_Z[0] + 0.65), "black")    # 손잡이
-        solid((5.7, ty - 0.35, HEAD_Z[0] - 0.45), (6.6, ty + 0.35, HEAD_Z[0]), "black")           # 뒤쪽 기어 박스
-    # 줄: 브릿지에서 너트까지 곧게, 너트에서 줄감개까지 22.5도로 꺾여 올라간다.
+            {"south": face, "north": maple, "east": maple, "west": maple, "up": maple, "down": maple})
+    # 넥과 헤드 사이 볼류트 (메이플)
+    solid((NECK_X[0] + 0.25, NUT_Y - 0.4, HEAD_Z[0] - 0.45), (NECK_X[1] - 0.25, NUT_Y + 1.3, HEAD_Z[0] + 0.1), "neck")
+    # 줄감개: 앞면의 검은 포스트(부싱 + 기둥), 왼쪽 가장자리 밖으로 튀어나온 손잡이, 뒤의 기어 상자
+    for i, (px, py) in enumerate(POSTS):
+        solid((px - 0.26, py - 0.26, HEAD_Z[1]), (px + 0.26, py + 0.26, HEAD_Z[1] + 0.12), "metal")
+        solid((px - 0.26, py - 0.26, HEAD_Z[1]), (px + 0.26, py + 0.26, HEAD_Z[1] + 0.12), "metal",
+              {"origin": [px, py, HEAD_Z[1]], "axis": "z", "angle": 45})
+        solid((px - 0.13, py - 0.13, HEAD_Z[1]), (px + 0.13, py + 0.13, HEAD_Z[1] + 0.55), "metal")
+        edge = head_left(py)
+        solid((edge - 0.25, py - 0.09, HEAD_Z[0] + 0.25), (px - 0.2, py + 0.09, HEAD_Z[0] + 0.45), "chrome")  # 축
+        solid((edge - 1.1, py - 0.26, HEAD_Z[0] + 0.15), (edge - 0.3, py + 0.26, HEAD_Z[0] + 0.55), "button")  # 손잡이
+        solid((edge - 0.95, py - 0.36, HEAD_Z[0] + 0.22), (edge - 0.45, py + 0.36, HEAD_Z[0] + 0.48), "button")
+        solid((edge - 0.4, py - 0.14, HEAD_Z[0] + 0.2), (edge - 0.22, py + 0.14, HEAD_Z[0] + 0.5), "metal")
+        solid((px - 0.4, py - 0.38, HEAD_Z[0] - 0.42), (px + 0.4, py + 0.38, HEAD_Z[0]), "black")             # 기어
+    # 줄: 브릿지 새들에서 너트를 지나 각 줄감개까지 곧게
     for i, sx in enumerate(STRINGS_X):
         thick = 0.035 + (5 - i) * 0.007
-        solid((sx - thick, SADDLE_Y - 0.2, STRING_Z[0]), (sx + thick, NUT_Y + 0.1, STRING_Z[0] + thick * 2),
+        solid((sx - thick, SADDLE_Y - 0.15, STRING_Z[0]), (sx + thick, NUT_Y + 0.1, STRING_Z[0] + thick * 2),
               "chrome", skip=("north",))
-        ty = tuner_y(i)
-        length = math.hypot(sx - TUNER_X, ty - NUT_Y)
-        cx, cy = (sx + TUNER_X) / 2, (NUT_Y + ty) / 2
-        solid((cx - thick, cy - length / 2, HEAD_Z[1] + 0.32), (cx + thick, cy + length / 2, HEAD_Z[1] + 0.32 + thick * 2),
-              "chrome", rotation={"origin": [cx, cy, HEAD_Z[1] + 0.35], "axis": "z", "angle": 22.5}, skip=("north",))
-    # 험버커 2개 (검은 커버 + 폴피스), 검은 링
-    for py in PICKUPS:
-        top = px_uv(*R_PICKUP)
-        solid((6.25, py - 0.85, BODY_Z[1]), (9.75, py + 0.85, BODY_Z[1] + 0.12), "black")
-        blk = swatch("black")
-        box((6.45, py - 0.68, BODY_Z[1]), (9.55, py + 0.68, BODY_Z[1] + 0.42),
-            {"south": top, "east": blk, "west": blk, "up": blk, "down": blk})
-    # 고정 브릿지
+        px, py = POSTS[i]
+        solid((sx - thick, NUT_Y + 0.1, HEAD_Z[1] + 0.3), (sx + thick, py, HEAD_Z[1] + 0.3 + thick * 2),
+              "chrome", skip=("north",))
+    # 험버커: 검은 링 + 무광 검정 덮개
     blk = swatch("black")
-    box((6.4, SADDLE_Y - 0.95, BODY_Z[1]), (9.6, SADDLE_Y + 0.45, BODY_Z[1] + 0.48),
+    for py in PICKUPS:
+        box((6.2, py - 0.95, BODY_Z[1]), (9.8, py + 0.95, BODY_Z[1] + 0.14),
+            {"south": px_uv(*R_RING), "east": blk, "west": blk, "up": blk, "down": blk})
+        box((6.45, py - 0.7, BODY_Z[1]), (9.55, py + 0.7, BODY_Z[1] + 0.42),
+            {"south": px_uv(*R_PICKUP), "east": blk, "west": blk, "up": blk, "down": blk})
+    # 고정 브릿지: 바닥판 + 줄마다 새들
+    box((6.2, BRIDGE_Y[0], BODY_Z[1]), (9.8, BRIDGE_Y[1], BODY_Z[1] + 0.16),
         {"south": px_uv(*R_BRIDGE), "east": blk, "west": blk, "up": blk, "down": blk})
-    solid((6.2, SADDLE_Y - 1.25, BODY_Z[1]), (9.8, SADDLE_Y - 0.85, BODY_Z[1] + 0.2), "black")
-    # 노브 2개 (사각 + 45도 돌린 사각으로 둥글게), 5단 스위치
+    solid((6.25, SADDLE_Y - 0.95, BODY_Z[1]), (9.75, SADDLE_Y - 0.6, BODY_Z[1] + 0.5), "black")  # 뒤쪽 벽
+    for sx in STRINGS_X:
+        solid((sx - 0.15, SADDLE_Y - 0.6, BODY_Z[1]), (sx + 0.15, SADDLE_Y + 0.25, STRING_Z[0] - 0.01), "metal")
+        solid((sx - 0.05, SADDLE_Y - 0.55, BODY_Z[1] + 0.16), (sx + 0.05, SADDLE_Y + 0.85, BODY_Z[1] + 0.26),
+              "black")  # 조절 나사
+    # 노브 2개 (둥근 원통 느낌), 5단 스위치 (비스듬한 홈 + 손잡이)
     for kx, ky in KNOBS:
-        solid((kx - 0.42, ky - 0.42, BODY_Z[1]), (kx + 0.42, ky + 0.42, BODY_Z[1] + 0.55), "knob")
-        solid((kx - 0.42, ky - 0.42, BODY_Z[1]), (kx + 0.42, ky + 0.42, BODY_Z[1] + 0.55), "knob",
-              rotation={"origin": [kx, ky, BODY_Z[1]], "axis": "z", "angle": 45})
+        for rot in (None, {"origin": [kx, ky, BODY_Z[1]], "axis": "z", "angle": 45},
+                    {"origin": [kx, ky, BODY_Z[1]], "axis": "z", "angle": 22.5},
+                    {"origin": [kx, ky, BODY_Z[1]], "axis": "z", "angle": -22.5}):
+            solid((kx - 0.4, ky - 0.4, BODY_Z[1]), (kx + 0.4, ky + 0.4, BODY_Z[1] + 0.6), "knob", rot)
+        solid((kx - 0.3, ky - 0.3, BODY_Z[1] + 0.6), (kx + 0.3, ky + 0.3, BODY_Z[1] + 0.66), "knob")
     sx, sy = SWITCH
-    solid((sx - 0.08, sy - 0.55, BODY_Z[1]), (sx + 0.08, sy + 0.55, BODY_Z[1] + 0.05), "black",
-          rotation={"origin": [sx, sy, BODY_Z[1]], "axis": "z", "angle": -45})
-    solid((sx - 0.1, sy - 0.1, BODY_Z[1]), (sx + 0.1, sy + 0.1, BODY_Z[1] + 0.6), "switch")
-    solid((sx - 0.16, sy - 0.16, BODY_Z[1] + 0.6), (sx + 0.16, sy + 0.16, BODY_Z[1] + 0.85), "tip")
-    # 스트랩 버튼: 저음 쪽 뿔 끝과 바디 아래 끝
+    rot = {"origin": [sx, sy, BODY_Z[1]], "axis": "z", "angle": 45}
+    solid((sx - 0.1, sy - 0.75, BODY_Z[1]), (sx + 0.1, sy + 0.75, BODY_Z[1] + 0.04), "black", rot)
+    for dy in (-1.0, 1.0):
+        solid((sx - 0.07, sy + dy - 0.07, BODY_Z[1]), (sx + 0.07, sy + dy + 0.07, BODY_Z[1] + 0.06), "chrome", rot)
+    solid((sx - 0.06, sy - 0.06, BODY_Z[1]), (sx + 0.06, sy + 0.06, BODY_Z[1] + 0.55), "chrome")
+    solid((sx - 0.14, sy - 0.2, BODY_Z[1] + 0.55), (sx + 0.14, sy + 0.2, BODY_Z[1] + 0.8), "tip", rot)
+    # 스트랩 버튼: 저음 쪽 뿔 끝 위, 바디 아래 끝
     hx, hy = BODY[0]
-    solid((hx - 0.22, hy - 0.1, 7.85), (hx + 0.22, hy + 0.4, 8.35), "strap_btn")
-    solid((7.78, -15.95, 7.85), (8.22, -15.4, 8.35), "strap_btn")
+    solid((hx - 0.2, hy - 0.2, 7.85), (hx + 0.2, hy + 0.25, 8.35), "strap_btn")
+    solid((hx - 0.3, hy + 0.25, 7.75), (hx + 0.3, hy + 0.4, 8.45), "strap_btn")
+    solid((7.7, -17.85, 7.85), (8.1, -17.5, 8.35), "strap_btn")
+    solid((7.6, -18.0, 7.75), (8.2, -17.85, 8.45), "strap_btn")
+    # 출력 잭: 고음 쪽 옆면 아래
+    jx = max(xb for (ya, yb, xa, xb) in mask_rows(full, JACK_Y - 0.15, JACK_Y + 0.15, 0.3))
+    solid((jx - 0.05, JACK_Y - 0.55, 7.55), (jx + 0.08, JACK_Y + 0.55, 8.65), "jack")
+    solid((jx + 0.05, JACK_Y - 0.15, 7.95), (jx + 0.12, JACK_Y + 0.15, 8.25), "chrome")
+    # 뒷면: 넥 볼트 4개, 컨트롤 캐비티 덮개, 줄 관통 구멍 6개
+    back = BODY_Z[0]
+    for bx in (7.35, 8.65):
+        for by in (-1.6, -3.3):
+            solid((bx - 0.17, by - 0.17, back - 0.06), (bx + 0.17, by + 0.17, back), "chrome")
+    box((9.9, -11.2, back - 0.05), (13.3, -6.6, back),
+        {"north": px_uv(*R_CAVITY), "east": blk, "west": blk, "up": blk, "down": blk})
+    for sx in STRINGS_X:
+        solid((sx - 0.1, SADDLE_Y - 0.6, back - 0.05), (sx + 0.1, SADDLE_Y - 0.4, back), "chrome")
+    if model:
+        return [shrink(e) for e in ELEMENTS]
     return list(ELEMENTS)
 
 
+def shrink(e):
+    """(8,8,8)을 중심으로 0.8배: 설계 좌표 → 마인크래프트 모델 좌표"""
+    s = MODEL_SHRINK
+    e = json.loads(json.dumps(e))
+    e["from"] = [round(8 + (v - 8) * s, 4) for v in e["from"]]
+    e["to"] = [round(8 + (v - 8) * s, 4) for v in e["to"]]
+    if "rotation" in e:
+        e["rotation"]["origin"] = [round(8 + (v - 8) * s, 4) for v in e["rotation"]["origin"]]
+    return e
+
+
+_D = 0.3 / MODEL_SHRINK
 DISPLAY = {
-    "gui": {"rotation": [0, 0, -42], "translation": [0.6, -0.4, 0], "scale": [0.33, 0.33, 0.33]},
-    "fixed": {"rotation": [0, 180, -42], "translation": [0, 0, 0], "scale": [0.36, 0.36, 0.36]},
-    "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.22, 0.22, 0.22]},
-    "head": {"rotation": [0, 0, 0], "translation": [0, 14, 0], "scale": [0.3, 0.3, 0.3]},
-    "firstperson_righthand": {"rotation": [-20, 10, 62], "translation": [2.0, 2.0, -2.0], "scale": [0.3, 0.3, 0.3]},
-    "firstperson_lefthand": {"rotation": [-20, 10, 62], "translation": [2.0, 2.0, -2.0], "scale": [0.3, 0.3, 0.3]},
-    "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.3, 0.3, 0.3]},
-    "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.3, 0.3, 0.3]},
+    "gui": {"rotation": [0, 0, -42], "translation": [0.6, -0.4, 0], "scale": [0.33 / MODEL_SHRINK] * 3},
+    "fixed": {"rotation": [0, 180, -42], "translation": [0, 0, 0], "scale": [0.36 / MODEL_SHRINK] * 3},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.22 / MODEL_SHRINK] * 3},
+    "head": {"rotation": [0, 0, 0], "translation": [0, 14, 0], "scale": [_D] * 3},
+    "firstperson_righthand": {"rotation": [-20, 10, 62], "translation": [2.0, 2.0, -2.0], "scale": [_D] * 3},
+    "firstperson_lefthand": {"rotation": [-20, 10, 62], "translation": [2.0, 2.0, -2.0], "scale": [_D] * 3},
+    "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [_D] * 3},
+    "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [_D] * 3},
 }
 
 

@@ -84,10 +84,7 @@ final class GuitarFirstPerson {
 		matrices.push();
 		matrices.translate(at.x, at.y, at.z);
 		matrices.multiply(GuitarPose.rotation(axes[0], axes[1], axes[2]));
-		float k = GuitarPose.FP_SCALE * 16.0F;
-		matrices.scale(k, k, k);
-		Vector3f anchor = GuitarPose.ANCHOR;
-		matrices.translate((8.0F - anchor.x) / 16.0F, (8.0F - anchor.y) / 16.0F, (8.0F - anchor.z) / 16.0F);
+		GuitarPose.placeModel(matrices, GuitarPose.FP_SCALE * 16.0F);
 		if (DISPLAY[0] == null) {
 			DISPLAY[0] = new ItemStack(SoundwaveMod.DISTORTION_GUITAR);
 		}

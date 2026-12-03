@@ -92,7 +92,7 @@ def player_quads(arms):
 
 
 def guitar_quads(tex):
-    els = gen_guitar.build_guitar()
+    els = gen_guitar.build_guitar(model=False)
     return preview.element_quads(els, tex, lambda c: to_model(c))
 
 

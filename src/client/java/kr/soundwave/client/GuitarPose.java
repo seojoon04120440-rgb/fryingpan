@@ -18,10 +18,23 @@ final class GuitarPose {
 	static final Vector3f WORN_AT = new Vector3f(-1.2F, 11.6F, -2.35F);
 	static final Vector3f BACK_AT = new Vector3f(-1.0F, 8.5F, 2.3F);
 	/** 스트랩 버튼 (기타 모델 좌표): 저음 쪽 뿔 끝, 바디 아래 끝 */
-	static final Vector3f HORN_BUTTON = new Vector3f(2.82F, 4.53F, 8.1F);
-	static final Vector3f TAIL_BUTTON = new Vector3f(8.0F, -15.7F, 8.1F);
+	static final Vector3f HORN_BUTTON = new Vector3f(2.95F, 4.95F, 8.1F);
+	static final Vector3f TAIL_BUTTON = new Vector3f(7.9F, -17.7F, 8.1F);
+	/** 모델 파일은 설계 좌표를 (8,8,8) 중심으로 0.8배 줄여 담았다 (gen_guitar.MODEL_SHRINK). */
+	static final float MODEL_SHRINK = 0.8F;
 
 	private GuitarPose() {
+	}
+
+	/**
+	 * 지금 원점에 기준점(ANCHOR)이 오고, 설계 좌표 1칸이 designScale 픽셀(1/16 블록)이 되도록
+	 * 아이템 모델(NONE: 모델 좌표 u → (u-8)/16 블록)을 놓는다.
+	 */
+	static void placeModel(net.minecraft.client.util.math.MatrixStack matrices, float designScale) {
+		float k = designScale / MODEL_SHRINK;
+		matrices.scale(k, k, k);
+		matrices.translate(-(ANCHOR.x - 8.0F) * MODEL_SHRINK / 16.0F, -(ANCHOR.y - 8.0F) * MODEL_SHRINK / 16.0F,
+				-(ANCHOR.z - 8.0F) * MODEL_SHRINK / 16.0F);
 	}
 
 	/** 열 벡터 세 개(모델 X, Y, Z 가 가는 곳)로 회전을 만든다. */

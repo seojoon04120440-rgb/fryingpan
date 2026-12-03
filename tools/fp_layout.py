@@ -52,7 +52,7 @@ def arm_quads(shoulder, hand_pos, color):
 
 def main(path):
     tex = gen_guitar.paint()
-    els = gen_guitar.build_guitar()
+    els = gen_guitar.build_guitar(model=False)
     quads = preview.element_quads(els, tex, lambda c: to_cam(c))
     fret = to_cam(np.array([10.0, 16.0, 8.6]))[0]
     strum = to_cam(np.array([9.0, -5.0, 10.6]))[0]

@@ -66,10 +66,7 @@ final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderStat
 		matrices.push();
 		matrices.translate(at.x / 16.0F, at.y / 16.0F, at.z / 16.0F);
 		matrices.multiply(GuitarPose.rotation(axes[0], axes[1], axes[2]));
-		float k = GuitarPose.WORN_SCALE;
-		matrices.scale(k, k, k);
-		Vector3f anchor = GuitarPose.ANCHOR;
-		matrices.translate((8.0F - anchor.x) / 16.0F, (8.0F - anchor.y) / 16.0F, (8.0F - anchor.z) / 16.0F);
+		GuitarPose.placeModel(matrices, GuitarPose.WORN_SCALE);
 		client.getEntityRenderDispatcher().getHeldItemRenderer().renderItem(player, display,
 				ModelTransformationMode.NONE, false, matrices, vertexConsumers, light);
 		matrices.pop();
