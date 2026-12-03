@@ -237,12 +237,18 @@ public final class Party {
 	}
 
 	public static void leave(PlayerEntity player) {
+		leave(player, false);
+	}
+
+	/** kicked 면 본인에게 "파티를 나왔습니다" 대신 "내보내졌습니다" 만 알린다. */
+	private static void leave(PlayerEntity player, boolean kicked) {
 		Group group = BY_MEMBER.remove(player.getUuid());
 		if (group == null) {
 			return;
 		}
 		group.members.remove(player.getUuid());
-		player.sendMessage(Text.translatable("party.soundwave.left_self").formatted(Formatting.GRAY), false);
+		player.sendMessage(Text.translatable(kicked ? "party.soundwave.kicked" : "party.soundwave.left_self")
+				.formatted(kicked ? Formatting.RED : Formatting.GRAY), false);
 		tell(group, Text.translatable("party.soundwave.left", player.getName()).formatted(Formatting.GRAY));
 		if (group.members.size() <= 1) { // 혼자 남으면 파티가 풀린다.
 			for (UUID id : group.members) {
@@ -268,8 +274,7 @@ public final class Party {
 		}
 		PlayerEntity other = find(target);
 		if (other != null) {
-			leave(other);
-			other.sendMessage(Text.translatable("party.soundwave.kicked").formatted(Formatting.RED), false);
+			leave(other, true);
 		} else { // 접속하지 않은 파티원
 			group.members.remove(target);
 			BY_MEMBER.remove(target);

@@ -103,7 +103,7 @@ public final class Inspect {
 				}
 			} else if (t == TUNED_AT) {
 				// 음이 맞는 순간: 헤드에서 작은 반짝임 (베이스는 헤드가 더 멀다)
-				Vec3d head = show.bass ? around(player, 1.05, 1.7, 0.55) : around(player, 0.75, 1.55, 0.5);
+				Vec3d head = show.bass ? around(player, 0.87, 1.56, 0.46) : around(player, 0.75, 1.55, 0.5);
 				world.spawnParticles(ParticleTypes.END_ROD, head.x, head.y, head.z, 5, 0.08, 0.08, 0.08, 0.02);
 				world.spawnParticles(WaveFx.PALE, head.x, head.y, head.z, 6, 0.12, 0.12, 0.12, 0.0);
 			} else if (t == CHECK_AT) {

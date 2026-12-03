@@ -27,8 +27,10 @@ public final class PartyClient {
 		partyKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.soundwave.party", InputUtil.Type.KEYSYM,
 				GLFW.GLFW_KEY_O, "category.soundwave.guitar"));
 		ClientPlayNetworking.registerGlobalReceiver(PartySyncPayload.ID, (payload, context) -> {
+			boolean changed = !payload.equals(state);
 			state = payload;
-			if (context.client().currentScreen instanceof PartyScreen screen) {
+			// 바뀐 것이 있을 때만 화면을 다시 짠다 (0.5초마다 버튼을 새로 만들지 않게).
+			if (changed && context.client().currentScreen instanceof PartyScreen screen) {
 				screen.refresh();
 			}
 		});

@@ -508,8 +508,8 @@ def shrink(e, s):
 
 _D = 0.3 / MODEL_SHRINK
 DISPLAY = {
-    "gui": {"rotation": [0, 0, -42], "translation": [-0.1, -1.0, 0], "scale": [0.28 / MODEL_SHRINK] * 3},
-    "fixed": {"rotation": [0, 180, -42], "translation": [0, -0.6, 0], "scale": [0.3 / MODEL_SHRINK] * 3},
+    "gui": {"rotation": [0, 0, -42], "translation": [-0.1, -0.4, 0], "scale": [0.28 / MODEL_SHRINK] * 3},
+    "fixed": {"rotation": [0, 180, -42], "translation": [0, -0.6, 0], "scale": [0.28 / MODEL_SHRINK] * 3},
     "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.2 / MODEL_SHRINK] * 3},
     "head": {"rotation": [0, 0, 0], "translation": [0, 14, 0], "scale": [_D] * 3},
     "firstperson_righthand": {"rotation": [-20, 10, 62], "translation": [2.0, 2.0, -2.0], "scale": [_D] * 3},

@@ -30,6 +30,7 @@ import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
+import net.minecraft.util.Arm;
 import org.lwjgl.glfw.GLFW;
 
 public class SoundwaveClient implements ClientModInitializer {
@@ -129,7 +130,9 @@ public class SoundwaveClient implements ClientModInitializer {
 		GuitarStatePayload state = bass == ((SoundwaveClient.state.flags() & 4) != 0) ? SoundwaveClient.state
 				: new GuitarStatePayload(0, 0, bass ? 4 : 0, 0, 0, 0);
 		int passed = clientTicks - stateAge;
-		int x = context.getScaledWindowWidth() / 2 + 97;
+		int screenW = context.getScaledWindowWidth();
+		// 왼손잡이(주 손 왼쪽)면 왼손 칸이 핫바 오른쪽에 있으므로 그만큼 비켜 그린다.
+		int x = screenW / 2 + 97 + (client.player.getMainArm() == Arm.LEFT ? 29 : 0);
 		int y = context.getScaledWindowHeight() - 46;
 		boolean octave = (state.flags() & 1) != 0;
 		boolean performance = DistortionGuitarItem.performance(client.player.getMainHandStack());
@@ -141,9 +144,10 @@ public class SoundwaveClient implements ClientModInitializer {
 		Text next = Text.translatable(bass ? "hud.soundwave.note" : "hud.soundwave.chord", chord);
 		context.drawTextWithShadow(client.textRenderer, next, x, y, octave ? 0xFFFFFFFF : 0xFFD8E4F0);
 		if (octave) {
-			context.drawTextWithShadow(client.textRenderer,
-					Text.translatable(bass ? "hud.soundwave.sub_octave" : "hud.soundwave.octave"),
-					x + client.textRenderer.getWidth(next) + 6, y, 0xFFFFF4A0);
+			Text big = Text.translatable(bass ? "hud.soundwave.sub_octave" : "hud.soundwave.octave");
+			int bx = x + client.textRenderer.getWidth(next) + 6;
+			boolean fits = bx + client.textRenderer.getWidth(big) <= screenW - 2;
+			context.drawTextWithShadow(client.textRenderer, big, fits ? bx : x, fits ? y : y - 22, 0xFFFFF4A0);
 		}
 		// 텐션: 3초 안에 다음 코드를 치지 않으면 꺼진다.
 		int tension = passed > GuitarConfig.TENSION_KEEP ? 0 : state.tension();
@@ -162,8 +166,10 @@ public class SoundwaveClient implements ClientModInitializer {
 		Text soloText = playing > 0 ? Text.translatable(bass ? "hud.soundwave.bass_playing" : "hud.soundwave.playing")
 				: Text.translatable(bass ? "hud.soundwave.bass_solo" : "hud.soundwave.solo", soloKey.getBoundKeyLocalizedText())
 						.append(solo > 0 ? " " + seconds(solo) : " ✔");
-		context.drawTextWithShadow(client.textRenderer, soloText,
-				x + client.textRenderer.getWidth(pinchText) + 8, y + 22,
+		// 화면이 좁아 한 줄에 다 들어가지 않으면 솔로는 다음 줄에
+		int sx = x + client.textRenderer.getWidth(pinchText) + 8;
+		boolean fits = sx + client.textRenderer.getWidth(soloText) <= screenW - 2;
+		context.drawTextWithShadow(client.textRenderer, soloText, fits ? sx : x, fits ? y + 22 : y + 32,
 				playing > 0 ? 0xFFFFF4A0 : solo > 0 ? 0xFF808890 : 0xFFFFD36A);
 	}
 

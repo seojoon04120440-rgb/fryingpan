@@ -122,30 +122,53 @@ def solo():
     return a.write()
 
 
+# 베이스 자세히 보기: {틱, 들기, 굴리기, 돌리기, 옆으로 밀기(px, -는 오른쪽)}. Java GuitarPose.BASS_INSPECT_KEYS 와 같다.
+# 넥이 길어 왼손이 헤드에 닿지 않으므로, 튜닝하는 동안 베이스를 오른쪽으로 3.5px 밀고 덜 돌린다.
+BASS_INSPECT_KEYS = [(0, 0.0, 0.0, 0.0, 0.0), (8, 2.0, 40.0, 0.0, -1.5), (16, 2.5, 32.0, 14.0, -3.0),
+                     (24, 2.0, 25.0, 12.0, -3.5), (40, 2.2, 26.0, 13.0, -3.5), (56, 2.0, 25.0, 12.0, -3.5),
+                     (62, 0.0, 0.0, 0.0, 0.0), (80, 0.0, 0.0, 0.0, 0.0)]
+
+
+def bass_pose(tick):
+    for a, b in zip(BASS_INSPECT_KEYS, BASS_INSPECT_KEYS[1:]):
+        if tick <= b[0]:
+            f = (tick - a[0]) / max(1e-6, b[0] - a[0])
+            f = f * f * (3 - 2 * f)
+            return tuple(a[i] + (b[i] - a[i]) * f for i in (1, 2, 3, 4))
+    return BASS_INSPECT_KEYS[-1][1:]
+
+
+def solve_bass(pivot, hand_off, local, roll, tick):
+    lift, tilt, spin, shift = bass_pose(tick)
+    target = layout.to_model_pose(np.array(local), lift, tilt, spin)[0] + np.array([shift, 0.0, 0.0])
+    a, _ = layout.solve(pivot, hand_off, target, roll)
+    return tuple(float(v) for v in a)
+
+
 def inspect():
     """기타와 같은 흐름: 둘러보기(0~24) → 저음 줄감개 튜닝(24~56) → 슬랩 한 방(61~)"""
     a = Anim("bass_inspect", 80)
     L, R = layout.L_PIVOT, layout.R_PIVOT
     LH, RH = layout.L_HAND, layout.R_HAND
-    peg = (5.5, 29.0, 8.4)        # 긴 넥 끝 E 줄감개 쪽으로 팔을 뻗는다 (손은 너트 근처까지)
+    peg = (4.2, 33.0, 8.4)        # 너트에 가장 가까운 E 줄감개
     hold = (13.5, -11.5, 9.2)
     pluck_up = (8.4, -6.6, 11.2)
     pluck_dn = (9.4, -7.0, 10.7)
     for t, local, roll in ((0, (10.0, 17.5, 8.4), -10.0), (8, (10.0, 15.5, 8.4), -10.0), (16, (10.0, 21.0, 8.4), -10.0),
                            (22, peg, -20.0)):
-        a.key(t, "leftArm", ga.solve_pose(L, LH, local, roll, t))
+        a.key(t, "leftArm", solve_bass(L, LH, local, roll, t))
     for i, t in enumerate(range(24, 55, 4)):
-        p = ga.solve_pose(L, LH, peg, -20.0, t)
+        p = solve_bass(L, LH, peg, -20.0, t)
         a.key(t, "leftArm", (p[0], p[1], p[2] + (14.0 if i % 2 else -6.0)))
-    a.key(58, "leftArm", ga.solve_pose(L, LH, (10.0, 17.5, 8.4), -10.0, 58))
+    a.key(58, "leftArm", solve_bass(L, LH, (10.0, 17.5, 8.4), -10.0, 58))
     a.key(62, "leftArm", L_LOW).key(80, "leftArm", L_LOW)
     a.key(0, "rightArm", R_REST)
-    a.key(8, "rightArm", ga.solve_pose(R, RH, hold, 8.0, 8)).key(18, "rightArm", ga.solve_pose(R, RH, hold, 8.0, 18))
-    a.key(24, "rightArm", ga.solve_pose(R, RH, pluck_up, 8.0, 24))
+    a.key(8, "rightArm", solve_bass(R, RH, hold, 8.0, 8)).key(18, "rightArm", solve_bass(R, RH, hold, 8.0, 18))
+    a.key(24, "rightArm", solve_bass(R, RH, pluck_up, 8.0, 24))
     for t in (26, 36, 45):
-        a.key(t, "rightArm", ga.solve_pose(R, RH, pluck_dn, 8.0, t), "easeInQuad")
-        a.key(t + 4, "rightArm", ga.solve_pose(R, RH, pluck_up, 8.0, t + 4))
-    a.key(56, "rightArm", ga.solve_pose(R, RH, pluck_up, 8.0, 56))
+        a.key(t, "rightArm", solve_bass(R, RH, pluck_dn, 8.0, t), "easeInQuad")
+        a.key(t + 4, "rightArm", solve_bass(R, RH, pluck_up, 8.0, t + 4))
+    a.key(56, "rightArm", solve_bass(R, RH, pluck_up, 8.0, 56))
     a.key(60, "rightArm", R_THUMB_UP, "easeOutQuad").key(61, "rightArm", R_THUMB_HIT, "easeInQuad")
     a.key(64, "rightArm", R_POP, "easeOutQuad").key(70, "rightArm", R_POP).key(80, "rightArm", R_REST)
     for t, pitch, yaw in ((0, 10.0, 0.0), (8, 38.0, 6.0), (16, 30.0, -20.0), (24, 22.0, -40.0), (40, 24.0, -42.0),
@@ -165,7 +188,8 @@ def misses():
                                           ("tap_l", (9.2, 10.0, 10.8), layout.L_PIVOT, layout.L_HAND, -14.0)):
         _, miss = layout.solve(pivot, off, layout.to_model(np.array(local))[0], roll)
         print(f"{name:10s} miss {miss:.2f}px")
-    target = layout.to_model_pose(np.array((5.5, 29.0, 8.4)), *ga.inspect_pose(30))[0]
+    lift, tilt, spin, shift = bass_pose(40)
+    target = layout.to_model_pose(np.array((4.2, 33.0, 8.4)), lift, tilt, spin)[0] + np.array([shift, 0.0, 0.0])
     _, miss = layout.solve(layout.L_PIVOT, layout.L_HAND, target, -20.0)
     print(f"peg        miss {miss:.2f}px")
 

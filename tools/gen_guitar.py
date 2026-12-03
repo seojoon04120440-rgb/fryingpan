@@ -442,7 +442,7 @@ def shrink(e):
 
 _D = 0.3 / MODEL_SHRINK
 DISPLAY = {
-    "gui": {"rotation": [0, 0, -42], "translation": [0.6, -0.4, 0], "scale": [0.33 / MODEL_SHRINK] * 3},
+    "gui": {"rotation": [0, 0, -42], "translation": [0.6, 0.8, 0], "scale": [0.33 / MODEL_SHRINK] * 3},
     "fixed": {"rotation": [0, 180, -42], "translation": [0, 0, 0], "scale": [0.36 / MODEL_SHRINK] * 3},
     "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.22 / MODEL_SHRINK] * 3},
     "head": {"rotation": [0, 0, 0], "translation": [0, 14, 0], "scale": [_D] * 3},

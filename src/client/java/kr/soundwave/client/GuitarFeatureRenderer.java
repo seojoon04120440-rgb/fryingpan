@@ -53,7 +53,8 @@ final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderStat
 		if (worn != null) {
 			// 자세히 보기 중에는 악기를 들어 올려 굴리고 돌린다.
 			float tick = GuitarAnimations.inspectTick(player.getId());
-			float[] pose = tick < 0 ? null : GuitarPose.sample(GuitarPose.INSPECT_KEYS, tick);
+			float[] pose = tick < 0 ? null
+					: GuitarPose.sample(worn.bass ? GuitarPose.BASS_INSPECT_KEYS : GuitarPose.INSPECT_KEYS, tick);
 			strap(matrices, vertexConsumers, light, worn, pose);
 			place(matrices, vertexConsumers, light, player, worn.display(), GuitarPose.wornAt(pose),
 					pose == null ? GuitarPose.wornAxes() : GuitarPose.inspectAxes(pose), GuitarPose.WORN_SCALE,

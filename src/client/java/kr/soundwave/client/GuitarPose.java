@@ -79,14 +79,20 @@ final class GuitarPose {
 				.add(new Vector3f(axes[2]).mul(d.z));
 	}
 
+	/** pose[3] 이 있으면 옆으로 민 거리(px, -는 오른쪽): 베이스 튜닝 때 헤드를 왼손 쪽으로 가져온다. */
 	static Vector3f wornAt(float[] pose) {
-		return new Vector3f(WORN_AT).add(0.0F, pose == null ? 0.0F : -pose[0], 0.0F);
+		return new Vector3f(WORN_AT).add(pose != null && pose.length > 3 ? pose[3] : 0.0F, pose == null ? 0.0F : -pose[0],
+				0.0F);
 	}
 
 	// ---------------------------------------------------------------- 자세히 보기 (tools/gen_anims.py INSPECT_KEYS 와 같다)
 	/** {틱, 들기(px), 굴리기(넥 축, 앞면을 내 눈 쪽으로), 돌리기(세로축, 헤드를 앞으로)} */
 	static final float[][] INSPECT_KEYS = {{0, 0, 0, 0}, {8, 2.0F, 40, 0}, {16, 2.5F, 35, 20}, {24, 2.0F, 20, 32},
 			{40, 2.2F, 22, 34}, {56, 2.0F, 20, 32}, {62, 0, 0, 0}, {80, 0, 0, 0}};
+	/** 베이스: {틱, 들기, 굴리기, 돌리기, 옆으로 밀기(px)} (tools/gen_bass_anims.py BASS_INSPECT_KEYS 와 같다) */
+	static final float[][] BASS_INSPECT_KEYS = {{0, 0, 0, 0, 0}, {8, 2.0F, 40, 0, -1.5F}, {16, 2.5F, 32, 14, -3.0F},
+			{24, 2.0F, 25, 12, -3.5F}, {40, 2.2F, 26, 13, -3.5F}, {56, 2.0F, 25, 12, -3.5F}, {62, 0, 0, 0, 0},
+			{80, 0, 0, 0, 0}};
 	/** 1인칭: {틱, dx, dy, dz(블록), rx, ry, rz(도)} 기타를 눈앞으로 들어 올려 바디 → 넥 → 헤드 순으로 본다. */
 	static final float[][] FP_INSPECT_KEYS = {{0, 0, 0, 0, 0, 0, 0}, {8, 0.05F, 0.28F, 0.05F, 20, 0, -5},
 			{16, 0.15F, 0.33F, -0.15F, 25, 0, -8}, {24, 0.2F, 0.36F, -0.4F, 25, 5, -5}, {56, 0.2F, 0.36F, -0.4F, 25, 5, -5},

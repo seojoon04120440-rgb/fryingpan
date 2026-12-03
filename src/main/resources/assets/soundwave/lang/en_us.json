@@ -57,7 +57,7 @@
  "screen.soundwave.decline": "Decline",
  "screen.soundwave.leave": "Leave party",
  "screen.soundwave.invite_from": "Party invite from %s",
- "screen.soundwave.hint": "Party members can't hurt each other and heal when they hear instruments.",
+ "screen.soundwave.hint": "Party members can't hurt each other. Music heals them.",
  "party.soundwave.invited": "Invited %s to your party.",
  "party.soundwave.invite_received": "%s invited you to a party. Accept it in the [O] party screen. (60s)",
  "party.soundwave.joined": "%s joined the party.",
