@@ -89,7 +89,6 @@ def drop():
     a.key(7, "leftArm", L_LOW, "easeInQuad").key(18, "leftArm", L_LOW)
     a.key(0, "body", body(4.0)).key(4, "body", body(-8.0, 0, 2.0)).key(7, "body", body(12.0), "easeInQuad")
     a.key(13, "body", body(10.0)).key(18, "body", body(1.0))
-    a.key(0, "head", (0.0, 0.0, 0.0)).key(7, "head", (-12.0, 0.0, 0.0)).key(18, "head", (0.0, 0.0, 0.0))
     return a.write()
 
 
@@ -108,7 +107,7 @@ def solo():
         a.key(t0, "body", body(8.0)).key(t0 + 3, "body", body(2.0)).key(t0 + 6, "body", body(6.0))
         a.key(t0 + 10, "body", body(1.5))
     # 양손 태핑
-    for t in range(96, 113, 2):
+    for t in range(96, 111, 2):  # 110틱까지: 피날레 전 팔을 들어 올릴 3틱을 남긴다
         up = (t // 2) % 2
         a.key(t, "rightArm", R_TAP_UP if up else R_TAP, "linear")
         a.key(t, "leftArm", L_TAP if up else L_TAP_UP, "linear")

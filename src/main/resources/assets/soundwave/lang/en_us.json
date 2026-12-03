@@ -93,5 +93,8 @@
  "subtitles.soundwave.bass_sub_drop": "Ground-shaking sub drop",
  "subtitles.soundwave.bass_slap_solo": "Bass slap solo",
  "subtitles.soundwave.bass_tune": "Bass string being tuned",
- "subtitles.soundwave.bass_check_slap": "A test slap on the bass"
+ "subtitles.soundwave.bass_check_slap": "A test slap on the bass",
+ "item.soundwave.tab_section": "Section banner",
+ "itemGroup.soundwave.section.guitar": "Distortion Guitar",
+ "itemGroup.soundwave.section.bass": "4-String Heavy Bass"
 }

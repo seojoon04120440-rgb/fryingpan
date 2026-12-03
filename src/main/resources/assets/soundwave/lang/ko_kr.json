@@ -93,5 +93,8 @@
  "subtitles.soundwave.bass_sub_drop": "땅을 울리는 서브 드롭",
  "subtitles.soundwave.bass_slap_solo": "베이스 슬랩 솔로",
  "subtitles.soundwave.bass_tune": "베이스 줄을 맞춘다",
- "subtitles.soundwave.bass_check_slap": "베이스를 한 번 슬랩해 본다"
+ "subtitles.soundwave.bass_check_slap": "베이스를 한 번 슬랩해 본다",
+ "item.soundwave.tab_section": "구역 배너",
+ "itemGroup.soundwave.section.guitar": "디스토션 일렉기타",
+ "itemGroup.soundwave.section.bass": "4현 헤비 베이스"
 }

@@ -13,6 +13,7 @@ import kr.soundwave.GuitarSkills;
 import kr.soundwave.OverdriveSolo;
 import kr.soundwave.Resonance;
 import kr.soundwave.SoundwaveMod;
+import kr.soundwave.TabSections;
 import kr.soundwave.Vibration;
 import kr.soundwave.WaveFx;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -24,6 +25,7 @@ import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.recipe.RecipeType;
@@ -254,6 +256,19 @@ public class SoundwaveGameTests implements FabricGameTest {
 		ItemStack result = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, input, world)
 				.map(entry -> entry.value().craft(input, world.getRegistryManager())).orElse(ItemStack.EMPTY);
 		context.assertTrue(result.isOf(SoundwaveMod.HEAVY_BASS), "recipe should give the bass: " + result);
+		// 크리에이티브 탭: 구역마다 배너 줄(9칸) + 악기 줄, 같은 아이템이 두 번 들어가면 여기서 멈춘다.
+		SoundwaveMod.ITEM_GROUP.updateEntries(new ItemGroup.DisplayContext(world.getEnabledFeatures(), false,
+				world.getRegistryManager()));
+		java.util.List<ItemStack> shown = java.util.List.copyOf(SoundwaveMod.ITEM_GROUP.getDisplayStacks());
+		context.assertTrue(shown.size() == 36, "two sections of two rows: " + shown.size());
+		context.assertTrue(shown.get(0).isOf(SoundwaveMod.TAB_SECTION) && TabSections.kind(shown.get(0)) == TabSections.HEAD
+				&& TabSections.section(shown.get(0)) == 0, "guitar banner first");
+		context.assertTrue(shown.get(9).isOf(SoundwaveMod.DISTORTION_GUITAR), "guitar under its banner");
+		context.assertTrue(shown.get(18).isOf(SoundwaveMod.TAB_SECTION) && TabSections.section(shown.get(18)) == 1,
+				"bass banner starts a new row");
+		context.assertTrue(shown.get(27).isOf(SoundwaveMod.HEAVY_BASS), "bass under its banner");
+		context.assertTrue(SoundwaveMod.ITEM_GROUP.getSearchTabStacks().stream()
+				.noneMatch(stack -> stack.isOf(SoundwaveMod.TAB_SECTION)), "banners are not searchable");
 		PlayerEntity player = bassist(context, 3.5, 1.5);
 		HuskEntity husk = husk(context, 3.5F, 4.5F);
 		for (int k = 0; k < 6; k++) {

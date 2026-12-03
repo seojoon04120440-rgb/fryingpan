@@ -38,7 +38,19 @@ R_FLICK = (-72.0, -24.0, 30.0)            # 하모닉스 뒤 손을 털어 내�
 L_LOW = solve_l((10.0, 17.5, 8.4))        # 1~3프렛
 L_MID = solve_l((10.0, 11.0, 8.4), -11.0)  # 7~9프렛
 L_HIGH = solve_l((10.0, 5.0, 8.4), -12.0)  # 12프렛 위
-L_TOP = solve_l((10.0, 0.5, 8.4), -12.0)   # 17프렛 위
+def solve_l_near(local, roll, ref):
+    """ref 자세에서 이어지는 풀이: 같은 손 위치라도 팔이 180도 뒤집힌 각도 조합을 고르지 않게 한다."""
+    from scipy.optimize import minimize
+    target = layout.to_model(np.array(local))[0]
+
+    def err(v):
+        h = layout.hand(layout.L_PIVOT, layout.L_HAND, (v[0], v[1], roll))
+        return float(np.sum((h - target) ** 2)) + 0.002 * ((v[0] - ref[0]) ** 2 + (v[1] - ref[1]) ** 2)
+    r = minimize(err, (ref[0], ref[1]), method="Nelder-Mead", options={"xatol": 1e-3, "fatol": 1e-6, "maxiter": 2000})
+    return (round(float(r.x[0]), 1), round(float(r.x[1]), 1), roll)
+
+
+L_TOP = solve_l_near((10.0, 0.5, 8.4), -12.0, L_HIGH)   # 17프렛 위 (12프렛 자세에서 이어지게)
 L_BEND = (L_LOW[0] - 4.0, L_LOW[1] + 4.0, L_LOW[2] - 20.0)
 
 PARTS = ("rightArm", "leftArm", "body", "head")
@@ -144,7 +156,8 @@ def solo():
     for i, pose in enumerate(path):
         t = i * 8
         a.key(t, "leftArm", pose)
-        a.key(t + 4, "leftArm", (pose[0], pose[1], pose[2] - 5))
+        if t + 4 < 100:  # 100틱부터는 다이브 봄 자세가 이어받는다 (같은 틱에 키 두 개 금지)
+            a.key(t + 4, "leftArm", (pose[0], pose[1], pose[2] - 5))
     # 몸: 박자마다 고개 까딱 (몸통 앞뒤)
     for t in range(0, 97, 8):
         a.key(t, "body", body(1.0, 0, 0)).key(t + 4, "body", body(5.0, 0, 0), "easeOutQuad")

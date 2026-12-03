@@ -25,6 +25,9 @@ public class SoundwaveMod implements ModInitializer {
 	public static Item HEAVY_BASS;
 	/** 음파 구슬·충격파 고리 연출에만 쓰는 숨은 아이템 (크리에이티브 탭에 없음) */
 	public static Item RESONANCE_WAVE;
+	/** 크리에이티브 탭의 구역 배너·빈칸 자리 (보이지 않는 표시용, TabSections) */
+	public static Item TAB_SECTION;
+	public static ItemGroup ITEM_GROUP;
 
 	public static final RegistryKey<ItemGroup> GROUP = RegistryKey.of(RegistryKeys.ITEM_GROUP, id("soundwave"));
 
@@ -45,13 +48,15 @@ public class SoundwaveMod implements ModInitializer {
 				new Item.Settings().maxCount(1).rarity(Rarity.EPIC));
 		HEAVY_BASS = register("heavy_bass", HeavyBassItem::new, new Item.Settings().maxCount(1).rarity(Rarity.EPIC));
 		RESONANCE_WAVE = register("resonance_wave", Item::new, new Item.Settings().maxCount(1));
+		TAB_SECTION = register("tab_section", Item::new, new Item.Settings());
 		GuitarSounds.register();
 		BassSounds.register();
 
-		Registry.register(Registries.ITEM_GROUP, GROUP, FabricItemGroup.builder()
+		// 악기마다 배너가 달린 구역으로 나눈 탭 (TabSections)
+		ITEM_GROUP = Registry.register(Registries.ITEM_GROUP, GROUP, FabricItemGroup.builder()
 				.displayName(Text.translatable("itemGroup.soundwave.soundwave"))
 				.icon(() -> new ItemStack(DISTORTION_GUITAR))
-				.entries((context, entries) -> List.of(DISTORTION_GUITAR, HEAVY_BASS).forEach(entries::add))
+				.entries((context, entries) -> TabSections.fill(entries))
 				.build());
 
 		PayloadTypeRegistry.playC2S().register(ChordPayload.ID, ChordPayload.CODEC);
