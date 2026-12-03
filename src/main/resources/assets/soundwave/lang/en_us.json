@@ -96,5 +96,6 @@
  "subtitles.soundwave.bass_check_slap": "A test slap on the bass",
  "item.soundwave.tab_section": "Section banner",
  "itemGroup.soundwave.section.guitar": "Distortion Guitar",
- "itemGroup.soundwave.section.bass": "4-String Heavy Bass"
+ "itemGroup.soundwave.section.bass": "4-String Heavy Bass",
+ "message.soundwave.mode_locked": "You can't switch modes during a solo"
 }

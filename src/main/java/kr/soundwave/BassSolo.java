@@ -73,14 +73,14 @@ public final class BassSolo {
 
 	public static boolean start(ServerWorld world, PlayerEntity player) {
 		int now = GuitarSkills.now(world);
-		if (!BassSkills.holding(player) || playing(player) || now < BassSkills.soloReady(player)) {
+		if (!BassSkills.holding(player) || playing(player) || now < BassSkills.soloReady(player, BassSkills.performing(player))) {
 			return false;
 		}
 		Inspect.cancel(player);
 		boolean performance = BassSkills.performing(player);
 		Show show = new Show(world, player, now, performance);
 		SHOWS.add(show);
-		BassSkills.setSolo(player, now, now + (performance ? BassConfig.SOLO_TICKS : BassConfig.SOLO_COOLDOWN));
+		BassSkills.startSolo(player, now, performance);
 		BassSkills.play(world, player, BassSounds.SLAP_SOLO, 3.0F, 1.0F);
 		GuitarSkills.anim(player, GuitarAnim.BASS_SOLO);
 		float range = (float) BassConfig.SOLO_RANGE * 2.0F;
@@ -235,20 +235,11 @@ public final class BassSolo {
 		return player.getPos().add(Math.cos(angle) * r, 0.6 + world.random.nextDouble() * 1.2, Math.sin(angle) * r);
 	}
 
-	static void shortenCooldown(ServerWorld world, PlayerEntity player) {
-		int now = GuitarSkills.now(world);
-		int ready = BassSkills.soloReady(player);
-		int start = Math.max(BassSkills.soloStart(player), ready - BassConfig.SOLO_COOLDOWN);
-		if (ready > now) {
-			BassSkills.setSolo(player, BassSkills.soloStart(player), Math.min(ready, start + BassConfig.SOLO_TICKS));
-		}
-	}
-
 	private static void stop(Show show, boolean early) {
 		SHOWS.remove(show);
 		show.rings.forEach(WaveFx.Fx::kill);
 		unsteady(show);
-		BassSkills.setSolo(show.player, -1, -1);
+		BassSkills.endSolo(show.player);
 		if (early) {
 			StopSoundS2CPacket packet = new StopSoundS2CPacket(BassSounds.SLAP_SOLO.id(), SoundCategory.PLAYERS);
 			for (ServerPlayerEntity viewer : PlayerLookup.tracking(show.player)) {

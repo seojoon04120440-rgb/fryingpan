@@ -53,7 +53,7 @@ public final class OverdriveSolo {
 
 	public static boolean start(ServerWorld world, PlayerEntity player) {
 		int now = GuitarSkills.now(world);
-		if (!GuitarSkills.holding(player) || playing(player) || now < GuitarSkills.soloReady(player)) {
+		if (!GuitarSkills.holding(player) || playing(player) || now < GuitarSkills.soloReady(player, GuitarSkills.performing(player))) {
 			return false;
 		}
 		Inspect.cancel(player);
@@ -61,7 +61,7 @@ public final class OverdriveSolo {
 		Show show = new Show(world, player, now, performance);
 		SHOWS.add(show);
 		// 공연 모드는 솔로가 끝나면 바로 다시 칠 수 있다.
-		GuitarSkills.setSolo(player, now, now + (performance ? GuitarConfig.SOLO_TICKS : GuitarConfig.SOLO_COOLDOWN));
+		GuitarSkills.startSolo(player, now, performance);
 		GuitarSkills.play(world, player, GuitarSounds.OVERDRIVE_SOLO, 3.0F, 1.0F);
 		GuitarSkills.anim(player, GuitarAnim.SOLO);
 		// 시전자 둘레에 순백의 주파수 파동 고리와 공명 결계
@@ -178,16 +178,6 @@ public final class OverdriveSolo {
 		}
 	}
 
-	/** 공연 모드로 바꾸면 남은 솔로 대기를 공연 모드 기준(솔로 길이)으로 줄인다. */
-	static void shortenCooldown(ServerWorld world, PlayerEntity player) {
-		int now = GuitarSkills.now(world);
-		int ready = GuitarSkills.soloReady(player);
-		int start = Math.max(GuitarSkills.soloStart(player), ready - GuitarConfig.SOLO_COOLDOWN);
-		if (ready > now) {
-			GuitarSkills.setSolo(player, GuitarSkills.soloStart(player), Math.min(ready, start + GuitarConfig.SOLO_TICKS));
-		}
-	}
-
 	/** 박자마다 터질 자리: 범위 안의 적을 돌아가며 노리고, 없으면 시전자 둘레 곳곳 */
 	private static Vec3d beatSpot(ServerWorld world, PlayerEntity player, int t) {
 		List<LivingEntity> foes = GuitarSkills.targets(world, player, player.getPos(), GuitarConfig.SOLO_RANGE);
@@ -203,7 +193,7 @@ public final class OverdriveSolo {
 	private static void stop(Show show, boolean early) {
 		SHOWS.remove(show);
 		show.rings.forEach(WaveFx.Fx::kill);
-		GuitarSkills.setSolo(show.player, -1, -1);
+		GuitarSkills.endSolo(show.player);
 		if (early) { // 기타를 내려놓으면 솔로도 멈춘다.
 			StopSoundS2CPacket packet = new StopSoundS2CPacket(GuitarSounds.OVERDRIVE_SOLO.id(), SoundCategory.PLAYERS);
 			for (ServerPlayerEntity viewer : PlayerLookup.tracking(show.player)) {

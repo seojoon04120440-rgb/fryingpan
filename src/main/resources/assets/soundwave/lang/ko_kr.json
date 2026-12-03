@@ -96,5 +96,6 @@
  "subtitles.soundwave.bass_check_slap": "베이스를 한 번 슬랩해 본다",
  "item.soundwave.tab_section": "구역 배너",
  "itemGroup.soundwave.section.guitar": "디스토션 일렉기타",
- "itemGroup.soundwave.section.bass": "4현 헤비 베이스"
+ "itemGroup.soundwave.section.bass": "4현 헤비 베이스",
+ "message.soundwave.mode_locked": "솔로를 치는 동안에는 모드를 바꿀 수 없습니다"
 }

@@ -154,6 +154,7 @@ public class SoundwaveGameTests implements FabricGameTest {
 		HuskEntity husk = husk(context, 3.5F, 5.5F);
 		context.assertTrue(OverdriveSolo.start(world, player), "solo starts");
 		context.assertTrue(!OverdriveSolo.start(world, player), "only one solo at a time");
+		context.assertTrue(!GuitarSkills.toggleMode(world, player), "no mode switch during a solo");
 		context.runAtTick(GuitarConfig.SOLO_FINALE - 2, () ->
 				context.assertTrue(husk.getHealth() < 400.0F - GuitarConfig.SOLO_DOWNBEAT_DAMAGE, "beats hit: " + husk.getHealth()));
 		context.runAtTick(GuitarConfig.SOLO_FINALE + 3, () ->
@@ -161,6 +162,9 @@ public class SoundwaveGameTests implements FabricGameTest {
 		context.runAtTick(GuitarConfig.SOLO_TICKS + 40, () -> {
 			context.assertTrue(!OverdriveSolo.playing(player), "solo ends");
 			context.assertTrue(!OverdriveSolo.start(world, player), "solo has a cooldown");
+			context.assertTrue(GuitarSkills.toggleMode(world, player) && GuitarSkills.toggleMode(world, player),
+					"switch to performance and back");
+			context.assertTrue(!OverdriveSolo.start(world, player), "switching modes does not skip the battle cooldown");
 			context.assertTrue(WaveFx.count() == 0, "effects are cleaned up: " + WaveFx.count());
 			context.complete();
 		});
@@ -347,6 +351,9 @@ public class SoundwaveGameTests implements FabricGameTest {
 			context.assertTrue(!BassSolo.playing(player), "solo ends");
 			context.assertTrue(!BassSolo.steady(friend) && !BassSolo.steady(player), "the buff is taken back");
 			context.assertTrue(!BassSolo.start(world, player), "solo has a cooldown");
+			context.assertTrue(BassSkills.toggleMode(world, player) && BassSkills.toggleMode(world, player),
+					"switch to performance and back");
+			context.assertTrue(!BassSolo.start(world, player), "switching modes does not skip the battle cooldown");
 			context.assertTrue(WaveFx.count() == 0, "effects are cleaned up: " + WaveFx.count());
 			context.complete();
 		});

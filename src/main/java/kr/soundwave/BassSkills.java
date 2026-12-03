@@ -33,7 +33,10 @@ public final class BassSkills {
 		int lastNote = -10000;
 		int slapReady;
 		int dropReady;
+		/** 전투 솔로를 다시 칠 수 있는 틱 (모드를 바꿔도 줄지 않는다) */
 		int soloReady;
+		/** 공연 솔로(음악만)를 다시 칠 수 있는 틱 */
+		int stageReady;
 		int soloStart = -1;
 	}
 
@@ -64,14 +67,15 @@ public final class BassSkills {
 		if (!holding(player)) {
 			return false;
 		}
+		if (BassSolo.playing(player)) { // 솔로 도중에는 바꿀 수 없다 (시작할 때의 모드로 끝까지 친다)
+			player.sendMessage(Text.translatable("message.soundwave.mode_locked").formatted(Formatting.GRAY), true);
+			return false;
+		}
 		boolean on = !DistortionGuitarItem.performance(player.getMainHandStack());
 		DistortionGuitarItem.setPerformance(player.getMainHandStack(), on);
 		player.sendMessage(Text.translatable(on ? "message.soundwave.performance" : "message.soundwave.battle")
 				.formatted(on ? Formatting.AQUA : Formatting.RED), true);
 		play(world, player, BassSounds.GROOVES[on ? 2 : 0], 0.8F, 1.0F);
-		if (on) {
-			BassSolo.shortenCooldown(world, player);
-		}
 		sync(player);
 		return true;
 	}
@@ -325,22 +329,27 @@ public final class BassSkills {
 		int playing = s.soloStart < 0 ? 0 : Math.max(0, BassConfig.SOLO_TICKS - (now - s.soloStart));
 		ServerPlayNetworking.send(self, new GuitarStatePayload(groove == 0 ? 0 : s.note, groove,
 				(s.subOctave && groove > 0 ? 1 : 0) | (performing(player) ? 2 : 0) | 4, Math.max(0, s.slapReady - now),
-				Math.max(0, s.soloReady - now), playing));
+				Math.max(0, soloReady(player, performing(player)) - now), playing));
 	}
 
-	static int soloStart(PlayerEntity player) {
-		return state(player).soloStart;
-	}
-
-	static void setSolo(PlayerEntity player, int start, int ready) {
+	/**
+	 * 솔로 시작: 전투 솔로는 전투 대기(BassConfig.SOLO_COOLDOWN)를 건다. 공연 솔로는 음악만이라 공연 대기(솔로 길이)만 걸고,
+	 * 전투 대기는 줄이지 않는다. J 로 모드를 오가도 두 대기는 그대로라 전투 솔로 대기를 건너뛸 수 없다.
+	 */
+	static void startSolo(PlayerEntity player, int now, boolean performance) {
 		State s = state(player);
-		s.soloStart = start;
-		if (ready >= 0) {
-			s.soloReady = ready;
-		}
+		s.soloStart = now;
+		s.stageReady = now + BassConfig.SOLO_TICKS;
+		s.soloReady = performance ? Math.max(s.soloReady, now + BassConfig.SOLO_TICKS) : now + BassConfig.SOLO_COOLDOWN;
 	}
 
-	static int soloReady(PlayerEntity player) {
-		return state(player).soloReady;
+	static void endSolo(PlayerEntity player) {
+		state(player).soloStart = -1;
+	}
+
+	/** 지금 모드에서 솔로를 다시 칠 수 있는 틱 */
+	static int soloReady(PlayerEntity player, boolean performance) {
+		State s = state(player);
+		return performance ? s.stageReady : s.soloReady;
 	}
 }
