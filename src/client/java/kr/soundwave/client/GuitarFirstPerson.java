@@ -81,7 +81,19 @@ final class GuitarFirstPerson {
 					left.x -= push * 1.4F + MathHelper.sin(t * 50.0F) * 0.2F * push;
 				}
 				case GuitarAnim.SOLO -> solo(t * 7.0F, right, left);
-				case GuitarAnim.INSPECT -> inspectHands(t * 80.0F, right, left);
+				case GuitarAnim.INSPECT -> inspectHands(t * 80.0F, right, left, false);
+				case GuitarAnim.GROOVE -> sample(PLUCK, t, right);
+				case GuitarAnim.GROOVE_BIG -> {
+					sample(THUMB_BIG, t, right);
+					lean = t > 0.3F && t < 0.7F ? 0.035F : 0.0F;
+				}
+				case GuitarAnim.SLAP -> sample(SLAP_POP, t, right);
+				case GuitarAnim.SUB_DROP -> {
+					sample(DROP, t, right);
+					lean = t > 0.35F && t < 0.75F ? 0.045F : 0.0F;
+				}
+				case GuitarAnim.BASS_SOLO -> bassSolo(t * 140.0F, right, left);
+				case GuitarAnim.BASS_INSPECT -> inspectHands(t * 80.0F, right, left, true);
 				default -> {
 				}
 			}
