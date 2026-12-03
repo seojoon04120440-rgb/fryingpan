@@ -42,6 +42,7 @@ public class SoundwaveClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		GuitarAnimations.register();
+		PartyClient.register();
 		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof PlayerEntityRenderer playerRenderer) {
 				helper.register(new GuitarFeatureRenderer(playerRenderer));

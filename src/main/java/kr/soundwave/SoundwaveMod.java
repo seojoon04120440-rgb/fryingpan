@@ -71,5 +71,6 @@ public class SoundwaveMod implements ModInitializer {
 		GuitarSkills.register();
 		OverdriveSolo.register();
 		Inspect.register();
+		kr.soundwave.party.Party.register();
 	}
 }

@@ -55,4 +55,11 @@ public final class GuitarConfig {
 	public static final float SOLO_DOWNBEAT_DAMAGE = 9.0F;
 	public static final float SOLO_FINALE_DAMAGE = 30.0F;
 	public static final double SOLO_FINALE_RADIUS = 9.0;
+
+	// 파티원 회복 (연주를 들은 24블록 안의 파티원, 같은 사람은 0.4초에 한 번)
+	public static final float HEAL_NOTE = 1.0F;        // 파워코드·하모닉스·튜닝 (반 칸)
+	public static final float HEAL_CHUG = 0.5F;
+	public static final float HEAL_BIG = 2.0F;         // 초크 벤딩·체크 스트로크 (한 칸)
+	public static final float HEAL_SOLO_BAR = 2.0F;    // 솔로 마디마다
+	public static final float HEAL_SOLO_FINALE = 8.0F; // 솔로 피날레 (네 칸)
 }

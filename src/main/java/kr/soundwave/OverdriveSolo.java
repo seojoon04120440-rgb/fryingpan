@@ -96,6 +96,12 @@ public final class OverdriveSolo {
 		ServerWorld world = show.world;
 		PlayerEntity player = show.player;
 		Vec3d home = player.getPos();
+		// 솔로를 들은 파티원: 마디마다 회복, 피날레에 크게 회복 (공연 모드도 같다)
+		if (t > 0 && t < GuitarConfig.SOLO_SHRED_END && t % (GuitarConfig.SOLO_BEAT * 4) == 0) {
+			Instruments.heal(world, player, GuitarConfig.HEAL_SOLO_BAR, true);
+		} else if (t == GuitarConfig.SOLO_FINALE) {
+			Instruments.heal(world, player, GuitarConfig.HEAL_SOLO_FINALE, true);
+		}
 		if (show.performance) {
 			stage(show, t);
 			return;

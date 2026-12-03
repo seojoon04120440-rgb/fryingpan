@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import kr.soundwave.party.Party;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -354,7 +355,7 @@ public final class GuitarSkills {
 	 */
 	public static boolean isFoe(PlayerEntity owner, Entity e) {
 		if (!(e instanceof LivingEntity target) || target == owner || !target.isAlive() || target.isSpectator()
-				|| target instanceof ArmorStandEntity || owner.isTeammate(target)) {
+				|| target instanceof ArmorStandEntity || owner.isTeammate(target) || Party.allies(owner, target)) {
 			return false;
 		}
 		if (target instanceof TameableEntity pet && pet.isOwner(owner)) {
@@ -396,7 +397,8 @@ public final class GuitarSkills {
 
 	static boolean canAim(PlayerEntity owner, LivingEntity target) {
 		if (target == owner || !target.isAlive() || target.isSpectator() || target instanceof ArmorStandEntity
-				|| owner.isTeammate(target) || (target instanceof TameableEntity pet && pet.isOwner(owner))) {
+				|| owner.isTeammate(target) || (target instanceof TameableEntity pet && pet.isOwner(owner))
+				|| Party.allies(owner, target)) {
 			return false;
 		}
 		return !(target instanceof PlayerEntity other) || owner.shouldDamagePlayer(other);
@@ -431,8 +433,22 @@ public final class GuitarSkills {
 		target.takeKnockback(strength, dx, dz);
 	}
 
+	/** 기타 소리: 소리마다 들은 파티원이 회복되는 양 (솔로는 박자마다 따로) */
 	static void play(ServerWorld world, PlayerEntity player, SoundEvent sound, float volume, float pitch) {
-		world.playSoundFromEntity(null, player, sound, SoundCategory.PLAYERS, volume, pitch);
+		Instruments.play(world, player, sound, volume, pitch, healOf(sound));
+	}
+
+	static float healOf(SoundEvent sound) {
+		if (sound == GuitarSounds.PALM_MUTE_CHUG) {
+			return GuitarConfig.HEAL_CHUG;
+		}
+		if (sound == GuitarSounds.CHOKE_BEND || sound == GuitarSounds.CHECK_STRUM) {
+			return GuitarConfig.HEAL_BIG;
+		}
+		if (sound == GuitarSounds.OVERDRIVE_SOLO) {
+			return 0.0F;
+		}
+		return GuitarConfig.HEAL_NOTE; // 파워코드, 하모닉스, 튜닝
 	}
 
 	/** 3인칭 연주 동작을 나와 주변 사람에게 알린다. */

@@ -5,6 +5,7 @@ import java.util.Arrays;
 import kr.soundwave.DistortionGuitarItem;
 import kr.soundwave.GuitarConfig;
 import kr.soundwave.Inspect;
+import kr.soundwave.party.Party;
 import kr.soundwave.GuitarSkills;
 import kr.soundwave.OverdriveSolo;
 import kr.soundwave.Resonance;
@@ -207,5 +208,25 @@ public class SoundwaveGameTests implements FabricGameTest {
 			context.assertTrue(!Inspect.active(player), "the sequence ends by itself");
 			context.complete();
 		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_party", tickLimit = 40)
+	public void partyMembersAreSafeAndHealedByMusic(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = guitarist(context, 3.5, 1.5);
+		PlayerEntity friend = context.createMockPlayer(GameMode.SURVIVAL);
+		Vec3d pos = context.getAbsolute(new Vec3d(3.5, 2.0, 4.0)); // 시선 바로 앞 (음파 구슬 범위 안)
+		friend.refreshPositionAndAngles(pos.x, pos.y, pos.z, 180.0F, 0.0F);
+		context.assertTrue(Party.form(player, friend), "party formed");
+		context.assertTrue(Party.allies(player, friend) && Party.allies(friend, player), "they are allies");
+		float health = friend.getHealth();
+		friend.damage(world, world.getDamageSources().playerAttack(player), 6.0F);
+		context.assertTrue(friend.getHealth() == health, "party members can't hurt each other");
+		friend.setHealth(10.0F);
+		context.assertTrue(GuitarSkills.chord(world, player), "a chord plays");
+		context.assertTrue(friend.getHealth() > 10.0F, "hearing the music heals: " + friend.getHealth());
+		Party.leave(friend);
+		context.assertTrue(!Party.allies(player, friend), "after leaving they are not allies");
+		context.complete();
 	}
 }
