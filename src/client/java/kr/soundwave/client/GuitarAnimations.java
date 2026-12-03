@@ -119,7 +119,7 @@ public final class GuitarAnimations {
 			boolean busy = action.isActive() && current != null && current != CHUGGING && !GuitarAnim.inspect(current);
 			if (chugging(player)) {
 				if (!busy && (current == null || current != CHUGGING || !action.isActive())) {
-					KeyframeAnimationPlayer chug = animation(CHUG);
+					KeyframeAnimationPlayer chug = animation(bass ? BASS_PULSE : CHUG);
 					if (chug != null) {
 						action.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(2, Ease.INOUTSINE), chug, true);
 						CURRENT.put(id, CHUGGING);
