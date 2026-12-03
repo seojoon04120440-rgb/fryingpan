@@ -38,5 +38,10 @@
  "tooltip.soundwave.mode_key": "[J] Switch Performance / Battle mode",
  "tooltip.soundwave.bag": "Put it in the offhand slot (F) to carry it in a gig bag on your back",
  "hud.soundwave.mode_performance": "Performance [%s]",
- "hud.soundwave.mode_battle": "Battle [%s]"
+ "hud.soundwave.mode_battle": "Battle [%s]",
+ "key.soundwave.inspect": "Inspect (look over → tune → check strum)",
+ "subtitles.soundwave.guitar_tune": "Guitar string tuned",
+ "subtitles.soundwave.guitar_check_strum": "Guitar check strum",
+ "tooltip.soundwave.inspect": "[I] Inspect: look the guitar over, tune it, then strum once",
+ "tooltip.soundwave.aim": "Area blasts only sweep monsters. Aim your crosshair at animals or villagers to hit them"
 }

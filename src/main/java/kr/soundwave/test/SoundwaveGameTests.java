@@ -4,6 +4,7 @@ import java.util.Arrays;
 
 import kr.soundwave.DistortionGuitarItem;
 import kr.soundwave.GuitarConfig;
+import kr.soundwave.Inspect;
 import kr.soundwave.GuitarSkills;
 import kr.soundwave.OverdriveSolo;
 import kr.soundwave.Resonance;
@@ -14,6 +15,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.HuskEntity;
+import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -172,6 +174,37 @@ public class SoundwaveGameTests implements FabricGameTest {
 		});
 		context.runAtTick(GuitarConfig.SOLO_TICKS + 4, () -> {
 			context.assertTrue(OverdriveSolo.start(world, player), "the solo can be played again right away");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_inspect", tickLimit = 120)
+	public void inspectSequenceAndAimedAnimals(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = guitarist(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 6.5F, 4.5F);
+		CowEntity aimed = context.spawnEntity(EntityType.COW, 3.5F, 2.0F, 4.5F);
+		CowEntity beside = context.spawnEntity(EntityType.COW, 1.5F, 2.0F, 4.5F);
+		aimed.setAiDisabled(true);
+		beside.setAiDisabled(true);
+		player.setPitch(17.0F); // 3블록 앞 소의 몸통을 조준
+		context.assertTrue(Inspect.start(world, player), "inspect starts");
+		context.assertTrue(!Inspect.start(world, player), "one inspect at a time");
+		context.runAtTick(Inspect.TUNE_AT + 4, () -> {
+			context.assertTrue(Inspect.active(player), "still tuning");
+			pin(context, husk, 6.5, 4.5);
+			float cow = aimed.getHealth();
+			context.assertTrue(GuitarSkills.chord(world, player), "a chord cuts in");
+			context.assertTrue(!Inspect.active(player), "the chord cancels the inspect at once");
+			context.assertTrue(aimed.getHealth() < cow || !aimed.isAlive(), "the cow under the crosshair is hit");
+			context.assertTrue(beside.getHealth() == beside.getMaxHealth(), "the cow beside it is spared");
+			context.assertTrue(husk.getHealth() < 400.0F, "monsters in range are hit as before");
+		});
+		context.runAtTick(Inspect.TUNE_AT + 10, () -> {
+			context.assertTrue(Inspect.start(world, player), "inspect can start again");
+		});
+		context.runAtTick(Inspect.TUNE_AT + 12 + Inspect.LENGTH, () -> {
+			context.assertTrue(!Inspect.active(player), "the sequence ends by itself");
 			context.complete();
 		});
 	}

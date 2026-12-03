@@ -161,8 +161,69 @@ def solo():
     return a.write()
 
 
+# 자세히 보기 → 튜닝 → 한 번 치기 (80틱). Java GuitarPose.INSPECT_KEYS 와 같은 값: {틱, 들기, 굴리기, 돌리기}
+INSPECT_KEYS = [(0, 0.0, 0.0, 0.0), (8, 2.0, 40.0, 0.0), (16, 2.5, 35.0, 20.0), (24, 2.0, 20.0, 32.0),
+                (40, 2.2, 22.0, 34.0), (56, 2.0, 20.0, 32.0), (62, 0.0, 0.0, 0.0), (80, 0.0, 0.0, 0.0)]
+
+
+def inspect_pose(tick):
+    for a, b in zip(INSPECT_KEYS, INSPECT_KEYS[1:]):
+        if tick <= b[0]:
+            f = (tick - a[0]) / max(1e-6, b[0] - a[0])
+            f = f * f * (3 - 2 * f)
+            return tuple(a[i] + (b[i] - a[i]) * f for i in (1, 2, 3))
+    return INSPECT_KEYS[-1][1:]
+
+
+def solve_pose(pivot, hand_off, local, roll, tick):
+    target = layout.to_model_pose(np.array(local), *inspect_pose(tick))[0]
+    a, _ = layout.solve(pivot, hand_off, target, roll)
+    return tuple(float(v) for v in a)
+
+
+def inspect():
+    """1단계 둘러보기(0~24): 기타를 들어 앞면을 내 쪽으로 기울이고 넥·헤드를 앞으로 돌려 훑어본다.
+    2단계 튜닝(24~56): 왼손으로 6번 줄감개를 돌리고 오른손으로 줄을 뜯는다. 56에 맞춰짐.
+    3단계 한 번 치기(60~): 연주 자세로 돌아와 크게 한 번 긁는다."""
+    a = Anim("guitar_inspect", 80)
+    L, R = layout.L_PIVOT, layout.R_PIVOT
+    LH, RH = layout.L_HAND, layout.R_HAND
+    neck = (10.0, 15.5, 8.4)
+    peg = (5.2, 24.4, 8.5)
+    hold = (13.0, -10.0, 9.2)
+    pluck_up = (8.6, -5.0, 11.0)
+    pluck_dn = (9.6, -5.7, 10.6)
+    # 왼손
+    for t, local, roll in ((0, (10.0, 17.5, 8.4), -10.0), (8, neck, -10.0), (16, (10.0, 19.0, 8.4), -10.0),
+                           (22, peg, -20.0)):
+        a.key(t, "leftArm", solve_pose(L, LH, local, roll, t))
+    for i, t in enumerate(range(24, 55, 4)):  # 줄감개를 비틀어 돌린다.
+        p = solve_pose(L, LH, peg, -20.0, t)
+        a.key(t, "leftArm", (p[0], p[1], p[2] + (14.0 if i % 2 else -6.0)))
+    a.key(58, "leftArm", solve_pose(L, LH, (10.0, 17.5, 8.4), -10.0, 58))
+    a.key(62, "leftArm", L_LOW).key(80, "leftArm", L_LOW)
+    # 오른손: 바디 아래를 받쳐 들었다가, 튜닝하는 동안 줄을 뜯고, 마지막에 크게 한 번
+    a.key(0, "rightArm", R_REST)
+    a.key(8, "rightArm", solve_pose(R, RH, hold, 8.0, 8)).key(18, "rightArm", solve_pose(R, RH, hold, 8.0, 18))
+    a.key(24, "rightArm", solve_pose(R, RH, pluck_up, 8.0, 24))
+    for t in (26, 36, 45):  # 소리와 같은 박자 (0, 0.55, 1.02초)
+        a.key(t, "rightArm", solve_pose(R, RH, pluck_dn, 8.0, t), "easeInQuad")
+        a.key(t + 4, "rightArm", solve_pose(R, RH, pluck_up, 8.0, t + 4))
+    a.key(56, "rightArm", solve_pose(R, RH, pluck_up, 8.0, 56))
+    a.key(61, "rightArm", R_UP, "easeOutQuad").key(64, "rightArm", R_DOWN, "easeInQuad")
+    a.key(70, "rightArm", R_DOWN).key(80, "rightArm", R_REST)
+    # 머리: 기타 앞면 → 넥 → 헤드를 따라 본다 (끝나면 다시 내 시선으로)
+    for t, pitch, yaw in ((0, 10.0, 0.0), (8, 38.0, 6.0), (16, 32.0, -18.0), (24, 26.0, -34.0), (40, 28.0, -36.0),
+                          (54, 26.0, -34.0), (60, 22.0, -6.0), (66, 18.0, 0.0), (80, 0.0, 0.0)):
+        a.key(t, "head", (pitch, yaw, 0.0))
+    for t, b in ((0, body()), (8, body(4.0, 0, 0)), (24, body(3.0, -4.0, 0)), (54, body(3.0, -4.0, 0)),
+                 (60, body(0.8)), (64, body(5.0, 0, -1.5)), (72, body(1.0)), (80, body(0.8))):
+        a.key(t, "body", b)
+    return a.write()
+
+
 def main():
-    for fn in (idle, chug, strum, strum_big, pinch, bend, solo):
+    for fn in (idle, chug, strum, strum_big, pinch, bend, solo, inspect):
         d = fn()
         print(d["name"], len(d["emote"]["moves"]), "moves")
     print("R_REST", R_REST, "L_LOW", L_LOW)

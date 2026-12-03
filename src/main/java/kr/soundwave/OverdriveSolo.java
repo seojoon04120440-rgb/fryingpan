@@ -56,6 +56,7 @@ public final class OverdriveSolo {
 		if (!GuitarSkills.holding(player) || playing(player) || now < GuitarSkills.soloReady(player)) {
 			return false;
 		}
+		Inspect.cancel(player);
 		boolean performance = GuitarSkills.performing(player);
 		Show show = new Show(world, player, now, performance);
 		SHOWS.add(show);

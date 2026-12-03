@@ -72,6 +72,7 @@ final class GuitarFirstPerson {
 					left.x -= push * 1.4F + MathHelper.sin(t * 50.0F) * 0.2F * push;
 				}
 				case GuitarAnim.SOLO -> solo(t * 7.0F, right, left);
+				case GuitarAnim.INSPECT -> inspectHands(t * 80.0F, right, left);
 				default -> {
 				}
 			}
@@ -80,10 +81,25 @@ final class GuitarFirstPerson {
 		float drop = -0.6F * equipProgress;
 		Vector3f at = new Vector3f(GuitarPose.FP_AT).add(0.0F, drop - lean, lean * 0.5F);
 		Vector3f[] axes = GuitarPose.firstPersonAxes(bob);
+		// 자세히 보기: 기타를 눈앞으로 들어 올려 굴리고 돌린다. 이동안은 고개를 따라 움직이지 않는다.
+		float follow = GuitarPose.PITCH_FOLLOW;
+		if (play != null && play.anim() == GuitarAnim.INSPECT) {
+			float tick = MathHelper.clamp(play.progress(), 0.0F, 1.0F) * 80.0F;
+			float[] e = GuitarPose.sample(GuitarPose.FP_INSPECT_KEYS, tick);
+			float weight = GuitarPose.sample(INSPECT_WEIGHT, tick)[0];
+			follow *= 1.0F - weight;
+			at.add(e[0], e[1], e[2]);
+			org.joml.Quaternionf turn = new org.joml.Quaternionf()
+					.rotationY((float) Math.toRadians(e[4]))
+					.rotateX((float) Math.toRadians(e[3]))
+					.rotateZ((float) Math.toRadians(e[5]));
+			for (int i = 0; i < 3; i++) {
+				axes[i] = turn.transform(new Vector3f(axes[i]));
+			}
+		}
 		matrices.push();
 		// 몸에 멘 기타: 고개를 숙이면 화면 위로 따라 올라오고, 들면 아래로 내려간다.
-		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.clamp(pitch, -90.0F, 90.0F)
-				* GuitarPose.PITCH_FOLLOW));
+		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.clamp(pitch, -90.0F, 90.0F) * follow));
 		// 기타
 		matrices.push();
 		matrices.translate(at.x, at.y, at.z);
@@ -104,6 +120,28 @@ final class GuitarFirstPerson {
 					new Vector3f(GuitarPose.L_SHOULDER).add(shoulderShift), GuitarPose.firstPerson(axes, at, left), -40.0F);
 		}
 		matrices.pop();
+	}
+
+	private static final float[][] INSPECT_WEIGHT = {{0, 0}, {8, 1}, {56, 1}, {62, 0}, {80, 0}};
+	// 자세히 보기의 손 (기타 모델 좌표): {틱, x, y, z}
+	private static final float[][] INSPECT_LEFT = {{0, 10.0F, 17.5F, 8.8F}, {8, 10.0F, 15.0F, 8.8F},
+			{16, 10.0F, 19.0F, 8.8F}, {22, 2.8F, 24.4F, 8.0F}, {56, 2.8F, 24.4F, 8.0F}, {60, 10.0F, 17.5F, 8.8F},
+			{80, 10.0F, 17.5F, 8.8F}};
+	private static final float[][] INSPECT_RIGHT = {{0, 8.9F, -5.2F, 11.4F}, {8, 13.0F, -10.0F, 9.5F},
+			{18, 13.0F, -10.0F, 9.5F}, {24, 8.6F, -5.0F, 11.0F}, {26, 9.6F, -5.7F, 10.6F}, {30, 8.6F, -5.0F, 11.0F},
+			{36, 9.6F, -5.7F, 10.6F}, {40, 8.6F, -5.0F, 11.0F}, {45, 9.6F, -5.7F, 10.6F}, {49, 8.6F, -5.0F, 11.0F},
+			{58, 8.9F, -5.2F, 11.4F}, {61, 6.4F, -4.3F, 12.4F}, {64, 12.0F, -6.5F, 11.0F}, {70, 11.8F, -6.4F, 11.3F},
+			{80, 8.9F, -5.2F, 11.4F}};
+
+	/** 자세히 보기: 바디를 받쳐 들고 → 왼손은 줄감개를 비틀고 오른손은 줄을 뜯고 → 크게 한 번 */
+	private static void inspectHands(float tick, Vector3f right, Vector3f left) {
+		float[] r = GuitarPose.sample(INSPECT_RIGHT, tick);
+		float[] l = GuitarPose.sample(INSPECT_LEFT, tick);
+		right.set(r[0], r[1], r[2]);
+		left.set(l[0], l[1], l[2]);
+		if (tick > 24.0F && tick < 56.0F) { // 줄감개를 돌리는 손목
+			left.y += MathHelper.sin(tick * 0.8F) * 0.35F;
+		}
 	}
 
 	/** 7초 솔로: 트레몰로 피킹 → 다이브 봄(브릿지) → 피날레 내리치기 → 하늘로 */

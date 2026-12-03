@@ -74,12 +74,62 @@ final class GuitarPose {
 
 	/** 3인칭 기타 위의 한 점 → 몸 공간 (픽셀) */
 	static Vector3f worn(Vector3f local) {
-		Vector3f[] axes = wornAxes();
+		return worn(local, null);
+	}
+
+	/** pose = {들기(px), 굴리기(도), 돌리기(도)} 로 움직인 기타 위의 한 점. null 이면 평소 자세 */
+	static Vector3f worn(Vector3f local, float[] pose) {
+		Vector3f[] axes = pose == null ? wornAxes() : inspectAxes(pose);
 		Vector3f d = new Vector3f(local).sub(ANCHOR).mul(WORN_SCALE);
-		return new Vector3f(WORN_AT)
+		return wornAt(pose)
 				.add(new Vector3f(axes[0]).mul(d.x))
 				.add(new Vector3f(axes[1]).mul(d.y))
 				.add(new Vector3f(axes[2]).mul(d.z));
+	}
+
+	static Vector3f wornAt(float[] pose) {
+		return new Vector3f(WORN_AT).add(0.0F, pose == null ? 0.0F : -pose[0], 0.0F);
+	}
+
+	// ---------------------------------------------------------------- 자세히 보기 (tools/gen_anims.py INSPECT_KEYS 와 같다)
+	/** {틱, 들기(px), 굴리기(넥 축, 앞면을 내 눈 쪽으로), 돌리기(세로축, 헤드를 앞으로)} */
+	static final float[][] INSPECT_KEYS = {{0, 0, 0, 0}, {8, 2.0F, 40, 0}, {16, 2.5F, 35, 20}, {24, 2.0F, 20, 32},
+			{40, 2.2F, 22, 34}, {56, 2.0F, 20, 32}, {62, 0, 0, 0}, {80, 0, 0, 0}};
+	/** 1인칭: {틱, dx, dy, dz(블록), rx, ry, rz(도)} 기타를 눈앞으로 들어 올려 바디 → 넥 → 헤드 순으로 본다. */
+	static final float[][] FP_INSPECT_KEYS = {{0, 0, 0, 0, 0, 0, 0}, {8, 0.05F, 0.28F, 0.05F, 20, 0, -5},
+			{16, 0.15F, 0.33F, -0.15F, 25, 0, -8}, {24, 0.2F, 0.36F, -0.4F, 25, 5, -5}, {56, 0.2F, 0.36F, -0.4F, 25, 5, -5},
+			{62, 0, 0, 0, 0, 0, 0}, {80, 0, 0, 0, 0, 0, 0}};
+
+	/** 키프레임 사이를 부드럽게 (0번 칸은 틱) */
+	static float[] sample(float[][] keys, float tick) {
+		float[] out = new float[keys[0].length - 1];
+		for (int i = 0; i < keys.length - 1; i++) {
+			float[] a = keys[i];
+			float[] b = keys[i + 1];
+			if (tick <= b[0] || i == keys.length - 2) {
+				float f = Math.max(0.0F, Math.min(1.0F, (tick - a[0]) / Math.max(1.0E-4F, b[0] - a[0])));
+				f = f * f * (3.0F - 2.0F * f);
+				for (int k = 0; k < out.length; k++) {
+					out[k] = a[k + 1] + (b[k + 1] - a[k + 1]) * f;
+				}
+				return out;
+			}
+		}
+		return out;
+	}
+
+	/** 자세히 보기 중인 기타의 축: 넥 축으로 굴리고(-tilt), 몸의 세로축으로 돌린다(spin). */
+	static Vector3f[] inspectAxes(float[] pose) {
+		Vector3f[] axes = wornAxes();
+		float a = (float) Math.toRadians(-pose[1]);
+		float c = (float) Math.cos(a);
+		float s = (float) Math.sin(a);
+		// 기타 자체 축으로 굴리기: 새 X = X·cos - Z·sin, 새 Z = X·sin + Z·cos (Y 그대로)
+		Vector3f x = new Vector3f(axes[0]).mul(c).sub(new Vector3f(axes[2]).mul(s));
+		Vector3f z = new Vector3f(axes[0]).mul(s).add(new Vector3f(axes[2]).mul(c));
+		Vector3f y = axes[1];
+		org.joml.Quaternionf spin = new org.joml.Quaternionf().rotationY((float) Math.toRadians(pose[2]));
+		return new Vector3f[] {spin.transform(x), spin.transform(new Vector3f(y)), spin.transform(z)};
 	}
 
 	// 1인칭 (카메라 공간, 블록: x 오른쪽, y 위, -z 앞). tools/fp_layout.py 와 같다.

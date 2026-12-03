@@ -32,7 +32,7 @@ public final class GuitarAnimations {
 	private static final Identifier ACTION = SoundwaveMod.id("guitar_action");
 	private static final Identifier CHUG = SoundwaveMod.id("guitar_chug");
 	/** 1인칭에서 쓰는 동작 길이 (밀리초) */
-	static final int[] DURATION = {500, 800, 600, 800, 7000};
+	static final int[] DURATION = {500, 800, 600, 800, 7000, 4000};
 
 	record Play(int anim, long start) {
 		float progress() {
@@ -103,13 +103,14 @@ public final class GuitarAnimations {
 				idle.setAnimation(animation(IDLE));
 			}
 			Integer current = CURRENT.get(id);
-			boolean busy = action.isActive() && current != null && current != CHUGGING;
+			boolean busy = action.isActive() && current != null && current != CHUGGING && current != GuitarAnim.INSPECT;
 			if (chugging(player)) {
 				if (!busy && (current == null || current != CHUGGING || !action.isActive())) {
 					KeyframeAnimationPlayer chug = animation(CHUG);
 					if (chug != null) {
 						action.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(2, Ease.INOUTSINE), chug, true);
 						CURRENT.put(id, CHUGGING);
+						dropInspect(id);
 					}
 				}
 			} else if (current != null && current == CHUGGING) {
@@ -136,6 +137,34 @@ public final class GuitarAnimations {
 		if (action != null && next != null) {
 			action.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(1, Ease.INOUTSINE), next, true);
 			CURRENT.put(entityId, anim);
+		}
+	}
+
+	/** 자세히 보기 중이면 지난 틱 수(0~80), 아니면 -1 */
+	static float inspectTick(int entityId) {
+		Play play = current(entityId);
+		return play == null || play.anim() != GuitarAnim.INSPECT ? -1.0F : Math.min(1.0F, play.progress()) * 80.0F;
+	}
+
+	private static void dropInspect(int entityId) {
+		Play play = PLAYS.get(entityId);
+		if (play != null && play.anim() == GuitarAnim.INSPECT) {
+			PLAYS.remove(entityId);
+		}
+	}
+
+	/** 좌클릭·우클릭·솔로를 누르는 순간 서버 응답을 기다리지 않고 자세히 보기를 끊는다. */
+	static void cancelInspect(AbstractClientPlayerEntity player) {
+		int id = player.getId();
+		Play play = PLAYS.get(id);
+		if (play == null || play.anim() != GuitarAnim.INSPECT) {
+			return;
+		}
+		PLAYS.remove(id);
+		ModifierLayer<IAnimation> action = layer(player, ACTION);
+		if (action != null && Integer.valueOf(GuitarAnim.INSPECT).equals(CURRENT.get(id))) {
+			action.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(2, Ease.INOUTSINE), null, true);
+			CURRENT.remove(id);
 		}
 	}
 

@@ -14,6 +14,8 @@ public final class GuitarSounds {
 	public static SoundEvent PALM_MUTE_CHUG;
 	public static SoundEvent CHOKE_BEND;
 	public static SoundEvent OVERDRIVE_SOLO;
+	public static SoundEvent TUNE;
+	public static SoundEvent CHECK_STRUM;
 
 	private GuitarSounds() {
 	}
@@ -31,5 +33,7 @@ public final class GuitarSounds {
 		PALM_MUTE_CHUG = sound("palm_mute_chug");
 		CHOKE_BEND = sound("choke_bend");
 		OVERDRIVE_SOLO = sound("overdrive_solo");
+		TUNE = sound("guitar_tune");
+		CHECK_STRUM = sound("guitar_check_strum");
 	}
 }

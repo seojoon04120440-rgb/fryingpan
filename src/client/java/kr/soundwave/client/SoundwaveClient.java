@@ -7,6 +7,7 @@ import kr.soundwave.GuitarSounds;
 import kr.soundwave.GuitarStatePayload;
 import kr.soundwave.DistortionGuitarItem;
 import kr.soundwave.ModePayload;
+import kr.soundwave.InspectPayload;
 import kr.soundwave.SoloPayload;
 import kr.soundwave.SoundwaveMod;
 import net.fabricmc.api.ClientModInitializer;
@@ -32,6 +33,7 @@ import org.lwjgl.glfw.GLFW;
 public class SoundwaveClient implements ClientModInitializer {
 	private static KeyBinding soloKey;
 	private static KeyBinding modeKey;
+	private static KeyBinding inspectKey;
 	private static int lastChord = -1000;
 	private static GuitarStatePayload state = new GuitarStatePayload(0, 0, 0, 0, 0, 0);
 	private static int stateAge;
@@ -47,6 +49,8 @@ public class SoundwaveClient implements ClientModInitializer {
 		});
 		soloKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.soundwave.solo", InputUtil.Type.KEYSYM,
 				GLFW.GLFW_KEY_H, "category.soundwave.guitar"));
+		inspectKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.soundwave.inspect", InputUtil.Type.KEYSYM,
+				GLFW.GLFW_KEY_I, "category.soundwave.guitar"));
 		modeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.soundwave.mode", InputUtil.Type.KEYSYM,
 				GLFW.GLFW_KEY_J, "category.soundwave.guitar"));
 		ClientPlayNetworking.registerGlobalReceiver(GuitarAnimPayload.ID,
@@ -57,6 +61,17 @@ public class SoundwaveClient implements ClientModInitializer {
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			clientTicks++;
+			while (inspectKey.wasPressed()) {
+				if (client.player != null && client.currentScreen == null && !client.player.isUsingItem()
+						&& GuitarAnimations.holding(client.player) && ClientPlayNetworking.canSend(InspectPayload.ID)) {
+					ClientPlayNetworking.send(InspectPayload.INSTANCE);
+				}
+			}
+			// 우클릭을 누르면 자세히 보기를 바로 끊는다.
+			if (client.player != null && client.player.isUsingItem()
+					&& client.player.getActiveItem().isOf(SoundwaveMod.DISTORTION_GUITAR)) {
+				GuitarAnimations.cancelInspect(client.player);
+			}
 			while (modeKey.wasPressed()) {
 				if (client.player != null && client.currentScreen == null
 						&& GuitarAnimations.holding(client.player) && ClientPlayNetworking.canSend(ModePayload.ID)) {
@@ -66,6 +81,7 @@ public class SoundwaveClient implements ClientModInitializer {
 			while (soloKey.wasPressed()) {
 				if (client.player != null && client.currentScreen == null
 						&& GuitarAnimations.holding(client.player) && ClientPlayNetworking.canSend(SoloPayload.ID)) {
+					GuitarAnimations.cancelInspect(client.player);
 					ClientPlayNetworking.send(SoloPayload.INSTANCE);
 				}
 			}
@@ -87,6 +103,7 @@ public class SoundwaveClient implements ClientModInitializer {
 		if (!player.isUsingItem() && (player.age < lastChord || player.age - lastChord >= GuitarConfig.CHORD_INTERVAL)
 				&& ClientPlayNetworking.canSend(ChordPayload.ID)) {
 			lastChord = player.age;
+			GuitarAnimations.cancelInspect(player);
 			ClientPlayNetworking.send(ChordPayload.INSTANCE);
 		}
 		return true;

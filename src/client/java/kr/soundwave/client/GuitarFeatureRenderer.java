@@ -69,9 +69,13 @@ final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderStat
 					GuitarPose.BAG_SCALE, GuitarPose.BAG_ANCHOR);
 		}
 		if (worn) {
-			strap(matrices, vertexConsumers, light);
-			place(matrices, vertexConsumers, light, player, display, GuitarPose.WORN_AT, GuitarPose.wornAxes(),
-					GuitarPose.WORN_SCALE, GuitarPose.ANCHOR);
+			// 자세히 보기 중에는 기타를 들어 올려 굴리고 돌린다.
+			float tick = GuitarAnimations.inspectTick(player.getId());
+			float[] pose = tick < 0 ? null : GuitarPose.sample(GuitarPose.INSPECT_KEYS, tick);
+			strap(matrices, vertexConsumers, light, pose);
+			place(matrices, vertexConsumers, light, player, display, GuitarPose.wornAt(pose),
+					pose == null ? GuitarPose.wornAxes() : GuitarPose.inspectAxes(pose), GuitarPose.WORN_SCALE,
+					GuitarPose.ANCHOR);
 		}
 		matrices.pop();
 	}
@@ -102,9 +106,9 @@ final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderStat
 	}
 
 	/** 검은 나일론 스트랩: 몸 표면을 따라가는 띠 */
-	private static void strap(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
-		Vector3f horn = GuitarPose.worn(GuitarPose.HORN_BUTTON);
-		Vector3f tail = GuitarPose.worn(GuitarPose.TAIL_BUTTON);
+	private static void strap(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, float[] pose) {
+		Vector3f horn = GuitarPose.worn(GuitarPose.HORN_BUTTON, pose);
+		Vector3f tail = GuitarPose.worn(GuitarPose.TAIL_BUTTON, pose);
 		Vector3f[] points = {horn, new Vector3f(2.8F, -0.1F, -2.25F), new Vector3f(2.8F, -0.35F, 0.0F),
 				new Vector3f(2.8F, -0.1F, 2.25F), new Vector3f(-4.25F, 12.3F, 2.25F), new Vector3f(-4.3F, 13.0F, 0.0F),
 				tail};

@@ -107,6 +107,8 @@ public class DistortionGuitarItem extends Item {
 		tooltip.add(Text.translatable("tooltip.soundwave.hold").formatted(Formatting.GRAY));
 		tooltip.add(Text.translatable("tooltip.soundwave.solo").formatted(Formatting.GOLD));
 		tooltip.add(Text.translatable("tooltip.soundwave.mode_key").formatted(Formatting.DARK_AQUA));
+		tooltip.add(Text.translatable("tooltip.soundwave.inspect").formatted(Formatting.DARK_AQUA));
+		tooltip.add(Text.translatable("tooltip.soundwave.aim").formatted(Formatting.DARK_GRAY));
 		tooltip.add(Text.translatable("tooltip.soundwave.bag").formatted(Formatting.DARK_GRAY));
 	}
 }

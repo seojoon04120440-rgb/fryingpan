@@ -7,8 +7,11 @@ public final class GuitarAnim {
 	public static final int PINCH = 2;
 	public static final int BEND = 3;
 	public static final int SOLO = 4;
-	public static final int COUNT = 5;
-	public static final String[] NAMES = {"guitar_strum", "guitar_strum_big", "guitar_pinch", "guitar_bend", "guitar_solo"};
+	/** 자세히 보기 → 튜닝 → 한 번 치기 */
+	public static final int INSPECT = 5;
+	public static final int COUNT = 6;
+	public static final String[] NAMES = {"guitar_strum", "guitar_strum_big", "guitar_pinch", "guitar_bend", "guitar_solo",
+			"guitar_inspect"};
 
 	private GuitarAnim() {
 	}

@@ -36,6 +36,19 @@ def to_model(local, theta=THETA, t=T, k=K):
     return t + k * (guitar_r(theta) @ (local - ANCHOR).T).T
 
 
+def to_model_pose(local, lift=0.0, tilt=0.0, spin=0.0):
+    """자세히 보기용으로 움직인 기타: 몸 기준점에서 lift 픽셀 들어 올리고, 넥 축으로 tilt 도 굴려
+    앞면을 위(내 눈)로 향하게 하고, 세로축으로 spin 도 돌려 헤드를 앞으로 가져온다.
+    Java GuitarPose.inspected 와 같은 계산."""
+    local = np.atleast_2d(local)
+    a = math.radians(-tilt)
+    tilt_m = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]])
+    b = math.radians(spin)
+    spin_m = np.array([[math.cos(b), 0, math.sin(b)], [0, 1, 0], [-math.sin(b), 0, math.cos(b)]])
+    d = K * (guitar_r() @ tilt_m @ (local - ANCHOR).T).T
+    return T + np.array([0.0, -lift, 0.0]) + (spin_m @ d.T).T
+
+
 def arm_matrix(pitch, yaw, roll):
     return preview.rot_matrix("z", roll) @ preview.rot_matrix("y", yaw) @ preview.rot_matrix("x", pitch)
 

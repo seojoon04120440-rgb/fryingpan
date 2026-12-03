@@ -38,5 +38,10 @@
  "tooltip.soundwave.mode_key": "[J] 공연 모드 / 전투 모드 바꾸기",
  "tooltip.soundwave.bag": "F 로 왼손 칸에 넣으면 긱백에 넣어 등에 멘다",
  "hud.soundwave.mode_performance": "공연 모드 [%s]",
- "hud.soundwave.mode_battle": "전투 모드 [%s]"
+ "hud.soundwave.mode_battle": "전투 모드 [%s]",
+ "key.soundwave.inspect": "자세히 보기 (둘러보기 → 튜닝 → 한 번 치기)",
+ "subtitles.soundwave.guitar_tune": "기타 줄을 맞춘다",
+ "subtitles.soundwave.guitar_check_strum": "기타를 한 번 긁어 본다",
+ "tooltip.soundwave.inspect": "[I] 자세히 보기: 기타를 둘러보고 줄을 맞춘 뒤 한 번 친다",
+ "tooltip.soundwave.aim": "범위 공격은 몬스터만 휩쓴다. 동물·주민은 십자선으로 직접 조준하면 맞는다"
 }

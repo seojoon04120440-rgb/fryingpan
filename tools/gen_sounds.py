@@ -276,6 +276,60 @@ def overdrive_solo():
     return finish(room(mix, 0.15)[:n], fade=0.35)
 
 
+def glide_pluck(f_of_t, seconds, decay=1.6):
+    """음높이가 시간에 따라 바뀌는 뜯은 현 (배음마다 다르게 줄어든다): 줄감개를 돌리는 동안의 소리"""
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    f = f_of_t(t)
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    x = np.zeros(n)
+    for h in range(1, 16):
+        level = (1.0 / h) * (0.9 if h % 2 else 0.7)
+        x += np.sin(h * phase + RNG.uniform(0, 6.28)) * level * np.exp(-t * decay * (1 + h * 0.35))
+    x *= np.clip(t / 0.003, 0, 1)
+    return x
+
+
+def guitar_tune():
+    """약 1.75초: 6번 줄(E2)을 세 번 뜯으며 줄감개를 돌려 낮은 음(-45센트)에서 맞는 음으로 끌어올리고,
+    맞는 순간 12프렛 하모닉스가 '띵' 울린다. 살짝 드라이브가 걸린 크런치 톤."""
+    e2 = freq("E2")
+    total = 1.75
+    n = int(total * SR)
+    mix = np.zeros(n)
+    plucks = [(0.0, -45, -28), (0.55, -26, -9), (1.02, -9, 0)]
+    for start, c0, c1 in plucks:
+        length = total - start
+        def f_of_t(t, c0=c0, c1=c1):
+            k = np.clip(t / 0.42, 0, 1)
+            k = k * k * (3 - 2 * k)
+            return e2 * 2 ** ((c0 + (c1 - c0) * k) / 1200)
+        x = glide_pluck(f_of_t, length, 1.4)
+        a = int(start * SR)
+        mix[a:a + len(x)] += x[: n - a] * (0.9 if start else 1.0)
+    # 맞춰지는 순간: 12프렛 하모닉스 (맑은 종소리)
+    t = np.arange(n) / SR
+    at = 1.36
+    k = t >= at
+    ping = np.zeros(n)
+    tt = t[k] - at
+    for h, level in ((2, 1.0), (4, 0.35), (6, 0.12)):
+        ping[k] += np.sin(2 * np.pi * e2 * h * tt) * level * np.exp(-tt * 3.2)
+    ping[k] *= np.clip(tt / 0.002, 0, 1)
+    x = amp(mix, gain=9.0, tight=90.0) * 0.8 + filt(ping, ("high", 200, 0.7)) * 0.35
+    return finish(room(x, 0.18), fade=0.12)
+
+
+def check_strum():
+    """약 1.6초: 튜닝을 마치고 E 메이저 열린 코드를 한 번 크게 긁어 확인한다."""
+    seconds = 1.6
+    x = strum(["E2", "B2", "E3", "G#3", "B3", "E4"], seconds, damp=0.9975, bright=0.6, spread=0.016)
+    x = amp(x, gain=24.0)
+    t = np.arange(len(x)) / SR
+    x *= np.exp(-t * 1.1) * np.clip((seconds - t) / 0.4, 0, 1) ** 1.5
+    return finish(room(x, 0.16), fade=0.25)
+
+
 def main():
     chords = [("E2", "B2", "E3"), ("G2", "D3", "G3"), ("A2", "E3", "A3"),
               ("C3", "G3", "C4"), ("D3", "A3", "D4"), ("B2", "F#3", "B3")]
@@ -283,7 +337,7 @@ def main():
     for i, c in enumerate(chords, 1):
         if not only or "chord" in only:
             write(f"power_chord_{i}", power_chord(*c))
-    jobs = {"pinch_harmonic": pinch_harmonic, "palm_mute_chug": palm_mute,
+    jobs = {"guitar_tune": guitar_tune, "guitar_check_strum": check_strum, "pinch_harmonic": pinch_harmonic, "palm_mute_chug": palm_mute,
             "choke_bend": choke_bend, "overdrive_solo": overdrive_solo}
     for name, fn in jobs.items():
         if not only or name in only:

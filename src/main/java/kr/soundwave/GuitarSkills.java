@@ -31,7 +31,9 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -63,6 +65,8 @@ public final class GuitarSkills {
 		final Vec3d step;
 		int age;
 		WaveFx.Fx fx;
+		/** 쏠 때 조준한 대상: 가축·주민이어도 맞는다. */
+		LivingEntity aim;
 
 		Bolt(ServerWorld world, PlayerEntity owner, Vec3d pos, Vec3d step) {
 			this.world = world;
@@ -147,6 +151,7 @@ public final class GuitarSkills {
 			s.chord = 0;
 			s.octave = false;
 		}
+		Inspect.cancel(player);
 		s.lastChord = now;
 		s.tension = Math.min(GuitarConfig.MAX_TENSION, s.tension + 1);
 		int index = s.chord;
@@ -166,10 +171,11 @@ public final class GuitarSkills {
 		float damage = (octave ? GuitarConfig.OCTAVE_DAMAGE : GuitarConfig.CHORD_DAMAGE)
 				* (1.0F + s.tension * GuitarConfig.TENSION_DAMAGE);
 		Vec3d center = aimPoint(world, player, octave ? 4.2 : GuitarConfig.CHORD_DISTANCE);
+		LivingEntity aim = aimed(world, player, (octave ? 4.2 : GuitarConfig.CHORD_DISTANCE) + radius);
 		play(world, player, GuitarSounds.POWER_CHORDS[index], octave ? 2.4F : 1.6F, 1.0F);
 		WaveFx.burst(world, center, radius, octave ? 7 : 4, octave);
 		float knock = octave ? GuitarConfig.OCTAVE_KNOCKBACK : GuitarConfig.CHORD_KNOCKBACK;
-		for (LivingEntity target : targets(world, player, center, radius)) {
+		for (LivingEntity target : targets(world, player, center, radius, aim)) {
 			if (hit(world, player, target, SONIC, damage)) {
 				push(target, player.getPos(), knock);
 				Resonance.add(target, octave ? 2 : 1);
@@ -190,6 +196,7 @@ public final class GuitarSkills {
 			return false;
 		}
 		s.pinchReady = now + GuitarConfig.PINCH_COOLDOWN;
+		Inspect.cancel(player);
 		if (DistortionGuitarItem.performance(player.getMainHandStack())) {
 			play(world, player, GuitarSounds.PINCH_HARMONIC, 1.8F, 1.0F);
 			stage(world, player, 1.6F);
@@ -200,6 +207,7 @@ public final class GuitarSkills {
 		Vec3d look = player.getRotationVec(1.0F);
 		Vec3d start = player.getEyePos().add(look.multiply(0.8)).add(0.0, -0.25, 0.0);
 		Bolt bolt = new Bolt(world, player, start, look.multiply(GuitarConfig.PINCH_SPEED));
+		bolt.aim = aimed(world, player, GuitarConfig.PINCH_SPEED * GuitarConfig.PINCH_RANGE);
 		bolt.fx = WaveFx.bolt(world, start, GuitarConfig.PINCH_RANGE + 2);
 		BOLTS.add(bolt);
 		play(world, player, GuitarSounds.PINCH_HARMONIC, 1.8F, 1.0F);
@@ -216,6 +224,7 @@ public final class GuitarSkills {
 			return;
 		}
 		int beat = (heldTicks - GuitarConfig.TAP_TICKS) / GuitarConfig.CHUG_INTERVAL;
+		Inspect.cancel(player);
 		if (DistortionGuitarItem.performance(player.getMainHandStack())) {
 			play(world, player, GuitarSounds.PALM_MUTE_CHUG, 1.3F, 0.96F + world.random.nextFloat() * 0.08F);
 			if (beat % 2 == 0) {
@@ -230,7 +239,8 @@ public final class GuitarSkills {
 		Vec3d spot = aimPoint(world, player, Math.min(reach, GuitarConfig.CHUG_REACH)).add(side.multiply(lateral));
 		play(world, player, GuitarSounds.PALM_MUTE_CHUG, 1.3F, 0.96F + world.random.nextFloat() * 0.08F);
 		WaveFx.burst(world, spot, GuitarConfig.CHUG_RADIUS, 2, false);
-		for (LivingEntity target : targets(world, player, spot, GuitarConfig.CHUG_RADIUS)) {
+		LivingEntity aim = aimed(world, player, GuitarConfig.CHUG_REACH + 1.0);
+		for (LivingEntity target : targets(world, player, spot, GuitarConfig.CHUG_RADIUS, aim)) {
 			if (hit(world, player, target, SONIC, GuitarConfig.CHUG_DAMAGE)) {
 				push(target, player.getPos(), 0.15F);
 				Resonance.add(target, 1);
@@ -246,6 +256,7 @@ public final class GuitarSkills {
 			return 0;
 		}
 		s.chokeReady = now + GuitarConfig.CHOKE_COOLDOWN;
+		Inspect.cancel(player);
 		play(world, player, GuitarSounds.CHOKE_BEND, 1.8F, 1.0F);
 		anim(player, GuitarAnim.BEND);
 		if (DistortionGuitarItem.performance(player.getMainHandStack())) {
@@ -285,7 +296,7 @@ public final class GuitarSkills {
 			if (wall.getType() == HitResult.Type.BLOCK) {
 				to = wall.getPos();
 			}
-			LivingEntity struck = firstAlong(bolt.world, bolt.owner, from, to);
+			LivingEntity struck = firstAlong(bolt.world, bolt.owner, from, to, bolt.aim);
 			if (struck != null) {
 				explodeBolt(bolt, struck.getPos().add(0.0, struck.getHeight() * 0.5, 0.0), struck);
 				continue;
@@ -307,7 +318,7 @@ public final class GuitarSkills {
 			bolt.fx.kill();
 		}
 		WaveFx.burst(bolt.world, at, GuitarConfig.PINCH_RADIUS, 3, false);
-		for (LivingEntity target : targets(bolt.world, bolt.owner, at, GuitarConfig.PINCH_RADIUS)) {
+		for (LivingEntity target : targets(bolt.world, bolt.owner, at, GuitarConfig.PINCH_RADIUS, direct)) {
 			if (hit(bolt.world, bolt.owner, target, SONIC, GuitarConfig.PINCH_DAMAGE * (target == direct ? 1.0F : 0.6F))) {
 				Resonance.add(target, target == direct ? GuitarConfig.MAX_RESONANCE : 2);
 			}
@@ -317,9 +328,9 @@ public final class GuitarSkills {
 		}
 	}
 
-	private static LivingEntity firstAlong(ServerWorld world, PlayerEntity owner, Vec3d from, Vec3d to) {
+	private static LivingEntity firstAlong(ServerWorld world, PlayerEntity owner, Vec3d from, Vec3d to, LivingEntity aim) {
 		Box box = new Box(from, to).expand(0.6);
-		return world.getEntitiesByClass(LivingEntity.class, box, e -> isFoe(owner, e)).stream()
+		return world.getEntitiesByClass(LivingEntity.class, box, e -> isFoe(owner, e) || (e == aim && e.isAlive())).stream()
 				.filter(e -> e.getBoundingBox().expand(0.35).raycast(from, to).isPresent())
 				.min(Comparator.comparingDouble(e -> e.squaredDistanceTo(from))).orElse(null);
 	}
@@ -337,8 +348,9 @@ public final class GuitarSkills {
 	}
 
 	/**
-	 * 음파가 해치는 상대: 적대적인 몹, 나를 노리는 몹, 내가 방금 때린 상대.
-	 * 가축·주민·펫·친구(같은 팀, PvP 꺼짐)는 다치지 않는다.
+	 * 범위 폭발이 저절로 휩쓰는 상대: 적대적인 몹, 나를 노리는 몹, 내가 방금 때린 상대.
+	 * 가축·주민은 십자선으로 직접 조준해야 맞는다 (한 번 맞히면 그 뒤로는 "내가 때린 상대"라 계속 맞는다).
+	 * 펫·친구(같은 팀, PvP 꺼짐)는 다치지 않는다.
 	 */
 	public static boolean isFoe(PlayerEntity owner, Entity e) {
 		if (!(e instanceof LivingEntity target) || target == owner || !target.isAlive() || target.isSpectator()
@@ -353,6 +365,41 @@ public final class GuitarSkills {
 		}
 		return target instanceof Monster || target == owner.getAttacking() || target == owner.getAttacker()
 				|| (target instanceof MobEntity mob && mob.getTarget() == owner);
+	}
+
+	/** 조준한 대상(aim)은 가축·주민 같은 친화적인 몹이어도 범위 안에 있으면 함께 맞는다. */
+	static List<LivingEntity> targets(ServerWorld world, PlayerEntity owner, Vec3d center, double radius,
+			LivingEntity aim) {
+		List<LivingEntity> list = new ArrayList<>(targets(world, owner, center, radius));
+		if (aim != null && aim.isAlive() && !list.contains(aim)
+				&& aim.getBoundingBox().getCenter().distanceTo(center) <= radius + aim.getWidth() + 0.5) {
+			list.add(aim);
+		}
+		return list;
+	}
+
+	/** 십자선이 가리키는 생물 (벽 너머는 아님). 나, 같은 팀, 내 펫, 갑옷 거치대, PvP 가 꺼진 플레이어는 빼고 무엇이든 */
+	static LivingEntity aimed(ServerWorld world, PlayerEntity player, double range) {
+		Vec3d eye = player.getEyePos();
+		Vec3d look = player.getRotationVec(1.0F);
+		Vec3d end = eye.add(look.multiply(range));
+		BlockHitResult wall = world.raycast(new RaycastContext(eye, end, RaycastContext.ShapeType.COLLIDER,
+				RaycastContext.FluidHandling.NONE, player));
+		if (wall.getType() == HitResult.Type.BLOCK) {
+			end = wall.getPos();
+		}
+		Box box = player.getBoundingBox().stretch(look.multiply(range)).expand(1.0);
+		EntityHitResult hit = ProjectileUtil.raycast(player, eye, end, box,
+				e -> e instanceof LivingEntity living && canAim(player, living), range * range);
+		return hit != null && hit.getEntity() instanceof LivingEntity living ? living : null;
+	}
+
+	static boolean canAim(PlayerEntity owner, LivingEntity target) {
+		if (target == owner || !target.isAlive() || target.isSpectator() || target instanceof ArmorStandEntity
+				|| owner.isTeammate(target) || (target instanceof TameableEntity pet && pet.isOwner(owner))) {
+			return false;
+		}
+		return !(target instanceof PlayerEntity other) || owner.shouldDamagePlayer(other);
 	}
 
 	static List<LivingEntity> targets(ServerWorld world, PlayerEntity owner, Vec3d center, double radius) {
