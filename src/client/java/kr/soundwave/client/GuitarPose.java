@@ -1,0 +1,78 @@
+package kr.soundwave.client;
+
+import org.joml.Matrix3f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * 기타 모델 좌표(gen_guitar.py: X 너비, Y 길이(+Y 헤드), Z 두께(+Z 앞면), 1칸 = 1/16)를
+ * 몸이나 카메라 공간으로 옮기는 계산. 값은 tools/layout.py, tools/fp_layout.py 와 같다.
+ */
+final class GuitarPose {
+	/** 기타 뒷면의 두 픽업 사이: 몸에 닿는 기준점 */
+	static final Vector3f ANCHOR = new Vector3f(8.0F, -7.0F, 7.0F);
+
+	// 3인칭 (플레이어 모델 공간, 픽셀: +X 플레이어 왼쪽, +Y 아래, -Z 앞)
+	static final float WORN_THETA = 27.0F;   // 넥이 수평에서 올라간 각도
+	static final float WORN_SCALE = 0.5F;    // 모델 1칸 → 0.5픽셀 (기타 길이 약 1.5블록)
+	static final Vector3f WORN_AT = new Vector3f(-1.2F, 11.6F, -2.35F);
+	static final Vector3f BACK_AT = new Vector3f(-1.0F, 8.5F, 2.3F);
+	/** 스트랩 버튼 (기타 모델 좌표): 저음 쪽 뿔 끝, 바디 아래 끝 */
+	static final Vector3f HORN_BUTTON = new Vector3f(2.82F, 4.53F, 8.1F);
+	static final Vector3f TAIL_BUTTON = new Vector3f(8.0F, -15.7F, 8.1F);
+
+	private GuitarPose() {
+	}
+
+	/** 열 벡터 세 개(모델 X, Y, Z 가 가는 곳)로 회전을 만든다. */
+	static Quaternionf rotation(Vector3f x, Vector3f y, Vector3f z) {
+		return new Quaternionf().setFromNormalized(new Matrix3f(x.x, x.y, x.z, y.x, y.y, y.z, z.x, z.y, z.z));
+	}
+
+	static Vector3f[] wornAxes() {
+		float c = (float) Math.cos(Math.toRadians(WORN_THETA));
+		float s = (float) Math.sin(Math.toRadians(WORN_THETA));
+		return new Vector3f[] {new Vector3f(s, c, 0.0F), new Vector3f(c, -s, 0.0F), new Vector3f(0.0F, 0.0F, -1.0F)};
+	}
+
+	/** 등에 비스듬히 멘 모습: 헤드가 왼쪽 어깨 위로, 앞면(줄)은 바깥(뒤)을 향한다. */
+	static Vector3f[] backAxes() {
+		float c = (float) Math.cos(Math.toRadians(63.0));
+		float s = (float) Math.sin(Math.toRadians(63.0));
+		Vector3f y = new Vector3f(c, -s, 0.0F);
+		Vector3f z = new Vector3f(0.0F, 0.0F, 1.0F);
+		return new Vector3f[] {new Vector3f(y).cross(z), y, z};
+	}
+
+	/** 3인칭 기타 위의 한 점 → 몸 공간 (픽셀) */
+	static Vector3f worn(Vector3f local) {
+		Vector3f[] axes = wornAxes();
+		Vector3f d = new Vector3f(local).sub(ANCHOR).mul(WORN_SCALE);
+		return new Vector3f(WORN_AT)
+				.add(new Vector3f(axes[0]).mul(d.x))
+				.add(new Vector3f(axes[1]).mul(d.y))
+				.add(new Vector3f(axes[2]).mul(d.z));
+	}
+
+	// 1인칭 (카메라 공간, 블록: x 오른쪽, y 위, -z 앞)
+	static final Vector3f FP_AT = new Vector3f(0.40F, -0.47F, -0.78F);
+	static final float FP_SCALE = 0.62F / 16.0F;
+	static final Vector3f R_SHOULDER = new Vector3f(0.42F, -0.62F, 0.30F);
+	static final Vector3f L_SHOULDER = new Vector3f(-0.42F, -0.62F, 0.30F);
+
+	static Vector3f[] firstPersonAxes(float sway) {
+		Vector3f neck = new Vector3f(-1.0F, 0.40F + sway * 0.02F, -0.50F).normalize();
+		Vector3f face = new Vector3f(0.10F, 0.70F, 0.70F);
+		face.sub(new Vector3f(neck).mul(face.dot(neck))).normalize();
+		Vector3f x = new Vector3f(neck).cross(face);
+		return new Vector3f[] {x, neck, face};
+	}
+
+	static Vector3f firstPerson(Vector3f[] axes, Vector3f at, Vector3f local) {
+		Vector3f d = new Vector3f(local).sub(ANCHOR).mul(FP_SCALE);
+		return new Vector3f(at)
+				.add(new Vector3f(axes[0]).mul(d.x))
+				.add(new Vector3f(axes[1]).mul(d.y))
+				.add(new Vector3f(axes[2]).mul(d.z));
+	}
+}

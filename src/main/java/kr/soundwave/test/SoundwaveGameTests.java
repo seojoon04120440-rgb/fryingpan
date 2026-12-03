@@ -1,0 +1,157 @@
+package kr.soundwave.test;
+
+import java.util.Arrays;
+
+import kr.soundwave.GuitarConfig;
+import kr.soundwave.GuitarSkills;
+import kr.soundwave.OverdriveSolo;
+import kr.soundwave.Resonance;
+import kr.soundwave.SoundwaveMod;
+import kr.soundwave.WaveFx;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.mob.HuskEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.recipe.RecipeType;
+import net.minecraft.recipe.input.CraftingRecipeInput;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
+
+/** ./gradlew runGametest: 서버에서 기타의 핵심 동작만 짧게 확인한다. */
+public class SoundwaveGameTests implements FabricGameTest {
+	private static PlayerEntity guitarist(TestContext context, double x, double z) {
+		PlayerEntity player = context.createMockPlayer(GameMode.SURVIVAL);
+		Vec3d pos = context.getAbsolute(new Vec3d(x, 2.0, z));
+		player.refreshPositionAndAngles(pos.x, pos.y, pos.z, 0.0F, 0.0F); // 남쪽(+z)을 본다
+		player.setHeadYaw(0.0F);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(SoundwaveMod.DISTORTION_GUITAR));
+		return player;
+	}
+
+	private static HuskEntity husk(TestContext context, float x, float z) {
+		for (int bx = 0; bx < 8; bx++) {
+			for (int bz = 0; bz < 8; bz++) {
+				context.setBlockState(bx, 1, bz, Blocks.STONE);
+			}
+		}
+		HuskEntity husk = context.spawnEntity(EntityType.HUSK, x, 2.0F, z);
+		husk.setAiDisabled(true);
+		husk.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(400.0);
+		husk.setHealth(400.0F);
+		return husk;
+	}
+
+	/** 밀려난 표적을 제자리로 */
+	private static void pin(TestContext context, HuskEntity husk, double x, double z) {
+		Vec3d pos = context.getAbsolute(new Vec3d(x, 2.0, z));
+		husk.refreshPositionAndAngles(pos.x, pos.y, pos.z, 180.0F, 0.0F);
+		husk.setVelocity(Vec3d.ZERO);
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_recipe")
+	public void guitarIsCraftable(TestContext context) {
+		ServerWorld world = context.getWorld();
+		Item s = Items.STRING;
+		Item i = Items.IRON_INGOT;
+		Item p = Items.DARK_OAK_PLANKS;
+		Item n = Items.NOTE_BLOCK;
+		Item r = Items.REDSTONE;
+		Item a = Items.AIR;
+		CraftingRecipeInput input = CraftingRecipeInput.create(3, 3, Arrays.stream(new Item[] {a, s, i, p, n, s, r, p, a})
+				.map(item -> item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item)).toList());
+		ItemStack result = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, input, world)
+				.map(entry -> entry.value().craft(input, world.getRegistryManager())).orElse(ItemStack.EMPTY);
+		context.assertTrue(result.isOf(SoundwaveMod.DISTORTION_GUITAR), "recipe should give the guitar: " + result);
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_chords", tickLimit = 100)
+	public void chordsCycleIntoOctave(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = guitarist(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 3.5F, 4.5F);
+		for (int k = 0; k < 6; k++) {
+			int chord = k;
+			context.runAtTick(1 + k * 9L, () -> {
+				pin(context, husk, 3.5, 4.5);
+				context.assertTrue(GuitarSkills.chord(world, player), "chord " + chord + " should play");
+				context.assertTrue(!GuitarSkills.chord(world, player), "the same tick is too fast");
+			});
+		}
+		context.runAtTick(60, () -> {
+			GuitarSkills.State state = GuitarSkills.state(player);
+			context.assertTrue(state.chord == 0 && state.octave, "after B5 the next E5 is an octave orb");
+			context.assertTrue(state.tension == 6, "tension " + state.tension);
+			context.assertTrue(husk.getHealth() < 400.0F - GuitarConfig.CHORD_DAMAGE * 5, "orbs hit: " + husk.getHealth());
+			context.assertTrue(Resonance.stacks(husk) == GuitarConfig.MAX_RESONANCE, "resonance " + Resonance.stacks(husk));
+			pin(context, husk, 3.5, 4.5);
+			float before = husk.getHealth();
+			context.assertTrue(GuitarSkills.chord(world, player), "octave chord");
+			context.assertTrue(before - husk.getHealth() >= GuitarConfig.OCTAVE_DAMAGE, "octave hits hard");
+			context.assertTrue(!GuitarSkills.state(player).octave && GuitarSkills.state(player).chord == 1, "cycle goes on");
+			context.assertTrue(WaveFx.count() > 0, "white orbs are shown");
+		});
+		context.runAtTick(95, () -> {
+			context.assertTrue(WaveFx.count() == 0, "orbs vanish: " + WaveFx.count());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_choke", tickLimit = 40)
+	public void chokeBendDetonatesResonance(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = guitarist(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 3.5F, 5.5F);
+		GuitarSkills.chug(world, player, GuitarConfig.TAP_TICKS);
+		context.assertTrue(WaveFx.count() > 0, "a palm-muted chug bursts an orb");
+		Resonance.add(husk, 4);
+		float before = husk.getHealth();
+		context.assertTrue(GuitarSkills.choke(world, player) == 1, "one target pops");
+		context.assertTrue(Resonance.stacks(husk) == 0, "stacks are used up");
+		context.assertTrue(before - husk.getHealth() >= 4 * GuitarConfig.RESONANCE_BURST - 0.01F,
+				"4 stacks burst: " + (before - husk.getHealth()));
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_pinch", tickLimit = 40)
+	public void pinchHarmonicShotHits(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = guitarist(context, 3.5, 0.5);
+		HuskEntity husk = husk(context, 3.5F, 7.5F);
+		context.assertTrue(GuitarSkills.pinch(world, player), "pinch harmonic fires");
+		context.assertTrue(!GuitarSkills.pinch(world, player), "pinch has a cooldown");
+		context.waitAndRun(12, () -> {
+			context.assertTrue(husk.getHealth() < 400.0F, "the shot hits");
+			context.assertTrue(Resonance.stacks(husk) == GuitarConfig.MAX_RESONANCE, "direct hit maxes resonance");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_solo", tickLimit = 200)
+	public void overdriveSoloPlaysToTheFinale(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = guitarist(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 3.5F, 5.5F);
+		context.assertTrue(OverdriveSolo.start(world, player), "solo starts");
+		context.assertTrue(!OverdriveSolo.start(world, player), "only one solo at a time");
+		context.runAtTick(GuitarConfig.SOLO_FINALE - 2, () ->
+				context.assertTrue(husk.getHealth() < 400.0F - GuitarConfig.SOLO_DOWNBEAT_DAMAGE, "beats hit: " + husk.getHealth()));
+		context.runAtTick(GuitarConfig.SOLO_FINALE + 3, () ->
+				context.assertTrue(husk.getHealth() < 400.0F - GuitarConfig.SOLO_FINALE_DAMAGE, "finale hits: " + husk.getHealth()));
+		context.runAtTick(GuitarConfig.SOLO_TICKS + 40, () -> {
+			context.assertTrue(!OverdriveSolo.playing(player), "solo ends");
+			context.assertTrue(!OverdriveSolo.start(world, player), "solo has a cooldown");
+			context.assertTrue(WaveFx.count() == 0, "effects are cleaned up: " + WaveFx.count());
+			context.complete();
+		});
+	}
+}

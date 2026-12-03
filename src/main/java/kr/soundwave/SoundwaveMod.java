@@ -1,0 +1,68 @@
+package kr.soundwave;
+
+import java.util.List;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.Rarity;
+
+/** 사운드 웨이브: 심포니 오브 디스트럭션 */
+public class SoundwaveMod implements ModInitializer {
+	public static final String MOD_ID = "soundwave";
+
+	public static Item DISTORTION_GUITAR;
+	/** 음파 구슬·충격파 고리 연출에만 쓰는 숨은 아이템 (크리에이티브 탭에 없음) */
+	public static Item RESONANCE_WAVE;
+
+	public static final RegistryKey<ItemGroup> GROUP = RegistryKey.of(RegistryKeys.ITEM_GROUP, id("soundwave"));
+
+	public static Identifier id(String path) {
+		return Identifier.of(MOD_ID, path);
+	}
+
+	private static Item register(String name, java.util.function.Function<Item.Settings, Item> factory,
+			Item.Settings settings) {
+		RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, id(name));
+		return Registry.register(Registries.ITEM, key, factory.apply(settings.registryKey(key)));
+	}
+
+	@Override
+	public void onInitialize() {
+		// 내구도를 주지 않으므로 부서지지 않는다.
+		DISTORTION_GUITAR = register("distortion_guitar", DistortionGuitarItem::new,
+				new Item.Settings().maxCount(1).rarity(Rarity.EPIC));
+		RESONANCE_WAVE = register("resonance_wave", Item::new, new Item.Settings().maxCount(1));
+		GuitarSounds.register();
+
+		Registry.register(Registries.ITEM_GROUP, GROUP, FabricItemGroup.builder()
+				.displayName(Text.translatable("itemGroup.soundwave.soundwave"))
+				.icon(() -> new ItemStack(DISTORTION_GUITAR))
+				.entries((context, entries) -> List.of(DISTORTION_GUITAR).forEach(entries::add))
+				.build());
+
+		PayloadTypeRegistry.playC2S().register(ChordPayload.ID, ChordPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(SoloPayload.ID, SoloPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(GuitarAnimPayload.ID, GuitarAnimPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(GuitarStatePayload.ID, GuitarStatePayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ChordPayload.ID,
+				(payload, context) -> GuitarSkills.chord(context.player().getServerWorld(), context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(SoloPayload.ID,
+				(payload, context) -> OverdriveSolo.start(context.player().getServerWorld(), context.player()));
+
+		WaveFx.register();
+		Resonance.register();
+		GuitarSkills.register();
+		OverdriveSolo.register();
+	}
+}

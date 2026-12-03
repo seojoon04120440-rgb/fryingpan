@@ -1,0 +1,76 @@
+# 사운드 웨이브 모드: 빌드 → 서버 자동 테스트(몇 개만) → 다운로드 페이지(Release)
+# 클라이언트 실행, 게임 화면 캡처, 시각 점검은 하지 않는다.
+name: soundwave
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: build
+        run: |
+          set -o pipefail
+          ./gradlew build 2>&1 | tee ci.log
+      - name: check bundled playerAnimator
+        run: |
+          set -o pipefail
+          jar=$(ls build/libs/soundwave-*.jar | grep -v sources)
+          unzip -l "$jar" | grep -o "META-INF/jars/player-animation-lib[^ ]*\.jar" | tee ci.log
+          echo "::notice title=bundled::$(basename "$jar") $(cat ci.log)"
+      - name: game tests
+        run: |
+          set -o pipefail
+          ./gradlew runGametest 2>&1 | tee ci.log
+          summary=$(grep -E "required tests passed" ci.log | tail -1)
+          echo "::notice title=game tests::${summary}"
+          echo "$summary" | grep -qE "All [0-9]+ required tests passed"
+      - name: show error summary
+        if: failure()
+        run: |
+          msg=$(grep -E -A3 "error:|ERROR|FAIL|failed|Exception|Caused by|What went wrong|warning: \[|Mixin" ci.log | head -90 | cut -c1-300 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=build log::$msg"
+      - name: capture build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: Artifacts
+          path: build/libs/
+
+  # soundwave 가지에 새 버전이 올라가면 로그인 없이 받을 수 있는 다운로드 페이지를 만든다.
+  # 주방 무기 모드의 "최신 릴리스"는 건드리지 않는다.
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/soundwave'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: publish download page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          gh run download "$GITHUB_RUN_ID" -n Artifacts -D out
+          jar=$(ls out/soundwave-*.jar | grep -v sources)
+          version=$(basename "$jar" .jar)
+          version=${version#soundwave-}
+          tag="soundwave-v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$jar" --clobber
+            echo "::notice title=release::$tag jar 를 새 빌드로 바꿨습니다"
+            exit 0
+          fi
+          gh release create "$tag" "$jar" --target "$GITHUB_SHA" --latest=false \
+            --title "사운드 웨이브: 심포니 오브 디스트럭션 $version" --notes-file .github/release-notes.md
+          echo "::notice title=release::$tag 다운로드 페이지를 만들었습니다"

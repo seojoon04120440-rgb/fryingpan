@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "soundwave",
+	"version": "${version}",
+	"name": "Soundwave: Symphony of Destruction",
+	"description": "디스토션 일렉기타를 메고 실제 기타 소리와 하얀 음파 구슬 폭발로 싸우는 모드",
+	"license": "CC0-1.0",
+	"contact": {
+		"sources": "https://github.com/seojoon04120440-rgb/fryingpan/tree/soundwave"
+	},
+	"icon": "assets/soundwave/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["kr.soundwave.SoundwaveMod"],
+		"client": ["kr.soundwave.client.SoundwaveClient"],
+		"fabric-gametest": ["kr.soundwave.test.SoundwaveGameTests"]
+	},
+	"mixins": [
+		"soundwave.mixins.json",
+		{ "config": "soundwave.client.mixins.json", "environment": "client" }
+	],
+	"depends": {
+		"fabricloader": ">=0.16.9",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"playeranimator": ">=2.0.0"
+	}
+}

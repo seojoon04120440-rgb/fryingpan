@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "kr.soundwave.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": ["DisplayEntityAccessor", "ItemDisplayEntityAccessor"],
+	"injectors": { "defaultRequire": 1 }
+}

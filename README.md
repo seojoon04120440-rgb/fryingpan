@@ -1,0 +1,14 @@
+# 사운드 웨이브: 심포니 오브 디스트럭션 (Soundwave: Symphony of Destruction)
+
+마인크래프트 1.21.4 Fabric 모드. 디스토션 일렉기타를 스트랩으로 메고, 실제 기타 연주 자세와 합성한 디스토션 기타 소리,
+눈부신 하얀 음파 구슬(순백 공명 구체) 광역 폭발로 싸웁니다. 휘두르기 모션이나 칼날 참격 연출은 없습니다.
+
+## 만든 방법
+- 기타 3D 모델·텍스처: `tools/gen_guitar.py` (사진 속 슈퍼스트랫 참고, 상표 글자 없음)
+- 효과음: `tools/gen_sounds.py` (카플러스-스트롱 현 + 오버드라이브 클리핑 + 앰프 캐비닛 필터)
+- 3인칭 연주 모션(playerAnimator): `tools/gen_anims.py` (팔 각도는 `tools/layout.py` 가 기타 위치에서 계산)
+- 1인칭 배치: `tools/fp_layout.py`
+- 수치: `src/main/java/kr/soundwave/GuitarConfig.java`
+
+## 빌드
+`./gradlew build` → `build/libs/soundwave-1.0.0.jar`. GitHub 에서는 soundwave 가지에 올리면 Actions 가 빌드하고 다운로드 페이지를 만듭니다.

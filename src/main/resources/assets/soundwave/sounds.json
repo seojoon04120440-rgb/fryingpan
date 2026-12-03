@@ -1,0 +1,83 @@
+{
+ "power_chord_1": {
+  "subtitle": "subtitles.soundwave.power_chord",
+  "sounds": [
+   {
+    "name": "soundwave:power_chord_1"
+   }
+  ]
+ },
+ "power_chord_2": {
+  "subtitle": "subtitles.soundwave.power_chord",
+  "sounds": [
+   {
+    "name": "soundwave:power_chord_2"
+   }
+  ]
+ },
+ "power_chord_3": {
+  "subtitle": "subtitles.soundwave.power_chord",
+  "sounds": [
+   {
+    "name": "soundwave:power_chord_3"
+   }
+  ]
+ },
+ "power_chord_4": {
+  "subtitle": "subtitles.soundwave.power_chord",
+  "sounds": [
+   {
+    "name": "soundwave:power_chord_4"
+   }
+  ]
+ },
+ "power_chord_5": {
+  "subtitle": "subtitles.soundwave.power_chord",
+  "sounds": [
+   {
+    "name": "soundwave:power_chord_5"
+   }
+  ]
+ },
+ "power_chord_6": {
+  "subtitle": "subtitles.soundwave.power_chord",
+  "sounds": [
+   {
+    "name": "soundwave:power_chord_6"
+   }
+  ]
+ },
+ "pinch_harmonic": {
+  "subtitle": "subtitles.soundwave.pinch_harmonic",
+  "sounds": [
+   {
+    "name": "soundwave:pinch_harmonic"
+   }
+  ]
+ },
+ "palm_mute_chug": {
+  "subtitle": "subtitles.soundwave.palm_mute_chug",
+  "sounds": [
+   {
+    "name": "soundwave:palm_mute_chug"
+   }
+  ]
+ },
+ "choke_bend": {
+  "subtitle": "subtitles.soundwave.choke_bend",
+  "sounds": [
+   {
+    "name": "soundwave:choke_bend"
+   }
+  ]
+ },
+ "overdrive_solo": {
+  "subtitle": "subtitles.soundwave.overdrive_solo",
+  "sounds": [
+   {
+    "name": "soundwave:overdrive_solo",
+    "stream": true
+   }
+  ]
+ }
+}
