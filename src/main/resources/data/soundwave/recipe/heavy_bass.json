@@ -1,0 +1,20 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		" II",
+		"SNS",
+		"PBP"
+	],
+	"key": {
+		"I": "minecraft:iron_ingot",
+		"S": "minecraft:string",
+		"N": "minecraft:note_block",
+		"P": "minecraft:dark_oak_planks",
+		"B": "minecraft:black_dye"
+	},
+	"result": {
+		"id": "soundwave:heavy_bass",
+		"count": 1
+	}
+}

@@ -17,32 +17,24 @@ final class GuitarPose {
 	static final float WORN_SCALE = 0.5F;    // 모델 1칸 → 0.5픽셀 (기타 길이 약 1.5블록)
 	static final Vector3f WORN_AT = new Vector3f(-1.2F, 11.6F, -2.35F);
 	static final Vector3f BACK_AT = new Vector3f(-1.0F, 8.5F, 2.3F);
-	/** 스트랩 버튼 (기타 모델 좌표): 저음 쪽 뿔 끝, 바디 아래 끝 */
-	static final Vector3f HORN_BUTTON = new Vector3f(2.95F, 4.95F, 8.1F);
-	static final Vector3f TAIL_BUTTON = new Vector3f(7.9F, -17.7F, 8.1F);
-	/** 모델 파일은 설계 좌표를 (8,8,8) 중심으로 0.8배 줄여 담았다 (gen_guitar.MODEL_SHRINK). */
-	static final float MODEL_SHRINK = 0.8F;
+	// 스트랩 버튼 자리와 모델 축소 비율은 악기마다 다르다 (Rig).
 
 	private GuitarPose() {
 	}
 
 	/**
-	 * 지금 원점에 기준점(ANCHOR)이 오고, 설계 좌표 1칸이 designScale 픽셀(1/16 블록)이 되도록
-	 * 아이템 모델(NONE: 모델 좌표 u → (u-8)/16 블록)을 놓는다.
+	 * 지금 원점에 기준점(anchor)이 오고, 설계 좌표 1칸이 designScale 픽셀(1/16 블록)이 되도록
+	 * 아이템 모델(NONE: 모델 좌표 u → (u-8)/16 블록)을 놓는다. shrink: 모델 파일이 설계 좌표를 줄인 비율.
 	 */
-	static void placeModel(net.minecraft.client.util.math.MatrixStack matrices, float designScale) {
-		placeModel(matrices, designScale, ANCHOR);
-	}
-
-	static void placeModel(net.minecraft.client.util.math.MatrixStack matrices, float designScale, Vector3f anchor) {
-		float k = designScale / MODEL_SHRINK;
+	static void placeModel(net.minecraft.client.util.math.MatrixStack matrices, float designScale, Vector3f anchor,
+			float shrink) {
+		float k = designScale / shrink;
 		matrices.scale(k, k, k);
-		matrices.translate(-(anchor.x - 8.0F) * MODEL_SHRINK / 16.0F, -(anchor.y - 8.0F) * MODEL_SHRINK / 16.0F,
-				-(anchor.z - 8.0F) * MODEL_SHRINK / 16.0F);
+		matrices.translate(-(anchor.x - 8.0F) * shrink / 16.0F, -(anchor.y - 8.0F) * shrink / 16.0F,
+				-(anchor.z - 8.0F) * shrink / 16.0F);
 	}
 
 	// 긱백 (tools/gen_bag.py): 아래쪽 등판 가운데가 등에 닿고, 위로 갈수록 10도 뒤로 기운다 (큰 머리에 걸리지 않게).
-	static final Vector3f BAG_ANCHOR = new Vector3f(8.0F, -19.5F, 5.6F);
 	static final Vector3f BAG_AT = new Vector3f(0.0F, 14.3F, 2.2F);
 	static final float BAG_SCALE = 0.4F;
 

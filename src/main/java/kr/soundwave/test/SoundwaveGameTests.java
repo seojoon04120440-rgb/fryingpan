@@ -2,6 +2,9 @@ package kr.soundwave.test;
 
 import java.util.Arrays;
 
+import kr.soundwave.BassConfig;
+import kr.soundwave.BassSkills;
+import kr.soundwave.BassSolo;
 import kr.soundwave.DistortionGuitarItem;
 import kr.soundwave.GuitarConfig;
 import kr.soundwave.Inspect;
@@ -10,11 +13,13 @@ import kr.soundwave.GuitarSkills;
 import kr.soundwave.OverdriveSolo;
 import kr.soundwave.Resonance;
 import kr.soundwave.SoundwaveMod;
+import kr.soundwave.Vibration;
 import kr.soundwave.WaveFx;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -228,5 +233,107 @@ public class SoundwaveGameTests implements FabricGameTest {
 		Party.leave(friend);
 		context.assertTrue(!Party.allies(player, friend), "after leaving they are not allies");
 		context.complete();
+	}
+	private static PlayerEntity bassist(TestContext context, double x, double z) {
+		PlayerEntity player = guitarist(context, x, z);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(SoundwaveMod.HEAVY_BASS));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_bass_groove", tickLimit = 100)
+	public void bassIsCraftableAndGroovesIntoSubOctave(TestContext context) {
+		ServerWorld world = context.getWorld();
+		Item i = Items.IRON_INGOT;
+		Item s = Items.STRING;
+		Item n = Items.NOTE_BLOCK;
+		Item p = Items.DARK_OAK_PLANKS;
+		Item b = Items.BLACK_DYE;
+		Item a = Items.AIR;
+		CraftingRecipeInput input = CraftingRecipeInput.create(3, 3, Arrays.stream(new Item[] {a, i, i, s, n, s, p, b, p})
+				.map(item -> item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item)).toList());
+		ItemStack result = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, input, world)
+				.map(entry -> entry.value().craft(input, world.getRegistryManager())).orElse(ItemStack.EMPTY);
+		context.assertTrue(result.isOf(SoundwaveMod.HEAVY_BASS), "recipe should give the bass: " + result);
+		PlayerEntity player = bassist(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 3.5F, 4.5F);
+		for (int k = 0; k < 6; k++) {
+			int note = k;
+			context.runAtTick(1 + k * 9L, () -> {
+				pin(context, husk, 3.5, 4.5);
+				context.assertTrue(BassSkills.groove(world, player), "note " + note + " should play");
+				context.assertTrue(!BassSkills.groove(world, player), "the same tick is too fast");
+			});
+		}
+		context.runAtTick(60, () -> {
+			BassSkills.State state = BassSkills.state(player);
+			context.assertTrue(state.note == 0 && state.subOctave, "after B1 the next E1 is a sub octave");
+			context.assertTrue(husk.getHealth() < 400.0F - BassConfig.GROOVE_DAMAGE * 4, "grooves hit: " + husk.getHealth());
+			context.assertTrue(Vibration.active(husk), "sub vibration is on");
+			context.assertTrue(husk.hasStatusEffect(StatusEffects.SLOWNESS), "vibration slows");
+			context.assertTrue(Resonance.stacks(husk) == 0, "the bass alone leaves no resonance");
+			pin(context, husk, 3.5, 4.5);
+			float before = husk.getHealth();
+			context.assertTrue(BassSkills.groove(world, player), "sub octave");
+			context.assertTrue(before - husk.getHealth() >= BassConfig.SUB_DAMAGE * 0.8F, "sub octave hits hard: "
+					+ (before - husk.getHealth()));
+			context.assertTrue(Vibration.strong(husk), "the sub octave breaks armor");
+			context.assertTrue(!GuitarSkills.chord(world, player), "the guitar skill does not fire with the bass");
+		});
+		context.runAtTick(95, () -> {
+			context.assertTrue(WaveFx.count() == 0, "orbs vanish: " + WaveFx.count());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_bass_slap", tickLimit = 40)
+	public void bassSlapSetsOffTheEnsembleBurst(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = bassist(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 3.5F, 5.5F);
+		Resonance.add(husk, 4); // 일렉기타가 남긴 공명
+		float before = husk.getHealth();
+		context.assertTrue(BassSkills.slap(world, player), "slap & pop");
+		context.assertTrue(!BassSkills.slap(world, player), "slap has a cooldown");
+		context.assertTrue(Resonance.stacks(husk) == 0, "the ensemble burst uses up the stacks");
+		context.assertTrue(before - husk.getHealth() >= 4 * BassConfig.ENSEMBLE_PER_STACK + BassConfig.SLAP_DAMAGE * 0.7F,
+				"slap + ensemble burst: " + (before - husk.getHealth()));
+		context.assertTrue(Vibration.strong(husk), "the slap breaks armor");
+		BassSkills.pulse(world, player, BassConfig.TAP_TICKS);
+		context.assertTrue(WaveFx.count() > 0, "a slap pulse shows a ring");
+		pin(context, husk, 3.5, 4.5);
+		context.assertTrue(BassSkills.subDrop(world, player) == 1, "the sub drop launches the husk");
+		context.assertTrue(husk.getVelocity().y > 0.2, "launched up: " + husk.getVelocity().y);
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_bass_solo", tickLimit = 200)
+	public void deepGrooveHealsAndSteadiesTheParty(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = bassist(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 6.5F, 5.5F);
+		PlayerEntity friend = context.createMockPlayer(GameMode.SURVIVAL);
+		Vec3d pos = context.getAbsolute(new Vec3d(3.5, 2.0, 3.5));
+		friend.refreshPositionAndAngles(pos.x, pos.y, pos.z, 180.0F, 0.0F);
+		context.assertTrue(Party.form(player, friend), "party formed");
+		friend.setHealth(10.0F);
+		context.assertTrue(BassSkills.groove(world, player), "a groove plays");
+		context.assertTrue(friend.getHealth() > 10.0F && friend.getHealth() <= 11.0F, "the groove heals the friend, not hurts: "
+				+ friend.getHealth());
+		context.assertTrue(BassSolo.start(world, player), "deep groove starts");
+		context.assertTrue(!BassSolo.start(world, player), "one solo at a time");
+		context.runAtTick(12, () -> {
+			context.assertTrue(BassSolo.steady(friend) && BassSolo.steady(player), "knockback immunity for the party");
+			context.assertTrue(friend.hasStatusEffect(StatusEffects.REGENERATION), "regeneration for the party");
+		});
+		context.runAtTick(BassConfig.SOLO_FINALE + 3, () ->
+				context.assertTrue(husk.getHealth() < 400.0F - BassConfig.SOLO_FINALE_DAMAGE * 0.8F, "beats and finale hit: "
+						+ husk.getHealth()));
+		context.runAtTick(BassConfig.SOLO_TICKS + 25, () -> {
+			context.assertTrue(!BassSolo.playing(player), "solo ends");
+			context.assertTrue(!BassSolo.steady(friend) && !BassSolo.steady(player), "the buff is taken back");
+			context.assertTrue(!BassSolo.start(world, player), "solo has a cooldown");
+			context.assertTrue(WaveFx.count() == 0, "effects are cleaned up: " + WaveFx.count());
+			context.complete();
+		});
 	}
 }

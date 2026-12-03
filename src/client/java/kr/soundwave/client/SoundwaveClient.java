@@ -1,6 +1,8 @@
 package kr.soundwave.client;
 
+import kr.soundwave.BassSounds;
 import kr.soundwave.ChordPayload;
+import kr.soundwave.Instruments;
 import kr.soundwave.GuitarAnimPayload;
 import kr.soundwave.GuitarConfig;
 import kr.soundwave.GuitarSounds;
@@ -70,7 +72,7 @@ public class SoundwaveClient implements ClientModInitializer {
 			}
 			// 우클릭을 누르면 자세히 보기를 바로 끊는다.
 			if (client.player != null && client.player.isUsingItem()
-					&& client.player.getActiveItem().isOf(SoundwaveMod.DISTORTION_GUITAR)) {
+					&& Instruments.isInstrument(client.player.getActiveItem())) {
 				GuitarAnimations.cancelInspect(client.player);
 			}
 			while (modeKey.wasPressed()) {
@@ -97,7 +99,7 @@ public class SoundwaveClient implements ClientModInitializer {
 	}
 
 	private static boolean onAttackKey(MinecraftClient client, ClientPlayerEntity player, int clickCount) {
-		if (!player.getMainHandStack().isOf(SoundwaveMod.DISTORTION_GUITAR) || player.isSpectator()
+		if (!Instruments.isInstrument(player.getMainHandStack()) || player.isSpectator()
 				|| (clickCount == 0 && !client.options.attackKey.isPressed())) {
 			return false;
 		}
@@ -115,13 +117,17 @@ public class SoundwaveClient implements ClientModInitializer {
 		GuitarFirstPerson.render(player, tickDelta, pitch, equipProgress, matrices, vertexConsumers, light);
 	}
 
-	/** 핫바 오른쪽: 다음 코드, 텐션 칸, 하모닉스·솔로 대기 */
+	/** 핫바 오른쪽: 다음 코드(음), 텐션(그루브) 칸, 하모닉스(슬랩)·솔로 대기 */
 	private static void hud(DrawContext context) {
 		MinecraftClient client = MinecraftClient.getInstance();
 		if (client.player == null || client.options.hudHidden || client.player.isSpectator()
-				|| !client.player.getMainHandStack().isOf(SoundwaveMod.DISTORTION_GUITAR)) {
+				|| !Instruments.isInstrument(client.player.getMainHandStack())) {
 			return;
 		}
+		boolean bass = client.player.getMainHandStack().isOf(SoundwaveMod.HEAVY_BASS);
+		// 다른 악기의 상태가 남아 있으면 처음 상태로 보인다.
+		GuitarStatePayload state = bass == ((SoundwaveClient.state.flags() & 4) != 0) ? SoundwaveClient.state
+				: new GuitarStatePayload(0, 0, bass ? 4 : 0, 0, 0, 0);
 		int passed = clientTicks - stateAge;
 		int x = context.getScaledWindowWidth() / 2 + 97;
 		int y = context.getScaledWindowHeight() - 46;
@@ -130,12 +136,14 @@ public class SoundwaveClient implements ClientModInitializer {
 		Text mode = Text.translatable(performance ? "hud.soundwave.mode_performance" : "hud.soundwave.mode_battle",
 				modeKey.getBoundKeyLocalizedText());
 		context.drawTextWithShadow(client.textRenderer, mode, x, y - 11, performance ? 0xFF8FE8FF : 0xFFFF8A80);
-		String chord = GuitarSounds.CHORD_NAMES[Math.floorMod(state.chord(), GuitarSounds.CHORD_NAMES.length)];
-		context.drawTextWithShadow(client.textRenderer, Text.translatable("hud.soundwave.chord", chord), x, y,
-				octave ? 0xFFFFFFFF : 0xFFD8E4F0);
+		String[] names = bass ? BassSounds.NOTE_NAMES : GuitarSounds.CHORD_NAMES;
+		String chord = names[Math.floorMod(state.chord(), names.length)];
+		Text next = Text.translatable(bass ? "hud.soundwave.note" : "hud.soundwave.chord", chord);
+		context.drawTextWithShadow(client.textRenderer, next, x, y, octave ? 0xFFFFFFFF : 0xFFD8E4F0);
 		if (octave) {
-			context.drawTextWithShadow(client.textRenderer, Text.translatable("hud.soundwave.octave"),
-					x + client.textRenderer.getWidth(Text.translatable("hud.soundwave.chord", chord)) + 6, y, 0xFFFFF4A0);
+			context.drawTextWithShadow(client.textRenderer,
+					Text.translatable(bass ? "hud.soundwave.sub_octave" : "hud.soundwave.octave"),
+					x + client.textRenderer.getWidth(next) + 6, y, 0xFFFFF4A0);
 		}
 		// 텐션: 3초 안에 다음 코드를 치지 않으면 꺼진다.
 		int tension = passed > GuitarConfig.TENSION_KEEP ? 0 : state.tension();
@@ -148,10 +156,11 @@ public class SoundwaveClient implements ClientModInitializer {
 		int pinch = Math.max(0, state.pinch() - passed);
 		int solo = Math.max(0, state.solo() - passed);
 		int playing = Math.max(0, state.playing() - passed);
-		Text pinchText = Text.translatable("hud.soundwave.pinch").append(pinch > 0 ? " " + seconds(pinch) : " ✔");
+		Text pinchText = Text.translatable(bass ? "hud.soundwave.slap" : "hud.soundwave.pinch")
+				.append(pinch > 0 ? " " + seconds(pinch) : " ✔");
 		context.drawTextWithShadow(client.textRenderer, pinchText, x, y + 22, pinch > 0 ? 0xFF808890 : 0xFFE8F2FF);
-		Text soloText = playing > 0 ? Text.translatable("hud.soundwave.playing")
-				: Text.translatable("hud.soundwave.solo", soloKey.getBoundKeyLocalizedText())
+		Text soloText = playing > 0 ? Text.translatable(bass ? "hud.soundwave.bass_playing" : "hud.soundwave.playing")
+				: Text.translatable(bass ? "hud.soundwave.bass_solo" : "hud.soundwave.solo", soloKey.getBoundKeyLocalizedText())
 						.append(solo > 0 ? " " + seconds(solo) : " ✔");
 		context.drawTextWithShadow(client.textRenderer, soloText,
 				x + client.textRenderer.getWidth(pinchText) + 8, y + 22,

@@ -9,9 +9,20 @@ public final class GuitarAnim {
 	public static final int SOLO = 4;
 	/** 자세히 보기 → 튜닝 → 한 번 치기 */
 	public static final int INSPECT = 5;
-	public static final int COUNT = 6;
+	// 4현 헤비 베이스
+	public static final int GROOVE = 6;
+	public static final int GROOVE_BIG = 7;
+	public static final int SLAP = 8;
+	public static final int SUB_DROP = 9;
+	public static final int BASS_SOLO = 10;
+	public static final int BASS_INSPECT = 11;
+	public static final int COUNT = 12;
 	public static final String[] NAMES = {"guitar_strum", "guitar_strum_big", "guitar_pinch", "guitar_bend", "guitar_solo",
-			"guitar_inspect"};
+			"guitar_inspect", "bass_groove", "bass_groove_big", "bass_slap", "bass_drop", "bass_solo", "bass_inspect"};
+
+	public static boolean inspect(int anim) {
+		return anim == INSPECT || anim == BASS_INSPECT;
+	}
 
 	private GuitarAnim() {
 	}

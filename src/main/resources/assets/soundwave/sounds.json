@@ -95,5 +95,101 @@
     "name": "soundwave:guitar_check_strum"
    }
   ]
+ },
+ "bass_groove_1": {
+  "subtitle": "subtitles.soundwave.bass_groove",
+  "sounds": [
+   {
+    "name": "soundwave:bass_groove_1"
+   }
+  ]
+ },
+ "bass_groove_2": {
+  "subtitle": "subtitles.soundwave.bass_groove",
+  "sounds": [
+   {
+    "name": "soundwave:bass_groove_2"
+   }
+  ]
+ },
+ "bass_groove_3": {
+  "subtitle": "subtitles.soundwave.bass_groove",
+  "sounds": [
+   {
+    "name": "soundwave:bass_groove_3"
+   }
+  ]
+ },
+ "bass_groove_4": {
+  "subtitle": "subtitles.soundwave.bass_groove",
+  "sounds": [
+   {
+    "name": "soundwave:bass_groove_4"
+   }
+  ]
+ },
+ "bass_groove_5": {
+  "subtitle": "subtitles.soundwave.bass_groove",
+  "sounds": [
+   {
+    "name": "soundwave:bass_groove_5"
+   }
+  ]
+ },
+ "bass_groove_6": {
+  "subtitle": "subtitles.soundwave.bass_groove",
+  "sounds": [
+   {
+    "name": "soundwave:bass_groove_6"
+   }
+  ]
+ },
+ "bass_slap_pop": {
+  "subtitle": "subtitles.soundwave.bass_slap_pop",
+  "sounds": [
+   {
+    "name": "soundwave:bass_slap_pop"
+   }
+  ]
+ },
+ "bass_slap_hit": {
+  "subtitle": "subtitles.soundwave.bass_slap_hit",
+  "sounds": [
+   {
+    "name": "soundwave:bass_slap_hit"
+   }
+  ]
+ },
+ "bass_sub_drop": {
+  "subtitle": "subtitles.soundwave.bass_sub_drop",
+  "sounds": [
+   {
+    "name": "soundwave:bass_sub_drop"
+   }
+  ]
+ },
+ "bass_slap_solo": {
+  "subtitle": "subtitles.soundwave.bass_slap_solo",
+  "sounds": [
+   {
+    "name": "soundwave:bass_slap_solo"
+   }
+  ]
+ },
+ "bass_tune": {
+  "subtitle": "subtitles.soundwave.bass_tune",
+  "sounds": [
+   {
+    "name": "soundwave:bass_tune"
+   }
+  ]
+ },
+ "bass_check_slap": {
+  "subtitle": "subtitles.soundwave.bass_check_slap",
+  "sounds": [
+   {
+    "name": "soundwave:bass_check_slap"
+   }
+  ]
  }
 }

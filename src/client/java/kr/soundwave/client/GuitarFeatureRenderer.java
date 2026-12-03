@@ -1,7 +1,5 @@
 package kr.soundwave.client;
 
-import java.util.List;
-
 import kr.soundwave.SoundwaveMod;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayTexture;
@@ -13,8 +11,6 @@ import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.CustomModelDataComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ModelTransformationMode;
@@ -29,20 +25,9 @@ import org.joml.Vector3f;
 final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
 	private static final Identifier STRAP = SoundwaveMod.id("textures/entity/guitar_strap.png");
 	private static final float STRAP_WIDTH = 1.3F;
-	private static ItemStack display;
-	private static ItemStack bagStack;
 
 	GuitarFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> context) {
 		super(context);
-	}
-
-	private static ItemStack bag() {
-		if (bagStack == null) {
-			bagStack = new ItemStack(SoundwaveMod.DISTORTION_GUITAR);
-			bagStack.set(DataComponentTypes.CUSTOM_MODEL_DATA,
-					new CustomModelDataComponent(List.of(1.0F), List.of(), List.of(), List.of()));
-		}
-		return bagStack;
 	}
 
 	@Override
@@ -53,39 +38,36 @@ final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderStat
 				|| player.isSpectator()) {
 			return;
 		}
-		boolean worn = player.getMainHandStack().isOf(SoundwaveMod.DISTORTION_GUITAR);
-		boolean bagged = player.getOffHandStack().isOf(SoundwaveMod.DISTORTION_GUITAR);
-		if (!worn && !bagged) {
+		Rig worn = Rig.of(player.getMainHandStack());
+		Rig bagged = Rig.of(player.getOffHandStack());
+		if (worn == null && bagged == null) {
 			return;
-		}
-		if (display == null) {
-			display = new ItemStack(SoundwaveMod.DISTORTION_GUITAR);
 		}
 		matrices.push();
 		this.getContextModel().body.rotate(matrices);
-		if (bagged) { // F 로 왼손 칸에 넣은 기타: 긱백에 넣어 등에 멘다.
+		if (bagged != null) { // F 로 왼손 칸에 넣은 악기: 긱백에 넣어 등에 멘다.
 			backpackStraps(matrices, vertexConsumers, light);
-			place(matrices, vertexConsumers, light, player, bag(), GuitarPose.BAG_AT, GuitarPose.bagAxes(),
-					GuitarPose.BAG_SCALE, GuitarPose.BAG_ANCHOR);
+			place(matrices, vertexConsumers, light, player, bagged.bag(), GuitarPose.BAG_AT, GuitarPose.bagAxes(),
+					GuitarPose.BAG_SCALE, bagged.bagAnchor, bagged.bagShrink);
 		}
-		if (worn) {
-			// 자세히 보기 중에는 기타를 들어 올려 굴리고 돌린다.
+		if (worn != null) {
+			// 자세히 보기 중에는 악기를 들어 올려 굴리고 돌린다.
 			float tick = GuitarAnimations.inspectTick(player.getId());
 			float[] pose = tick < 0 ? null : GuitarPose.sample(GuitarPose.INSPECT_KEYS, tick);
-			strap(matrices, vertexConsumers, light, pose);
-			place(matrices, vertexConsumers, light, player, display, GuitarPose.wornAt(pose),
+			strap(matrices, vertexConsumers, light, worn, pose);
+			place(matrices, vertexConsumers, light, player, worn.display(), GuitarPose.wornAt(pose),
 					pose == null ? GuitarPose.wornAxes() : GuitarPose.inspectAxes(pose), GuitarPose.WORN_SCALE,
-					GuitarPose.ANCHOR);
+					GuitarPose.ANCHOR, worn.shrink);
 		}
 		matrices.pop();
 	}
 
 	private static void place(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light,
-			PlayerEntity player, ItemStack stack, Vector3f at, Vector3f[] axes, float scale, Vector3f anchor) {
+			PlayerEntity player, ItemStack stack, Vector3f at, Vector3f[] axes, float scale, Vector3f anchor, float shrink) {
 		matrices.push();
 		matrices.translate(at.x / 16.0F, at.y / 16.0F, at.z / 16.0F);
 		matrices.multiply(GuitarPose.rotation(axes[0], axes[1], axes[2]));
-		GuitarPose.placeModel(matrices, scale, anchor);
+		GuitarPose.placeModel(matrices, scale, anchor, shrink);
 		MinecraftClient.getInstance().getEntityRenderDispatcher().getHeldItemRenderer().renderItem(player, stack,
 				ModelTransformationMode.NONE, false, matrices, vertexConsumers, light);
 		matrices.pop();
@@ -106,9 +88,10 @@ final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderStat
 	}
 
 	/** 검은 나일론 스트랩: 몸 표면을 따라가는 띠 */
-	private static void strap(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, float[] pose) {
-		Vector3f horn = GuitarPose.worn(GuitarPose.HORN_BUTTON, pose);
-		Vector3f tail = GuitarPose.worn(GuitarPose.TAIL_BUTTON, pose);
+	private static void strap(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, Rig rig,
+			float[] pose) {
+		Vector3f horn = GuitarPose.worn(rig.horn, pose);
+		Vector3f tail = GuitarPose.worn(rig.tail, pose);
 		Vector3f[] points = {horn, new Vector3f(2.8F, -0.1F, -2.25F), new Vector3f(2.8F, -0.35F, 0.0F),
 				new Vector3f(2.8F, -0.1F, 2.25F), new Vector3f(-4.25F, 12.3F, 2.25F), new Vector3f(-4.3F, 13.0F, 0.0F),
 				tail};

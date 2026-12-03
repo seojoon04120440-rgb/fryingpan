@@ -14,6 +14,7 @@ import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationRegistry;
 import kr.soundwave.GuitarAnim;
 import kr.soundwave.GuitarConfig;
+import kr.soundwave.Instruments;
 import kr.soundwave.SoundwaveMod;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -24,15 +25,17 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 
 /**
- * playerAnimator 3인칭 모션: 기타를 든 동안 대기 자세(guitar_idle)가 바닥에 깔리고,
- * 연주 동작(스트로크·하모닉스·벤딩·솔로)과 팜 뮤트(guitar_chug)가 그 위에 겹친다.
+ * playerAnimator 3인칭 모션: 악기를 든 동안 대기 자세(guitar_idle / bass_idle)가 바닥에 깔리고,
+ * 연주 동작과 우클릭 홀드 반복 동작(guitar_chug / bass_pulse)이 그 위에 겹친다.
  */
 public final class GuitarAnimations {
 	private static final Identifier IDLE = SoundwaveMod.id("guitar_idle");
 	private static final Identifier ACTION = SoundwaveMod.id("guitar_action");
 	private static final Identifier CHUG = SoundwaveMod.id("guitar_chug");
-	/** 1인칭에서 쓰는 동작 길이 (밀리초) */
-	static final int[] DURATION = {500, 800, 600, 800, 7000, 4000};
+	private static final Identifier BASS_IDLE = SoundwaveMod.id("bass_idle");
+	private static final Identifier BASS_PULSE = SoundwaveMod.id("bass_pulse");
+	/** 1인칭에서 쓰는 동작 길이 (밀리초), GuitarAnim 번호 순서 */
+	static final int[] DURATION = {500, 800, 600, 800, 7000, 4000, 500, 800, 600, 900, 7000, 4000};
 
 	record Play(int anim, long start) {
 		float progress() {
@@ -43,6 +46,8 @@ public final class GuitarAnimations {
 	private static final Map<Integer, Play> PLAYS = new HashMap<>();
 	/** ACTION 층에 지금 걸린 것: GuitarAnim 번호, 팜 뮤트는 -2 */
 	private static final Map<Integer, Integer> CURRENT = new HashMap<>();
+	/** IDLE 층에 지금 걸린 대기 자세가 베이스용인가 */
+	private static final Map<Integer, Boolean> IDLE_BASS = new HashMap<>();
 	private static final int CHUGGING = -2;
 
 	private GuitarAnimations() {
@@ -55,17 +60,22 @@ public final class GuitarAnimations {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			PLAYS.clear();
 			CURRENT.clear();
+			IDLE_BASS.clear();
 		});
 	}
 
 	static boolean holding(PlayerEntity player) {
 		return player.isAlive() && !player.isSpectator() && !player.isSleeping() && !player.isInSwimmingPose()
-				&& player.getMainHandStack().isOf(SoundwaveMod.DISTORTION_GUITAR);
+				&& Instruments.isInstrument(player.getMainHandStack());
 	}
 
-	/** 우클릭을 누르고 있는 팜 뮤트 중인가 */
+	static boolean bass(PlayerEntity player) {
+		return player.getMainHandStack().isOf(SoundwaveMod.HEAVY_BASS);
+	}
+
+	/** 우클릭을 누르고 있는 중인가 (기타 팜 뮤트, 베이스 슬랩 연타) */
 	static boolean chugging(PlayerEntity player) {
-		return player.isUsingItem() && player.getActiveItem().isOf(SoundwaveMod.DISTORTION_GUITAR)
+		return player.isUsingItem() && Instruments.isInstrument(player.getActiveItem())
 				&& player.getItemUseTime() >= GuitarConfig.TAP_TICKS;
 	}
 
@@ -97,13 +107,16 @@ public final class GuitarAnimations {
 				}
 				PLAYS.remove(id);
 				CURRENT.remove(id);
+				IDLE_BASS.remove(id);
 				continue;
 			}
-			if (!idle.isActive()) {
-				idle.setAnimation(animation(IDLE));
+			boolean bass = bass(player);
+			if (!idle.isActive() || !Boolean.valueOf(bass).equals(IDLE_BASS.get(id))) {
+				idle.setAnimation(animation(bass ? BASS_IDLE : IDLE));
+				IDLE_BASS.put(id, bass);
 			}
 			Integer current = CURRENT.get(id);
-			boolean busy = action.isActive() && current != null && current != CHUGGING && current != GuitarAnim.INSPECT;
+			boolean busy = action.isActive() && current != null && current != CHUGGING && !GuitarAnim.inspect(current);
 			if (chugging(player)) {
 				if (!busy && (current == null || current != CHUGGING || !action.isActive())) {
 					KeyframeAnimationPlayer chug = animation(CHUG);
@@ -143,12 +156,12 @@ public final class GuitarAnimations {
 	/** 자세히 보기 중이면 지난 틱 수(0~80), 아니면 -1 */
 	static float inspectTick(int entityId) {
 		Play play = current(entityId);
-		return play == null || play.anim() != GuitarAnim.INSPECT ? -1.0F : Math.min(1.0F, play.progress()) * 80.0F;
+		return play == null || !GuitarAnim.inspect(play.anim()) ? -1.0F : Math.min(1.0F, play.progress()) * 80.0F;
 	}
 
 	private static void dropInspect(int entityId) {
 		Play play = PLAYS.get(entityId);
-		if (play != null && play.anim() == GuitarAnim.INSPECT) {
+		if (play != null && GuitarAnim.inspect(play.anim())) {
 			PLAYS.remove(entityId);
 		}
 	}
@@ -157,12 +170,13 @@ public final class GuitarAnimations {
 	static void cancelInspect(AbstractClientPlayerEntity player) {
 		int id = player.getId();
 		Play play = PLAYS.get(id);
-		if (play == null || play.anim() != GuitarAnim.INSPECT) {
+		if (play == null || !GuitarAnim.inspect(play.anim())) {
 			return;
 		}
 		PLAYS.remove(id);
 		ModifierLayer<IAnimation> action = layer(player, ACTION);
-		if (action != null && Integer.valueOf(GuitarAnim.INSPECT).equals(CURRENT.get(id))) {
+		Integer current = CURRENT.get(id);
+		if (action != null && current != null && GuitarAnim.inspect(current)) {
 			action.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(2, Ease.INOUTSINE), null, true);
 			CURRENT.remove(id);
 		}

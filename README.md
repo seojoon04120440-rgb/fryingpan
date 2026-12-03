@@ -5,10 +5,11 @@
 
 ## 만든 방법
 - 기타 3D 모델·텍스처: `tools/gen_guitar.py` (사진 속 슈퍼스트랫 참고, 상표 글자 없음)
+- 4현 베이스 3D 모델·긱백: `tools/gen_bass.py` (재즈베이스 계열 참고, 상표 글자 없음), 소리 `tools/gen_bass_sounds.py`, 3인칭 모션 `tools/gen_bass_anims.py`
 - 효과음: `tools/gen_sounds.py` (카플러스-스트롱 현 + 오버드라이브 클리핑 + 앰프 캐비닛 필터)
 - 3인칭 연주 모션(playerAnimator): `tools/gen_anims.py` (팔 각도는 `tools/layout.py` 가 기타 위치에서 계산)
 - 1인칭 배치: `tools/fp_layout.py`
-- 수치: `src/main/java/kr/soundwave/GuitarConfig.java`
+- 수치: `src/main/java/kr/soundwave/GuitarConfig.java`, `BassConfig.java`
 
 ## 빌드
-`./gradlew build` → `build/libs/soundwave-1.0.0.jar`. GitHub 에서는 soundwave 가지에 올리면 Actions 가 빌드하고 다운로드 페이지를 만듭니다.
+`./gradlew build` → `build/libs/soundwave-1.4.0.jar`. GitHub 에서는 soundwave 가지에 올리면 Actions 가 빌드하고 다운로드 페이지를 만듭니다.

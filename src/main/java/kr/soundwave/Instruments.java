@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import kr.soundwave.party.Party;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -24,6 +25,16 @@ public final class Instruments {
 	private static final Map<UUID, Integer> LAST_HEAL = new HashMap<>();
 
 	private Instruments() {
+	}
+
+	/** 이 모드의 악기인가 (기타, 베이스) */
+	public static boolean isInstrument(ItemStack stack) {
+		return stack.isOf(SoundwaveMod.DISTORTION_GUITAR) || stack.isOf(SoundwaveMod.HEAVY_BASS);
+	}
+
+	/** 손에 든 악기로 연주할 수 있는가 */
+	public static boolean holdingAny(PlayerEntity player) {
+		return GuitarSkills.holding(player) || BassSkills.holding(player);
 	}
 
 	/** 연주자를 따라가는 소리 + 들은 파티원 회복 */

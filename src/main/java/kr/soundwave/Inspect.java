@@ -27,7 +27,10 @@ public final class Inspect {
 	public static final int CHECK_AT = 61;
 	public static final int LENGTH = 80;
 
-	private record Show(ServerWorld world, PlayerEntity player, int start) {
+	private record Show(ServerWorld world, PlayerEntity player, int start, boolean bass) {
+		boolean holding() {
+			return this.bass ? BassSkills.holding(this.player) : GuitarSkills.holding(this.player);
+		}
 	}
 
 	private static final List<Show> SHOWS = new ArrayList<>();
@@ -45,11 +48,13 @@ public final class Inspect {
 	}
 
 	public static boolean start(ServerWorld world, PlayerEntity player) {
-		if (!GuitarSkills.holding(player) || player.isUsingItem() || active(player) || OverdriveSolo.playing(player)) {
+		if (!Instruments.holdingAny(player) || player.isUsingItem() || active(player) || OverdriveSolo.playing(player)
+				|| BassSolo.playing(player)) {
 			return false;
 		}
-		SHOWS.add(new Show(world, player, GuitarSkills.now(world)));
-		GuitarSkills.anim(player, GuitarAnim.INSPECT);
+		boolean bass = BassSkills.holding(player);
+		SHOWS.add(new Show(world, player, GuitarSkills.now(world), bass));
+		GuitarSkills.anim(player, bass ? GuitarAnim.BASS_INSPECT : GuitarAnim.INSPECT);
 		return true;
 	}
 
@@ -60,8 +65,8 @@ public final class Inspect {
 				SHOWS.remove(show);
 				int t = GuitarSkills.now(show.world) - show.start;
 				if (t >= TUNE_AT) {
-					stopSound(player, GuitarSounds.TUNE);
-					stopSound(player, GuitarSounds.CHECK_STRUM);
+					stopSound(player, show.bass ? BassSounds.TUNE : GuitarSounds.TUNE);
+					stopSound(player, show.bass ? BassSounds.CHECK_SLAP : GuitarSounds.CHECK_STRUM);
 				}
 			}
 		}
@@ -81,7 +86,7 @@ public final class Inspect {
 		for (Show show : List.copyOf(SHOWS)) {
 			PlayerEntity player = show.player;
 			int t = GuitarSkills.now(show.world) - show.start;
-			if (!GuitarSkills.holding(player) || player.getWorld() != show.world || t > LENGTH) {
+			if (!show.holding() || player.getWorld() != show.world || t > LENGTH) {
 				if (t <= LENGTH) {
 					cancel(player);
 				} else {
@@ -91,15 +96,23 @@ public final class Inspect {
 			}
 			ServerWorld world = show.world;
 			if (t == TUNE_AT) {
-				GuitarSkills.play(world, player, GuitarSounds.TUNE, 1.2F, 1.0F);
+				if (show.bass) {
+					BassSkills.play(world, player, BassSounds.TUNE, 1.4F, 1.0F);
+				} else {
+					GuitarSkills.play(world, player, GuitarSounds.TUNE, 1.2F, 1.0F);
+				}
 			} else if (t == TUNED_AT) {
-				// 음이 맞는 순간: 헤드에서 작은 반짝임
-				Vec3d head = around(player, 0.75, 1.55, 0.5);
+				// 음이 맞는 순간: 헤드에서 작은 반짝임 (베이스는 헤드가 더 멀다)
+				Vec3d head = show.bass ? around(player, 1.05, 1.7, 0.55) : around(player, 0.75, 1.55, 0.5);
 				world.spawnParticles(ParticleTypes.END_ROD, head.x, head.y, head.z, 5, 0.08, 0.08, 0.08, 0.02);
 				world.spawnParticles(WaveFx.PALE, head.x, head.y, head.z, 6, 0.12, 0.12, 0.12, 0.0);
 			} else if (t == CHECK_AT) {
 				// 한 번 치기: 공격 판정 없이 가벼운 하얀 음파 구슬 잔광만
-				GuitarSkills.play(world, player, GuitarSounds.CHECK_STRUM, 1.5F, 1.0F);
+				if (show.bass) {
+					BassSkills.play(world, player, BassSounds.CHECK_SLAP, 1.7F, 1.0F);
+				} else {
+					GuitarSkills.play(world, player, GuitarSounds.CHECK_STRUM, 1.5F, 1.0F);
+				}
 				WaveFx.burst(world, around(player, -0.05, 0.95, 0.55), 0.7, 3, false);
 			}
 		}

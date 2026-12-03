@@ -22,6 +22,7 @@ public class SoundwaveMod implements ModInitializer {
 	public static final String MOD_ID = "soundwave";
 
 	public static Item DISTORTION_GUITAR;
+	public static Item HEAVY_BASS;
 	/** 음파 구슬·충격파 고리 연출에만 쓰는 숨은 아이템 (크리에이티브 탭에 없음) */
 	public static Item RESONANCE_WAVE;
 
@@ -42,13 +43,15 @@ public class SoundwaveMod implements ModInitializer {
 		// 내구도를 주지 않으므로 부서지지 않는다.
 		DISTORTION_GUITAR = register("distortion_guitar", DistortionGuitarItem::new,
 				new Item.Settings().maxCount(1).rarity(Rarity.EPIC));
+		HEAVY_BASS = register("heavy_bass", HeavyBassItem::new, new Item.Settings().maxCount(1).rarity(Rarity.EPIC));
 		RESONANCE_WAVE = register("resonance_wave", Item::new, new Item.Settings().maxCount(1));
 		GuitarSounds.register();
+		BassSounds.register();
 
 		Registry.register(Registries.ITEM_GROUP, GROUP, FabricItemGroup.builder()
 				.displayName(Text.translatable("itemGroup.soundwave.soundwave"))
 				.icon(() -> new ItemStack(DISTORTION_GUITAR))
-				.entries((context, entries) -> List.of(DISTORTION_GUITAR).forEach(entries::add))
+				.entries((context, entries) -> List.of(DISTORTION_GUITAR, HEAVY_BASS).forEach(entries::add))
 				.build());
 
 		PayloadTypeRegistry.playC2S().register(ChordPayload.ID, ChordPayload.CODEC);
@@ -58,19 +61,40 @@ public class SoundwaveMod implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(GuitarAnimPayload.ID, GuitarAnimPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(GuitarStatePayload.ID, GuitarStatePayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ChordPayload.ID,
-				(payload, context) -> GuitarSkills.chord(context.player().getServerWorld(), context.player()));
+				(payload, context) -> {
+					if (BassSkills.holding(context.player())) {
+						BassSkills.groove(context.player().getServerWorld(), context.player());
+					} else {
+						GuitarSkills.chord(context.player().getServerWorld(), context.player());
+					}
+				});
 		ServerPlayNetworking.registerGlobalReceiver(InspectPayload.ID,
 				(payload, context) -> Inspect.start(context.player().getServerWorld(), context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(ModePayload.ID,
-				(payload, context) -> GuitarSkills.toggleMode(context.player().getServerWorld(), context.player()));
+				(payload, context) -> {
+					if (BassSkills.holding(context.player())) {
+						BassSkills.toggleMode(context.player().getServerWorld(), context.player());
+					} else {
+						GuitarSkills.toggleMode(context.player().getServerWorld(), context.player());
+					}
+				});
 		ServerPlayNetworking.registerGlobalReceiver(SoloPayload.ID,
-				(payload, context) -> OverdriveSolo.start(context.player().getServerWorld(), context.player()));
+				(payload, context) -> {
+					if (BassSkills.holding(context.player())) {
+						BassSolo.start(context.player().getServerWorld(), context.player());
+					} else {
+						OverdriveSolo.start(context.player().getServerWorld(), context.player());
+					}
+				});
 
 		WaveFx.register();
 		Resonance.register();
 		GuitarSkills.register();
 		OverdriveSolo.register();
 		Inspect.register();
+		Vibration.register();
+		BassSkills.register();
+		BassSolo.register();
 		kr.soundwave.party.Party.register();
 	}
 }
