@@ -31,10 +31,25 @@ final class GuitarPose {
 	 * 아이템 모델(NONE: 모델 좌표 u → (u-8)/16 블록)을 놓는다.
 	 */
 	static void placeModel(net.minecraft.client.util.math.MatrixStack matrices, float designScale) {
+		placeModel(matrices, designScale, ANCHOR);
+	}
+
+	static void placeModel(net.minecraft.client.util.math.MatrixStack matrices, float designScale, Vector3f anchor) {
 		float k = designScale / MODEL_SHRINK;
 		matrices.scale(k, k, k);
-		matrices.translate(-(ANCHOR.x - 8.0F) * MODEL_SHRINK / 16.0F, -(ANCHOR.y - 8.0F) * MODEL_SHRINK / 16.0F,
-				-(ANCHOR.z - 8.0F) * MODEL_SHRINK / 16.0F);
+		matrices.translate(-(anchor.x - 8.0F) * MODEL_SHRINK / 16.0F, -(anchor.y - 8.0F) * MODEL_SHRINK / 16.0F,
+				-(anchor.z - 8.0F) * MODEL_SHRINK / 16.0F);
+	}
+
+	// 긱백 (tools/gen_bag.py): 아래쪽 등판 가운데가 등에 닿고, 위로 갈수록 10도 뒤로 기운다 (큰 머리에 걸리지 않게).
+	static final Vector3f BAG_ANCHOR = new Vector3f(8.0F, -19.5F, 5.6F);
+	static final Vector3f BAG_AT = new Vector3f(0.0F, 14.3F, 2.2F);
+	static final float BAG_SCALE = 0.4F;
+
+	static Vector3f[] bagAxes() {
+		float c = (float) Math.cos(Math.toRadians(10.0));
+		float s = (float) Math.sin(Math.toRadians(10.0));
+		return new Vector3f[] {new Vector3f(-1.0F, 0.0F, 0.0F), new Vector3f(0.0F, -c, s), new Vector3f(0.0F, s, c)};
 	}
 
 	/** 열 벡터 세 개(모델 X, Y, Z 가 가는 곳)로 회전을 만든다. */
@@ -67,15 +82,21 @@ final class GuitarPose {
 				.add(new Vector3f(axes[2]).mul(d.z));
 	}
 
-	// 1인칭 (카메라 공간, 블록: x 오른쪽, y 위, -z 앞)
-	static final Vector3f FP_AT = new Vector3f(0.40F, -0.47F, -0.78F);
-	static final float FP_SCALE = 0.62F / 16.0F;
-	static final Vector3f R_SHOULDER = new Vector3f(0.42F, -0.62F, 0.30F);
-	static final Vector3f L_SHOULDER = new Vector3f(-0.42F, -0.62F, 0.30F);
+	// 1인칭 (카메라 공간, 블록: x 오른쪽, y 위, -z 앞). tools/fp_layout.py 와 같다.
+	// 넥은 3인칭처럼 왼쪽 옆으로 27도 올라가고, 앞면은 내려다보는 나를 향해 젖혀 있다.
+	// 화면 아래에 넥과 손만 조금 보이고, 고개를 숙이면 기타가 따라 올라온다 (PITCH_FOLLOW).
+	static final Vector3f FP_AT = new Vector3f(0.32F, -0.66F, -0.72F);
+	static final float FP_SCALE = 0.5F / 16.0F;
+	static final float FP_FACE_TILT = 105.0F;
+	static final float PITCH_FOLLOW = 0.55F;
+	static final Vector3f R_SHOULDER = new Vector3f(0.40F, -0.95F, 0.22F);
+	static final Vector3f L_SHOULDER = new Vector3f(-0.40F, -0.95F, 0.22F);
 
 	static Vector3f[] firstPersonAxes(float sway) {
-		Vector3f neck = new Vector3f(-1.0F, 0.40F + sway * 0.02F, -0.50F).normalize();
-		Vector3f face = new Vector3f(0.10F, 0.70F, 0.70F);
+		float t = (float) Math.toRadians(WORN_THETA + sway);
+		Vector3f neck = new Vector3f((float) -Math.cos(t), (float) Math.sin(t), -0.12F).normalize();
+		float a = (float) Math.toRadians(FP_FACE_TILT);
+		Vector3f face = new Vector3f(0.0F, (float) Math.sin(a), (float) -Math.cos(a));
 		face.sub(new Vector3f(neck).mul(face.dot(neck))).normalize();
 		Vector3f x = new Vector3f(neck).cross(face);
 		return new Vector3f[] {x, neck, face};

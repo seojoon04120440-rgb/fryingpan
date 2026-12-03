@@ -2,12 +2,15 @@ package kr.soundwave;
 
 import java.util.List;
 
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.consume.UseAction;
 import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
@@ -20,8 +23,30 @@ import net.minecraft.world.World;
  * 좌클릭 파워코드, 우클릭 탭 피치 하모닉스, 우클릭 홀드 팜 뮤트 → 떼면 초크 벤딩, [H] 오버드라이브 솔로.
  */
 public class DistortionGuitarItem extends Item {
+	private static final String PERFORMANCE = "soundwave_performance";
+
 	public DistortionGuitarItem(Settings settings) {
 		super(settings);
+	}
+
+	/** 공연 모드: 피해·음파 구슬 없이 소리와 연주 동작, 가벼운 빛만 낸다. */
+	public static boolean performance(ItemStack stack) {
+		NbtComponent data = stack.get(DataComponentTypes.CUSTOM_DATA);
+		return data != null && data.copyNbt().getBoolean(PERFORMANCE);
+	}
+
+	public static void setPerformance(ItemStack stack, boolean on) {
+		NbtCompound nbt = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
+		if (on) {
+			nbt.putBoolean(PERFORMANCE, true);
+		} else {
+			nbt.remove(PERFORMANCE);
+		}
+		if (nbt.isEmpty()) {
+			stack.remove(DataComponentTypes.CUSTOM_DATA);
+		} else {
+			stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
+		}
 	}
 
 	@Override
@@ -74,10 +99,14 @@ public class DistortionGuitarItem extends Item {
 			tooltip.add(Text.translatable("tooltip.soundwave.lore" + i).formatted(Formatting.DARK_GRAY, Formatting.ITALIC));
 		}
 		tooltip.add(Text.empty());
+		tooltip.add(performance(stack) ? Text.translatable("tooltip.soundwave.mode_performance").formatted(Formatting.AQUA)
+				: Text.translatable("tooltip.soundwave.mode_battle").formatted(Formatting.RED));
 		tooltip.add(Text.translatable("tooltip.soundwave.passive").formatted(Formatting.WHITE));
 		tooltip.add(Text.translatable("tooltip.soundwave.left").formatted(Formatting.GRAY));
 		tooltip.add(Text.translatable("tooltip.soundwave.tap").formatted(Formatting.GRAY));
 		tooltip.add(Text.translatable("tooltip.soundwave.hold").formatted(Formatting.GRAY));
 		tooltip.add(Text.translatable("tooltip.soundwave.solo").formatted(Formatting.GOLD));
+		tooltip.add(Text.translatable("tooltip.soundwave.mode_key").formatted(Formatting.DARK_AQUA));
+		tooltip.add(Text.translatable("tooltip.soundwave.bag").formatted(Formatting.DARK_GRAY));
 	}
 }

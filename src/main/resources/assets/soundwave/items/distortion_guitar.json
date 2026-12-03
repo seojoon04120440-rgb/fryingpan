@@ -1,22 +1,36 @@
 {
  "model": {
-  "type": "minecraft:select",
-  "property": "minecraft:display_context",
-  "cases": [
+  "type": "minecraft:range_dispatch",
+  "property": "minecraft:custom_model_data",
+  "index": 0,
+  "entries": [
    {
-    "when": [
-     "thirdperson_righthand",
-     "thirdperson_lefthand",
-     "head"
-    ],
+    "threshold": 1,
     "model": {
-     "type": "minecraft:empty"
+     "type": "minecraft:model",
+     "model": "soundwave:item/gig_bag"
     }
    }
   ],
   "fallback": {
-   "type": "minecraft:model",
-   "model": "soundwave:item/distortion_guitar"
+   "type": "minecraft:select",
+   "property": "minecraft:display_context",
+   "cases": [
+    {
+     "when": [
+      "thirdperson_righthand",
+      "thirdperson_lefthand",
+      "head"
+     ],
+     "model": {
+      "type": "minecraft:empty"
+     }
+    }
+   ],
+   "fallback": {
+    "type": "minecraft:model",
+    "model": "soundwave:item/distortion_guitar"
+   }
   }
  }
 }

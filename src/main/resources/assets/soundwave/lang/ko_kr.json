@@ -29,5 +29,14 @@
  "death.attack.soundwave.sonic.item": "%1$s이(가) %2$s의 %3$s 연주에 날아갔습니다",
  "death.attack.soundwave.resonance": "%1$s이(가) %2$s의 공명에 산산조각 났습니다",
  "death.attack.soundwave.resonance.player": "%1$s이(가) %2$s의 공명에 산산조각 났습니다",
- "death.attack.soundwave.resonance.item": "%1$s이(가) %2$s의 %3$s 공명에 산산조각 났습니다"
+ "death.attack.soundwave.resonance.item": "%1$s이(가) %2$s의 %3$s 공명에 산산조각 났습니다",
+ "key.soundwave.mode": "공연 모드 / 전투 모드",
+ "message.soundwave.performance": "🎸 공연 모드: 피해 없이 음악과 빛만 (솔로 대기 7초)",
+ "message.soundwave.battle": "⚔ 전투 모드: 하얀 음파 구슬로 싸운다",
+ "tooltip.soundwave.mode_performance": "모드: 공연 (피해 없음, 음악과 빛만)",
+ "tooltip.soundwave.mode_battle": "모드: 전투",
+ "tooltip.soundwave.mode_key": "[J] 공연 모드 / 전투 모드 바꾸기",
+ "tooltip.soundwave.bag": "F 로 왼손 칸에 넣으면 긱백에 넣어 등에 멘다",
+ "hud.soundwave.mode_performance": "공연 모드 [%s]",
+ "hud.soundwave.mode_battle": "전투 모드 [%s]"
 }

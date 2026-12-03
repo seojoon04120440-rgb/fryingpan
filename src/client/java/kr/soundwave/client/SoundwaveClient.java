@@ -5,6 +5,8 @@ import kr.soundwave.GuitarAnimPayload;
 import kr.soundwave.GuitarConfig;
 import kr.soundwave.GuitarSounds;
 import kr.soundwave.GuitarStatePayload;
+import kr.soundwave.DistortionGuitarItem;
+import kr.soundwave.ModePayload;
 import kr.soundwave.SoloPayload;
 import kr.soundwave.SoundwaveMod;
 import net.fabricmc.api.ClientModInitializer;
@@ -29,6 +31,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class SoundwaveClient implements ClientModInitializer {
 	private static KeyBinding soloKey;
+	private static KeyBinding modeKey;
 	private static int lastChord = -1000;
 	private static GuitarStatePayload state = new GuitarStatePayload(0, 0, 0, 0, 0, 0);
 	private static int stateAge;
@@ -44,6 +47,8 @@ public class SoundwaveClient implements ClientModInitializer {
 		});
 		soloKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.soundwave.solo", InputUtil.Type.KEYSYM,
 				GLFW.GLFW_KEY_H, "category.soundwave.guitar"));
+		modeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.soundwave.mode", InputUtil.Type.KEYSYM,
+				GLFW.GLFW_KEY_J, "category.soundwave.guitar"));
 		ClientPlayNetworking.registerGlobalReceiver(GuitarAnimPayload.ID,
 				(payload, context) -> GuitarAnimations.play(payload.entityId(), payload.anim()));
 		ClientPlayNetworking.registerGlobalReceiver(GuitarStatePayload.ID, (payload, context) -> {
@@ -52,6 +57,12 @@ public class SoundwaveClient implements ClientModInitializer {
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			clientTicks++;
+			while (modeKey.wasPressed()) {
+				if (client.player != null && client.currentScreen == null
+						&& GuitarAnimations.holding(client.player) && ClientPlayNetworking.canSend(ModePayload.ID)) {
+					ClientPlayNetworking.send(ModePayload.INSTANCE);
+				}
+			}
 			while (soloKey.wasPressed()) {
 				if (client.player != null && client.currentScreen == null
 						&& GuitarAnimations.holding(client.player) && ClientPlayNetworking.canSend(SoloPayload.ID)) {
@@ -81,9 +92,9 @@ public class SoundwaveClient implements ClientModInitializer {
 		return true;
 	}
 
-	public static void renderFirstPerson(AbstractClientPlayerEntity player, float tickDelta, float equipProgress,
-			MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
-		GuitarFirstPerson.render(player, tickDelta, equipProgress, matrices, vertexConsumers, light);
+	public static void renderFirstPerson(AbstractClientPlayerEntity player, float tickDelta, float pitch,
+			float equipProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
+		GuitarFirstPerson.render(player, tickDelta, pitch, equipProgress, matrices, vertexConsumers, light);
 	}
 
 	/** 핫바 오른쪽: 다음 코드, 텐션 칸, 하모닉스·솔로 대기 */
@@ -96,7 +107,11 @@ public class SoundwaveClient implements ClientModInitializer {
 		int passed = clientTicks - stateAge;
 		int x = context.getScaledWindowWidth() / 2 + 97;
 		int y = context.getScaledWindowHeight() - 46;
-		boolean octave = state.flags() != 0;
+		boolean octave = (state.flags() & 1) != 0;
+		boolean performance = DistortionGuitarItem.performance(client.player.getMainHandStack());
+		Text mode = Text.translatable(performance ? "hud.soundwave.mode_performance" : "hud.soundwave.mode_battle",
+				modeKey.getBoundKeyLocalizedText());
+		context.drawTextWithShadow(client.textRenderer, mode, x, y - 11, performance ? 0xFF8FE8FF : 0xFFFF8A80);
 		String chord = GuitarSounds.CHORD_NAMES[Math.floorMod(state.chord(), GuitarSounds.CHORD_NAMES.length)];
 		context.drawTextWithShadow(client.textRenderer, Text.translatable("hud.soundwave.chord", chord), x, y,
 				octave ? 0xFFFFFFFF : 0xFFD8E4F0);

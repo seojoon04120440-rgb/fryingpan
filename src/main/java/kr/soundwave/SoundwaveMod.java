@@ -53,10 +53,13 @@ public class SoundwaveMod implements ModInitializer {
 
 		PayloadTypeRegistry.playC2S().register(ChordPayload.ID, ChordPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(SoloPayload.ID, SoloPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(ModePayload.ID, ModePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(GuitarAnimPayload.ID, GuitarAnimPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(GuitarStatePayload.ID, GuitarStatePayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ChordPayload.ID,
 				(payload, context) -> GuitarSkills.chord(context.player().getServerWorld(), context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(ModePayload.ID,
+				(payload, context) -> GuitarSkills.toggleMode(context.player().getServerWorld(), context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(SoloPayload.ID,
 				(payload, context) -> OverdriveSolo.start(context.player().getServerWorld(), context.player()));
 

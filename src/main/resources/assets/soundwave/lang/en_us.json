@@ -29,5 +29,14 @@
  "death.attack.soundwave.sonic.item": "%1$s was blasted away by %2$s playing %3$s",
  "death.attack.soundwave.resonance": "%1$s was shattered by %2$s's resonance",
  "death.attack.soundwave.resonance.player": "%1$s was shattered by %2$s's resonance",
- "death.attack.soundwave.resonance.item": "%1$s was shattered by %2$s's %3$s"
+ "death.attack.soundwave.resonance.item": "%1$s was shattered by %2$s's %3$s",
+ "key.soundwave.mode": "Performance / Battle mode",
+ "message.soundwave.performance": "🎸 Performance mode: just music and light, no damage (solo every 7s)",
+ "message.soundwave.battle": "⚔ Battle mode: fight with white wave orbs",
+ "tooltip.soundwave.mode_performance": "Mode: Performance (no damage, music and light only)",
+ "tooltip.soundwave.mode_battle": "Mode: Battle",
+ "tooltip.soundwave.mode_key": "[J] Switch Performance / Battle mode",
+ "tooltip.soundwave.bag": "Put it in the offhand slot (F) to carry it in a gig bag on your back",
+ "hud.soundwave.mode_performance": "Performance [%s]",
+ "hud.soundwave.mode_battle": "Battle [%s]"
 }

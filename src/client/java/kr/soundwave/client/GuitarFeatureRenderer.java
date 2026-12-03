@@ -1,5 +1,7 @@
 package kr.soundwave.client;
 
+import java.util.List;
+
 import kr.soundwave.SoundwaveMod;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayTexture;
@@ -11,8 +13,9 @@ import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.CustomModelDataComponent;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.Identifier;
@@ -21,24 +24,25 @@ import org.joml.Vector3f;
 /**
  * 3인칭: 기타를 든 사람은 스트랩으로 몸 앞에 기타를 메고 있다 (손에 든 아이템은 그리지 않는다).
  * 스트랩은 저음 쪽 뿔 끝 → 왼쪽 어깨 위 → 등을 가로질러 → 오른쪽 허리 → 바디 아래 끝으로 이어진다.
- * 핫바에만 있고 손에 들지 않았으면 등에 비스듬히 메고 다닌다.
+ * F(손 바꾸기)로 기타를 왼손 칸에 넣으면 긱백에 넣어 백팩처럼 두 어깨끈으로 등에 멘다.
  */
 final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
 	private static final Identifier STRAP = SoundwaveMod.id("textures/entity/guitar_strap.png");
 	private static final float STRAP_WIDTH = 1.3F;
 	private static ItemStack display;
+	private static ItemStack bagStack;
 
 	GuitarFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> context) {
 		super(context);
 	}
 
-	private static boolean onHotbar(PlayerEntity player) {
-		for (int i = 0; i < PlayerInventory.getHotbarSize(); i++) {
-			if (player.getInventory().getStack(i).isOf(SoundwaveMod.DISTORTION_GUITAR)) {
-				return true;
-			}
+	private static ItemStack bag() {
+		if (bagStack == null) {
+			bagStack = new ItemStack(SoundwaveMod.DISTORTION_GUITAR);
+			bagStack.set(DataComponentTypes.CUSTOM_MODEL_DATA,
+					new CustomModelDataComponent(List.of(1.0F), List.of(), List.of(), List.of()));
 		}
-		return player.getOffHandStack().isOf(SoundwaveMod.DISTORTION_GUITAR);
+		return bagStack;
 	}
 
 	@Override
@@ -50,7 +54,8 @@ final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderStat
 			return;
 		}
 		boolean worn = player.getMainHandStack().isOf(SoundwaveMod.DISTORTION_GUITAR);
-		if (!worn && !onHotbar(player)) {
+		boolean bagged = player.getOffHandStack().isOf(SoundwaveMod.DISTORTION_GUITAR);
+		if (!worn && !bagged) {
 			return;
 		}
 		if (display == null) {
@@ -58,37 +63,67 @@ final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderStat
 		}
 		matrices.push();
 		this.getContextModel().body.rotate(matrices);
-		Vector3f[] axes = worn ? GuitarPose.wornAxes() : GuitarPose.backAxes();
-		Vector3f at = worn ? GuitarPose.WORN_AT : GuitarPose.BACK_AT;
+		if (bagged) { // F 로 왼손 칸에 넣은 기타: 긱백에 넣어 등에 멘다.
+			backpackStraps(matrices, vertexConsumers, light);
+			place(matrices, vertexConsumers, light, player, bag(), GuitarPose.BAG_AT, GuitarPose.bagAxes(),
+					GuitarPose.BAG_SCALE, GuitarPose.BAG_ANCHOR);
+		}
 		if (worn) {
 			strap(matrices, vertexConsumers, light);
+			place(matrices, vertexConsumers, light, player, display, GuitarPose.WORN_AT, GuitarPose.wornAxes(),
+					GuitarPose.WORN_SCALE, GuitarPose.ANCHOR);
 		}
+		matrices.pop();
+	}
+
+	private static void place(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light,
+			PlayerEntity player, ItemStack stack, Vector3f at, Vector3f[] axes, float scale, Vector3f anchor) {
 		matrices.push();
 		matrices.translate(at.x / 16.0F, at.y / 16.0F, at.z / 16.0F);
 		matrices.multiply(GuitarPose.rotation(axes[0], axes[1], axes[2]));
-		GuitarPose.placeModel(matrices, GuitarPose.WORN_SCALE);
-		client.getEntityRenderDispatcher().getHeldItemRenderer().renderItem(player, display,
+		GuitarPose.placeModel(matrices, scale, anchor);
+		MinecraftClient.getInstance().getEntityRenderDispatcher().getHeldItemRenderer().renderItem(player, stack,
 				ModelTransformationMode.NONE, false, matrices, vertexConsumers, light);
 		matrices.pop();
-		matrices.pop();
+	}
+
+	/** 긱백의 두 어깨끈: 등 위 → 어깨 위(패딩) → 가슴 앞 → 겨드랑이 → 등 아래 */
+	private static void backpackStraps(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
+		for (int side = -1; side <= 1; side += 2) {
+			float s = side;
+			Vector3f[] points = {new Vector3f(2.3F * s, 0.8F, 2.35F), new Vector3f(2.3F * s, -0.3F, 0.0F),
+					new Vector3f(2.5F * s, 1.0F, -2.3F), new Vector3f(3.0F * s, 7.8F, -2.3F),
+					new Vector3f(4.3F * s, 9.4F, 0.0F), new Vector3f(3.2F * s, 10.6F, 2.35F)};
+			Vector3f[] normals = {new Vector3f(0, -0.7F, 0.7F), new Vector3f(0, -0.7F, -0.7F), new Vector3f(0, 0, -1),
+					new Vector3f(0.7F * s, 0, -0.7F), new Vector3f(0.7F * s, 0, 0.7F)};
+			float[] widths = {1.9F, 1.9F, 1.7F, 1.0F, 1.0F};
+			ribbon(matrices, vertexConsumers, light, points, normals, widths);
+		}
 	}
 
 	/** 검은 나일론 스트랩: 몸 표면을 따라가는 띠 */
 	private static void strap(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
 		Vector3f horn = GuitarPose.worn(GuitarPose.HORN_BUTTON);
 		Vector3f tail = GuitarPose.worn(GuitarPose.TAIL_BUTTON);
-		// {점, 그 점에서 다음 점까지 띠가 붙는 몸 표면의 바깥 방향}
 		Vector3f[] points = {horn, new Vector3f(2.8F, -0.1F, -2.25F), new Vector3f(2.8F, -0.35F, 0.0F),
 				new Vector3f(2.8F, -0.1F, 2.25F), new Vector3f(-4.25F, 12.3F, 2.25F), new Vector3f(-4.3F, 13.0F, 0.0F),
 				tail};
 		Vector3f[] normals = {new Vector3f(0, 0, -1), new Vector3f(0, -1, 0), new Vector3f(0, -1, 0),
 				new Vector3f(0, 0, 1), new Vector3f(-1, 0, 0), new Vector3f(-0.7F, 0, -0.7F)};
+		float[] widths = new float[normals.length];
+		java.util.Arrays.fill(widths, STRAP_WIDTH);
+		ribbon(matrices, vertexConsumers, light, points, normals, widths);
+	}
+
+	/** {점, 그 점에서 다음 점까지 띠가 붙는 몸 표면의 바깥 방향, 띠 폭} 으로 띠를 그린다. */
+	private static void ribbon(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light,
+			Vector3f[] points, Vector3f[] normals, float[] widths) {
 		VertexConsumer consumer = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(STRAP));
 		MatrixStack.Entry entry = matrices.peek();
 		for (int i = 0; i < normals.length; i++) {
 			Vector3f a = points[i];
 			Vector3f b = points[i + 1];
-			Vector3f n = normals[i];
+			Vector3f n = new Vector3f(normals[i]).normalize();
 			Vector3f dir = new Vector3f(b).sub(a);
 			if (dir.lengthSquared() < 1.0E-4F) {
 				continue;
@@ -97,7 +132,7 @@ final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderStat
 			if (side.lengthSquared() < 1.0E-6F) {
 				continue;
 			}
-			side.normalize().mul(STRAP_WIDTH / 2.0F);
+			side.normalize().mul(widths[i] / 2.0F);
 			Vector3f lift = new Vector3f(n).mul(0.12F);
 			Vector3f a0 = new Vector3f(a).add(lift).sub(side);
 			Vector3f a1 = new Vector3f(a).add(lift).add(side);

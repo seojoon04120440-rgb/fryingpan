@@ -20,11 +20,16 @@ public abstract class HeldItemRendererMixin {
 	private void soundwave$render(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand,
 			float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices,
 			VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
+		// 왼손 칸의 기타는 긱백에 넣어 등에 메고 있으므로 1인칭에서는 보이지 않는다.
+		if (hand == Hand.OFF_HAND && item.isOf(SoundwaveMod.DISTORTION_GUITAR)) {
+			ci.cancel();
+			return;
+		}
 		if (!player.getMainHandStack().isOf(SoundwaveMod.DISTORTION_GUITAR) || player.isUsingSpyglass()) {
 			return;
 		}
 		if (hand == Hand.MAIN_HAND) {
-			SoundwaveClient.renderFirstPerson(player, tickDelta, equipProgress, matrices, vertexConsumers, light);
+			SoundwaveClient.renderFirstPerson(player, tickDelta, pitch, equipProgress, matrices, vertexConsumers, light);
 		}
 		ci.cancel();
 	}

@@ -2,6 +2,7 @@ package kr.soundwave.test;
 
 import java.util.Arrays;
 
+import kr.soundwave.DistortionGuitarItem;
 import kr.soundwave.GuitarConfig;
 import kr.soundwave.GuitarSkills;
 import kr.soundwave.OverdriveSolo;
@@ -151,6 +152,26 @@ public class SoundwaveGameTests implements FabricGameTest {
 			context.assertTrue(!OverdriveSolo.playing(player), "solo ends");
 			context.assertTrue(!OverdriveSolo.start(world, player), "solo has a cooldown");
 			context.assertTrue(WaveFx.count() == 0, "effects are cleaned up: " + WaveFx.count());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_stage", tickLimit = 200)
+	public void performanceModeIsJustMusic(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = guitarist(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 3.5F, 4.5F);
+		context.assertTrue(GuitarSkills.toggleMode(world, player), "mode switches");
+		context.assertTrue(DistortionGuitarItem.performance(player.getMainHandStack()), "performance mode is on");
+		context.assertTrue(GuitarSkills.chord(world, player), "chords still play");
+		context.assertTrue(GuitarSkills.pinch(world, player), "harmonics still play");
+		context.assertTrue(OverdriveSolo.start(world, player), "solo still plays");
+		context.runAtTick(GuitarConfig.SOLO_FINALE + 3, () -> {
+			context.assertTrue(husk.getHealth() == 400.0F, "nobody gets hurt: " + husk.getHealth());
+			context.assertTrue(Resonance.stacks(husk) == 0, "no resonance");
+		});
+		context.runAtTick(GuitarConfig.SOLO_TICKS + 4, () -> {
+			context.assertTrue(OverdriveSolo.start(world, player), "the solo can be played again right away");
 			context.complete();
 		});
 	}

@@ -29,6 +29,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
@@ -97,6 +99,37 @@ public final class GuitarSkills {
 		return player.isAlive() && !player.isSpectator() && player.getMainHandStack().isOf(SoundwaveMod.DISTORTION_GUITAR);
 	}
 
+	/** 손에 든 기타가 공연 모드인가: 피해 없이 음악과 빛만 */
+	public static boolean performing(PlayerEntity player) {
+		return holding(player) && DistortionGuitarItem.performance(player.getMainHandStack());
+	}
+
+	/** [J] 공연 모드 ↔ 전투 모드 */
+	public static boolean toggleMode(ServerWorld world, PlayerEntity player) {
+		if (!holding(player)) {
+			return false;
+		}
+		boolean on = !DistortionGuitarItem.performance(player.getMainHandStack());
+		DistortionGuitarItem.setPerformance(player.getMainHandStack(), on);
+		player.sendMessage(Text.translatable(on ? "message.soundwave.performance" : "message.soundwave.battle")
+				.formatted(on ? Formatting.AQUA : Formatting.RED), true);
+		play(world, player, GuitarSounds.POWER_CHORDS[on ? 2 : 0], 0.7F, 1.0F);
+		if (on) {
+			OverdriveSolo.shortenCooldown(world, player);
+		}
+		sync(player);
+		return true;
+	}
+
+	/** 공연 모드의 빛: 기타에서 하얀 고리가 가볍게 퍼지고 반짝임이 흩날린다 (아무도 다치지 않는다). */
+	static void stage(ServerWorld world, PlayerEntity player, float size) {
+		Vec3d look = player.getRotationVec(1.0F);
+		Vec3d at = player.getPos().add(look.x * 0.5, 1.0, look.z * 0.5);
+		WaveFx.ring(world, at, 0.4F, size, 8, new org.joml.Quaternionf());
+		world.spawnParticles(ParticleTypes.END_ROD, at.x, at.y + 0.3, at.z, (int) (4 + size * 2), 0.4, 0.4, 0.4, 0.04);
+		world.spawnParticles(ParticleTypes.NOTE, at.x, at.y + 1.2, at.z, 1, 0.5, 0.2, 0.5, world.random.nextDouble());
+	}
+
 	// ------------------------------------------------------------------ 좌클릭
 
 	/** 좌클릭: E5→G5→A5→C5→D5→B5 순서로 파워코드를 치고, 시선 앞에 하얀 음파 구슬을 터뜨린다. */
@@ -121,6 +154,13 @@ public final class GuitarSkills {
 		s.octave = index == GuitarSounds.POWER_CHORDS.length - 1;
 		s.chord = (index + 1) % GuitarSounds.POWER_CHORDS.length;
 
+		if (DistortionGuitarItem.performance(player.getMainHandStack())) {
+			play(world, player, GuitarSounds.POWER_CHORDS[index], octave ? 2.0F : 1.6F, 1.0F);
+			stage(world, player, octave ? 5.0F : 2.4F);
+			anim(player, octave ? GuitarAnim.STRUM_BIG : GuitarAnim.STRUM);
+			sync(player);
+			return true;
+		}
 		double radius = (octave ? GuitarConfig.OCTAVE_RADIUS : GuitarConfig.CHORD_RADIUS)
 				+ s.tension * GuitarConfig.TENSION_RADIUS;
 		float damage = (octave ? GuitarConfig.OCTAVE_DAMAGE : GuitarConfig.CHORD_DAMAGE)
@@ -150,6 +190,13 @@ public final class GuitarSkills {
 			return false;
 		}
 		s.pinchReady = now + GuitarConfig.PINCH_COOLDOWN;
+		if (DistortionGuitarItem.performance(player.getMainHandStack())) {
+			play(world, player, GuitarSounds.PINCH_HARMONIC, 1.8F, 1.0F);
+			stage(world, player, 1.6F);
+			anim(player, GuitarAnim.PINCH);
+			sync(player);
+			return true;
+		}
 		Vec3d look = player.getRotationVec(1.0F);
 		Vec3d start = player.getEyePos().add(look.multiply(0.8)).add(0.0, -0.25, 0.0);
 		Bolt bolt = new Bolt(world, player, start, look.multiply(GuitarConfig.PINCH_SPEED));
@@ -169,6 +216,13 @@ public final class GuitarSkills {
 			return;
 		}
 		int beat = (heldTicks - GuitarConfig.TAP_TICKS) / GuitarConfig.CHUG_INTERVAL;
+		if (DistortionGuitarItem.performance(player.getMainHandStack())) {
+			play(world, player, GuitarSounds.PALM_MUTE_CHUG, 1.3F, 0.96F + world.random.nextFloat() * 0.08F);
+			if (beat % 2 == 0) {
+				stage(world, player, 1.2F);
+			}
+			return;
+		}
 		Vec3d look = player.getRotationVec(1.0F);
 		Vec3d side = new Vec3d(-look.z, 0.0, look.x).normalize();
 		double reach = 2.2 + (beat % 3) * 1.4 + world.random.nextDouble() * 0.6;
@@ -194,6 +248,10 @@ public final class GuitarSkills {
 		s.chokeReady = now + GuitarConfig.CHOKE_COOLDOWN;
 		play(world, player, GuitarSounds.CHOKE_BEND, 1.8F, 1.0F);
 		anim(player, GuitarAnim.BEND);
+		if (DistortionGuitarItem.performance(player.getMainHandStack())) {
+			stage(world, player, 3.0F);
+			return 0;
+		}
 		int popped = detonate(world, player, player.getPos(), GuitarConfig.CHOKE_RANGE, 0.0F);
 		WaveFx.ring(world, player.getPos().add(0.0, 1.0, 0.0), 1.0F, (float) GuitarConfig.CHOKE_RANGE * 2.0F, 10,
 				new org.joml.Quaternionf());
@@ -353,7 +411,7 @@ public final class GuitarSkills {
 		int tension = now - s.lastChord > GuitarConfig.TENSION_KEEP ? 0 : s.tension;
 		int playing = s.soloStart < 0 ? 0 : Math.max(0, GuitarConfig.SOLO_TICKS - (now - s.soloStart));
 		ServerPlayNetworking.send(self, new GuitarStatePayload(tension == 0 ? 0 : s.chord, tension,
-				s.octave && tension > 0 ? 1 : 0, Math.max(0, s.pinchReady - now), Math.max(0, s.soloReady - now),
+				(s.octave && tension > 0 ? 1 : 0) | (performing(player) ? 2 : 0), Math.max(0, s.pinchReady - now), Math.max(0, s.soloReady - now),
 				playing));
 	}
 

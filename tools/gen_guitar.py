@@ -591,10 +591,21 @@ def main():
 
     # 3인칭 손에는 아무것도 그리지 않는다 (몸에 멘 기타는 따로 그린다).
     write_json("items/distortion_guitar.json", {"model": {
-        "type": "minecraft:select", "property": "minecraft:display_context",
-        "cases": [{"when": ["thirdperson_righthand", "thirdperson_lefthand", "head"],
-                   "model": {"type": "minecraft:empty"}}],
-        "fallback": {"type": "minecraft:model", "model": "soundwave:item/distortion_guitar"}}})
+        "type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0,
+        "entries": [{"threshold": 1, "model": {"type": "minecraft:model", "model": "soundwave:item/gig_bag"}}],
+        "fallback": {
+            "type": "minecraft:select", "property": "minecraft:display_context",
+            "cases": [{"when": ["thirdperson_righthand", "thirdperson_lefthand", "head"],
+                       "model": {"type": "minecraft:empty"}}],
+            "fallback": {"type": "minecraft:model", "model": "soundwave:item/distortion_guitar"}}}})
+    # 긱백 (오른손에 다른 것을 들고 기타를 왼손 칸에 두면 등에 멘다)
+    import gen_bag
+    gen_bag.paint().save(os.path.join(ROOT, "textures", "item", "gig_bag.png"))
+    bag = gen_bag.build_bag()
+    check(bag)
+    write_json("models/item/gig_bag.json", model({"t": "soundwave:item/gig_bag", "particle": "soundwave:item/gig_bag"},
+                                                 bag, {"gui": {"rotation": [0, 0, -42], "scale": [0.3] * 3}}))
+    print("gig bag elements", len(bag))
     write_json("items/resonance_wave.json", {"model": {
         "type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0,
         "fallback": {"type": "minecraft:model", "model": "soundwave:item/wave_orb"},

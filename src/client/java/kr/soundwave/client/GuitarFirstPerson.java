@@ -10,11 +10,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RotationAxis;
 import org.joml.Vector3f;
 
 /**
- * 1인칭: 메고 있는 기타를 내려다본 모습. 넥이 화면 왼쪽 위로 뻗고, 왼손은 넥을 짚고,
- * 오른손은 줄 위에서 스트로크한다. 손이 갈 곳은 기타 모델 좌표로 정하고, 팔은 어깨에서 손까지 잇는다.
+ * 1인칭: 메고 있는 기타를 내려다본 모습. 3인칭과 같이 넥이 왼쪽 옆으로 뻗고, 앞을 볼 때는 화면 아래에
+ * 넥과 손만 조금 보인다. 왼손은 넥을 짚고, 오른손은 줄 위에서 스트로크한다. 손이 갈 곳은 기타 모델 좌표로 정하고, 팔은 어깨에서 손까지 잇는다.
  */
 final class GuitarFirstPerson {
 	// 기타 모델 좌표의 손 위치
@@ -36,8 +37,8 @@ final class GuitarFirstPerson {
 	private GuitarFirstPerson() {
 	}
 
-	static void render(AbstractClientPlayerEntity player, float tickDelta, float equipProgress, MatrixStack matrices,
-			VertexConsumerProvider vertexConsumers, int light) {
+	static void render(AbstractClientPlayerEntity player, float tickDelta, float pitch, float equipProgress,
+			MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
 		MinecraftClient client = MinecraftClient.getInstance();
 		long now = Util.getMeasuringTimeMs();
 		float time = (now % 100000L) / 1000.0F;
@@ -80,6 +81,9 @@ final class GuitarFirstPerson {
 		Vector3f at = new Vector3f(GuitarPose.FP_AT).add(0.0F, drop - lean, lean * 0.5F);
 		Vector3f[] axes = GuitarPose.firstPersonAxes(bob);
 		matrices.push();
+		// 몸에 멘 기타: 고개를 숙이면 화면 위로 따라 올라오고, 들면 아래로 내려간다.
+		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.clamp(pitch, -90.0F, 90.0F)
+				* GuitarPose.PITCH_FOLLOW));
 		// 기타
 		matrices.push();
 		matrices.translate(at.x, at.y, at.z);

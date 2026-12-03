@@ -26,12 +26,14 @@ public final class OverdriveSolo {
 		final ServerWorld world;
 		final PlayerEntity player;
 		final int start;
+		final boolean performance;
 		final List<WaveFx.Fx> rings = new ArrayList<>();
 
-		Show(ServerWorld world, PlayerEntity player, int start) {
+		Show(ServerWorld world, PlayerEntity player, int start, boolean performance) {
 			this.world = world;
 			this.player = player;
 			this.start = start;
+			this.performance = performance;
 		}
 	}
 
@@ -54,9 +56,11 @@ public final class OverdriveSolo {
 		if (!GuitarSkills.holding(player) || playing(player) || now < GuitarSkills.soloReady(player)) {
 			return false;
 		}
-		Show show = new Show(world, player, now);
+		boolean performance = GuitarSkills.performing(player);
+		Show show = new Show(world, player, now, performance);
 		SHOWS.add(show);
-		GuitarSkills.setSolo(player, now, now + GuitarConfig.SOLO_COOLDOWN);
+		// 공연 모드는 솔로가 끝나면 바로 다시 칠 수 있다.
+		GuitarSkills.setSolo(player, now, now + (performance ? GuitarConfig.SOLO_TICKS : GuitarConfig.SOLO_COOLDOWN));
 		GuitarSkills.play(world, player, GuitarSounds.OVERDRIVE_SOLO, 3.0F, 1.0F);
 		GuitarSkills.anim(player, GuitarAnim.SOLO);
 		// 시전자 둘레에 순백의 주파수 파동 고리와 공명 결계
@@ -91,6 +95,10 @@ public final class OverdriveSolo {
 		ServerWorld world = show.world;
 		PlayerEntity player = show.player;
 		Vec3d home = player.getPos();
+		if (show.performance) {
+			stage(show, t);
+			return;
+		}
 		if (t > 0 && t < GuitarConfig.SOLO_SHRED_END && t % GuitarConfig.SOLO_BEAT == 0) {
 			// 속주: 8분음표마다 구슬, 마디의 첫 박(16틱)마다 큰 구슬
 			boolean down = t % (GuitarConfig.SOLO_BEAT * 4) == 0;
@@ -131,6 +139,45 @@ public final class OverdriveSolo {
 					target.addVelocity(0.0, 0.45, 0.0);
 				}
 			}
+		}
+	}
+
+	/** 공연 모드: 박자에 맞춘 빛의 무대 (피해·끌어당김 없음) */
+	private static void stage(Show show, int t) {
+		ServerWorld world = show.world;
+		PlayerEntity player = show.player;
+		Vec3d home = player.getPos();
+		if (t > 0 && t < GuitarConfig.SOLO_SHRED_END && t % GuitarConfig.SOLO_BEAT == 0) {
+			boolean down = t % (GuitarConfig.SOLO_BEAT * 4) == 0;
+			double a = t * 0.9;
+			double r = 2.0 + (t / GuitarConfig.SOLO_BEAT % 3);
+			Vec3d at = home.add(Math.cos(a) * r, 0.2, Math.sin(a) * r);
+			WaveFx.ring(world, at, 0.3F, down ? 3.2F : 1.8F, 8, new Quaternionf());
+			world.spawnParticles(net.minecraft.particle.ParticleTypes.END_ROD, at.x, at.y + 0.6, at.z, down ? 8 : 3,
+					0.3, 0.5, 0.3, 0.05);
+			if (down) {
+				world.spawnParticles(net.minecraft.particle.ParticleTypes.NOTE, home.x, home.y + 2.4, home.z, 3, 0.8,
+						0.3, 0.8, world.random.nextDouble());
+			}
+		} else if (t >= GuitarConfig.SOLO_SHRED_END && t < GuitarConfig.SOLO_DIVE_END && t % 3 == 0) {
+			float k = (t - GuitarConfig.SOLO_SHRED_END) / (float) (GuitarConfig.SOLO_DIVE_END - GuitarConfig.SOLO_SHRED_END);
+			float d = 9.0F * (1.0F - k * 0.8F);
+			WaveFx.ring(world, home.add(0.0, 0.6 + k, 0.0), d, d * 0.25F, 6, new Quaternionf());
+		} else if (t == GuitarConfig.SOLO_FINALE) {
+			Vec3d c = home.add(0.0, 1.0, 0.0);
+			WaveFx.ring(world, c, 1.0F, 14.0F, 18, new Quaternionf());
+			WaveFx.ring(world, c, 1.0F, 10.0F, 16, new Quaternionf().rotationX((float) (Math.PI / 2)));
+			WaveFx.sparkle(world, c, 3.5, 2);
+		}
+	}
+
+	/** 공연 모드로 바꾸면 남은 솔로 대기를 공연 모드 기준(솔로 길이)으로 줄인다. */
+	static void shortenCooldown(ServerWorld world, PlayerEntity player) {
+		int now = GuitarSkills.now(world);
+		int ready = GuitarSkills.soloReady(player);
+		int start = Math.max(GuitarSkills.soloStart(player), ready - GuitarConfig.SOLO_COOLDOWN);
+		if (ready > now) {
+			GuitarSkills.setSolo(player, GuitarSkills.soloStart(player), Math.min(ready, start + GuitarConfig.SOLO_TICKS));
 		}
 	}
 
