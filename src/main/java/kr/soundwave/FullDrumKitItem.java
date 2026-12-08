@@ -17,7 +17,7 @@ import net.minecraft.world.World;
 
 /**
  * 풀 드럼 세트. 들고 다닐 때는 두 스틱만 손에 쥐고, 우클릭하면 그 자리에 5기통 세트를 펼치고 의자에 앉는다.
- * 앉아서: 좌클릭 그루브, 우클릭 탭 크래시 브레이크, 우클릭 홀드 드럼 롤 → 떼면 더블 킥 & 초크, [H] 썬더러스 드럼 솔로.
+ * 앉아서: 좌클릭 그루브, 우클릭 탭 크래시 브레이크, 우클릭 홀드 드럼 롤 → 떼면 더블 킥 & 초크, [H] 썬더 비트.
  */
 public class FullDrumKitItem extends Item {
 	public FullDrumKitItem(Settings settings) {

@@ -16,13 +16,15 @@ import net.minecraft.util.math.RotationAxis;
 
 /**
  * 펼친 드럼 세트 (DrumSeatEntity 자리에 그린다). 모델은 블록 실제 크기 (tools/gen_drums.py):
- * 의자 가운데 = 모델 (8, ·, 8.5), 바닥 = 모델 y 0, 앞(드럼 쪽) = 모델 -Z.
+ * 의자 가운데 = 모델 (8, ·, SEAT_Z), 바닥 = 모델 y 0, 앞(드럼 쪽) = 모델 -Z.
  * 크래시·라이드 심벌은 따로 그려 칠 때마다 흔들린다.
  */
 public final class DrumKitRenderer extends EntityRenderer<DrumSeatEntity, DrumKitRenderer.State> {
 	// 심벌 가운데 (드럼 모델 좌표, gen_drums.py 의 CRASH, RIDE 와 같다)
-	private static final float[] CRASH = {-1.5F, 20.0F, -8.0F};
-	private static final float[] RIDE = {20.0F, 18.5F, -7.0F};
+	private static final float[] CRASH = {-2.64F, 22.4F, -7.48F};
+	private static final float[] RIDE = {21.44F, 20.72F, -6.36F};
+	/** 모델에서 의자 가운데 z (gen_drums.SEAT_Z) */
+	private static final float SEAT_Z = 11.0F;
 	private static ItemStack stand;
 	private static ItemStack crash;
 	private static ItemStack ride;
@@ -53,7 +55,7 @@ public final class DrumKitRenderer extends EntityRenderer<DrumSeatEntity, DrumKi
 
 	@Override
 	protected Box getBoundingBox(DrumSeatEntity entity) {
-		return entity.getBoundingBox().expand(1.4, 1.4, 1.4).offset(0.0, 0.6, 0.0);
+		return entity.getBoundingBox().expand(1.7, 1.6, 1.7).offset(0.0, 0.7, 0.0);
 	}
 
 	@Override
@@ -66,8 +68,8 @@ public final class DrumKitRenderer extends EntityRenderer<DrumSeatEntity, DrumKi
 		MinecraftClient client = MinecraftClient.getInstance();
 		matrices.push();
 		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - state.yaw));
-		// 모델 (8, 0, 8.5) 이 의자 자리(엔티티 위치)에 오도록
-		matrices.translate(0.0F, 0.5F, -0.03125F);
+		// 모델 (8, 0, SEAT_Z) 가 의자 자리(엔티티 위치)에 오도록
+		matrices.translate(0.0F, 0.5F, (8.0F - SEAT_Z) / 16.0F);
 		client.getItemRenderer().renderItem(stand, ModelTransformationMode.NONE, light, OverlayTexture.DEFAULT_UV,
 				matrices, vertexConsumers, client.world, 0);
 		cymbal(matrices, vertexConsumers, light, crash, CRASH, state.crashAge, 1.0F);

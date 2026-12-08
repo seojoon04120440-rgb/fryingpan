@@ -27,8 +27,10 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
 
 /**
- * 드럼 궁극기 썬더러스 드럼 솔로 (7.5초). 서 있으면 먼저 그 자리에 세트를 펼치고 앉는다.
- * 탐 필인 → 더블 킥 폭풍(앞으로 연쇄하는 지면 구슬, 크래시 두 번) → 스네어 롤 크레셴도(솟아오르는 소용돌이) → 피날레.
+ * 드럼 궁극기 썬더 비트 (7.5초, 리듬 그 자체가 공격). 서 있으면 먼저 그 자리에 세트를 펼치고 앉는다.
+ * 카운트인 1-2-3-4: 박마다 세트에서 점점 큰 고리가 퍼지고, 닿은 적에게 박자 표식(공명) + 둔화.
+ * 4비트 그루브: 매 박 킥이 땅을 타고 바깥으로 퍼지는 충격파(지나가는 적을 띄움), 2·4박 스네어에 표식 달린 적 위에서 음파 구슬이 터지고,
+ * 마디 첫 박(32·64틱) 크래시. 스네어 롤 크레셴도: 안으로 좁혀 드는 고리가 적을 끌어당긴다. 124틱 드롭: 모두 날려 보낸다.
  * 솔로 동안 연주자와 들은 파티원은 재생, 최대 공격 속도(성급함 III), 넉백 면역을 얻는다.
  */
 public final class DrumSolo {
@@ -41,6 +43,8 @@ public final class DrumSolo {
 		final boolean performance;
 		final List<WaveFx.Fx> rings = new ArrayList<>();
 		final Set<PlayerEntity> steady = new LinkedHashSet<>();
+		/** 박마다 퍼지는 킥 충격파: {시작 틱} 과 이미 맞은 적 */
+		final List<Wave> waves = new ArrayList<>();
 
 		Show(ServerWorld world, PlayerEntity player, int start, boolean performance) {
 			this.world = world;
@@ -48,6 +52,9 @@ public final class DrumSolo {
 			this.start = start;
 			this.performance = performance;
 		}
+	}
+
+	private record Wave(int start, Set<LivingEntity> struck) {
 	}
 
 	private static final List<Show> SHOWS = new ArrayList<>();
@@ -87,7 +94,6 @@ public final class DrumSolo {
 		GuitarSkills.anim(player, GuitarAnim.DRUM_SOLO);
 		float range = (float) DrumConfig.SOLO_RANGE * 2.0F;
 		show.rings.add(WaveFx.field(world, () -> DrumSkills.floor(player).add(0.0, 0.1, 0.0), range, DrumConfig.SOLO_TICKS));
-		crash(show, 1.0F);
 		buff(show);
 		DrumSkills.sync(player);
 		return true;
@@ -136,63 +142,69 @@ public final class DrumSolo {
 		ServerWorld world = show.world;
 		PlayerEntity player = show.player;
 		Vec3d home = DrumSkills.floor(player);
-		if (t % 16 == 0 && t < DrumConfig.SOLO_ROLL_END) {
+		boolean beat = t % DrumConfig.SOLO_BEAT == 0;
+		if (beat && t < DrumConfig.SOLO_ROLL_END && (t / DrumConfig.SOLO_BEAT) % 2 == 0) {
 			Instruments.heal(world, player, DrumConfig.HEAL_SOLO_BAR, true);
 		} else if (t == DrumConfig.SOLO_FINALE) {
 			Instruments.heal(world, player, DrumConfig.HEAL_SOLO_FINALE, true);
 		}
-		if (t == DrumConfig.SOLO_FILL_END || t == 64) {
-			crash(show, 1.0F);
-		}
-		if (t < DrumConfig.SOLO_FILL_END) {
-			if (t % 4 == 0) { // 탐 필인: 세트 둘레를 한 바퀴 도는 음파 구슬 (높은 탐 → 플로어 탐)
-				double a = Math.toRadians(DrumSkills.flatYaw(player)) + (t / 4) * (Math.PI / 4.0);
-				Vec3d at = home.add(-Math.sin(a) * 3.0, 0.9, Math.cos(a) * 3.0);
-				if (show.performance) {
-					world.spawnParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 3, 0.1, 0.1, 0.1, 0.02);
-				} else {
-					WaveFx.burst(world, at, 1.8, 3, false);
-					hitAround(world, player, at, 2.2, DrumConfig.SOLO_TOM_DAMAGE, 0.4F);
-				}
-			}
-		} else if (t < DrumConfig.SOLO_STORM_END) {
-			if (t % 2 == 0) { // 더블 킥 폭풍: 앞으로 2~9블록을 거듭 휩쓰는 지면 구슬 연쇄
-				Vec3d dir = DrumSkills.flatLook(player);
-				Vec3d side = new Vec3d(dir.z, 0.0, -dir.x);
-				int k = (t - DrumConfig.SOLO_FILL_END) / 2;
-				double d = 2.0 + (k % 8);
-				double s = ((k / 8) % 2 == 0 ? 1 : -1) * (k % 2 == 0 ? 0.8 : -0.8);
-				Vec3d at = home.add(dir.multiply(d)).add(side.multiply(s));
-				if (k % 8 == 0) {
-					WaveFx.ring(world, home.add(0.0, 0.12, 0.0), 0.6F, 5.0F, 7, new Quaternionf());
-				}
-				if (show.performance) {
-					world.spawnParticles(ParticleTypes.END_ROD, at.x, at.y + 0.3, at.z, 2, 0.15, 0.05, 0.15, 0.02);
-				} else {
-					WaveFx.burst(world, at.add(0.0, 0.5, 0.0), 1.2, 2, false);
-					for (LivingEntity target : GuitarSkills.targets(world, player, at.add(0.0, 0.6, 0.0), 1.6)) {
-						if (DrumSkills.strike(world, player, target, DrumConfig.SOLO_KICK_DAMAGE, k % 4 == 0 ? 1 : 0)) {
-							target.takeKnockback(0.25, -dir.x, -dir.z);
+		waves(show, t);
+		if (t < DrumConfig.SOLO_COUNT_END) {
+			if (beat) { // 카운트인: 1, 2, 3, 4 박마다 더 큰 고리 + 머리 위 스틱 반짝임
+				int n = t / DrumConfig.SOLO_BEAT + 1;
+				double radius = 2.0 + n * 2.0;
+				WaveFx.ring(world, home.add(0.0, 0.12, 0.0), 1.0F, (float) radius * 2.0F, 8, new Quaternionf());
+				Vec3d top = home.add(0.0, 2.6, 0.0);
+				world.spawnParticles(ParticleTypes.END_ROD, top.x, top.y, top.z, 3 + n * 2, 0.15, 0.1, 0.15, 0.04);
+				if (!show.performance) {
+					for (LivingEntity target : GuitarSkills.targets(world, player, home.add(0.0, 0.8, 0.0), radius)) {
+						if (DrumSkills.strike(world, player, target, DrumConfig.SOLO_COUNT_DAMAGE, 1)) {
+							target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 30, 1));
+							Vec3d mark = target.getPos().add(0.0, target.getHeight() + 0.4, 0.0);
+							world.spawnParticles(WaveFx.PALE, mark.x, mark.y, mark.z, 4, 0.1, 0.1, 0.1, 0.0);
 						}
 					}
 				}
 			}
-		} else if (t < DrumConfig.SOLO_ROLL_END) {
-			if (t % 2 == 0) { // 스네어 롤 크레셴도: 세트 둘레를 돌며 솟아오르는 구슬, 적을 끌어당긴다
-				float k = (t - DrumConfig.SOLO_STORM_END) / (float) (DrumConfig.SOLO_ROLL_END - DrumConfig.SOLO_STORM_END);
-				double a = t * 0.9;
-				double r = 3.4 - k * 1.4;
-				Vec3d at = home.add(Math.cos(a) * r, 0.5 + k * 3.2, Math.sin(a) * r);
+		} else if (t < DrumConfig.SOLO_GROOVE_END) {
+			if (t == 32 || t == 64) {
+				crash(show, 1.0F);
+			}
+			if (beat) { // 매 박 킥: 땅을 타고 바깥으로 퍼지는 충격파
+				show.waves.add(new Wave(t, new java.util.HashSet<>()));
+				WaveFx.ring(world, home.add(0.0, 0.1, 0.0), 1.0F, (float) DrumConfig.SOLO_RANGE * 2.0F,
+						DrumConfig.SOLO_WAVE_TICKS + 2, new Quaternionf());
+			}
+			if (t == 40 || t == 56 || t == 72) { // 2·4박 스네어: 표식 달린 적 위에서 음파 구슬이 터진다
+				snare(show);
+			}
+			if (t >= 88 && t % 2 == 0) { // 마디 끝 탐 필: 세트 둘레를 한 바퀴 도는 작은 구슬
+				double a = Math.toRadians(DrumSkills.flatYaw(player)) + (t - 88) * (Math.PI / 4.0);
+				Vec3d at = home.add(-Math.sin(a) * 2.6, 1.0, Math.cos(a) * 2.6);
 				if (show.performance) {
 					world.spawnParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 3, 0.1, 0.1, 0.1, 0.02);
 				} else {
-					WaveFx.burst(world, at, 1.2 + k, 2, false);
-					hitAround(world, player, at, 1.9, DrumConfig.SOLO_ROLL_DAMAGE, 0.0F);
+					WaveFx.burst(world, at, 1.4, 2, false);
+					hitAround(world, player, at, 2.0, DrumConfig.SOLO_COUNT_DAMAGE, 0.3F);
+				}
+			}
+		} else if (t < DrumConfig.SOLO_ROLL_END) {
+			if (t % 2 == 0) { // 스네어 롤 크레셴도: 바깥에서 세트로 좁혀 드는 고리, 적을 끌어당긴다
+				float k = (t - DrumConfig.SOLO_GROOVE_END) / (float) (DrumConfig.SOLO_ROLL_END - DrumConfig.SOLO_GROOVE_END);
+				if (t % 4 == 0) {
+					WaveFx.ring(world, home.add(0.0, 0.15 + k * 1.5, 0.0), (float) DrumConfig.SOLO_RANGE * 2.0F, 1.5F, 5,
+							new Quaternionf());
+				}
+				Vec3d up = home.add(0.0, 1.2 + k * 2.4, 0.0);
+				world.spawnParticles(ParticleTypes.END_ROD, up.x, up.y, up.z, 2 + (int) (k * 6), 0.3, 0.1, 0.3, 0.03);
+				if (!show.performance) {
 					for (LivingEntity target : GuitarSkills.targets(world, player, home, DrumConfig.SOLO_RANGE)) {
-						Vec3d pull = home.subtract(target.getPos());
-						if (pull.lengthSquared() > 4.0) {
-							target.addVelocity(pull.normalize().multiply(0.06));
-							target.velocityModified = true;
+						if (DrumSkills.strike(world, player, target, DrumConfig.SOLO_ROLL_DAMAGE, t % 8 == 0 ? 1 : 0)) {
+							Vec3d pull = home.subtract(target.getPos());
+							if (pull.lengthSquared() > 6.0) {
+								target.addVelocity(pull.normalize().multiply(0.08 + k * 0.06));
+								target.velocityModified = true;
+							}
 						}
 					}
 				}
@@ -205,20 +217,69 @@ public final class DrumSolo {
 			}
 			Vec3d c = home.add(0.0, 1.0, 0.0);
 			double radius = DrumConfig.SOLO_FINALE_RADIUS;
-			WaveFx.ring(world, home.add(0.0, 0.12, 0.0), 2.0F, (float) radius * 3.2F, 18, new Quaternionf());
+			WaveFx.ring(world, home.add(0.0, 0.12, 0.0), 2.0F, (float) radius * 3.0F, 18, new Quaternionf());
+			WaveFx.ring(world, home.add(0.0, 0.12, 0.0), 1.0F, (float) radius * 2.0F, 12, new Quaternionf());
 			WaveFx.ring(world, c, 1.0F, (float) radius * 2.2F, 14, new Quaternionf().rotationX((float) (Math.PI / 2)));
 			if (show.performance) {
 				WaveFx.sparkle(world, c, 3.5, 2);
 				return;
 			}
-			WaveFx.burst(world, c, radius, 8, true);
+			WaveFx.burst(world, c, radius * 0.8, 8, true);
 			world.spawnParticles(ParticleTypes.END_ROD, home.x, home.y + 0.3, home.z, 40, 3.0, 0.2, 3.0, 0.12);
 			for (LivingEntity target : GuitarSkills.targets(world, player, c, radius)) {
 				if (DrumSkills.strike(world, player, target, DrumConfig.SOLO_FINALE_DAMAGE, 2)) {
 					GuitarSkills.push(target, home, 1.4F);
-					target.addVelocity(0.0, 0.7, 0.0);
+					target.addVelocity(0.0, 0.75, 0.0);
 					target.velocityModified = true;
 				}
+			}
+		}
+	}
+
+	/** 킥 충격파: 시작한 뒤 SOLO_WAVE_TICKS 동안 바깥으로 퍼지며, 파도 앞머리가 지나가는 적을 한 번씩 띄운다. */
+	private static void waves(Show show, int t) {
+		PlayerEntity player = show.player;
+		Vec3d home = DrumSkills.floor(player);
+		for (Wave wave : List.copyOf(show.waves)) {
+			int age = t - wave.start();
+			if (age > DrumConfig.SOLO_WAVE_TICKS) {
+				show.waves.remove(wave);
+				continue;
+			}
+			if (show.performance) {
+				continue;
+			}
+			double front = 1.5 + age * (DrumConfig.SOLO_RANGE - 1.5) / DrumConfig.SOLO_WAVE_TICKS;
+			for (LivingEntity target : GuitarSkills.targets(show.world, player, home.add(0.0, 0.6, 0.0), front)) {
+				if (wave.struck().add(target)
+						&& DrumSkills.strike(show.world, player, target, DrumConfig.SOLO_KICK_DAMAGE, 0)) {
+					GuitarSkills.push(target, home, 0.35F);
+					target.addVelocity(0.0, 0.32, 0.0);
+					target.velocityModified = true;
+					Vec3d at = target.getPos();
+					show.world.spawnParticles(ParticleTypes.POOF, at.x, at.y + 0.1, at.z, 3, 0.3, 0.05, 0.3, 0.01);
+				}
+			}
+		}
+	}
+
+	/** 스네어 백비트: 범위 안의 적마다 그 위에서 음파 구슬이 터진다 (공명 표식이 있으면 더 크게). */
+	private static void snare(Show show) {
+		ServerWorld world = show.world;
+		PlayerEntity player = show.player;
+		Vec3d home = DrumSkills.floor(player);
+		WaveFx.ring(world, home.add(0.0, 1.0, 0.0), 0.8F, 7.0F, 6, new Quaternionf());
+		if (show.performance) {
+			WaveFx.sparkle(world, home.add(0.0, 1.4, 0.0), 2.0, 1);
+			return;
+		}
+		for (LivingEntity target : GuitarSkills.targets(world, player, home, DrumConfig.SOLO_RANGE)) {
+			boolean marked = Resonance.stacks(target) > 0;
+			Vec3d at = target.getPos().add(0.0, target.getHeight() * 0.6, 0.0);
+			WaveFx.burst(world, at, marked ? 1.6 : 1.1, 3, marked);
+			if (DrumSkills.strike(world, player, target, DrumConfig.SOLO_SNARE_DAMAGE * (marked ? 1.3F : 1.0F), 1)) {
+				target.addVelocity(0.0, 0.2, 0.0);
+				target.velocityModified = true;
 			}
 		}
 	}

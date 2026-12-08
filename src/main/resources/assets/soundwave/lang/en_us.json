@@ -111,7 +111,7 @@
  "tooltip.soundwave.drum.left": "Seated left click groove kick→hi-hat→snare→hi-hat: the kick sends a ground shockwave ahead, the snare knocks back hard",
  "tooltip.soundwave.drum.tap": "Seated right tap Crash Break: big sound orbs all around + instant party heal",
  "tooltip.soundwave.drum.hold": "Seated right hold drum roll (slows, builds Resonance) → release Double Kick & Cymbal Choke shockwave",
- "tooltip.soundwave.drum.solo": "Ultimate [H] Thunderous Drum Solo (7.5s, party Regeneration, max attack speed, knockback immunity)",
+ "tooltip.soundwave.drum.solo": "Ultimate [H] Thunder Beat: a count-in, then a ground-shaking shockwave on every beat, marks burst on 2 and 4, then the drop (7.5s, party Regeneration, max attack speed, knockback immunity)",
  "tooltip.soundwave.drum.leave": "Jump or sneak to stand up and pack the kit away at once",
  "tooltip.soundwave.drum.inspect": "[I] Inspect: twirl the sticks, then count 1-2-3-4 overhead",
  "hud.soundwave.drum_deploy": "Right click: set up the kit",
@@ -120,8 +120,8 @@
  "hud.soundwave.drum_hat": "Hi-hat",
  "hud.soundwave.drum_snare": "Snare",
  "hud.soundwave.drum_crash": "Crash",
- "hud.soundwave.drum_solo": "[%s] Drum Solo",
- "hud.soundwave.drum_playing": "♪ Thunderous Drum Solo",
+ "hud.soundwave.drum_solo": "[%s] Thunder Beat",
+ "hud.soundwave.drum_playing": "♪ Thunder Beat",
  "subtitles.soundwave.drum_kick": "Kick drum",
  "subtitles.soundwave.drum_snare": "Snare drum",
  "subtitles.soundwave.drum_hihat": "Hi-hat",
@@ -131,7 +131,7 @@
  "subtitles.soundwave.drum_choke": "Double kick and cymbal choke",
  "subtitles.soundwave.drum_stick": "Drumsticks clack",
  "subtitles.soundwave.drum_stick_count": "Stick count 1-2-3-4",
- "subtitles.soundwave.drum_solo": "Drum solo",
+ "subtitles.soundwave.drum_solo": "Thunder Beat drum solo",
  "itemGroup.soundwave.section.drum": "Full Drum Kit",
  "message.soundwave.drum_ground": "You need to stand on the ground to set up the drum kit"
 }

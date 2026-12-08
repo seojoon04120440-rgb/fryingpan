@@ -44,8 +44,16 @@ LL_PIVOT = np.array([1.9, 12.0, 0.0])
 FOOT = np.array([0.0, 12.0, 0.0])
 
 
+FLOOR_Y = 12.0 + gd.HIP          # 몸 좌표에서 바닥 높이
+
+
+def final_to_body(f):
+    return np.array([8.0 - f[0], FLOOR_Y - f[1], f[2] - gd.SEAT_Z])
+
+
 def body_of(m):
-    return np.array([8.0 - m[0], 19.0 - m[1], m[2] - 8.5])
+    """배치 좌표(gen_drums 의 상수, 키우기 전) → 몸 좌표"""
+    return final_to_body(gd.place(m))
 
 
 def rot(p, y, r):
@@ -66,7 +74,7 @@ def fist_of(pivot, hand, arm):
 SNARE_C = body_of((gd.SNARE[0], gd.SNARE[1], gd.SNARE[2]))
 SNARE_R = SNARE_C + np.array([-1.0, -0.25, 0.8])     # 오른손 스네어 (롤)
 SNARE_L = SNARE_C + np.array([1.0, -0.25, 0.2])
-HAT = body_of(gd.HIHAT) + np.array([-2.6, -0.5, 1.6])           # 위 하이햇 심벌의 드러머 쪽 가장자리
+HAT = body_of(gd.HIHAT) + np.array([-1.6, -0.5, 2.2])           # 위 하이햇 심벌의 드러머 쪽 가장자리
 def tom_top(c, depth, toward=1.0):
     """기운 탐의 윗면 가운데에서 드러머 쪽으로 toward 만큼"""
     t = math.radians(gd.TILT)
@@ -79,8 +87,9 @@ MID_TOM = tom_top(*gd.TOMS[1][0:1], gd.TOMS[1][2])
 FLOOR_TOM = body_of((gd.FLOOR_TOM[0], gd.FLOOR_TOM[1], gd.FLOOR_TOM[2])) + np.array([1.4, -0.3, 1.2])
 CRASH = body_of(gd.CRASH) + np.array([-1.2, 1.6, 3.6])
 RIDE = body_of(gd.RIDE) + np.array([1.8, 1.3, 2.8])
-R_FOOT = body_of((10.0, 0.0, -3.0)) + np.array([0.0, -1.2, 0.0])     # 킥 페달 발판
-L_FOOT = body_of((gd.HIHAT[0] + 3.0, 0.0, gd.HIHAT[2])) + np.array([0.0, -1.2, 0.0])
+# 다리는 굽지 않아(12픽셀) 발이 닿는 곳에 페달을 놓았다 (gen_drums: 킥 발판, 하이햇 발판)
+R_FOOT = np.array([-2.0, FLOOR_Y - 1.2, -8.7])
+L_FOOT = np.array([6.5, FLOOR_Y - 1.2, -7.5])
 UP = np.array([0.0, -3.2, 1.4])                                  # 치기 전 들어 올린 스틱 끝
 
 
@@ -324,48 +333,55 @@ def choke():
     return a.write()
 
 
+def count_poses():
+    """머리 위에서 두 스틱을 X 자로 맞부딪치는 자세 (자세히 보기의 카운트, 솔로의 카운트인)"""
+    r_count = right(np.array([1.0, -14.5, -4.5]), (-170, 10, R_ROLL, 0), down=False, name="r_count")
+    l_count = left(np.array([-1.0, -14.0, -4.5]), (-170, -10, L_ROLL, 0), down=False, name="l_count")
+    r_apart = (r_count[0] + 6, r_count[1] - 8, r_count[2], r_count[3] - 20, R_IN)
+    l_apart = (l_count[0] + 6, l_count[1] + 8, l_count[2], l_count[3] - 20, L_IN)
+    return r_count, l_count, r_apart, l_apart
+
+
 def solo():
-    """썬더러스 드럼 솔로 150틱 (drum_solo.ogg: 150bpm, 16분음표 = 2틱)."""
+    """썬더 비트 150틱 (drum_solo.ogg: 150bpm, 4분음표 = 8틱, 16분음표 = 2틱).
+    0~31 머리 위 스틱 카운트 1-2-3-4 → 32~95 4비트 그루브(킥 매 박, 스네어 2·4박, 하이햇 8분, 32·64 크래시, 88~95 탐 필)
+    → 96~119 스네어 롤 크레셴도 → 124 드롭(크래시·라이드·킥) → 스틱을 하늘로."""
     a = Anim("drum_solo", 150)
-    arms(a, 0, R_HAT_UP, L_SNARE_UP)
+    r_count, l_count, r_apart, l_apart = count_poses()
+    arms(a, 0, r_count, l_count)
     legs(a, 0, RL_REST, LL_REST)
-    # 0: 크래시로 시작
-    arms(a, 0, R_RIDE, L_CRASH, "easeInQuad")
-    kick_leg(a, 1)
-    # 4~31: 탐 필인 (높은 탐 → 가운데 탐 → 플로어 탐 → 스네어, 16분음표로)
-    fills = [("l", L_HIGH_UP, L_HIGH), ("r", R_MID_UP, R_MID), ("l", L_HIGH_UP, L_HIGH), ("r", R_MID_UP, R_MID),
-             ("r", R_FLOOR_UP, R_FLOOR), ("l", L_SNARE_UP, L_SNARE), ("r", R_FLOOR_UP, R_FLOOR),
-             ("l", L_SNARE_UP, L_SNARE)]
-    t = 4
-    while t < 30:
-        for part, up, down in fills:
-            if t >= 30:
-                break
-            if part == "r":
-                arms(a, t - 1, up)
-                arms(a, t, down, None, "easeInQuad")
-            else:
-                arms(a, t - 1, None, up)
-                arms(a, t, None, down, "easeInQuad")
-            t += 2
-    arms(a, 30, R_RIDE_UP, L_CRASH_UP, "easeOutQuad")
-    # 32~95: 더블 킥 폭풍. 오른손 라이드 8분음표, 왼손 스네어 백비트, 32·64 크래시
-    for t in range(32, 96, 4):
+    for t in (0, 8, 16, 24):
+        arms(a, t, r_count, l_count, "easeInQuad")
+        arms(a, t + 4, r_apart, l_apart, "easeOutQuad")
         legs(a, t, RL_REST, None, "easeInQuad")
-        legs(a, t + 1, RL_KICK, None, "easeOutQuad")
-        legs(a, t + 2, None, LL_REST, "easeInQuad")
-        legs(a, t + 3, None, LL_PUMP, "easeOutQuad")
-    for t in range(32, 96, 4):
+        legs(a, t + 4, RL_KICK, None, "easeOutQuad")
+    legs(a, 28, RL_KICK)
+    arms(a, 30, R_HAT_UP, L_SNARE_UP, "easeInOutSine")
+    for t in range(32, 88, 4):           # 하이햇 8분음표 (오른손), 마디 첫 박은 크래시
         if t in (32, 64):
             arms(a, t, R_RIDE, L_CRASH, "easeInQuad")
-            arms(a, t + 3, R_RIDE_UP, L_CRASH_UP, "easeOutQuad")
+            arms(a, t + 3, R_HAT_UP, L_SNARE_UP, "easeOutQuad")
             continue
-        arms(a, t, R_RIDE, None, "easeInQuad")
-        arms(a, t + 2, R_RIDE_UP, None, "easeOutQuad")
-        if t % 8 == 4:
-            arms(a, t - 1, None, L_SNARE_UP)
-            arms(a, t, None, L_SNARE, "easeInQuad")
-            arms(a, t + 3, None, L_SNARE_UP, "easeOutQuad")
+        arms(a, t, R_HAT, None, "easeInQuad")
+        arms(a, t + 2, R_HAT_UP, None, "easeOutQuad")
+    for t in (40, 56, 72):               # 스네어 2·4박 (왼손)
+        arms(a, t - 2, None, L_SNARE_UP)
+        arms(a, t, None, L_SNARE, "easeInQuad")
+        arms(a, t + 3, None, L_SNARE_UP, "easeOutQuad")
+    for t in range(32, 96, 8):           # 킥 매 박 (오른발), 하이햇 페달 2·4박 (왼발)
+        legs(a, t - 2, RL_KICK, None, "easeOutQuad")
+        legs(a, t, RL_REST, None, "easeInQuad")
+        legs(a, t + 2, None, LL_PUMP if (t // 8) % 2 == 1 else LL_REST, "easeOutQuad")
+    # 88~95: 탐 필 (하이 → 미드 → 플로어)
+    fill = [(88, "l", L_HIGH_UP, L_HIGH), (90, "r", R_MID_UP, R_MID), (92, "r", R_FLOOR_UP, R_FLOOR),
+            (94, "l", L_SNARE_UP, L_SNARE)]
+    for t, part, up, down in fill:
+        if part == "r":
+            arms(a, t - 1, up)
+            arms(a, t, down, None, "easeInQuad")
+        else:
+            arms(a, t - 1, None, up)
+            arms(a, t, None, down, "easeInQuad")
     legs(a, 96, RL_REST, LL_REST)
     # 96~119: 스네어 롤 크레셴도 (점점 높이 들어 올린다)
     for t in range(96, 120, 2):
@@ -378,19 +394,22 @@ def solo():
         else:
             arms(a, t, ru, L_SNARE, "easeInQuad")
     a.key(96, "head", (12, 0, 0)).key(118, "head", (-8, 0, 0))
-    # 120~124: 크게 들어 올렸다가 124 피날레 (크래시 + 라이드 + 킥)
+    # 120~124: 크게 들어 올렸다가 124 드롭 (크래시 + 라이드 + 킥)
     arms(a, 121, R_SKY, L_SKY, "easeOutQuad")
     legs(a, 122, RL_KICK, None, "easeOutQuad")
     arms(a, 124, R_RIDE, L_CRASH, "easeInQuad")
     legs(a, 124, RL_REST, None, "easeInQuad")
     a.key(121, "head", (-20, 0, 0)).key(124, "head", (22, 0, 0)).key(134, "head", (-25, 0, 0))
-    # 128~146: 두 스틱을 하늘로 치켜든다
     arms(a, 130, R_SKY, L_SKY, "easeOutQuad")
     arms(a, 144, (R_SKY[0], R_SKY[1], R_SKY[2], 220.0, R_IN), (L_SKY[0], L_SKY[1], L_SKY[2], 220.0, L_IN))
     arms(a, 150, R_HAT_UP, L_SNARE_UP)
     legs(a, 150, RL_REST, LL_REST)
     a.key(146, "head", (0, 0, 0)).key(150, "head", (0, 0, 0))
-    for t, p in ((0, 2), (30, -4), (32, 8), (64, 8), (96, 6), (121, -8), (124, 12), (134, -6), (150, 2)):
+    for t, h in ((0, -18), (24, -18), (31, 6)):
+        a.key(t, "head", (h, 0, 0))
+    for t in range(32, 96, 8):           # 박자마다 고개를 까딱
+        a.key(t, "head", (14, 0, 0), "easeOutQuad").key(t + 4, "head", (4, 0, 0))
+    for t, p in ((0, -3), (28, -3), (32, 6), (64, 8), (96, 6), (121, -8), (124, 12), (134, -6), (150, 2)):
         a.key(t, "body", (p, 0, 0))
     return a.write()
 
@@ -401,10 +420,7 @@ def inspect():
     r_show = right(np.array([-2.5, 2.0, -11.5]), (-80, 10, R_ROLL, 0), down=False, name="r_show")
     l_show = left(np.array([2.5, 2.0, -11.5]), (-80, -10, L_ROLL, 0), down=False, name="l_show")
     # 머리 위로 X 자: 스틱 끝이 머리 위 앞에서 만난다.
-    r_count = right(np.array([1.0, -14.5, -4.5]), (-170, 10, R_ROLL, 0), down=False, name="r_count")
-    l_count = left(np.array([-1.0, -14.0, -4.5]), (-170, -10, L_ROLL, 0), down=False, name="l_count")
-    r_apart = (r_count[0] + 6, r_count[1] - 8, r_count[2], r_count[3] - 20, R_IN)
-    l_apart = (l_count[0] + 6, l_count[1] + 8, l_count[2], l_count[3] - 20, L_IN)
+    r_count, l_count, r_apart, l_apart = count_poses()
     arms(a, 0, R_CARRY, L_CARRY)
     arms(a, 6, r_show, l_show)
     # 8~24: 오른손 스틱 두 바퀴, 16~34: 왼손 스틱 두 바퀴 (손가락 사이로 돌린다)
@@ -460,7 +476,7 @@ def kit_quads():
     from PIL import Image
     tex = Image.open(gd.os.path.join(gd.ROOT, "textures", "item", "drum_kit.png")).convert("RGBA")
     els = gd.build_stand(True)
-    return preview.element_quads(els, tex, lambda c: np.array([8.0 - c[:, 0], 19.0 - c[:, 1], c[:, 2] - 8.5]).T)
+    return preview.element_quads(els, tex, lambda c: np.array([8.0 - c[:, 0], FLOOR_Y - c[:, 1], c[:, 2] - gd.SEAT_Z]).T)
 
 
 def render_poses(path):

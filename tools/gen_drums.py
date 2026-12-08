@@ -163,8 +163,48 @@ def cymbal(m, c, r, tilt=0.0, thick=0.28):
 # ---------------------------------------------------------------- 배치 (모델 좌표)
 
 # 1.5.2: "장난감 같다" → 북·심벌을 1.1~1.2배로 키움 (위치는 팔이 닿는 거리라 거의 그대로, 탐만 킥 위로 올림)
-THRONE = (8.0, 5.8, 8.5)        # 의자 윗면 가운데
+THRONE = (8.0, 5.8, 8.5)        # 의자 가운데 (배치 기준점, 의자 자체는 build_throne)
 THRONE_R = 3.9
+# 1.5.3: "드럼을 조금 더 키우고 의자와 함께 높여 줘" → 아래 배치 전체를 의자 가운데·바닥 기준으로 KIT_SCALE 배 키우고,
+# 의자는 엉덩이가 바닥 위 HIP 픽셀에 오도록 따로 높인다. 커진 모델이 모델 좌표 범위(-16~32) 안에 들도록 모두 +Z 로 SHIFT_Z 민다.
+KIT_SCALE = 1.12
+HIP = 9.5
+SHIFT_Z = 2.5
+SEAT_Z = THRONE[2] + SHIFT_Z     # 최종 모델에서 의자 가운데 z (DrumKitRenderer 와 같다)
+
+
+def place(p):
+    """배치 좌표(키우기 전) → 최종 모델 좌표"""
+    return (8.0 + KIT_SCALE * (p[0] - 8.0), KIT_SCALE * p[1], THRONE[2] + KIT_SCALE * (p[2] - THRONE[2]) + SHIFT_Z)
+
+
+def scaled(elements):
+    """요소 전체를 place() 로 옮긴다 (회전 각도는 그대로, 고른 배율이라 모양이 같다)."""
+    out = []
+    for e in elements:
+        e = json.loads(json.dumps(e))
+        a, b = place(e["from"]), place(e["to"])
+        e["from"] = [round(min(u, v), 4) for u, v in zip(a, b)]
+        e["to"] = [round(max(u, v), 4) for u, v in zip(a, b)]
+        if "rotation" in e:
+            e["rotation"]["origin"] = [round(v, 4) for v in place(e["rotation"]["origin"])]
+        out.append(e)
+    return out
+
+
+def build_throne():
+    """드럼 의자: 엉덩이가 바닥 위 HIP 픽셀에 오도록 (허벅지 아래 = HIP - 2 에 방석)"""
+    m = Model()
+    top = HIP - 1.2
+    r = THRONE_R * KIT_SCALE
+    cx, cz = 8.0, SEAT_Z
+    m.disk((cx, 0, cz), r, top - 1.5, top, {"up": "seat", "north": "seat", "south": "seat", "east": "seat", "west": "seat",
+                                            "down": "dark"})
+    m.disk((cx, 0, cz), r - 0.3, top, top + 0.15, {"up": "seat"})
+    rod(m, cx, cz, 1.2, top - 1.5, 0.8)
+    m.box((cx - 0.7, top - 3.4, cz - 0.7), (cx + 0.7, top - 2.6, cz + 0.7), "dark")      # 높이 조절 나사
+    tripod(m, cx, cz, 2.6, 3.6, back=1)
+    return m.elements
 KICK_R = 5.5
 KICK = (8.0, KICK_R + 0.3, -9.35)   # 킥 중심, 축 z: KICK_FRONT(앞, 검정) ~ KICK_BACK(플레이어 쪽, 흰 헤드)
 KICK_FRONT = -13.3
@@ -178,7 +218,7 @@ TOMS = ((HIGH_TOM, 2.9, 4.5), (MID_TOM, 3.35, 5.0))   # (중심, 반지름, 깊�
 FLOOR_TOM = (18.5, 9.5, -2.0)    # 윗면 가운데
 FLOOR_R = 4.3
 FLOOR_DEPTH = 7.0
-HIHAT = (-0.8, 14.4, -1.0)       # 두 심벌 사이
+HIHAT = (2.2, 14.4, -1.8)        # 두 심벌 사이 (1.5.3: 의자를 높이며 왼발 페달 바로 앞으로)
 HIHAT_R = 4.2
 CRASH = (-1.5, 20.0, -8.0)       # 크래시 중심 = 흔들리는 축
 CRASH_R = 5.0
@@ -189,12 +229,6 @@ TILT = 22.5
 
 def build_stand(with_cymbals):
     m = Model()
-    # 드럼 의자: 둥근 가죽 방석 + 기둥 + 받침대
-    m.disk((THRONE[0], 0, THRONE[2]), THRONE_R, THRONE[1] - 1.3, THRONE[1], {"up": "seat", "north": "seat", "south": "seat",
-                                                                    "east": "seat", "west": "seat", "down": "dark"})
-    m.disk((THRONE[0], 0, THRONE[2]), THRONE_R - 0.3, THRONE[1], THRONE[1] + 0.15, {"up": "seat"})
-    rod(m, THRONE[0], THRONE[2], 1.2, THRONE[1] - 1.3, 0.8)
-    tripod(m, THRONE[0], THRONE[2], 2.4, 3.2, back=1)
     # 킥 드럼 (옆으로 누운 원통) + 스퍼 + 페달
     kx, ky, kz = KICK
     f0, b0 = KICK_FRONT, KICK_BACK
@@ -215,7 +249,8 @@ def build_stand(with_cymbals):
         m.box((kx + sx * (KICK_R + 2.0) - 0.35, 0, f0 + 1.45), (kx + sx * (KICK_R + 2.0) + 0.35, 0.4, f0 + 2.2), "rubber")
     px = 10.0
     m.box((px - 0.9, 0.0, -5.3), (px + 0.9, 0.35, -5.0), "dark")                          # 페달 앞 받침
-    m.box((px - 0.8, 0.2, -5.0), (px + 0.8, 0.55, -1.4), "dark", ("x", -22.5 / 2 * 0, (px, 0.4, -3)))   # 발판
+    m.box((px - 0.8, 0.2, -5.0), (px + 0.8, 0.55, 1.6), "dark")                          # 발판 (오른발이 닿게 길게)
+    m.box((px - 0.9, 0.0, 0.6), (px + 0.9, 0.3, 2.0), "chrome")                          # 뒤꿈치 판
     m.box((px - 0.95, 0.35, -5.3), (px - 0.65, 3.0, -5.0), "chrome")
     m.box((px + 0.65, 0.35, -5.3), (px + 0.95, 3.0, -5.0), "chrome")
     m.box((px - 0.12, 1.0, -5.25), (px + 0.12, 4.4, -5.05), "chrome")                   # 비터 대
@@ -255,8 +290,9 @@ def build_stand(with_cymbals):
     rod(m, hx, hz, hy - 0.4, hy + 1.6, 0.25)
     m.box((hx - 0.5, hy + 0.5, hz - 0.5), (hx + 0.5, hy + 1.0, hz + 0.5), "dark")       # 클러치
     tripod(m, hx, hz, 2.6, 2.8, back=-1)
-    m.box((hx + 0.8, 0.15, hz - 0.9), (hx + 5.4, 0.5, hz + 0.9), "dark")                # 하이햇 발판 (드러머 왼발 쪽)
-    m.box((hx + 0.3, 0.1, hz - 1.0), (hx + 1.0, 1.2, hz + 1.0), "chrome")
+    m.box((hx - 0.9, 0.15, hz + 0.8), (hx + 0.9, 0.5, hz + 5.2), "dark")                # 하이햇 발판 (드러머 쪽으로, 왼발)
+    m.box((hx - 1.0, 0.1, hz + 0.3), (hx + 1.0, 1.2, hz + 1.0), "chrome")
+    m.box((hx - 1.0, 0.0, hz + 4.4), (hx + 1.0, 0.3, hz + 5.6), "chrome")               # 뒤꿈치 판
     # 크래시·라이드 스탠드 (곧은 기둥 + 22.5도 붐)
     for (cx, cy, cz), base_z in ((CRASH, -11.5), (RIDE, -11.0)):
         top = cy - 1.86
@@ -270,13 +306,13 @@ def build_stand(with_cymbals):
         tripod(m, cx, base_z, 2.6, 3.0, back=-1)
         if with_cymbals:
             cymbal(m, (cx, cy, cz), CRASH_R if cx == CRASH[0] else RIDE_R, TILT)
-    return m.elements
+    return scaled(m.elements) + build_throne()
 
 
 def build_cymbal(r):
-    """흔들리는 심벌만: 중심을 (8,8,8) 에"""
+    """흔들리는 심벌만: 중심을 (8,8,8) 에 (세트와 같은 배율)"""
     m = Model()
-    cymbal(m, (8.0, 8.0, 8.0), r, TILT)
+    cymbal(m, (8.0, 8.0, 8.0), r * KIT_SCALE, TILT)
     return m.elements
 
 

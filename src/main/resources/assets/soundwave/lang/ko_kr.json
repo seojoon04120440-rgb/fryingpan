@@ -111,7 +111,7 @@
  "tooltip.soundwave.drum.left": "앉아서 좌클릭 그루브 킥→하이햇→스네어→하이햇: 킥은 앞으로 지면 충격파, 스네어는 강한 밀어내기",
  "tooltip.soundwave.drum.tap": "앉아서 우클릭 탭 크래시 브레이크: 사방으로 큰 음파 구슬 + 파티원 즉시 회복",
  "tooltip.soundwave.drum.hold": "앉아서 우클릭 홀드 드럼 롤(둔화 + 공명) → 떼면 더블 킥 & 심벌 초크 대충격파",
- "tooltip.soundwave.drum.solo": "궁극기 [H] 썬더러스 드럼 솔로 (7.5초, 파티원 재생·최대 공격 속도·넉백 면역)",
+ "tooltip.soundwave.drum.solo": "궁극기 [H] 썬더 비트: 카운트인 뒤 매 박 땅울림 충격파, 2·4박에 표식이 터지고 드롭 (7.5초, 파티원 재생·최대 공격 속도·넉백 면역)",
  "tooltip.soundwave.drum.leave": "점프나 웅크리기로 일어나면 세트를 바로 거둔다",
  "tooltip.soundwave.drum.inspect": "[I] 자세히 보기: 스틱을 돌리고 머리 위에서 1-2-3-4 카운트",
  "hud.soundwave.drum_deploy": "우클릭: 세트 펼치기",
@@ -120,8 +120,8 @@
  "hud.soundwave.drum_hat": "하이햇",
  "hud.soundwave.drum_snare": "스네어",
  "hud.soundwave.drum_crash": "크래시",
- "hud.soundwave.drum_solo": "[%s] 드럼 솔로",
- "hud.soundwave.drum_playing": "♪ 썬더러스 드럼 솔로",
+ "hud.soundwave.drum_solo": "[%s] 썬더 비트",
+ "hud.soundwave.drum_playing": "♪ 썬더 비트",
  "subtitles.soundwave.drum_kick": "킥 드럼",
  "subtitles.soundwave.drum_snare": "스네어 드럼",
  "subtitles.soundwave.drum_hihat": "하이햇",
@@ -131,7 +131,7 @@
  "subtitles.soundwave.drum_choke": "더블 킥과 심벌 초크",
  "subtitles.soundwave.drum_stick": "드럼 스틱이 부딪친다",
  "subtitles.soundwave.drum_stick_count": "스틱 카운트 1-2-3-4",
- "subtitles.soundwave.drum_solo": "드럼 솔로",
+ "subtitles.soundwave.drum_solo": "썬더 비트 드럼 솔로",
  "itemGroup.soundwave.section.drum": "풀 드럼 세트",
  "message.soundwave.drum_ground": "땅 위에 서 있어야 드럼 세트를 펼칠 수 있습니다"
 }

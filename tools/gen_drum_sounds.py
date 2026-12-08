@@ -5,9 +5,9 @@
 - 하이햇: 비조화 사각파 금속음 + 고역 노이즈, 짧게 닫힘
 - 탐: 사인 피치 드롭 + 2배음 (게임이 높낮이를 바꿔 하이·미드·플로어 탐으로 쓴다)
 - 크래시: 수십 개의 비조화 부분음 + 밝은 노이즈, 길게 퍼진다
-솔로(drum_solo)는 150bpm, 16분음표 = 0.1초 = 서버 2틱. Java DrumConfig 의 박자와 같다:
-  0~1.6초(0~32틱) 탐 필인, 1.6~4.8초(32~96틱) 더블 킥 폭풍(마디 첫 박 크래시 32·64틱),
-  4.8~6.0초(96~120틱) 스네어 롤 크레셴도, 6.2초(124틱) 피날레, 7.5초 끝.
+솔로(drum_solo, 썬더 비트)는 150bpm, 4분음표 = 0.4초 = 서버 8틱. Java DrumConfig 의 박자와 같다:
+  0~1.6초(0~32틱) 스틱 카운트인, 1.6~4.8초(32~96틱) 4비트 그루브(크래시 32·64틱),
+  4.8~6.0초(96~120틱) 스네어 롤 크레셴도, 6.2초(124틱) 드롭, 7.5초 끝.
 사용법: python3 tools/gen_drum_sounds.py [이름...]
 """
 import sys
@@ -232,44 +232,48 @@ def drum_stick_count():
 
 
 def drum_solo():
-    """7.5초. 박자는 서버 틱과 맞춘다 (16분음표 = 0.1초 = 2틱). 칠 때마다 세기·박자가 사람처럼 조금씩 흔들린다."""
-    six = 0.1
+    """썬더 비트 7.5초. 박자는 서버 틱과 맞춘다 (150bpm, 4분음표 = 0.4초 = 8틱, 16분음표 = 0.1초 = 2틱).
+    0~1.6초 머리 위 스틱 카운트 1-2-3-4 (킥과 플로어 탐이 점점 세게) → 1.6~4.8초 4비트 그루브 (킥 매 박, 스네어 2·4박,
+    하이햇 8분음표, 1.6·3.2초 크래시, 4.4~4.8초 탐 필) → 4.8~6.0초 스네어 롤 크레셴도 → 6.2초 드롭."""
+    q = 0.4
     total = 7.5
     mix = np.zeros(int(total * SR))
 
     def at(sec):
-        return sec + RNG.uniform(-0.004, 0.004)
+        return sec + RNG.uniform(-0.003, 0.003)
 
     hi, mid, flo, low = 150.0, 118.0, 86.0, 72.0
-    # 0~1.6초: 크래시 + 킥으로 시작, 하이 → 미드 → 플로어 탐 필인 (16분음표), 4분음표마다 킥
-    place(mix, 0.0, crash(2.4), 0.9)
-    place(mix, 0.0, kick(0.7, 1.3), 1.1)
-    fill = [hi, hi, hi, mid, mid, mid, flo, flo, hi, mid, mid, flo, flo, low, low, flo]
-    for i in range(16):
-        place(mix, at(i * six), tom(fill[i], 0.9), human(0.8 + 0.2 * (i % 4 == 0)))
-        if i % 4 == 0:
-            place(mix, at(i * six), kick(0.5), human(0.9))
-    # 1.6~4.8초: 더블 킥 폭풍(16분음표) + 2·4박 스네어 + 라이드 8분음표 + 마디 첫 박 크래시 + 마디 끝 탐 필
-    for i in range(32):
-        t0 = 1.6 + i * six
-        place(mix, at(t0), kick(0.4, 0.9), human(0.75 + 0.1 * (i % 2 == 0)))
-        if i % 4 == 2:
+    # 카운트인: 스틱 "딱 딱 딱 딱" + 박마다 킥·플로어 탐이 커진다
+    for i in range(4):
+        place(mix, at(i * q), stick(1.0), 0.9 + 0.1 * (i == 0))
+        place(mix, at(i * q), kick(0.5), 0.45 + 0.15 * i)
+        place(mix, at(i * q), tom(low, 0.6), 0.25 + 0.15 * i)
+    place(mix, 1.4, snare(0.3), 0.45)                     # 들어가기 직전 "탁"
+    place(mix, 1.5, snare(0.3), 0.6)
+    # 그루브 두 바퀴 (8박 × 2마디 = 16박)
+    for b in range(8):
+        t0 = 1.6 + b * q
+        place(mix, at(t0), kick(0.6, 1.2), human(1.05))
+        if b % 2 == 1 and b != 7:
             place(mix, at(t0), snare(0.5), human(1.05))
-        if i % 2 == 0 and i % 16 != 0:
-            place(mix, at(t0), crash(0.9, ride=True), human(0.32))
-        if i % 16 == 0:
-            place(mix, at(t0), crash(2.2), human(0.85))
-        if i % 16 >= 12:
-            place(mix, at(t0 + 0.05), tom((hi, mid, flo, low)[i % 4], 0.6), human(0.7))
-    # 4.8~6.0초: 스네어 롤 크레셴도 (32분음표), 4분음표마다 킥
+        if b % 4 == 0:
+            place(mix, at(t0), crash(2.0), human(0.85))
+        for e in range(2):
+            if not (b % 4 == 0 and e == 0):
+                place(mix, at(t0 + e * q / 2), hihat(0.12, open_=(b % 4 == 3 and e == 1)), human(0.45 + 0.15 * (e == 0)))
+        if b % 4 == 3:                                     # 마디 끝: 킥 두 번 (8분음표 뒤)
+            place(mix, at(t0 + q * 0.75), kick(0.4), human(0.7))
+    for i, f in enumerate((hi, mid, flo, low)):            # 4.4~4.8초 탐 필
+        place(mix, at(4.4 + i * 0.1), tom(f, 0.6), human(0.95))
+    # 스네어 롤 크레셴도 (32분음표) + 4분음표 킥
     for i in range(24):
         k = i / 24
         place(mix, at(4.8 + i * 0.05), snare(0.18, 0.95) * np.exp(-t_of(0.18) * 9), human(0.3 + 0.7 * k))
-        if i % 4 == 0:
+        if i % 8 == 0:
             place(mix, at(4.8 + i * 0.05), kick(0.4), 0.55 + 0.4 * k)
-    for i, f in enumerate((hi, mid, flo, low)):
-        place(mix, at(6.0 + i * 0.05), tom(f, 0.6), human(0.95))
-    # 6.2초 피날레: 크래시 두 장 + 킥 + 플로어 탐 한꺼번에, 길게 울린다
+    place(mix, 6.0, tom(flo, 0.3), 0.8)
+    place(mix, 6.05, tom(low, 0.3), 0.9)
+    # 6.2초 드롭: 크래시 두 장 + 킥 + 플로어 탐 한꺼번에, 길게 울린다
     place(mix, 6.2, crash(1.3), 1.1)
     place(mix, 6.21, crash(1.3), 0.7)
     place(mix, 6.2, kick(1.0, 1.5), 1.4)

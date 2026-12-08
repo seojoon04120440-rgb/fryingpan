@@ -52,20 +52,25 @@ public final class DrumConfig {
 	public static final double SEAT_KNOCKBACK_RESISTANCE = 0.6;
 	public static final int DEPLOY_COOLDOWN = 10;
 
-	// 궁극기 [H]: 썬더러스 드럼 솔로 (drum_solo.ogg 와 박자를 맞춘다: 150bpm, 16분음표 = 2틱)
+	// 궁극기 [H]: 썬더 비트 (drum_solo.ogg 와 박자를 맞춘다: 150bpm, 4분음표 = 8틱)
+	// 카운트인 1-2-3-4 (박마다 커지는 고리, 맞은 적에게 박자 표식) → 4비트 그루브: 매 박 킥이 땅을 타고 퍼지는 충격파,
+	// 2·4박 스네어에 표식 달린 적이 터진다 → 스네어 롤로 끌어당김 → 드롭
 	public static final int SOLO_TICKS = 150;
 	public static final int SOLO_COOLDOWN = 600;
-	public static final int SOLO_FILL_END = 32;             // 탐 필인
-	public static final int SOLO_STORM_END = 96;            // 더블 킥 폭풍 (크래시 32·64)
+	public static final int SOLO_BEAT = 8;
+	public static final int SOLO_COUNT_END = 32;            // 카운트인 (0, 8, 16, 24)
+	public static final int SOLO_GROOVE_END = 96;           // 그루브 (32~95, 크래시 32·64)
 	public static final int SOLO_ROLL_END = 120;            // 스네어 롤 크레셴도
-	public static final int SOLO_FINALE = 124;
+	public static final int SOLO_FINALE = 124;              // 드롭
+	public static final int SOLO_WAVE_TICKS = 6;            // 킥 충격파가 끝까지 퍼지는 시간
 	public static final double SOLO_RANGE = 10.0;
-	public static final float SOLO_TOM_DAMAGE = 5.0F;
-	public static final float SOLO_KICK_DAMAGE = 3.5F;
+	public static final float SOLO_COUNT_DAMAGE = 3.0F;
+	public static final float SOLO_KICK_DAMAGE = 5.0F;
+	public static final float SOLO_SNARE_DAMAGE = 7.0F;
 	public static final float SOLO_CRASH_DAMAGE = 9.0F;
-	public static final float SOLO_ROLL_DAMAGE = 2.0F;
+	public static final float SOLO_ROLL_DAMAGE = 1.5F;
 	public static final float SOLO_FINALE_DAMAGE = 28.0F;
-	public static final double SOLO_FINALE_RADIUS = 9.0;
+	public static final double SOLO_FINALE_RADIUS = 10.0;
 
 	// 파티원 회복 (기타·베이스와 같은 양)
 	public static final float HEAL_NOTE = GuitarConfig.HEAL_NOTE;

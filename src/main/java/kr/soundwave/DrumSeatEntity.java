@@ -20,8 +20,8 @@ import net.minecraft.world.World;
  * (탈 것은 저장할 수 있는 엔티티여야 해서 저장은 되지만, 앉은 사람이 없으면 바로 사라지므로 빈 세트가 남지 않는다.)
  */
 public class DrumSeatEntity extends Entity {
-	/** 의자 바닥(이 엔티티 위치)에서 앉은 사람의 발 기준점까지: 엉덩이가 바닥 위 7픽셀에 오도록 */
-	public static final double SEAT_HEIGHT = 7.0 / 16.0 + 0.6 - 0.75;
+	/** 의자 바닥(이 엔티티 위치)에서 앉은 사람의 발 기준점까지: 엉덩이가 바닥 위 9.5픽셀에 오도록 (gen_drums.HIP) */
+	public static final double SEAT_HEIGHT = 9.5 / 16.0 + 0.6 - 0.75;
 	private static final TrackedData<Integer> CRASH_HIT = DataTracker.registerData(DrumSeatEntity.class,
 			TrackedDataHandlerRegistry.INTEGER);
 	private static final TrackedData<Integer> RIDE_HIT = DataTracker.registerData(DrumSeatEntity.class,
