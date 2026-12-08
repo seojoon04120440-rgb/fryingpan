@@ -6,6 +6,7 @@
 - synth: 무광 검정 패널 + 흰·검은 건반 줄 + 파란 화면 + 하얀 사인 파형
 - violin: 붉은 호박색 니스 그러데이션 + 단풍 불꽃무늬 + 가는 현 네 줄 위로 하얀 선율 파형
 - alto_sax: 금빛 래커 그러데이션 + 오른쪽에 흰 펄 키 줄 + 굵게 출렁이는 하얀 파형
+- dj: 검은 섀시 + 오른쪽에 무지개 패드 격자 + 조그 휠 둘 + 킥처럼 뛰는 하얀 파형
 """
 import math
 import os
@@ -150,10 +151,37 @@ def alto_sax():
     return img
 
 
+def dj():
+    img = base((30, 30, 36), (8, 8, 10), (90, 90, 100), (4, 4, 6))
+    cols = [(60, 120, 255), (255, 120, 30), (230, 60, 230), (240, 230, 60), (60, 230, 220), (90, 160, 255),
+            (170, 220, 255), (60, 220, 90)]
+    for c, rgb in enumerate(cols):                 # 오른쪽 위: 8열 무지개 패드 (2줄)
+        for r in range(2):
+            x, y = 96 + c * 4, 3 + r * 4
+            img[y:y + 3, x:x + 3, :3] = rgb
+    for cx in (136, 150):                          # 조그 휠 둘 (은빛 테)
+        for y in range(2, H - 2):
+            for x in range(129, 158):
+                d = ((x - cx) ** 2 + (y - 9) ** 2) ** 0.5
+                if 4.6 <= d <= 5.6:
+                    img[y, x, :3] = (196, 200, 208)
+                elif d < 4.6:
+                    img[y, x, :3] = (20, 20, 24)
+        img[9, cx - 1:cx + 1, :3] = (90, 160, 255)
+    prev = 14
+    for x in range(98, 128):                       # 아래: 킥처럼 뛰는 하얀 파형
+        k = (x - 98) % 8
+        y = 14 - (3 if k == 1 else -1 if k == 2 else 0)
+        for yy in range(min(prev, y), max(prev, y) + 1):
+            img[yy, x, :3] = (255, 255, 255)
+        prev = y
+    return img
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, fn in (("guitar", guitar), ("bass", bass), ("drum", drum), ("synth", synth),
-                     ("violin", violin), ("alto_sax", alto_sax)):
+                     ("violin", violin), ("alto_sax", alto_sax), ("dj", dj)):
         Image.fromarray(np.clip(fn(), 0, 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, name + ".png"))
         print(name)
 

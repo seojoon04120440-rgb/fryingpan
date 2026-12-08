@@ -51,10 +51,11 @@ final class DrumFirstPerson {
 		}
 		PlayerEntityModel model = renderer.getModel();
 		AnimationStack anim = DrumSticks.stack(player);
-		boolean seated = player.getVehicle() instanceof StageMountEntity;     // 드럼 의자에 앉았거나 신디사이저 앞에 섰다
+		boolean seated = player.getVehicle() instanceof StageMountEntity;     // 드럼 의자에 앉았거나 신디사이저·DJ 덱 앞에 섰다
 		boolean synth = player.getMainHandStack().isOf(SoundwaveMod.STAGE_SYNTH);
 		boolean violin = player.getMainHandStack().isOf(SoundwaveMod.CONCERT_VIOLIN);
 		boolean alto = player.getMainHandStack().isOf(SoundwaveMod.ALTO_SAXOPHONE);
+		boolean dj = player.getMainHandStack().isOf(SoundwaveMod.DJ_CONTROLLER);
 		matrices.push();
 		if (seated) {
 			float bodyYaw = MathHelper.lerpAngleDegrees(tickDelta, player.prevBodyYaw, player.bodyYaw);
@@ -71,7 +72,11 @@ final class DrumFirstPerson {
 		VertexConsumer skin = vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(player.getSkinTextures().texture()));
 		arm(matrices, skin, light, player, model, anim, true, tickDelta, seated);
 		arm(matrices, skin, light, player, model, anim, false, tickDelta, seated);
-		if (alto) {
+		if (dj) {
+			if (!seated) {
+				DjProps.renderPad(matrices, vertexConsumers, light, player, anim, model.leftArm, tickDelta);
+			}
+		} else if (alto) {
 			SaxProps.render(matrices, vertexConsumers, light, player, anim, null, tickDelta);
 		} else if (violin) {
 			ViolinProps.render(matrices, vertexConsumers, light, player, anim, null, model.rightArm, model.leftArm, tickDelta);

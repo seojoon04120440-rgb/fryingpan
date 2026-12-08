@@ -511,5 +511,77 @@
     "name": "soundwave:alto_sax_inspect"
    }
   ]
+ },
+ "dj_pad_1": {
+  "subtitle": "subtitles.soundwave.dj_pad",
+  "sounds": [
+   {
+    "name": "soundwave:dj_pad_1"
+   }
+  ]
+ },
+ "dj_pad_2": {
+  "subtitle": "subtitles.soundwave.dj_pad",
+  "sounds": [
+   {
+    "name": "soundwave:dj_pad_2"
+   }
+  ]
+ },
+ "dj_pad_3": {
+  "subtitle": "subtitles.soundwave.dj_pad",
+  "sounds": [
+   {
+    "name": "soundwave:dj_pad_3"
+   }
+  ]
+ },
+ "dj_pad_4": {
+  "subtitle": "subtitles.soundwave.dj_pad",
+  "sounds": [
+   {
+    "name": "soundwave:dj_pad_4"
+   }
+  ]
+ },
+ "dj_scratch": {
+  "subtitle": "subtitles.soundwave.dj_scratch",
+  "sounds": [
+   {
+    "name": "soundwave:dj_scratch"
+   }
+  ]
+ },
+ "dj_buildup": {
+  "subtitle": "subtitles.soundwave.dj_buildup",
+  "sounds": [
+   {
+    "name": "soundwave:dj_buildup"
+   }
+  ]
+ },
+ "dj_drop": {
+  "subtitle": "subtitles.soundwave.dj_drop",
+  "sounds": [
+   {
+    "name": "soundwave:dj_drop"
+   }
+  ]
+ },
+ "dj_solo": {
+  "subtitle": "subtitles.soundwave.dj_solo",
+  "sounds": [
+   {
+    "name": "soundwave:dj_solo"
+   }
+  ]
+ },
+ "dj_inspect": {
+  "subtitle": "subtitles.soundwave.dj_inspect",
+  "sounds": [
+   {
+    "name": "soundwave:dj_inspect"
+   }
+  ]
  }
 }

@@ -44,18 +44,26 @@ public final class GuitarAnim {
 	public static final int ALTO_WAVE = 42;
 	public static final int ALTO_SOLO = 43;
 	public static final int ALTO_INSPECT = 44;
-	public static final int COUNT = 45;
+	// DJ 컨트롤러 & 런치패드 (DJ_PAD ~ +3: 비트 루프 네 번)
+	public static final int DJ_TAP = 45;
+	public static final int DJ_PAD = 46;
+	public static final int DJ_SCRATCH = 50;
+	public static final int DJ_DROP = 51;
+	public static final int DJ_SOLO = 52;
+	public static final int DJ_INSPECT = 53;
+	public static final int COUNT = 54;
 	public static final String[] NAMES = {"guitar_strum", "guitar_strum_big", "guitar_pinch", "guitar_bend", "guitar_solo",
 			"guitar_inspect", "bass_groove", "bass_groove_big", "bass_slap", "bass_drop", "bass_solo", "bass_inspect",
 			"drum_clash", "drum_kick", "drum_hihat", "drum_snare", "drum_crash", "drum_choke", "drum_solo", "drum_inspect",
 			"synth_press", "synth_lead_1", "synth_lead_2", "synth_lead_3", "synth_lead_4", "synth_stab", "synth_drop",
 			"synth_solo", "synth_inspect", "violin_spiccato_1", "violin_spiccato_2", "violin_spiccato_3", "violin_spiccato_4",
 			"violin_pizz", "violin_release", "violin_solo", "violin_inspect", "alto_staccato_1", "alto_staccato_2",
-			"alto_staccato_3", "alto_staccato_4", "alto_blast", "alto_wave", "alto_solo", "alto_inspect"};
+			"alto_staccato_3", "alto_staccato_4", "alto_blast", "alto_wave", "alto_solo", "alto_inspect", "dj_tap", "dj_pad_1",
+			"dj_pad_2", "dj_pad_3", "dj_pad_4", "dj_scratch", "dj_drop", "dj_solo", "dj_inspect"};
 
 	public static boolean inspect(int anim) {
 		return anim == INSPECT || anim == BASS_INSPECT || anim == DRUM_INSPECT || anim == SYNTH_INSPECT
-				|| anim == VIOLIN_INSPECT || anim == ALTO_INSPECT;
+				|| anim == VIOLIN_INSPECT || anim == ALTO_INSPECT || anim == DJ_INSPECT;
 	}
 
 	private GuitarAnim() {

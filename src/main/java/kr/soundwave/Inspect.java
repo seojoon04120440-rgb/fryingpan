@@ -23,6 +23,7 @@ import net.minecraft.util.math.Vec3d;
  * 바이올린은 활에 송진 문지르기(4~28틱) → 개방현 G·D·A·E 튕기기(36·42·48·54틱) → A 현 한 번 긋기(60틱~), 84틱.
  * 알토 색소폰은 입에서 떼어 키를 하나씩 눌러 보고(6~22틱) → 마우스피스·리드 살피기(28~35틱) → 다시 물고 리드 확인(40틱)
  * → 테스트 톤 A4(50틱) → 옥타브 A5 + 짧은 릭(62틱~), 80틱.
+ * DJ 는 런치패드를 눈앞으로 들어 8x8 을 핑거 드러밍 (6틱부터 2틱마다 16타, 40틱 코드), 80틱. 펼친 덱 앞에서는 하지 않는다.
  * 피해는 없다. 좌클릭·우클릭·솔로를 쓰면 그 자리에서 끊기고 바로 그 동작으로 넘어간다.
  */
 public final class Inspect {
@@ -38,9 +39,10 @@ public final class Inspect {
 	public static final int VIOLIN_LENGTH = 84;
 
 	private record Show(ServerWorld world, PlayerEntity player, int start, boolean bass, boolean drum, boolean synth,
-			boolean violin, boolean alto) {
+			boolean violin, boolean alto, boolean dj) {
 		boolean holding() {
-			return this.alto ? AltoSaxSkills.holding(this.player)
+			return this.dj ? DjSkills.holding(this.player) && !DjSkills.standing(this.player)
+					: this.alto ? AltoSaxSkills.holding(this.player)
 					: this.violin ? ViolinSkills.holding(this.player)
 					: this.synth ? SynthSkills.holding(this.player) && !SynthSkills.standing(this.player)
 					: this.drum ? DrumSkills.holding(this.player)
@@ -69,7 +71,8 @@ public final class Inspect {
 	public static boolean start(ServerWorld world, PlayerEntity player) {
 		if (!Instruments.holdingAny(player) || player.isUsingItem() || active(player) || OverdriveSolo.playing(player)
 				|| BassSolo.playing(player) || DrumSolo.playing(player) || SynthSolo.playing(player)
-				|| ViolinSolo.playing(player) || AltoSaxSolo.playing(player) || SynthSkills.standing(player)) {
+				|| ViolinSolo.playing(player) || AltoSaxSolo.playing(player) || DjSolo.playing(player)
+				|| SynthSkills.standing(player) || DjSkills.standing(player)) {
 			return false;
 		}
 		boolean bass = BassSkills.holding(player);
@@ -77,13 +80,17 @@ public final class Inspect {
 		boolean synth = SynthSkills.holding(player);
 		boolean violin = ViolinSkills.holding(player);
 		boolean alto = AltoSaxSkills.holding(player);
-		SHOWS.add(new Show(world, player, GuitarSkills.now(world), bass, drum, synth, violin, alto));
-		if (violin) {
+		boolean dj = DjSkills.holding(player);
+		SHOWS.add(new Show(world, player, GuitarSkills.now(world), bass, drum, synth, violin, alto, dj));
+		if (dj) {
+			DjSkills.play(world, player, DjSounds.INSPECT, 1.3F, 1.0F);
+		} else if (violin) {
 			ViolinSkills.play(world, player, ViolinSounds.TUNE, 1.3F, 1.0F);
 		} else if (alto) {
 			AltoSaxSkills.play(world, player, AltoSaxSounds.INSPECT, 1.4F, 1.0F);
 		}
-		GuitarSkills.anim(player, alto ? GuitarAnim.ALTO_INSPECT : violin ? GuitarAnim.VIOLIN_INSPECT
+		GuitarSkills.anim(player, dj ? GuitarAnim.DJ_INSPECT : alto ? GuitarAnim.ALTO_INSPECT
+				: violin ? GuitarAnim.VIOLIN_INSPECT
 				: synth ? GuitarAnim.SYNTH_INSPECT : drum ? GuitarAnim.DRUM_INSPECT
 				: bass ? GuitarAnim.BASS_INSPECT : GuitarAnim.INSPECT);
 		return true;
@@ -95,7 +102,9 @@ public final class Inspect {
 			if (show.player == player) {
 				SHOWS.remove(show);
 				int t = GuitarSkills.now(show.world) - show.start;
-				if (show.alto) {
+				if (show.dj) {
+					stopSound(player, DjSounds.INSPECT);
+				} else if (show.alto) {
 					stopSound(player, AltoSaxSounds.INSPECT);
 				} else if (show.violin) {
 					stopSound(player, ViolinSounds.TUNE);
@@ -144,6 +153,15 @@ public final class Inspect {
 			}
 			if (show.alto) {
 				alto(world, player, t);
+				continue;
+			}
+			if (show.dj) {
+				if (t >= 6 && t <= 36 && t % 2 == 0) { // 패드를 두드릴 때마다 색 빛 대신 하얀 알갱이
+					Vec3d pad = around(player, -0.05, 1.2, 0.55);
+					world.spawnParticles(WaveFx.PALE, pad.x, pad.y, pad.z, 1, 0.08, 0.03, 0.08, 0.0);
+				} else if (t == 40) {
+					WaveFx.burst(world, around(player, -0.05, 1.2, 0.6), 0.6, 3, false);
+				}
 				continue;
 			}
 			if (show.synth) {

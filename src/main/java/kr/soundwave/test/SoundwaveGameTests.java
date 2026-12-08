@@ -9,6 +9,10 @@ import kr.soundwave.BassConfig;
 import kr.soundwave.BassSkills;
 import kr.soundwave.BassSolo;
 import kr.soundwave.DistortionGuitarItem;
+import kr.soundwave.DjConfig;
+import kr.soundwave.DjSkills;
+import kr.soundwave.DjSolo;
+import kr.soundwave.DjStandEntity;
 import kr.soundwave.DrumConfig;
 import kr.soundwave.DrumSeatEntity;
 import kr.soundwave.DrumSkills;
@@ -279,7 +283,7 @@ public class SoundwaveGameTests implements FabricGameTest {
 		SoundwaveMod.ITEM_GROUP.updateEntries(new ItemGroup.DisplayContext(world.getEnabledFeatures(), false,
 				world.getRegistryManager()));
 		java.util.List<ItemStack> shown = java.util.List.copyOf(SoundwaveMod.ITEM_GROUP.getDisplayStacks());
-		context.assertTrue(shown.size() == 108, "six sections of two rows: " + shown.size());
+		context.assertTrue(shown.size() == 126, "seven sections of two rows: " + shown.size());
 		context.assertTrue(shown.get(0).isOf(SoundwaveMod.TAB_SECTION) && TabSections.kind(shown.get(0)) == TabSections.HEAD
 				&& TabSections.section(shown.get(0)) == 0, "guitar banner first");
 		context.assertTrue(shown.get(9).isOf(SoundwaveMod.DISTORTION_GUITAR), "guitar under its banner");
@@ -820,6 +824,113 @@ public class SoundwaveGameTests implements FabricGameTest {
 			context.assertTrue(AltoSaxSkills.toggleMode(world, player) && AltoSaxSkills.toggleMode(world, player),
 					"switch to performance and back");
 			context.assertTrue(!AltoSaxSolo.start(world, player), "switching modes does not skip the battle cooldown");
+			context.assertTrue(WaveFx.count() == 0, "effects are cleaned up: " + WaveFx.count());
+			context.complete();
+		});
+	}
+
+	private static PlayerEntity dj(TestContext context, double x, double z) {
+		PlayerEntity player = guitarist(context, x, z);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(SoundwaveMod.DJ_CONTROLLER));
+		player.setOnGround(true);
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_dj", tickLimit = 110)
+	public void djLaunchpadDeckScratchAndDrop(TestContext context) {
+		ServerWorld world = context.getWorld();
+		Item r = Items.REDSTONE;
+		Item g = Items.GLOWSTONE_DUST;
+		Item j = Items.JUKEBOX;
+		Item n = Items.NOTE_BLOCK;
+		Item i = Items.IRON_INGOT;
+		Item a = Items.AIR;
+		CraftingRecipeInput input = CraftingRecipeInput.create(3, 3, Arrays.stream(new Item[] {r, g, r, j, n, j, i, a, i})
+				.map(item -> item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item)).toList());
+		ItemStack result = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, input, world)
+				.map(entry -> entry.value().craft(input, world.getRegistryManager())).orElse(ItemStack.EMPTY);
+		context.assertTrue(result.isOf(SoundwaveMod.DJ_CONTROLLER), "recipe should give the DJ controller: " + result);
+		PlayerEntity player = dj(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 3.5F, 6.5F);
+		PlayerEntity friend = friend(context, player);
+		context.runAtTick(1, () -> {
+			pin(context, husk, 3.5, 6.5);
+			context.assertTrue(DjSkills.note(world, player), "a launchpad sample shot");
+			context.assertTrue(!DjSkills.note(world, player), "too fast");
+		});
+		context.runAtTick(8, () -> {
+			context.assertTrue(husk.getHealth() < 400.0F, "the launchpad orb hits: " + husk.getHealth());
+			context.assertTrue(Resonance.stacks(husk) >= 1, "and leaves resonance");
+			context.assertTrue(DjSkills.deploy(world, player), "the deck is set up");
+			context.assertTrue(DjSkills.standing(player), "standing at the deck");
+			husk.setHealth(400.0F);
+		});
+		for (int k = 0; k < 4; k++) {
+			int layer = k;
+			context.runAtTick(10 + k * 6L, () -> {
+				pin(context, husk, 3.5, 6.5);
+				context.assertTrue(DjSkills.note(world, player), "loop layer " + layer);
+			});
+		}
+		context.runAtTick(40, () -> {
+			context.assertTrue(DjSkills.state(player).pad == 0, "the loop wraps after four layers");
+			context.assertTrue(husk.getHealth() < 400.0F - DjConfig.LOOP_DAMAGE, "loop orbs and the powered wave hit: "
+					+ husk.getHealth());
+			friend.setHealth(10.0F);
+			pin(context, husk, 3.5, 4.5);
+			context.assertTrue(DjSkills.scratch(world, player), "scratch");
+			context.assertTrue(!DjSkills.scratch(world, player), "scratch has a cooldown");
+			context.assertTrue(friend.getHealth() >= 10.0F + DjConfig.HEAL_SCRATCH - 0.01F, "scratch heals at once: "
+					+ friend.getHealth());
+			context.assertTrue(husk.getVelocity().horizontalLength() > 0.3, "and shoves back: " + husk.getVelocity());
+		});
+		context.runAtTick(48, () -> {
+			pin(context, husk, 3.5, 6.5);
+			DjSkills.buildup(world, player, DjConfig.TAP_TICKS);
+			context.assertTrue(husk.hasStatusEffect(StatusEffects.SLOWNESS), "the build-up slows");
+			context.assertTrue(husk.getVelocity().z < 0.0, "and pulls toward the deck: " + husk.getVelocity());
+		});
+		context.runAtTick(50, () -> {
+			pin(context, husk, 3.5, 5.5);
+			context.assertTrue(DjSkills.drop(world, player) == 1, "the drop hits");
+			context.assertTrue(husk.getVelocity().y > 0.2, "launched up: " + husk.getVelocity().y);
+			context.assertTrue(!Instruments.humming(player), "the build-up sound stops");
+		});
+		context.runAtTick(55, () -> {
+			DjStandEntity stand = DjSkills.stand(player);
+			context.assertTrue(DjSkills.retract(world, player), "pack the deck away");
+			context.assertTrue(!DjSkills.standing(player) && stand != null && stand.isRemoved(), "the stand is gone");
+		});
+		context.runAtTick(100, () -> {
+			context.assertTrue(WaveFx.count() == 0, "effects vanish: " + WaveFx.count());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_dj_solo", tickLimit = 220)
+	public void headlinerDropSetsUpAndSpeedsUpTheParty(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = dj(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 4.5F, 5.5F);
+		PlayerEntity friend = friend(context, player);
+		context.assertTrue(DjSolo.start(world, player), "the headliner drop starts");
+		context.assertTrue(DjSkills.standing(player), "it sets up the deck first");
+		context.assertTrue(!DjSolo.start(world, player), "one solo at a time");
+		context.assertTrue(!DjSkills.toggleMode(world, player), "no mode switch during the solo");
+		context.runAtTick(12, () -> {
+			context.assertTrue(friend.hasStatusEffect(StatusEffects.SPEED), "speed for the party");
+			context.assertTrue(friend.hasStatusEffect(StatusEffects.HASTE), "attack speed for the party");
+			context.assertTrue(friend.hasStatusEffect(StatusEffects.REGENERATION), "regeneration for the party");
+		});
+		context.runAtTick(DjConfig.SOLO_DROP + 14, () ->
+				context.assertTrue(husk.getHealth() < 400.0F - DjConfig.SOLO_DROP_DAMAGE, "the drop hits: " + husk.getHealth()));
+		context.runAtTick(DjConfig.SOLO_TICKS + 25, () -> {
+			context.assertTrue(!DjSolo.playing(player), "solo ends");
+			context.assertTrue(!DjSolo.start(world, player), "solo has a cooldown");
+			context.assertTrue(DjSkills.toggleMode(world, player) && DjSkills.toggleMode(world, player),
+					"switch to performance and back");
+			context.assertTrue(!DjSolo.start(world, player), "switching modes does not skip the battle cooldown");
+			context.assertTrue(DjSkills.retract(world, player), "pack the deck away");
 			context.assertTrue(WaveFx.count() == 0, "effects are cleaned up: " + WaveFx.count());
 			context.complete();
 		});

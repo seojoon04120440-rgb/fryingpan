@@ -91,6 +91,12 @@ final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderStat
 				ViolinProps.renderCaseInHand(matrices, vertexConsumers, light, carrier, this.getContextModel().leftArm);
 			}
 		}
+		if (player.getMainHandStack().isOf(SoundwaveMod.DJ_CONTROLLER) && !(player.getVehicle() instanceof kr.soundwave.DjStandEntity)
+				&& GuitarAnimations.holding(player) && player instanceof net.minecraft.client.network.AbstractClientPlayerEntity dj) {
+			// DJ (펼치지 않았을 때): 왼손에 8x8 런치패드
+			DjProps.renderPad(matrices, vertexConsumers, light, dj, DrumSticks.stack(dj), this.getContextModel().leftArm,
+					client.getRenderTickCounter().getTickDelta(false));
+		}
 		Rig worn = Rig.of(player.getMainHandStack());
 		Rig bagged = Rig.of(player.getOffHandStack());
 		if (worn == null && bagged == null) {

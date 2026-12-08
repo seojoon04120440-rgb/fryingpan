@@ -56,7 +56,7 @@ public final class Instruments {
 	}
 
 	/**
-	 * 우클릭을 누르고 있는 동안의 소리 (레가토, 오버블로우, 글리산도, 스네어 롤): play 와 같지만, 우클릭을 떼거나 아이템을 바꾸면
+	 * 우클릭을 누르고 있는 동안의 소리 (레가토, 오버블로우, 글리산도, 빌드업, 스네어 롤): play 와 같지만, 우클릭을 떼거나 아이템을 바꾸면
 	 * 남은 소리를 바로 끊는다 (1.7.1: 다 모으기 전에 떼면 소리가 끝까지 이어지던 것).
 	 */
 	public static void hum(ServerWorld world, PlayerEntity performer, SoundEvent sound, float volume, float pitch,
@@ -83,17 +83,19 @@ public final class Instruments {
 		}
 	}
 
-	/** 이 모드의 악기인가 (기타, 베이스, 드럼, 신디사이저, 바이올린, 알토 색소폰) */
+	/** 이 모드의 악기인가 (기타, 베이스, 드럼, 신디사이저, 바이올린, 알토 색소폰, DJ) */
 	public static boolean isInstrument(ItemStack stack) {
 		return stack.isOf(SoundwaveMod.DISTORTION_GUITAR) || stack.isOf(SoundwaveMod.HEAVY_BASS)
 				|| stack.isOf(SoundwaveMod.FULL_DRUM_KIT) || stack.isOf(SoundwaveMod.STAGE_SYNTH)
-				|| stack.isOf(SoundwaveMod.CONCERT_VIOLIN) || stack.isOf(SoundwaveMod.ALTO_SAXOPHONE);
+				|| stack.isOf(SoundwaveMod.CONCERT_VIOLIN) || stack.isOf(SoundwaveMod.ALTO_SAXOPHONE)
+				|| stack.isOf(SoundwaveMod.DJ_CONTROLLER);
 	}
 
 	/** 손에 든 악기로 연주할 수 있는가 */
 	public static boolean holdingAny(PlayerEntity player) {
 		return GuitarSkills.holding(player) || BassSkills.holding(player) || DrumSkills.holding(player)
-				|| SynthSkills.holding(player) || ViolinSkills.holding(player) || AltoSaxSkills.holding(player);
+				|| SynthSkills.holding(player) || ViolinSkills.holding(player) || AltoSaxSkills.holding(player)
+				|| DjSkills.holding(player);
 	}
 
 	/** 연주자를 따라가는 소리 + 들은 파티원 회복 */
