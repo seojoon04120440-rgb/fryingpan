@@ -2,6 +2,7 @@
 
 - guitar: 월넛 나뭇결 그러데이션 + 하얀 고음 파형
 - bass: 유광 검정 + 아래 거북등 띠 + 크고 느린 하얀 저음 파형
+- drum: 검정 스파클 셸 + 금빛 심벌 두 장 + 킥처럼 뾰족한 하얀 박자 파형
 """
 import math
 import os
@@ -70,9 +71,35 @@ def bass():
     return img
 
 
+def drum():
+    img = base((30, 30, 36), (8, 8, 10), (90, 90, 100), (4, 4, 6))
+    sparkle = RNG.random((H, W)) > 0.93
+    img[2:-2, 17:-1, :3] += (sparkle[2:-2, 17:-1, None] * 60)
+    # 금빛 심벌 두 장 (비스듬한 타원)
+    for cx, cy, rx, ry in ((104, 6, 10, 2.4), (124, 10, 8, 2.0)):
+        for y in range(2, H - 2):
+            for x in range(18, W - 1):
+                d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+                if d <= 1.0:
+                    shade = 1.0 - 0.35 * d + (0.12 if (x + y) % 3 == 0 else 0.0)
+                    img[y, x, :3] = np.array((222, 172, 70)) * shade
+        img[int(cy), cx - 1:cx + 2, :3] = (120, 84, 30)
+    # 킥 박자 파형: 네 박마다 뾰족한 스파이크
+    prev = 9
+    for x in range(136, 157):
+        k = (x - 136) % 10
+        y = 9 - (6 if k == 1 else -5 if k == 2 else 2 if k == 6 else -2 if k == 7 else 0)
+        for yy in range(min(prev, y), max(prev, y) + 1):
+            if 2 <= yy <= H - 3:
+                img[yy, x, :3] = (255, 255, 255)
+        prev = y
+    img[8:11, 158:160, :3] = (235, 245, 255)
+    return img
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name, fn in (("guitar", guitar), ("bass", bass)):
+    for name, fn in (("guitar", guitar), ("bass", bass), ("drum", drum)):
         Image.fromarray(np.clip(fn(), 0, 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, name + ".png"))
         print(name)
 

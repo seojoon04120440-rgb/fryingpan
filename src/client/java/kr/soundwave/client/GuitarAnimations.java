@@ -34,8 +34,12 @@ public final class GuitarAnimations {
 	private static final Identifier CHUG = SoundwaveMod.id("guitar_chug");
 	private static final Identifier BASS_IDLE = SoundwaveMod.id("bass_idle");
 	private static final Identifier BASS_PULSE = SoundwaveMod.id("bass_pulse");
+	private static final Identifier DRUM_CARRY = SoundwaveMod.id("drum_carry");
+	private static final Identifier DRUM_SEAT = SoundwaveMod.id("drum_seat");
+	private static final Identifier DRUM_ROLL = SoundwaveMod.id("drum_roll");
 	/** 1인칭에서 쓰는 동작 길이 (밀리초), GuitarAnim 번호 순서 */
-	static final int[] DURATION = {500, 800, 600, 800, 7000, 4000, 500, 800, 600, 900, 7000, 4000};
+	static final int[] DURATION = {500, 800, 600, 800, 7000, 4000, 500, 800, 600, 900, 7000, 4000,
+			500, 300, 300, 300, 700, 900, 7500, 4000};
 
 	record Play(int anim, long start) {
 		float progress() {
@@ -46,8 +50,8 @@ public final class GuitarAnimations {
 	private static final Map<Integer, Play> PLAYS = new HashMap<>();
 	/** ACTION 층에 지금 걸린 것: GuitarAnim 번호, 팜 뮤트는 -2 */
 	private static final Map<Integer, Integer> CURRENT = new HashMap<>();
-	/** IDLE 층에 지금 걸린 대기 자세가 베이스용인가 */
-	private static final Map<Integer, Boolean> IDLE_BASS = new HashMap<>();
+	/** IDLE 층에 지금 걸린 대기 자세 */
+	private static final Map<Integer, Identifier> IDLE_NOW = new HashMap<>();
 	private static final int CHUGGING = -2;
 
 	private GuitarAnimations() {
@@ -60,7 +64,7 @@ public final class GuitarAnimations {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			PLAYS.clear();
 			CURRENT.clear();
-			IDLE_BASS.clear();
+			IDLE_NOW.clear();
 		});
 	}
 
@@ -107,19 +111,22 @@ public final class GuitarAnimations {
 				}
 				PLAYS.remove(id);
 				CURRENT.remove(id);
-				IDLE_BASS.remove(id);
+				IDLE_NOW.remove(id);
 				continue;
 			}
 			boolean bass = bass(player);
-			if (!idle.isActive() || !Boolean.valueOf(bass).equals(IDLE_BASS.get(id))) {
-				idle.setAnimation(animation(bass ? BASS_IDLE : IDLE));
-				IDLE_BASS.put(id, bass);
+			boolean drum = player.getMainHandStack().isOf(SoundwaveMod.FULL_DRUM_KIT);
+			Identifier want = drum ? (player.getVehicle() instanceof kr.soundwave.DrumSeatEntity ? DRUM_SEAT : DRUM_CARRY)
+					: bass ? BASS_IDLE : IDLE;
+			if (!idle.isActive() || !want.equals(IDLE_NOW.get(id))) {
+				idle.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(3, Ease.INOUTSINE), animation(want), true);
+				IDLE_NOW.put(id, want);
 			}
 			Integer current = CURRENT.get(id);
 			boolean busy = action.isActive() && current != null && current != CHUGGING && !GuitarAnim.inspect(current);
 			if (chugging(player)) {
 				if (!busy && (current == null || current != CHUGGING || !action.isActive())) {
-					KeyframeAnimationPlayer chug = animation(bass ? BASS_PULSE : CHUG);
+					KeyframeAnimationPlayer chug = animation(drum ? DRUM_ROLL : bass ? BASS_PULSE : CHUG);
 					if (chug != null) {
 						action.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(2, Ease.INOUTSINE), chug, true);
 						CURRENT.put(id, CHUGGING);

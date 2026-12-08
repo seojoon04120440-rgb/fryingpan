@@ -8,6 +8,10 @@ import kr.soundwave.GuitarConfig;
 import kr.soundwave.GuitarSounds;
 import kr.soundwave.GuitarStatePayload;
 import kr.soundwave.DistortionGuitarItem;
+import kr.soundwave.DrumConfig;
+import kr.soundwave.DrumRetractPayload;
+import kr.soundwave.DrumSeatEntity;
+import kr.soundwave.DrumSounds;
 import kr.soundwave.ModePayload;
 import kr.soundwave.InspectPayload;
 import kr.soundwave.SoloPayload;
@@ -17,6 +21,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
@@ -41,11 +46,13 @@ public class SoundwaveClient implements ClientModInitializer {
 	private static GuitarStatePayload state = new GuitarStatePayload(0, 0, 0, 0, 0, 0);
 	private static int stateAge;
 	private static int clientTicks;
+	private static boolean jumpHeld;
 
 	@Override
 	public void onInitializeClient() {
 		GuitarAnimations.register();
 		PartyClient.register();
+		EntityRendererRegistry.register(SoundwaveMod.DRUM_SEAT, DrumKitRenderer::new);
 		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof PlayerEntityRenderer playerRenderer) {
 				helper.register(new GuitarFeatureRenderer(playerRenderer));
@@ -65,6 +72,13 @@ public class SoundwaveClient implements ClientModInitializer {
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			clientTicks++;
+			// 드럼 의자에서 점프: 일어나며 세트를 바로 거둔다.
+			boolean jump = client.options.jumpKey.isPressed();
+			if (jump && !jumpHeld && client.player != null && client.currentScreen == null
+					&& client.player.getVehicle() instanceof DrumSeatEntity && ClientPlayNetworking.canSend(DrumRetractPayload.ID)) {
+				ClientPlayNetworking.send(DrumRetractPayload.INSTANCE);
+			}
+			jumpHeld = jump;
 			while (inspectKey.wasPressed()) {
 				if (client.player != null && client.currentScreen == null && !client.player.isUsingItem()
 						&& GuitarAnimations.holding(client.player) && ClientPlayNetworking.canSend(InspectPayload.ID)) {
@@ -104,7 +118,10 @@ public class SoundwaveClient implements ClientModInitializer {
 				|| (clickCount == 0 && !client.options.attackKey.isPressed())) {
 			return false;
 		}
-		if (!player.isUsingItem() && (player.age < lastChord || player.age - lastChord >= GuitarConfig.CHORD_INTERVAL)
+		boolean drum = player.getMainHandStack().isOf(SoundwaveMod.FULL_DRUM_KIT);
+		int interval = !drum ? GuitarConfig.CHORD_INTERVAL
+				: player.getVehicle() instanceof DrumSeatEntity ? DrumConfig.BEAT_INTERVAL : DrumConfig.CLASH_INTERVAL;
+		if (!player.isUsingItem() && (player.age < lastChord || player.age - lastChord >= interval)
 				&& ClientPlayNetworking.canSend(ChordPayload.ID)) {
 			lastChord = player.age;
 			GuitarAnimations.cancelInspect(player);
@@ -115,7 +132,11 @@ public class SoundwaveClient implements ClientModInitializer {
 
 	public static void renderFirstPerson(AbstractClientPlayerEntity player, float tickDelta, float pitch,
 			float equipProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
-		GuitarFirstPerson.render(player, tickDelta, pitch, equipProgress, matrices, vertexConsumers, light);
+		if (player.getMainHandStack().isOf(SoundwaveMod.FULL_DRUM_KIT)) {
+			DrumFirstPerson.render(player, tickDelta, pitch, equipProgress, matrices, vertexConsumers, light);
+		} else {
+			GuitarFirstPerson.render(player, tickDelta, pitch, equipProgress, matrices, vertexConsumers, light);
+		}
 	}
 
 	/** 핫바 오른쪽: 다음 코드(음), 텐션(그루브) 칸, 하모닉스(슬랩)·솔로 대기 */
@@ -123,6 +144,10 @@ public class SoundwaveClient implements ClientModInitializer {
 		MinecraftClient client = MinecraftClient.getInstance();
 		if (client.player == null || client.options.hudHidden || client.player.isSpectator()
 				|| !Instruments.isInstrument(client.player.getMainHandStack())) {
+			return;
+		}
+		if (client.player.getMainHandStack().isOf(SoundwaveMod.FULL_DRUM_KIT)) {
+			drumHud(context, client);
 			return;
 		}
 		boolean bass = client.player.getMainHandStack().isOf(SoundwaveMod.HEAVY_BASS);
@@ -168,6 +193,48 @@ public class SoundwaveClient implements ClientModInitializer {
 						.append(solo > 0 ? " " + seconds(solo) : " ✔");
 		// 화면이 좁아 한 줄에 다 들어가지 않으면 솔로는 다음 줄에
 		int sx = x + client.textRenderer.getWidth(pinchText) + 8;
+		boolean fits = sx + client.textRenderer.getWidth(soloText) <= screenW - 2;
+		context.drawTextWithShadow(client.textRenderer, soloText, fits ? sx : x, fits ? y + 22 : y + 32,
+				playing > 0 ? 0xFFFFF4A0 : solo > 0 ? 0xFF808890 : 0xFFFFD36A);
+	}
+
+	/** 드럼: 모드, 앉았는지(다음 박 + 한 마디 4칸), 크래시·솔로 대기 */
+	private static void drumHud(DrawContext context, MinecraftClient client) {
+		GuitarStatePayload state = (SoundwaveClient.state.flags() & 8) != 0 ? SoundwaveClient.state
+				: new GuitarStatePayload(0, 0, 8, 0, 0, 0);
+		int passed = clientTicks - stateAge;
+		int screenW = context.getScaledWindowWidth();
+		int x = screenW / 2 + 97 + (client.player.getMainArm() == Arm.LEFT ? 29 : 0);
+		int y = context.getScaledWindowHeight() - 46;
+		boolean performance = DistortionGuitarItem.performance(client.player.getMainHandStack());
+		Text mode = Text.translatable(performance ? "hud.soundwave.mode_performance" : "hud.soundwave.mode_battle",
+				modeKey.getBoundKeyLocalizedText());
+		context.drawTextWithShadow(client.textRenderer, mode, x, y - 11, performance ? 0xFF8FE8FF : 0xFFFF8A80);
+		boolean seated = client.player.getVehicle() instanceof DrumSeatEntity;
+		if (!seated) {
+			context.drawTextWithShadow(client.textRenderer, Text.translatable("hud.soundwave.drum_deploy"), x, y, 0xFFD8E4F0);
+		} else {
+			int beat = passed > DrumConfig.GROOVE_KEEP ? 0 : Math.floorMod(state.chord(), 4);
+			Text next = Text.translatable("hud.soundwave.drum_beat",
+					Text.translatable("hud.soundwave.drum_" + DrumSounds.BEAT_NAMES[beat].toLowerCase(java.util.Locale.ROOT)));
+			context.drawTextWithShadow(client.textRenderer, next, x, y, 0xFFD8E4F0);
+		}
+		// 한 마디 4박: 지금 칠 박이 밝다.
+		context.fill(x, y + 11, x + 4 * 9 + 3, y + 19, 0x90000000);
+		int beat = seated && passed <= DrumConfig.GROOVE_KEEP ? Math.floorMod(state.chord(), 4) : -1;
+		for (int i = 0; i < 4; i++) {
+			int color = i == beat ? 0xFFFFFFFF : i % 2 == 0 ? 0xFF6F7C90 : 0xFF3A3E48;
+			context.fill(x + 2 + i * 9, y + 13, x + 10 + i * 9, y + 17, color);
+		}
+		int crash = Math.max(0, state.pinch() - passed);
+		int solo = Math.max(0, state.solo() - passed);
+		int playing = Math.max(0, state.playing() - passed);
+		Text crashText = Text.translatable("hud.soundwave.drum_crash").append(crash > 0 ? " " + seconds(crash) : " ✔");
+		context.drawTextWithShadow(client.textRenderer, crashText, x, y + 22, crash > 0 ? 0xFF808890 : 0xFFE8F2FF);
+		Text soloText = playing > 0 ? Text.translatable("hud.soundwave.drum_playing")
+				: Text.translatable("hud.soundwave.drum_solo", soloKey.getBoundKeyLocalizedText())
+						.append(solo > 0 ? " " + seconds(solo) : " ✔");
+		int sx = x + client.textRenderer.getWidth(crashText) + 8;
 		boolean fits = sx + client.textRenderer.getWidth(soloText) <= screenW - 2;
 		context.drawTextWithShadow(client.textRenderer, soloText, fits ? sx : x, fits ? y + 22 : y + 32,
 				playing > 0 ? 0xFFFFF4A0 : solo > 0 ? 0xFF808890 : 0xFFFFD36A);

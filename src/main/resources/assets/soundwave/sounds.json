@@ -191,5 +191,85 @@
     "name": "soundwave:bass_check_slap"
    }
   ]
+ },
+ "drum_kick": {
+  "subtitle": "subtitles.soundwave.drum_kick",
+  "sounds": [
+   {
+    "name": "soundwave:drum_kick"
+   }
+  ]
+ },
+ "drum_snare": {
+  "subtitle": "subtitles.soundwave.drum_snare",
+  "sounds": [
+   {
+    "name": "soundwave:drum_snare"
+   }
+  ]
+ },
+ "drum_hihat": {
+  "subtitle": "subtitles.soundwave.drum_hihat",
+  "sounds": [
+   {
+    "name": "soundwave:drum_hihat"
+   }
+  ]
+ },
+ "drum_tom": {
+  "subtitle": "subtitles.soundwave.drum_tom",
+  "sounds": [
+   {
+    "name": "soundwave:drum_tom"
+   }
+  ]
+ },
+ "drum_crash": {
+  "subtitle": "subtitles.soundwave.drum_crash",
+  "sounds": [
+   {
+    "name": "soundwave:drum_crash"
+   }
+  ]
+ },
+ "drum_roll": {
+  "subtitle": "subtitles.soundwave.drum_roll",
+  "sounds": [
+   {
+    "name": "soundwave:drum_roll"
+   }
+  ]
+ },
+ "drum_choke": {
+  "subtitle": "subtitles.soundwave.drum_choke",
+  "sounds": [
+   {
+    "name": "soundwave:drum_choke"
+   }
+  ]
+ },
+ "drum_stick": {
+  "subtitle": "subtitles.soundwave.drum_stick",
+  "sounds": [
+   {
+    "name": "soundwave:drum_stick"
+   }
+  ]
+ },
+ "drum_stick_count": {
+  "subtitle": "subtitles.soundwave.drum_stick_count",
+  "sounds": [
+   {
+    "name": "soundwave:drum_stick_count"
+   }
+  ]
+ },
+ "drum_solo": {
+  "subtitle": "subtitles.soundwave.drum_solo",
+  "sounds": [
+   {
+    "name": "soundwave:drum_solo"
+   }
+  ]
  }
 }

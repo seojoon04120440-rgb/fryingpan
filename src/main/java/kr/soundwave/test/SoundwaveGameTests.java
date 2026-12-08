@@ -6,6 +6,10 @@ import kr.soundwave.BassConfig;
 import kr.soundwave.BassSkills;
 import kr.soundwave.BassSolo;
 import kr.soundwave.DistortionGuitarItem;
+import kr.soundwave.DrumConfig;
+import kr.soundwave.DrumSeatEntity;
+import kr.soundwave.DrumSkills;
+import kr.soundwave.DrumSolo;
 import kr.soundwave.GuitarConfig;
 import kr.soundwave.Inspect;
 import kr.soundwave.party.Party;
@@ -264,13 +268,16 @@ public class SoundwaveGameTests implements FabricGameTest {
 		SoundwaveMod.ITEM_GROUP.updateEntries(new ItemGroup.DisplayContext(world.getEnabledFeatures(), false,
 				world.getRegistryManager()));
 		java.util.List<ItemStack> shown = java.util.List.copyOf(SoundwaveMod.ITEM_GROUP.getDisplayStacks());
-		context.assertTrue(shown.size() == 36, "two sections of two rows: " + shown.size());
+		context.assertTrue(shown.size() == 54, "three sections of two rows: " + shown.size());
 		context.assertTrue(shown.get(0).isOf(SoundwaveMod.TAB_SECTION) && TabSections.kind(shown.get(0)) == TabSections.HEAD
 				&& TabSections.section(shown.get(0)) == 0, "guitar banner first");
 		context.assertTrue(shown.get(9).isOf(SoundwaveMod.DISTORTION_GUITAR), "guitar under its banner");
 		context.assertTrue(shown.get(18).isOf(SoundwaveMod.TAB_SECTION) && TabSections.section(shown.get(18)) == 1,
 				"bass banner starts a new row");
 		context.assertTrue(shown.get(27).isOf(SoundwaveMod.HEAVY_BASS), "bass under its banner");
+		context.assertTrue(shown.get(36).isOf(SoundwaveMod.TAB_SECTION) && TabSections.section(shown.get(36)) == 2,
+				"drum banner starts a new row");
+		context.assertTrue(shown.get(45).isOf(SoundwaveMod.FULL_DRUM_KIT), "drum kit under its banner");
 		context.assertTrue(SoundwaveMod.ITEM_GROUP.getSearchTabStacks().stream()
 				.noneMatch(stack -> stack.isOf(SoundwaveMod.TAB_SECTION)), "banners are not searchable");
 		PlayerEntity player = bassist(context, 3.5, 1.5);
@@ -354,6 +361,123 @@ public class SoundwaveGameTests implements FabricGameTest {
 			context.assertTrue(BassSkills.toggleMode(world, player) && BassSkills.toggleMode(world, player),
 					"switch to performance and back");
 			context.assertTrue(!BassSolo.start(world, player), "switching modes does not skip the battle cooldown");
+			context.assertTrue(WaveFx.count() == 0, "effects are cleaned up: " + WaveFx.count());
+			context.complete();
+		});
+	}
+	private static PlayerEntity drummer(TestContext context, double x, double z) {
+		PlayerEntity player = guitarist(context, x, z);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(SoundwaveMod.FULL_DRUM_KIT));
+		player.setOnGround(true);
+		return player;
+	}
+
+	private static PlayerEntity friend(TestContext context, PlayerEntity leader) {
+		PlayerEntity friend = context.createMockPlayer(GameMode.SURVIVAL);
+		Vec3d pos = context.getAbsolute(new Vec3d(1.5, 2.0, 1.5));
+		friend.refreshPositionAndAngles(pos.x, pos.y, pos.z, 180.0F, 0.0F);
+		context.assertTrue(Party.form(leader, friend), "party formed");
+		return friend;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_drum_kit", tickLimit = 100)
+	public void drumKitDeploysGroovesAndPacksAway(TestContext context) {
+		ServerWorld world = context.getWorld();
+		Item g = Items.GOLD_INGOT;
+		Item l = Items.LEATHER;
+		Item n = Items.NOTE_BLOCK;
+		Item s = Items.STICK;
+		Item i = Items.IRON_INGOT;
+		Item a = Items.AIR;
+		CraftingRecipeInput input = CraftingRecipeInput.create(3, 3, Arrays.stream(new Item[] {a, g, a, l, n, l, s, i, s})
+				.map(item -> item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item)).toList());
+		ItemStack result = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, input, world)
+				.map(entry -> entry.value().craft(input, world.getRegistryManager())).orElse(ItemStack.EMPTY);
+		context.assertTrue(result.isOf(SoundwaveMod.FULL_DRUM_KIT), "recipe should give the drum kit: " + result);
+		PlayerEntity player = drummer(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 3.5F, 5.5F);
+		PlayerEntity friend = friend(context, player);
+		context.runAtTick(1, () -> {
+			pin(context, husk, 3.5, 4.0);
+			context.assertTrue(DrumSkills.beat(world, player), "standing left click clashes the sticks");
+			context.assertTrue(!DrumSkills.seated(player), "still standing");
+		});
+		context.runAtTick(3, () -> {
+			context.assertTrue(DrumSkills.deploy(world, player), "the kit is set up");
+			context.assertTrue(DrumSkills.seated(player), "sitting on the throne");
+			context.assertTrue(!DrumSkills.deploy(world, player), "only one kit");
+			friend.setHealth(10.0F);
+			husk.setHealth(400.0F);
+		});
+		for (int k = 0; k < 4; k++) {
+			int beat = k;
+			context.runAtTick(5 + k * 6L, () -> {
+				pin(context, husk, 3.5, 4.5);
+				context.assertTrue(DrumSkills.beat(world, player), "beat " + beat + " should play");
+				context.assertTrue(!DrumSkills.beat(world, player), "the same tick is too fast");
+			});
+		}
+		context.runAtTick(30, () -> {
+			context.assertTrue(DrumSkills.state(player).beat == 0 && DrumSkills.state(player).bars == 1, "one full bar");
+			context.assertTrue(husk.getHealth() < 400.0F - DrumConfig.KICK_DAMAGE, "kick wave and snare hit: " + husk.getHealth());
+			context.assertTrue(Resonance.stacks(husk) >= 2, "drum hits stack resonance: " + Resonance.stacks(husk));
+			context.assertTrue(friend.getHealth() > 10.0F, "the beat heals the friend: " + friend.getHealth());
+			context.assertTrue(friend.hasStatusEffect(StatusEffects.SPEED) && friend.hasStatusEffect(StatusEffects.HASTE),
+					"tempo master speeds up the party");
+			friend.setHealth(10.0F);
+			context.assertTrue(DrumSkills.crash(world, player), "crash break");
+			context.assertTrue(!DrumSkills.crash(world, player), "crash has a cooldown");
+			context.assertTrue(friend.getHealth() >= 10.0F + DrumConfig.HEAL_CRASH - 0.01F, "crash heals at once: "
+					+ friend.getHealth());
+		});
+		context.runAtTick(33, () -> {
+			pin(context, husk, 3.5, 4.5);
+			DrumSkills.roll(world, player, DrumConfig.TAP_TICKS);
+			context.assertTrue(husk.hasStatusEffect(StatusEffects.SLOWNESS), "the roll slows");
+		});
+		context.runAtTick(35, () -> {
+			pin(context, husk, 3.5, 4.5);
+			context.assertTrue(DrumSkills.choke(world, player) == 1, "double kick & choke hits");
+			context.assertTrue(husk.getVelocity().y > 0.2, "launched up: " + husk.getVelocity().y);
+		});
+		context.runAtTick(40, () -> {
+			DrumSeatEntity seat = DrumSkills.seat(player);
+			context.assertTrue(DrumSkills.retract(world, player), "pack the kit away");
+			context.assertTrue(!DrumSkills.seated(player) && seat != null && seat.isRemoved(), "the kit is gone");
+		});
+		context.runAtTick(95, () -> {
+			context.assertTrue(WaveFx.count() == 0, "orbs vanish: " + WaveFx.count());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_drum_solo", tickLimit = 220)
+	public void thunderousSoloSetsUpTheKitAndPowersTheParty(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = drummer(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 6.5F, 5.5F);
+		PlayerEntity friend = friend(context, player);
+		context.assertTrue(DrumSolo.start(world, player), "the drum solo starts");
+		context.assertTrue(DrumSkills.seated(player), "the solo sets up the kit first");
+		context.assertTrue(!DrumSolo.start(world, player), "one solo at a time");
+		context.assertTrue(!DrumSkills.toggleMode(world, player), "no mode switch during the solo");
+		context.runAtTick(12, () -> {
+			context.assertTrue(DrumSolo.steady(friend) && DrumSolo.steady(player), "knockback immunity for the party");
+			context.assertTrue(friend.hasStatusEffect(StatusEffects.REGENERATION), "regeneration for the party");
+			context.assertTrue(friend.getStatusEffect(StatusEffects.HASTE) != null
+					&& friend.getStatusEffect(StatusEffects.HASTE).getAmplifier() == 2, "max attack speed for the party");
+		});
+		context.runAtTick(DrumConfig.SOLO_FINALE + 3, () ->
+				context.assertTrue(husk.getHealth() < 400.0F - DrumConfig.SOLO_FINALE_DAMAGE * 0.8F, "beats and finale hit: "
+						+ husk.getHealth()));
+		context.runAtTick(DrumConfig.SOLO_TICKS + 25, () -> {
+			context.assertTrue(!DrumSolo.playing(player), "solo ends");
+			context.assertTrue(!DrumSolo.steady(friend) && !DrumSolo.steady(player), "the buff is taken back");
+			context.assertTrue(!DrumSolo.start(world, player), "solo has a cooldown");
+			context.assertTrue(DrumSkills.toggleMode(world, player) && DrumSkills.toggleMode(world, player),
+					"switch to performance and back");
+			context.assertTrue(!DrumSolo.start(world, player), "switching modes does not skip the battle cooldown");
+			context.assertTrue(DrumSkills.retract(world, player), "pack the kit away");
 			context.assertTrue(WaveFx.count() == 0, "effects are cleaned up: " + WaveFx.count());
 			context.complete();
 		});

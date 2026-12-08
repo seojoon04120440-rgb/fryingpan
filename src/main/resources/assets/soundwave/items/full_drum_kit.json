@@ -1,0 +1,67 @@
+{
+ "model": {
+  "type": "minecraft:range_dispatch",
+  "property": "minecraft:custom_model_data",
+  "index": 0,
+  "entries": [
+   {
+    "threshold": 1,
+    "model": {
+     "type": "minecraft:model",
+     "model": "soundwave:item/drum_kit_stand"
+    }
+   },
+   {
+    "threshold": 2,
+    "model": {
+     "type": "minecraft:model",
+     "model": "soundwave:item/drum_stick"
+    }
+   },
+   {
+    "threshold": 3,
+    "model": {
+     "type": "minecraft:model",
+     "model": "soundwave:item/drum_crash"
+    }
+   },
+   {
+    "threshold": 4,
+    "model": {
+     "type": "minecraft:model",
+     "model": "soundwave:item/drum_ride"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:select",
+   "property": "minecraft:display_context",
+   "cases": [
+    {
+     "when": [
+      "thirdperson_righthand",
+      "thirdperson_lefthand",
+      "head"
+     ],
+     "model": {
+      "type": "minecraft:empty"
+     }
+    },
+    {
+     "when": [
+      "firstperson_righthand",
+      "firstperson_lefthand"
+     ],
+     "model": {
+      "type": "minecraft:model",
+      "model": "soundwave:item/drum_stick"
+     }
+    }
+   ],
+   "fallback": {
+    "type": "minecraft:model",
+    "model": "soundwave:item/drum_kit"
+   }
+  }
+ }
+}

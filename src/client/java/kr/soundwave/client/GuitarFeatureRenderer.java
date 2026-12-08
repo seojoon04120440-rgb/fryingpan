@@ -38,6 +38,14 @@ final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderStat
 				|| player.isSpectator()) {
 			return;
 		}
+		if (player.getMainHandStack().isOf(SoundwaveMod.FULL_DRUM_KIT)
+				&& player instanceof net.minecraft.client.network.AbstractClientPlayerEntity drummer) {
+			// 드럼: 두 손에 스틱 (세트는 펼쳤을 때 DrumKitRenderer 가 그린다)
+			dev.kosmx.playerAnim.api.layered.AnimationStack anim = DrumSticks.stack(drummer);
+			float tickDelta = client.getRenderTickCounter().getTickDelta(false);
+			DrumSticks.render(matrices, vertexConsumers, light, drummer, anim, this.getContextModel().rightArm, true, tickDelta);
+			DrumSticks.render(matrices, vertexConsumers, light, drummer, anim, this.getContextModel().leftArm, false, tickDelta);
+		}
 		Rig worn = Rig.of(player.getMainHandStack());
 		Rig bagged = Rig.of(player.getOffHandStack());
 		if (worn == null && bagged == null) {

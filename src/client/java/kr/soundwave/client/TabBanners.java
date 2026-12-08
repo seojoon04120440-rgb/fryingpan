@@ -29,7 +29,8 @@ public final class TabBanners {
 
 	private static ItemStack icon(int section) {
 		if (icons == null) {
-			icons = new ItemStack[] {new ItemStack(SoundwaveMod.DISTORTION_GUITAR), new ItemStack(SoundwaveMod.HEAVY_BASS)};
+			icons = new ItemStack[] {new ItemStack(SoundwaveMod.DISTORTION_GUITAR), new ItemStack(SoundwaveMod.HEAVY_BASS),
+					new ItemStack(SoundwaveMod.FULL_DRUM_KIT)};
 		}
 		return icons[Math.max(0, Math.min(icons.length - 1, section))];
 	}

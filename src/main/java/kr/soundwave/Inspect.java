@@ -19,6 +19,7 @@ import net.minecraft.util.math.Vec3d;
 
 /**
  * [I] 자세히 보기: 1단계 둘러보기(0~24틱) → 2단계 튜닝(24~56틱, 56에 음이 맞음) → 3단계 한 번 치기(61틱~).
+ * 드럼은 스틱 돌리기(0~36틱) → 스틱으로 1-2-3-4 카운트(40·48·56·64틱) → 가벼운 반짝임.
  * 피해는 없다. 좌클릭·우클릭·솔로를 쓰면 그 자리에서 끊기고 바로 그 동작으로 넘어간다.
  */
 public final class Inspect {
@@ -27,9 +28,12 @@ public final class Inspect {
 	public static final int CHECK_AT = 61;
 	public static final int LENGTH = 80;
 
-	private record Show(ServerWorld world, PlayerEntity player, int start, boolean bass) {
+	public static final int COUNT_AT = 40;
+
+	private record Show(ServerWorld world, PlayerEntity player, int start, boolean bass, boolean drum) {
 		boolean holding() {
-			return this.bass ? BassSkills.holding(this.player) : GuitarSkills.holding(this.player);
+			return this.drum ? DrumSkills.holding(this.player)
+					: this.bass ? BassSkills.holding(this.player) : GuitarSkills.holding(this.player);
 		}
 	}
 
@@ -49,12 +53,13 @@ public final class Inspect {
 
 	public static boolean start(ServerWorld world, PlayerEntity player) {
 		if (!Instruments.holdingAny(player) || player.isUsingItem() || active(player) || OverdriveSolo.playing(player)
-				|| BassSolo.playing(player)) {
+				|| BassSolo.playing(player) || DrumSolo.playing(player)) {
 			return false;
 		}
 		boolean bass = BassSkills.holding(player);
-		SHOWS.add(new Show(world, player, GuitarSkills.now(world), bass));
-		GuitarSkills.anim(player, bass ? GuitarAnim.BASS_INSPECT : GuitarAnim.INSPECT);
+		boolean drum = DrumSkills.holding(player);
+		SHOWS.add(new Show(world, player, GuitarSkills.now(world), bass, drum));
+		GuitarSkills.anim(player, drum ? GuitarAnim.DRUM_INSPECT : bass ? GuitarAnim.BASS_INSPECT : GuitarAnim.INSPECT);
 		return true;
 	}
 
@@ -64,7 +69,11 @@ public final class Inspect {
 			if (show.player == player) {
 				SHOWS.remove(show);
 				int t = GuitarSkills.now(show.world) - show.start;
-				if (t >= TUNE_AT) {
+				if (show.drum) {
+					if (t >= COUNT_AT) {
+						stopSound(player, DrumSounds.STICK_COUNT);
+					}
+				} else if (t >= TUNE_AT) {
 					stopSound(player, show.bass ? BassSounds.TUNE : GuitarSounds.TUNE);
 					stopSound(player, show.bass ? BassSounds.CHECK_SLAP : GuitarSounds.CHECK_STRUM);
 				}
@@ -95,6 +104,10 @@ public final class Inspect {
 				continue;
 			}
 			ServerWorld world = show.world;
+			if (show.drum) {
+				drum(world, player, t);
+				continue;
+			}
 			if (t == TUNE_AT) {
 				if (show.bass) {
 					BassSkills.play(world, player, BassSounds.TUNE, 1.4F, 1.0F);
@@ -115,6 +128,23 @@ public final class Inspect {
 				}
 				WaveFx.burst(world, around(player, -0.05, 0.95, 0.55), 0.7, 3, false);
 			}
+		}
+	}
+
+	/** 드럼: 스틱을 손가락 위로 돌리다가(휙 소리) 머리 위에서 스틱 카운트 1-2-3-4, 마지막에 가벼운 반짝임 */
+	private static void drum(ServerWorld world, PlayerEntity player, int t) {
+		if (t == 8 || t == 22) {
+			Vec3d hands = around(player, 0.0, 1.3, 0.45);
+			world.spawnParticles(ParticleTypes.END_ROD, hands.x, hands.y, hands.z, 2, 0.15, 0.05, 0.15, 0.01);
+		} else if (t == COUNT_AT) {
+			DrumSkills.play(world, player, DrumSounds.STICK_COUNT, 1.4F, 1.0F);
+		}
+		if (t >= COUNT_AT && t <= COUNT_AT + 24 && (t - COUNT_AT) % 8 == 0) {
+			Vec3d top = around(player, 0.0, 2.25, 0.25);
+			world.spawnParticles(WaveFx.PALE, top.x, top.y, top.z, 3 + (t - COUNT_AT) / 8, 0.06, 0.06, 0.06, 0.0);
+		}
+		if (t == COUNT_AT + 30) {
+			WaveFx.burst(world, around(player, 0.0, 1.0, 0.55), 0.7, 3, false);
 		}
 	}
 

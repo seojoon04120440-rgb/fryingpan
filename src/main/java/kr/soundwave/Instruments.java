@@ -27,14 +27,15 @@ public final class Instruments {
 	private Instruments() {
 	}
 
-	/** 이 모드의 악기인가 (기타, 베이스) */
+	/** 이 모드의 악기인가 (기타, 베이스, 드럼) */
 	public static boolean isInstrument(ItemStack stack) {
-		return stack.isOf(SoundwaveMod.DISTORTION_GUITAR) || stack.isOf(SoundwaveMod.HEAVY_BASS);
+		return stack.isOf(SoundwaveMod.DISTORTION_GUITAR) || stack.isOf(SoundwaveMod.HEAVY_BASS)
+				|| stack.isOf(SoundwaveMod.FULL_DRUM_KIT);
 	}
 
 	/** 손에 든 악기로 연주할 수 있는가 */
 	public static boolean holdingAny(PlayerEntity player) {
-		return GuitarSkills.holding(player) || BassSkills.holding(player);
+		return GuitarSkills.holding(player) || BassSkills.holding(player) || DrumSkills.holding(player);
 	}
 
 	/** 연주자를 따라가는 소리 + 들은 파티원 회복 */

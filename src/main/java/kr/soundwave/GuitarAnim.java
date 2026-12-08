@@ -16,12 +16,22 @@ public final class GuitarAnim {
 	public static final int SUB_DROP = 9;
 	public static final int BASS_SOLO = 10;
 	public static final int BASS_INSPECT = 11;
-	public static final int COUNT = 12;
+	// 풀 드럼 세트
+	public static final int CLASH = 12;
+	public static final int KICK = 13;
+	public static final int HIHAT = 14;
+	public static final int SNARE = 15;
+	public static final int CRASH = 16;
+	public static final int CHOKE = 17;
+	public static final int DRUM_SOLO = 18;
+	public static final int DRUM_INSPECT = 19;
+	public static final int COUNT = 20;
 	public static final String[] NAMES = {"guitar_strum", "guitar_strum_big", "guitar_pinch", "guitar_bend", "guitar_solo",
-			"guitar_inspect", "bass_groove", "bass_groove_big", "bass_slap", "bass_drop", "bass_solo", "bass_inspect"};
+			"guitar_inspect", "bass_groove", "bass_groove_big", "bass_slap", "bass_drop", "bass_solo", "bass_inspect",
+			"drum_clash", "drum_kick", "drum_hihat", "drum_snare", "drum_crash", "drum_choke", "drum_solo", "drum_inspect"};
 
 	public static boolean inspect(int anim) {
-		return anim == INSPECT || anim == BASS_INSPECT;
+		return anim == INSPECT || anim == BASS_INSPECT || anim == DRUM_INSPECT;
 	}
 
 	private GuitarAnim() {
