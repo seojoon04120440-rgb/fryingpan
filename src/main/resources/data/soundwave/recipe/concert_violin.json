@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"STS",
+		"PNP",
+		" P "
+	],
+	"key": {
+		"S": "minecraft:string",
+		"T": "minecraft:stick",
+		"P": "minecraft:spruce_planks",
+		"N": "minecraft:note_block"
+	},
+	"result": {
+		"id": "soundwave:concert_violin",
+		"count": 1
+	}
+}

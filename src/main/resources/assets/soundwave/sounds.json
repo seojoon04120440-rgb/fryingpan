@@ -367,5 +367,77 @@
     "name": "soundwave:synth_solo"
    }
   ]
+ },
+ "violin_spiccato_1": {
+  "subtitle": "subtitles.soundwave.violin_spiccato",
+  "sounds": [
+   {
+    "name": "soundwave:violin_spiccato_1"
+   }
+  ]
+ },
+ "violin_spiccato_2": {
+  "subtitle": "subtitles.soundwave.violin_spiccato",
+  "sounds": [
+   {
+    "name": "soundwave:violin_spiccato_2"
+   }
+  ]
+ },
+ "violin_spiccato_3": {
+  "subtitle": "subtitles.soundwave.violin_spiccato",
+  "sounds": [
+   {
+    "name": "soundwave:violin_spiccato_3"
+   }
+  ]
+ },
+ "violin_spiccato_4": {
+  "subtitle": "subtitles.soundwave.violin_spiccato",
+  "sounds": [
+   {
+    "name": "soundwave:violin_spiccato_4"
+   }
+  ]
+ },
+ "violin_pizzicato": {
+  "subtitle": "subtitles.soundwave.violin_pizzicato",
+  "sounds": [
+   {
+    "name": "soundwave:violin_pizzicato"
+   }
+  ]
+ },
+ "violin_legato_charge": {
+  "subtitle": "subtitles.soundwave.violin_legato_charge",
+  "sounds": [
+   {
+    "name": "soundwave:violin_legato_charge"
+   }
+  ]
+ },
+ "violin_legato_release": {
+  "subtitle": "subtitles.soundwave.violin_legato_release",
+  "sounds": [
+   {
+    "name": "soundwave:violin_legato_release"
+   }
+  ]
+ },
+ "violin_tune": {
+  "subtitle": "subtitles.soundwave.violin_tune",
+  "sounds": [
+   {
+    "name": "soundwave:violin_tune"
+   }
+  ]
+ },
+ "violin_solo": {
+  "subtitle": "subtitles.soundwave.violin_solo",
+  "sounds": [
+   {
+    "name": "soundwave:violin_solo"
+   }
+  ]
  }
 }

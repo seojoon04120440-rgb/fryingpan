@@ -31,6 +31,7 @@ public class SoundwaveMod implements ModInitializer {
 	public static Item STAGE_SYNTH;
 	/** 펼친 스테이지 신디사이저 앞자리 (SynthStandEntity) */
 	public static EntityType<SynthStandEntity> SYNTH_STAND;
+	public static Item CONCERT_VIOLIN;
 	/** 음파 구슬·충격파 고리 연출에만 쓰는 숨은 아이템 (크리에이티브 탭에 없음) */
 	public static Item RESONANCE_WAVE;
 	/** 크리에이티브 탭의 구역 배너·빈칸 자리 (보이지 않는 표시용, TabSections) */
@@ -65,12 +66,14 @@ public class SoundwaveMod implements ModInitializer {
 		SYNTH_STAND = Registry.register(Registries.ENTITY_TYPE, standKey,
 				EntityType.Builder.<SynthStandEntity>create(SynthStandEntity::new, SpawnGroup.MISC).dimensions(0.6F, 0.4F)
 						.disableSummon().maxTrackingRange(10).build(standKey));
+		CONCERT_VIOLIN = register("concert_violin", ConcertViolinItem::new, new Item.Settings().maxCount(1).rarity(Rarity.EPIC));
 		RESONANCE_WAVE = register("resonance_wave", Item::new, new Item.Settings().maxCount(1));
 		TAB_SECTION = register("tab_section", Item::new, new Item.Settings());
 		GuitarSounds.register();
 		BassSounds.register();
 		DrumSounds.register();
 		SynthSounds.register();
+		ViolinSounds.register();
 
 		// 악기마다 배너가 달린 구역으로 나눈 탭 (TabSections)
 		ITEM_GROUP = Registry.register(Registries.ITEM_GROUP, GROUP, FabricItemGroup.builder()
@@ -88,7 +91,9 @@ public class SoundwaveMod implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(GuitarStatePayload.ID, GuitarStatePayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ChordPayload.ID,
 				(payload, context) -> {
-					if (SynthSkills.holding(context.player())) {
+					if (ViolinSkills.holding(context.player())) {
+						ViolinSkills.spiccato(context.player().getServerWorld(), context.player());
+					} else if (SynthSkills.holding(context.player())) {
 						SynthSkills.note(context.player().getServerWorld(), context.player());
 					} else if (DrumSkills.holding(context.player())) {
 						DrumSkills.beat(context.player().getServerWorld(), context.player());
@@ -108,7 +113,9 @@ public class SoundwaveMod implements ModInitializer {
 				(payload, context) -> Inspect.start(context.player().getServerWorld(), context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(ModePayload.ID,
 				(payload, context) -> {
-					if (SynthSkills.holding(context.player())) {
+					if (ViolinSkills.holding(context.player())) {
+						ViolinSkills.toggleMode(context.player().getServerWorld(), context.player());
+					} else if (SynthSkills.holding(context.player())) {
 						SynthSkills.toggleMode(context.player().getServerWorld(), context.player());
 					} else if (DrumSkills.holding(context.player())) {
 						DrumSkills.toggleMode(context.player().getServerWorld(), context.player());
@@ -120,7 +127,9 @@ public class SoundwaveMod implements ModInitializer {
 				});
 		ServerPlayNetworking.registerGlobalReceiver(SoloPayload.ID,
 				(payload, context) -> {
-					if (SynthSkills.holding(context.player())) {
+					if (ViolinSkills.holding(context.player())) {
+						ViolinSolo.start(context.player().getServerWorld(), context.player());
+					} else if (SynthSkills.holding(context.player())) {
 						SynthSolo.start(context.player().getServerWorld(), context.player());
 					} else if (DrumSkills.holding(context.player())) {
 						DrumSolo.start(context.player().getServerWorld(), context.player());
@@ -144,6 +153,8 @@ public class SoundwaveMod implements ModInitializer {
 		DrumSolo.register();
 		SynthSkills.register();
 		SynthSolo.register();
+		ViolinSkills.register();
+		ViolinSolo.register();
 		kr.soundwave.party.Party.register();
 	}
 }

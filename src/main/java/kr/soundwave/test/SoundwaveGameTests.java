@@ -23,6 +23,9 @@ import kr.soundwave.Resonance;
 import kr.soundwave.SoundwaveMod;
 import kr.soundwave.TabSections;
 import kr.soundwave.Vibration;
+import kr.soundwave.ViolinConfig;
+import kr.soundwave.ViolinSkills;
+import kr.soundwave.ViolinSolo;
 import kr.soundwave.WaveFx;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
@@ -272,7 +275,7 @@ public class SoundwaveGameTests implements FabricGameTest {
 		SoundwaveMod.ITEM_GROUP.updateEntries(new ItemGroup.DisplayContext(world.getEnabledFeatures(), false,
 				world.getRegistryManager()));
 		java.util.List<ItemStack> shown = java.util.List.copyOf(SoundwaveMod.ITEM_GROUP.getDisplayStacks());
-		context.assertTrue(shown.size() == 72, "four sections of two rows: " + shown.size());
+		context.assertTrue(shown.size() == 90, "five sections of two rows: " + shown.size());
 		context.assertTrue(shown.get(0).isOf(SoundwaveMod.TAB_SECTION) && TabSections.kind(shown.get(0)) == TabSections.HEAD
 				&& TabSections.section(shown.get(0)) == 0, "guitar banner first");
 		context.assertTrue(shown.get(9).isOf(SoundwaveMod.DISTORTION_GUITAR), "guitar under its banner");
@@ -591,6 +594,120 @@ public class SoundwaveGameTests implements FabricGameTest {
 			context.assertTrue(!SynthSolo.start(world, player), "switching modes does not skip the battle cooldown");
 			context.assertTrue(SynthSkills.retract(world, player), "fold the keys away");
 			context.assertTrue(WaveFx.count() == 0, "effects are cleaned up: " + WaveFx.count());
+			context.complete();
+		});
+	}
+
+	private static PlayerEntity violinist(TestContext context, double x, double z) {
+		PlayerEntity player = guitarist(context, x, z);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(SoundwaveMod.CONCERT_VIOLIN));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_violin", tickLimit = 120)
+	public void concertViolinShootsPlucksAndPierces(TestContext context) {
+		ServerWorld world = context.getWorld();
+		Item s = Items.STRING;
+		Item t = Items.STICK;
+		Item p = Items.SPRUCE_PLANKS;
+		Item n = Items.NOTE_BLOCK;
+		Item a = Items.AIR;
+		CraftingRecipeInput input = CraftingRecipeInput.create(3, 3, Arrays.stream(new Item[] {s, t, s, p, n, p, a, p, a})
+				.map(item -> item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item)).toList());
+		ItemStack result = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, input, world)
+				.map(entry -> entry.value().craft(input, world.getRegistryManager())).orElse(ItemStack.EMPTY);
+		context.assertTrue(result.isOf(SoundwaveMod.CONCERT_VIOLIN), "recipe should give the violin: " + result);
+		PlayerEntity player = violinist(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 3.5F, 6.5F);
+		PlayerEntity friend = friend(context, player);
+		context.assertTrue(Inspect.start(world, player), "rosin and tune");
+		context.runAtTick(1, () -> {
+			pin(context, husk, 3.5, 6.5);
+			context.assertTrue(ViolinSkills.spiccato(world, player), "spiccato fires a white orb");
+			context.assertTrue(!Inspect.active(player), "playing cuts the tuning short");
+			context.assertTrue(!ViolinSkills.spiccato(world, player), "too fast");
+		});
+		context.runAtTick(6, () -> {
+			context.assertTrue(husk.getHealth() < 400.0F, "the spiccato orb hits: " + husk.getHealth());
+			context.assertTrue(Resonance.stacks(husk) >= 1, "and leaves resonance");
+			husk.setHealth(400.0F);
+		});
+		for (int k = 0; k < 3; k++) {
+			int note = k + 1;
+			context.runAtTick(8 + k * 6L, () -> {
+				pin(context, husk, 3.5, 6.5);
+				context.assertTrue(ViolinSkills.spiccato(world, player), "spiccato note " + note);
+			});
+		}
+		context.runAtTick(28, () -> {
+			context.assertTrue(ViolinSkills.state(player).note == 0, "the four notes wrap around");
+			context.assertTrue(husk.getHealth() < 400.0F - ViolinConfig.ACCENT_DAMAGE, "the accented orb bursts: "
+					+ husk.getHealth());
+			friend.setHealth(10.0F);
+			pin(context, husk, 3.5, 5.5);
+			context.assertTrue(ViolinSkills.pizzicato(world, player), "pizzicato");
+			context.assertTrue(!ViolinSkills.pizzicato(world, player), "pizzicato has a cooldown");
+			context.assertTrue(friend.getHealth() >= 10.0F + ViolinConfig.HEAL_PIZZ - 0.01F, "pizzicato heals at once: "
+					+ friend.getHealth());
+			Vec3d push = husk.getVelocity();
+			context.assertTrue(push.horizontalLength() > 0.3, "the ring wave knocks back: " + push);
+		});
+		HuskEntity behind = context.spawnEntity(EntityType.HUSK, 3.5F, 2.0F, 7.5F);
+		behind.setAiDisabled(true);
+		behind.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(400.0);
+		behind.setHealth(400.0F);
+		context.runAtTick(34, () -> {
+			for (int i = 0; i <= ViolinConfig.CHARGE_MAX; i++) {
+				ViolinSkills.legato(world, player, ViolinConfig.TAP_TICKS + i * ViolinConfig.CHARGE_INTERVAL);
+			}
+			context.assertTrue(ViolinSkills.state(player).charge == ViolinConfig.CHARGE_MAX, "the crescendo is full");
+		});
+		context.runAtTick(36, () -> {
+			pin(context, husk, 3.5, 5.0);
+			Vec3d at = context.getAbsolute(new Vec3d(3.5, 2.0, 7.5));
+			behind.refreshPositionAndAngles(at.x, at.y, at.z, 180.0F, 0.0F);
+			behind.setVelocity(Vec3d.ZERO);
+			context.assertTrue(ViolinSkills.release(world, player) == 2, "the melody wave pierces both");
+			context.assertTrue(ViolinSkills.state(player).charge == 0, "the energy is spent");
+			context.assertTrue(ViolinSkills.release(world, player) == 0, "release has a cooldown");
+		});
+		context.runAtTick(100, () -> {
+			context.assertTrue(ViolinSkills.orbs() == 0 && WaveFx.count() == 0, "orbs vanish: " + WaveFx.count());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_violin_solo", tickLimit = 220)
+	public void paganiniCadenzaChasesAndPowersTheParty(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = violinist(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 4.5F, 6.5F);
+		PlayerEntity friend = friend(context, player);
+		context.assertTrue(ViolinSolo.start(world, player), "the cadenza starts");
+		context.assertTrue(!ViolinSolo.start(world, player), "one solo at a time");
+		context.assertTrue(!ViolinSkills.toggleMode(world, player), "no mode switch during the solo");
+		context.runAtTick(12, () -> {
+			context.assertTrue(ViolinSolo.steady(friend) && ViolinSolo.steady(player), "knockback immunity for the party");
+			context.assertTrue(friend.hasStatusEffect(StatusEffects.STRENGTH), "strength for the party");
+			context.assertTrue(friend.hasStatusEffect(StatusEffects.REGENERATION), "regeneration for the party");
+			friend.setHealth(8.0F);
+		});
+		context.runAtTick(40, () -> {
+			context.assertTrue(husk.getHealth() < 400.0F, "homing orbs find the husk: " + husk.getHealth());
+			context.assertTrue(Resonance.stacks(husk) >= 2, "resonance builds and is amplified: " + Resonance.stacks(husk));
+			context.assertTrue(friend.getHealth() >= 14.0F, "the party keeps healing: " + friend.getHealth());
+		});
+		context.runAtTick(ViolinConfig.SOLO_FINALE + 12, () ->
+				context.assertTrue(husk.getHealth() < 400.0F - ViolinConfig.SOLO_FINALE_DAMAGE, "the finale hits: "
+						+ husk.getHealth()));
+		context.runAtTick(ViolinConfig.SOLO_TICKS + 25, () -> {
+			context.assertTrue(!ViolinSolo.playing(player), "solo ends");
+			context.assertTrue(!ViolinSolo.steady(friend) && !ViolinSolo.steady(player), "the buff is taken back");
+			context.assertTrue(!ViolinSolo.start(world, player), "solo has a cooldown");
+			context.assertTrue(ViolinSkills.toggleMode(world, player) && ViolinSkills.toggleMode(world, player),
+					"switch to performance and back");
+			context.assertTrue(!ViolinSolo.start(world, player), "switching modes does not skip the battle cooldown");
+			context.assertTrue(ViolinSkills.orbs() == 0 && WaveFx.count() == 0, "effects are cleaned up: " + WaveFx.count());
 			context.complete();
 		});
 	}

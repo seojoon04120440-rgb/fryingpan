@@ -40,10 +40,13 @@ public final class GuitarAnimations {
 	private static final Identifier SYNTH_CARRY = SoundwaveMod.id("synth_carry");
 	private static final Identifier SYNTH_STAND = SoundwaveMod.id("synth_stand");
 	private static final Identifier SYNTH_GLISS = SoundwaveMod.id("synth_gliss");
+	private static final Identifier VIOLIN_IDLE = SoundwaveMod.id("violin_idle");
+	private static final Identifier VIOLIN_LEGATO = SoundwaveMod.id("violin_legato");
 	/** 1인칭에서 쓰는 동작 길이 (밀리초), GuitarAnim 번호 순서 */
 	static final int[] DURATION = {500, 800, 600, 800, 7000, 4000, 500, 800, 600, 900, 7000, 4000,
 			500, 300, 300, 300, 700, 900, 7500, 4000,
-			300, 400, 400, 400, 400, 600, 800, 7500, 4000};
+			300, 400, 400, 400, 400, 600, 800, 7500, 4000,
+			300, 300, 300, 300, 400, 800, 7500, 4200};
 
 	record Play(int anim, long start) {
 		float progress() {
@@ -121,7 +124,8 @@ public final class GuitarAnimations {
 			boolean bass = bass(player);
 			boolean drum = player.getMainHandStack().isOf(SoundwaveMod.FULL_DRUM_KIT);
 			boolean synth = player.getMainHandStack().isOf(SoundwaveMod.STAGE_SYNTH);
-			Identifier want = synth ? (player.getVehicle() instanceof kr.soundwave.SynthStandEntity ? SYNTH_STAND : SYNTH_CARRY)
+			boolean violin = player.getMainHandStack().isOf(SoundwaveMod.CONCERT_VIOLIN);
+			Identifier want = violin ? VIOLIN_IDLE : synth ? (player.getVehicle() instanceof kr.soundwave.SynthStandEntity ? SYNTH_STAND : SYNTH_CARRY)
 					: drum ? (player.getVehicle() instanceof kr.soundwave.DrumSeatEntity ? DRUM_SEAT : DRUM_CARRY)
 					: bass ? BASS_IDLE : IDLE;
 			if (!idle.isActive() || !want.equals(IDLE_NOW.get(id))) {
@@ -132,7 +136,7 @@ public final class GuitarAnimations {
 			boolean busy = action.isActive() && current != null && current != CHUGGING && !GuitarAnim.inspect(current);
 			if (chugging(player)) {
 				if (!busy && (current == null || current != CHUGGING || !action.isActive())) {
-					KeyframeAnimationPlayer chug = animation(synth ? SYNTH_GLISS : drum ? DRUM_ROLL : bass ? BASS_PULSE : CHUG);
+					KeyframeAnimationPlayer chug = animation(violin ? VIOLIN_LEGATO : synth ? SYNTH_GLISS : drum ? DRUM_ROLL : bass ? BASS_PULSE : CHUG);
 					if (chug != null) {
 						action.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(2, Ease.INOUTSINE), chug, true);
 						CURRENT.put(id, CHUGGING);
@@ -170,6 +174,16 @@ public final class GuitarAnimations {
 	static float inspectTick(int entityId) {
 		Play play = current(entityId);
 		return play == null || !GuitarAnim.inspect(play.anim()) ? -1.0F : Math.min(1.0F, play.progress()) * 80.0F;
+	}
+
+	/** anim 자세히 보기 중이면 시작부터 지난 틱 수 (실제 시간), 아니면 -1 */
+	static float inspectTicks(int entityId, int anim) {
+		Play play = PLAYS.get(entityId);
+		if (play == null || play.anim() != anim) {
+			return -1.0F;
+		}
+		float ticks = (Util.getMeasuringTimeMs() - play.start()) / 50.0F;
+		return ticks > DURATION[anim] / 50.0F ? -1.0F : ticks;
 	}
 
 	private static void dropInspect(int entityId) {

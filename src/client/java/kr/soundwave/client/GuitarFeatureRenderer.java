@@ -52,6 +52,13 @@ final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderStat
 			SynthProps.renderMini(matrices, vertexConsumers, light, keys, DrumSticks.stack(keys),
 					this.getContextModel().leftArm, client.getRenderTickCounter().getTickDelta(false));
 		}
+		if (player.getMainHandStack().isOf(SoundwaveMod.CONCERT_VIOLIN) && GuitarAnimations.holding(player)
+				&& player instanceof net.minecraft.client.network.AbstractClientPlayerEntity violinist) {
+			// 바이올린: 턱 아래 왼쪽 가슴 위에 바이올린, 오른손에 활
+			ViolinProps.render(matrices, vertexConsumers, light, violinist, DrumSticks.stack(violinist),
+					this.getContextModel().body, this.getContextModel().rightArm, this.getContextModel().leftArm,
+					client.getRenderTickCounter().getTickDelta(false));
+		}
 		Rig worn = Rig.of(player.getMainHandStack());
 		Rig bagged = Rig.of(player.getOffHandStack());
 		if (worn == null && bagged == null) {
