@@ -21,14 +21,19 @@ import net.minecraft.util.math.RotationAxis;
 
 /**
  * 1인칭 드럼: 3인칭과 똑같은 팔·스틱 자세(playerAnimator 동작)를 내 몸 기준으로 그린다.
- * 앉아 있으면 실제 몸 위치 그대로라 스틱이 눈앞의 실제 세트(월드에 놓인 모델)를 때린다.
- * 서 있으면 팔이 화면 아래로 보이도록, 고개를 조금 숙인 것처럼 몸을 화면 쪽으로 들어 올려 그린다.
+ * 앉아 있으면 실제 몸 위치 그대로라 스틱이 눈앞의 실제 세트(월드에 놓인 모델)를 때린다. 어깨는 눈 바로 옆이라
+ * 팔 전체를 그리면 화면을 덮으므로 아래팔(팔꿈치 아래)만 그린다.
+ * 서 있으면 팔을 화면 아래쪽으로 내려 앞이 보이게 그린다 (1.5.2: 너무 가린다는 의견).
  */
 final class DrumFirstPerson {
 	/** 눈 → 목(모델 원점) 높이 (블록): 눈높이 1.62, 목 1.5 */
 	private static final float EYE_TO_NECK = 0.12F;
-	/** 서 있을 때 팔을 보이게 하려고 몸을 숙여 보는 각도 */
-	private static final float STAND_TILT = 48.0F;
+	/** 서 있을 때: 몸을 조금 숙여 보는 각도, 그리고 팔을 내리고(아래) 앞으로 미는 거리 (블록) */
+	private static final float STAND_TILT = 18.0F;
+	private static final float STAND_DOWN = 0.45F;
+	private static final float STAND_AHEAD = 0.42F;
+	/** 앉아 있을 때 그리는 아래팔: 팔 모델에서 이 픽셀부터 손끝(10)까지 */
+	private static final float FOREARM_FROM = 5.0F;
 
 	private DrumFirstPerson() {
 	}
@@ -55,12 +60,12 @@ final class DrumFirstPerson {
 		} else {
 			matrices.translate(0.0F, -0.6F * equipProgress, 0.0F);
 			matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(STAND_TILT));
-			matrices.translate(0.0F, -EYE_TO_NECK + 0.05F, 0.06F);
+			matrices.translate(0.0F, -STAND_DOWN, -STAND_AHEAD);
 		}
 		matrices.scale(-1.0F, -1.0F, 1.0F); // 모델 공간: +X 왼쪽, +Y 아래, -Z 앞
 		VertexConsumer skin = vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(player.getSkinTextures().texture()));
-		arm(matrices, skin, light, player, model, anim, true, tickDelta);
-		arm(matrices, skin, light, player, model, anim, false, tickDelta);
+		arm(matrices, skin, light, player, model, anim, true, tickDelta, seated);
+		arm(matrices, skin, light, player, model, anim, false, tickDelta, seated);
 		DrumSticks.render(matrices, vertexConsumers, light, player, anim, model.rightArm, true, tickDelta);
 		DrumSticks.render(matrices, vertexConsumers, light, player, anim, model.leftArm, false, tickDelta);
 		matrices.pop();
@@ -68,7 +73,7 @@ final class DrumFirstPerson {
 
 	/** 동작이 정한 팔(과 소매)을 그 자리에 그린다. 그린 뒤에도 팔은 그 자세로 남아 스틱이 따라 붙는다. */
 	private static void arm(MatrixStack matrices, VertexConsumer skin, int light, AbstractClientPlayerEntity player,
-			PlayerEntityModel model, AnimationStack anim, boolean right, float tickDelta) {
+			PlayerEntityModel model, AnimationStack anim, boolean right, float tickDelta, boolean forearm) {
 		ModelPart arm = right ? model.rightArm : model.leftArm;
 		ModelPart sleeve = right ? model.rightSleeve : model.leftSleeve;
 		PartKey key = right ? PartKey.RIGHT_ARM : PartKey.LEFT_ARM;
@@ -90,10 +95,31 @@ final class DrumFirstPerson {
 		sleeve.visible = player.isPartVisible(right ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE);
 		String child = right ? "right_sleeve" : "left_sleeve";
 		boolean nested = arm.hasChild(child);
+		float px = arm.pivotX;
+		float py = arm.pivotY;
+		float pz = arm.pivotZ;
+		if (forearm) {
+			// 팔(-2~10픽셀)을 길이 방향으로 줄이고 밀어 FOREARM_FROM~10 만 보이게: 손 끝 자리는 그대로
+			float scale = (10.0F - FOREARM_FROM) / 12.0F;
+			float shift = FOREARM_FROM + 2.0F * scale;
+			org.joml.Vector3f d = new org.joml.Quaternionf().rotationZYX(arm.roll, arm.yaw, arm.pitch)
+					.transform(new org.joml.Vector3f(0.0F, shift, 0.0F));
+			arm.pivotX += d.x;
+			arm.pivotY += d.y;
+			arm.pivotZ += d.z;
+			arm.yScale = scale;
+		}
 		arm.render(matrices, skin, light, OverlayTexture.DEFAULT_UV);
 		if (!nested && sleeve.visible) { // 소매가 팔과 따로인 판: 같은 자세로 맞춰 그린다.
 			sleeve.copyTransform(arm);
+			sleeve.yScale = arm.yScale;
 			sleeve.render(matrices, skin, light, OverlayTexture.DEFAULT_UV);
+			sleeve.yScale = 1.0F;
 		}
+		// 스틱은 원래 팔 자세에 붙인다.
+		arm.pivotX = px;
+		arm.pivotY = py;
+		arm.pivotZ = pz;
+		arm.yScale = 1.0F;
 	}
 }

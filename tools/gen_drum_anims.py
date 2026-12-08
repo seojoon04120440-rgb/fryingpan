@@ -67,8 +67,15 @@ SNARE_C = body_of((gd.SNARE[0], gd.SNARE[1], gd.SNARE[2]))
 SNARE_R = SNARE_C + np.array([-1.0, -0.25, 0.8])     # 오른손 스네어 (롤)
 SNARE_L = SNARE_C + np.array([1.0, -0.25, 0.2])
 HAT = body_of(gd.HIHAT) + np.array([-2.6, -0.5, 1.6])           # 위 하이햇 심벌의 드러머 쪽 가장자리
-HIGH_TOM = body_of((gd.HIGH_TOM[0], gd.HIGH_TOM[1] + 1.9, gd.HIGH_TOM[2] + 1.6))
-MID_TOM = body_of((gd.MID_TOM[0], gd.MID_TOM[1] + 2.0, gd.MID_TOM[2] + 1.6))
+def tom_top(c, depth, toward=1.0):
+    """기운 탐의 윗면 가운데에서 드러머 쪽으로 toward 만큼"""
+    t = math.radians(gd.TILT)
+    h = depth / 2 + 0.1
+    return body_of((c[0], c[1] + h * math.cos(t) - toward * math.sin(t), c[2] + h * math.sin(t) + toward * math.cos(t)))
+
+
+HIGH_TOM = tom_top(*gd.TOMS[0][0:1], gd.TOMS[0][2])
+MID_TOM = tom_top(*gd.TOMS[1][0:1], gd.TOMS[1][2])
 FLOOR_TOM = body_of((gd.FLOOR_TOM[0], gd.FLOOR_TOM[1], gd.FLOOR_TOM[2])) + np.array([1.4, -0.3, 1.2])
 CRASH = body_of(gd.CRASH) + np.array([-1.2, 1.6, 3.6])
 RIDE = body_of(gd.RIDE) + np.array([1.8, 1.3, 2.8])

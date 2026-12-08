@@ -162,47 +162,57 @@ def cymbal(m, c, r, tilt=0.0, thick=0.28):
 
 # ---------------------------------------------------------------- 배치 (모델 좌표)
 
+# 1.5.2: "장난감 같다" → 북·심벌을 1.1~1.2배로 키움 (위치는 팔이 닿는 거리라 거의 그대로, 탐만 킥 위로 올림)
 THRONE = (8.0, 5.8, 8.5)        # 의자 윗면 가운데
-KICK = (8.0, 5.3, -9.0)         # 킥 중심, 축 z: -12.5(앞, 검정) ~ -5.5(플레이어 쪽, 흰 헤드)
-KICK_R = 5.0
-SNARE = (7.5, 10.4, -1.5)        # 윗면 가운데
-SNARE_R = 3.5
-HIGH_TOM = (4.5, 13.5, -6.0)    # 중심 (22.5도 기움)
-MID_TOM = (11.5, 13.5, -6.0)
+THRONE_R = 3.9
+KICK_R = 5.5
+KICK = (8.0, KICK_R + 0.3, -9.35)   # 킥 중심, 축 z: KICK_FRONT(앞, 검정) ~ KICK_BACK(플레이어 쪽, 흰 헤드)
+KICK_FRONT = -13.3
+KICK_BACK = -5.4
+SNARE = (7.5, 10.4, -1.0)        # 윗면 가운데
+SNARE_R = 4.2
+SNARE_DEPTH = 3.0
+HIGH_TOM = (4.4, 15.3, -6.2)    # 중심 (22.5도 기움)
+MID_TOM = (11.6, 15.3, -6.2)
+TOMS = ((HIGH_TOM, 2.9, 4.5), (MID_TOM, 3.35, 5.0))   # (중심, 반지름, 깊이)
 FLOOR_TOM = (18.5, 9.5, -2.0)    # 윗면 가운데
+FLOOR_R = 4.3
+FLOOR_DEPTH = 7.0
 HIHAT = (-0.8, 14.4, -1.0)       # 두 심벌 사이
+HIHAT_R = 4.2
 CRASH = (-1.5, 20.0, -8.0)       # 크래시 중심 = 흔들리는 축
-CRASH_R = 4.2
+CRASH_R = 5.0
 RIDE = (20.0, 18.5, -7.0)
-RIDE_R = 4.8
+RIDE_R = 5.8
 TILT = 22.5
 
 
 def build_stand(with_cymbals):
     m = Model()
     # 드럼 의자: 둥근 가죽 방석 + 기둥 + 받침대
-    m.disk((THRONE[0], 0, THRONE[2]), 3.4, THRONE[1] - 1.3, THRONE[1], {"up": "seat", "north": "seat", "south": "seat",
+    m.disk((THRONE[0], 0, THRONE[2]), THRONE_R, THRONE[1] - 1.3, THRONE[1], {"up": "seat", "north": "seat", "south": "seat",
                                                                     "east": "seat", "west": "seat", "down": "dark"})
-    m.disk((THRONE[0], 0, THRONE[2]), 3.1, THRONE[1], THRONE[1] + 0.15, {"up": "seat"})
+    m.disk((THRONE[0], 0, THRONE[2]), THRONE_R - 0.3, THRONE[1], THRONE[1] + 0.15, {"up": "seat"})
     rod(m, THRONE[0], THRONE[2], 1.2, THRONE[1] - 1.3, 0.8)
     tripod(m, THRONE[0], THRONE[2], 2.4, 3.2, back=1)
     # 킥 드럼 (옆으로 누운 원통) + 스퍼 + 페달
     kx, ky, kz = KICK
-    m.disk(KICK, KICK_R, -12.15, -5.85, "shell", axis="z")
-    for z0, z1 in ((-12.6, -12.15), (-5.85, -5.4)):
+    f0, b0 = KICK_FRONT, KICK_BACK
+    m.disk(KICK, KICK_R, f0 + 0.45, b0 - 0.45, "shell", axis="z")
+    for z0, z1 in ((f0, f0 + 0.45), (b0 - 0.45, b0)):
         m.disk(KICK, KICK_R + 0.3, z0, z1, "hoop", axis="z", step=0.6)
-    m.disk(KICK, KICK_R - 0.05, -12.65, -12.55, {"north": "reso"}, axis="z")
-    m.disk(KICK, KICK_R - 0.05, -5.45, -5.35, {"south": "head"}, axis="z")
-    m.disk((kx, ky, 0), 0.9, -12.7, -12.62, {"north": "dark"}, axis="z", step=0.3)   # 앞 헤드 바람 구멍
+    m.disk(KICK, KICK_R - 0.05, f0 - 0.05, f0 + 0.05, {"north": "reso"}, axis="z")
+    m.disk(KICK, KICK_R - 0.05, b0 - 0.05, b0 + 0.05, {"south": "head"}, axis="z")
+    m.disk((kx, ky, 0), 1.0, f0 - 0.1, f0 - 0.02, {"north": "dark"}, axis="z", step=0.3)   # 앞 헤드 바람 구멍
     for k in range(10):
         a = (k + 0.5) * 2 * math.pi / 10
         lx, ly = kx + math.cos(a) * (KICK_R + 0.15), ky + math.sin(a) * (KICK_R + 0.15)
         if ly > 0.4:
-            m.box((lx - 0.25, ly - 0.25, -10.2), (lx + 0.25, ly + 0.25, -7.8), "lug")
+            m.box((lx - 0.25, ly - 0.25, kz - 1.3), (lx + 0.25, ly + 0.25, kz + 1.3), "lug")
     for sx in (-1, 1):
         cxm = kx + sx * (KICK_R + 0.9)
-        m.box((cxm - 1.6, 1.3, -11.2), (cxm + 1.6, 1.75, -10.75), "chrome", ("z", -45 * sx, (cxm, 1.5, -11.0)))
-        m.box((kx + sx * (KICK_R + 2.0) - 0.35, 0, -11.35), (kx + sx * (KICK_R + 2.0) + 0.35, 0.4, -10.6), "rubber")
+        m.box((cxm - 1.6, 1.3, f0 + 1.6), (cxm + 1.6, 1.75, f0 + 2.05), "chrome", ("z", -45 * sx, (cxm, 1.5, f0 + 1.8)))
+        m.box((kx + sx * (KICK_R + 2.0) - 0.35, 0, f0 + 1.45), (kx + sx * (KICK_R + 2.0) + 0.35, 0.4, f0 + 2.2), "rubber")
     px = 10.0
     m.box((px - 0.9, 0.0, -5.3), (px + 0.9, 0.35, -5.0), "dark")                          # 페달 앞 받침
     m.box((px - 0.8, 0.2, -5.0), (px + 0.8, 0.55, -1.4), "dark", ("x", -22.5 / 2 * 0, (px, 0.4, -3)))   # 발판
@@ -212,34 +222,35 @@ def build_stand(with_cymbals):
     m.box((px - 0.5, 4.0, -5.4), (px + 0.5, 5.0, -4.9), "felt")                          # 비터 머리
     # 스네어 + 스탠드
     sx_, sy, sz = SNARE
-    drum(m, (sx_, 0, sz), SNARE_R, sy - 2.5, sy, lugs=8)
+    drum(m, (sx_, 0, sz), SNARE_R, sy - SNARE_DEPTH, sy, lugs=8)
     m.box((sx_ + SNARE_R + 0.2, sy - 1.6, sz - 0.4), (sx_ + SNARE_R + 0.6, sy - 0.9, sz + 0.4), "dark")   # 스트레이너
-    rod(m, sx_, sz, 2.5, sy - 2.6, 0.55)
+    rod(m, sx_, sz, 2.5, sy - SNARE_DEPTH - 0.1, 0.55)
     for a in (0, 2.1, 4.2):
-        m.box((sx_ + math.cos(a) * 2.2 - 0.2, sy - 2.9, sz + math.sin(a) * 2.2 - 0.2),
-              (sx_ + math.cos(a) * 2.2 + 0.2, sy - 2.45, sz + math.sin(a) * 2.2 + 0.2), "rubber")
-    m.box((sx_ - 2.3, sy - 3.0, sz - 0.2), (sx_ + 2.3, sy - 2.7, sz + 0.2), "chrome")
+        m.box((sx_ + math.cos(a) * 2.6 - 0.2, sy - SNARE_DEPTH - 0.4, sz + math.sin(a) * 2.6 - 0.2),
+              (sx_ + math.cos(a) * 2.6 + 0.2, sy - SNARE_DEPTH + 0.05, sz + math.sin(a) * 2.6 + 0.2), "rubber")
+    m.box((sx_ - 2.7, sy - SNARE_DEPTH - 0.5, sz - 0.2), (sx_ + 2.7, sy - SNARE_DEPTH - 0.2, sz + 0.2), "chrome")
     tripod(m, sx_, sz, 2.5, 2.8, back=1)
     # 랙 탐 2개: 킥 위 받침대에 꽂혀 플레이어 쪽으로 기운다
-    for c, r, depth in ((HIGH_TOM, 2.6, 4.0), (MID_TOM, 3.0, 4.5)):
+    for c, r, depth in TOMS:
         cx, cy, cz = c
         drum(m, (cx, 0, cz), r, cy - depth / 2, cy + depth / 2, rotation=("x", TILT, c), lugs=6)
-        m.box((cx - 0.3, ky + KICK_R + 0.2, cz - 1.3), (cx + 0.3, cy - depth / 2 + 0.6, cz - 0.7), "chrome")
-    m.box((6.0, ky + KICK_R - 0.1, -9.6), (10.0, ky + KICK_R + 0.6, -8.4), "dark")       # 탐 홀더
-    rod(m, 8.0, -9.0, ky + KICK_R + 0.3, ky + KICK_R + 1.6, 0.6)
-    m.box((4.2, ky + KICK_R + 1.2, -9.3), (11.8, ky + KICK_R + 1.7, -8.7), "chrome")
+        m.box((cx - 0.3, ky + KICK_R + 1.2, cz - 3.3), (cx + 0.3, cy - depth / 2 + 0.6, cz - 2.7), "chrome")
+    hz_ = HIGH_TOM[2] - 3.0
+    m.box((6.0, ky + KICK_R - 0.1, hz_ - 0.6), (10.0, ky + KICK_R + 0.6, hz_ + 0.6), "dark")       # 탐 홀더
+    rod(m, 8.0, hz_, ky + KICK_R + 0.3, ky + KICK_R + 1.6, 0.6)
+    m.box((4.0, ky + KICK_R + 1.2, hz_ - 0.3), (12.0, ky + KICK_R + 1.7, hz_ + 0.3), "chrome")
     # 플로어 탐: 다리 셋
     fx, fy, fz = FLOOR_TOM
-    drum(m, (fx, 0, fz), 3.6, fy - 6.0, fy, lugs=8)
+    drum(m, (fx, 0, fz), FLOOR_R, fy - FLOOR_DEPTH, fy, lugs=8)
     for a in (0.6, 2.6, 4.6):
-        lx, lz = fx + math.cos(a) * 4.15, fz + math.sin(a) * 4.15
+        lx, lz = fx + math.cos(a) * (FLOOR_R + 0.55), fz + math.sin(a) * (FLOOR_R + 0.55)
         rod(m, lx, lz, 0.0, fy - 2.0, 0.4)
         m.box((lx - 0.4, fy - 3.4, lz - 0.4), (lx + 0.4, fy - 2.6, lz + 0.4), "dark")
         m.box((lx - 0.35, 0, lz - 0.35), (lx + 0.35, 0.3, lz + 0.35), "rubber")
     # 하이햇: 두 심벌 + 막대 + 페달
     hx, hy, hz = HIHAT
-    cymbal(m, (hx, hy + 0.25, hz), 3.5)
-    cymbal(m, (hx, hy - 0.25, hz), 3.5)
+    cymbal(m, (hx, hy + 0.25, hz), HIHAT_R)
+    cymbal(m, (hx, hy - 0.25, hz), HIHAT_R)
     rod(m, hx, hz, 2.6, hy - 0.4, 0.6)
     rod(m, hx, hz, hy - 0.4, hy + 1.6, 0.25)
     m.box((hx - 0.5, hy + 0.5, hz - 0.5), (hx + 0.5, hy + 1.0, hz + 0.5), "dark")       # 클러치

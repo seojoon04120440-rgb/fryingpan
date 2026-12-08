@@ -13,14 +13,14 @@
     "tick": 0,
     "easing": "easeInOutSine",
     "rightArm": {
-     "pitch": -43.1
+     "pitch": -41.5
     }
    },
    {
     "tick": 0,
     "easing": "easeInOutSine",
     "rightArm": {
-     "yaw": -28.0
+     "yaw": -29.4
     }
    },
    {
@@ -34,7 +34,7 @@
     "tick": 0,
     "easing": "easeInOutSine",
     "rightStick": {
-     "pitch": -13.8
+     "pitch": -17.3
     }
    },
    {
@@ -55,14 +55,14 @@
     "tick": 0,
     "easing": "easeInOutSine",
     "leftArm": {
-     "pitch": -44.3
+     "pitch": -42.9
     }
    },
    {
     "tick": 0,
     "easing": "easeInOutSine",
     "leftArm": {
-     "yaw": 21.0
+     "yaw": 21.8
     }
    },
    {
@@ -76,7 +76,7 @@
     "tick": 0,
     "easing": "easeInOutSine",
     "leftStick": {
-     "pitch": 35.1
+     "pitch": 32.3
     }
    },
    {
@@ -181,14 +181,14 @@
     "tick": 2,
     "easing": "easeInOutSine",
     "rightArm": {
-     "pitch": -45.2
+     "pitch": -43.9
     }
    },
    {
     "tick": 2,
     "easing": "easeInOutSine",
     "rightArm": {
-     "yaw": -27.9
+     "yaw": -29.0
     }
    },
    {
@@ -202,7 +202,7 @@
     "tick": 2,
     "easing": "easeInOutSine",
     "rightStick": {
-     "pitch": 35.5
+     "pitch": 33.0
     }
    },
    {
@@ -223,14 +223,14 @@
     "tick": 2,
     "easing": "easeInOutSine",
     "leftArm": {
-     "pitch": -42.8
+     "pitch": -41.2
     }
    },
    {
     "tick": 2,
     "easing": "easeInOutSine",
     "leftArm": {
-     "yaw": 20.7
+     "yaw": 22.1
     }
    },
    {
@@ -244,7 +244,7 @@
     "tick": 2,
     "easing": "easeInOutSine",
     "leftStick": {
-     "pitch": -12.8
+     "pitch": -17.6
     }
    },
    {
@@ -265,14 +265,14 @@
     "tick": 4,
     "easing": "easeInOutSine",
     "rightArm": {
-     "pitch": -43.1
+     "pitch": -41.5
     }
    },
    {
     "tick": 4,
     "easing": "easeInOutSine",
     "rightArm": {
-     "yaw": -28.0
+     "yaw": -29.4
     }
    },
    {
@@ -286,7 +286,7 @@
     "tick": 4,
     "easing": "easeInOutSine",
     "rightStick": {
-     "pitch": -13.8
+     "pitch": -17.3
     }
    },
    {
@@ -307,14 +307,14 @@
     "tick": 4,
     "easing": "easeInOutSine",
     "leftArm": {
-     "pitch": -44.3
+     "pitch": -42.9
     }
    },
    {
     "tick": 4,
     "easing": "easeInOutSine",
     "leftArm": {
-     "yaw": 21.0
+     "yaw": 21.8
     }
    },
    {
@@ -328,7 +328,7 @@
     "tick": 4,
     "easing": "easeInOutSine",
     "leftStick": {
-     "pitch": 35.1
+     "pitch": 32.3
     }
    },
    {

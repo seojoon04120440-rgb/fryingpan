@@ -55,14 +55,14 @@
     "tick": 0,
     "easing": "easeInOutSine",
     "leftArm": {
-     "pitch": -42.8
+     "pitch": -41.2
     }
    },
    {
     "tick": 0,
     "easing": "easeInOutSine",
     "leftArm": {
-     "yaw": 20.7
+     "yaw": 22.1
     }
    },
    {
@@ -76,7 +76,7 @@
     "tick": 0,
     "easing": "easeInOutSine",
     "leftStick": {
-     "pitch": -12.8
+     "pitch": -17.6
     }
    },
    {
@@ -223,14 +223,14 @@
     "tick": 10,
     "easing": "easeInOutSine",
     "leftArm": {
-     "pitch": -43.8
+     "pitch": -42.2
     }
    },
    {
     "tick": 10,
     "easing": "easeInOutSine",
     "leftArm": {
-     "yaw": 20.7
+     "yaw": 22.1
     }
    },
    {
@@ -244,7 +244,7 @@
     "tick": 10,
     "easing": "easeInOutSine",
     "leftStick": {
-     "pitch": -12.8
+     "pitch": -17.6
     }
    },
    {
@@ -391,14 +391,14 @@
     "tick": 20,
     "easing": "easeInOutSine",
     "leftArm": {
-     "pitch": -42.8
+     "pitch": -41.2
     }
    },
    {
     "tick": 20,
     "easing": "easeInOutSine",
     "leftArm": {
-     "yaw": 20.7
+     "yaw": 22.1
     }
    },
    {
@@ -412,7 +412,7 @@
     "tick": 20,
     "easing": "easeInOutSine",
     "leftStick": {
-     "pitch": -12.8
+     "pitch": -17.6
     }
    },
    {
@@ -559,14 +559,14 @@
     "tick": 30,
     "easing": "easeInOutSine",
     "leftArm": {
-     "pitch": -43.8
+     "pitch": -42.2
     }
    },
    {
     "tick": 30,
     "easing": "easeInOutSine",
     "leftArm": {
-     "yaw": 20.7
+     "yaw": 22.1
     }
    },
    {
@@ -580,7 +580,7 @@
     "tick": 30,
     "easing": "easeInOutSine",
     "leftStick": {
-     "pitch": -12.8
+     "pitch": -17.6
     }
    },
    {
@@ -727,14 +727,14 @@
     "tick": 40,
     "easing": "easeInOutSine",
     "leftArm": {
-     "pitch": -42.8
+     "pitch": -41.2
     }
    },
    {
     "tick": 40,
     "easing": "easeInOutSine",
     "leftArm": {
-     "yaw": 20.7
+     "yaw": 22.1
     }
    },
    {
@@ -748,7 +748,7 @@
     "tick": 40,
     "easing": "easeInOutSine",
     "leftStick": {
-     "pitch": -12.8
+     "pitch": -17.6
     }
    },
    {

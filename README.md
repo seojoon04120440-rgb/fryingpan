@@ -13,4 +13,4 @@
 - 수치: `src/main/java/kr/soundwave/GuitarConfig.java`, `BassConfig.java`, `DrumConfig.java`
 
 ## 빌드
-`./gradlew build` → `build/libs/soundwave-1.5.1.jar`. GitHub 에서는 soundwave 가지에 올리면 Actions 가 빌드하고 다운로드 페이지를 만듭니다.
+`./gradlew build` → `build/libs/soundwave-1.5.2.jar`. GitHub 에서는 soundwave 가지에 올리면 Actions 가 빌드하고 다운로드 페이지를 만듭니다.
