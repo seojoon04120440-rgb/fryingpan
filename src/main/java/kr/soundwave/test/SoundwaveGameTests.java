@@ -995,10 +995,12 @@ public class SoundwaveGameTests implements FabricGameTest {
 		});
 		context.runAtTick(48, () -> {
 			pin(context, husk, 3.5, 6.5);
-			int before = Resonance.stacks(husk);
+			Resonance.consume(husk); // 앞선 연타로 공명이 가득 차 있다
+			husk.setHealth(400.0F);
 			VocalSkills.highNote(world, player, VocalConfig.TAP_TICKS);
 			context.assertTrue(Instruments.humming(player), "the high note sounds");
-			context.assertTrue(Resonance.stacks(husk) > before, "the high note stacks resonance ahead");
+			context.assertTrue(Resonance.stacks(husk) >= 1, "the high note stacks resonance ahead");
+			context.assertTrue(husk.getHealth() < 400.0F, "and hits: " + husk.getHealth());
 		});
 		context.runAtTick(50, () -> {
 			pin(context, husk, 3.5, 7.5);
