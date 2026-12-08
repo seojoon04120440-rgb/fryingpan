@@ -11,7 +11,7 @@ echo Please do not close this window.
 call gradlew.bat build > build-log.txt 2>&1
 if errorlevel 1 goto failed
 if not exist DONE mkdir DONE
-copy /y "build\libs\soundwave-1.7.1.jar" "DONE\" >nul
+copy /y "build\libs\soundwave-1.8.0.jar" "DONE\" >nul
 if errorlevel 1 goto failed
 echo.
 echo SUCCESS! Your mod is in the DONE folder.

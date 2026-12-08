@@ -60,6 +60,24 @@ final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderStat
 					this.getContextModel().body, this.getContextModel().rightArm, this.getContextModel().leftArm,
 					client.getRenderTickCounter().getTickDelta(false));
 		}
+		if (player.getMainHandStack().isOf(SoundwaveMod.ALTO_SAXOPHONE) && GuitarAnimations.holding(player)
+				&& player instanceof net.minecraft.client.network.AbstractClientPlayerEntity saxophonist) {
+			// 알토 색소폰: 넥 스트랩에 걸고 입에 문다
+			SaxProps.render(matrices, vertexConsumers, light, saxophonist, DrumSticks.stack(saxophonist),
+					this.getContextModel().body, client.getRenderTickCounter().getTickDelta(false));
+		}
+		if (player.getOffHandStack().isOf(SoundwaveMod.ALTO_SAXOPHONE) && !player.isSleeping()
+				&& player instanceof net.minecraft.client.network.AbstractClientPlayerEntity saxCarrier) {
+			if (Instruments.isInstrument(player.getMainHandStack())) {
+				matrices.push();
+				this.getContextModel().body.rotate(matrices);
+				backpackStraps(matrices, vertexConsumers, light);
+				SaxProps.renderCaseOnBack(matrices, vertexConsumers, light, saxCarrier);
+				matrices.pop();
+			} else {
+				SaxProps.renderCaseInHand(matrices, vertexConsumers, light, saxCarrier, this.getContextModel().leftArm);
+			}
+		}
 		if (player.getOffHandStack().isOf(SoundwaveMod.CONCERT_VIOLIN) && !player.isSleeping()
 				&& player instanceof net.minecraft.client.network.AbstractClientPlayerEntity carrier) {
 			// F 로 왼손 칸에 넣은 바이올린: 하드케이스를 왼손에 (오른손이 악기라 왼손이 바쁘면 등에)
@@ -139,7 +157,7 @@ final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderStat
 	}
 
 	/** {점, 그 점에서 다음 점까지 띠가 붙는 몸 표면의 바깥 방향, 띠 폭} 으로 띠를 그린다. */
-	private static void ribbon(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light,
+	static void ribbon(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light,
 			Vector3f[] points, Vector3f[] normals, float[] widths) {
 		VertexConsumer consumer = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(STRAP));
 		MatrixStack.Entry entry = matrices.peek();

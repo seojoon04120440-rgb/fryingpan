@@ -5,6 +5,7 @@
 - drum: 검정 스파클 셸 + 금빛 심벌 두 장 + 킥처럼 뾰족한 하얀 박자 파형
 - synth: 무광 검정 패널 + 흰·검은 건반 줄 + 파란 화면 + 하얀 사인 파형
 - violin: 붉은 호박색 니스 그러데이션 + 단풍 불꽃무늬 + 가는 현 네 줄 위로 하얀 선율 파형
+- alto_sax: 금빛 래커 그러데이션 + 오른쪽에 흰 펄 키 줄 + 굵게 출렁이는 하얀 파형
 """
 import math
 import os
@@ -137,10 +138,22 @@ def violin():
     return img
 
 
+def alto_sax():
+    img = base((214, 160, 52), (96, 62, 18), (246, 212, 120), (54, 32, 8))
+    yy, xx = np.mgrid[0:H, 0:W]
+    shine = np.exp(-((yy - 5.0) ** 2) / 3.0) * 26 + RNG.normal(0, 2, (H, W))
+    img[2:-2, 17:-1, :3] += shine[2:-2, 17:-1, None]
+    for k, x in enumerate(range(100, 158, 9)):     # 펄 키 줄 (아래쪽)
+        img[13:15, x:x + 3, :3] = (244, 240, 230)
+        img[12, x:x + 3, :3] = (250, 222, 140)
+    wave(img, 100, 156, 4.0, 0.5, thick=True)
+    return img
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, fn in (("guitar", guitar), ("bass", bass), ("drum", drum), ("synth", synth),
-                     ("violin", violin)):
+                     ("violin", violin), ("alto_sax", alto_sax)):
         Image.fromarray(np.clip(fn(), 0, 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, name + ".png"))
         print(name)
 

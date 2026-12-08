@@ -21,6 +21,8 @@ import net.minecraft.util.math.Vec3d;
  * [I] 자세히 보기: 1단계 둘러보기(0~24틱) → 2단계 튜닝(24~56틱, 56에 음이 맞음) → 3단계 한 번 치기(61틱~).
  * 드럼은 스틱 돌리기(0~36틱) → 스틱으로 1-2-3-4 카운트(40·48·56·64틱) → 가벼운 반짝임.
  * 바이올린은 활에 송진 문지르기(4~28틱) → 개방현 G·D·A·E 튕기기(36·42·48·54틱) → A 현 한 번 긋기(60틱~), 84틱.
+ * 알토 색소폰은 입에서 떼어 키를 하나씩 눌러 보고(6~22틱) → 마우스피스·리드 살피기(28~35틱) → 다시 물고 리드 확인(40틱)
+ * → 테스트 톤 A4(50틱) → 옥타브 A5 + 짧은 릭(62틱~), 80틱.
  * 피해는 없다. 좌클릭·우클릭·솔로를 쓰면 그 자리에서 끊기고 바로 그 동작으로 넘어간다.
  */
 public final class Inspect {
@@ -36,9 +38,10 @@ public final class Inspect {
 	public static final int VIOLIN_LENGTH = 84;
 
 	private record Show(ServerWorld world, PlayerEntity player, int start, boolean bass, boolean drum, boolean synth,
-			boolean violin) {
+			boolean violin, boolean alto) {
 		boolean holding() {
-			return this.violin ? ViolinSkills.holding(this.player)
+			return this.alto ? AltoSaxSkills.holding(this.player)
+					: this.violin ? ViolinSkills.holding(this.player)
 					: this.synth ? SynthSkills.holding(this.player) && !SynthSkills.standing(this.player)
 					: this.drum ? DrumSkills.holding(this.player)
 					: this.bass ? BassSkills.holding(this.player) : GuitarSkills.holding(this.player);
@@ -66,18 +69,21 @@ public final class Inspect {
 	public static boolean start(ServerWorld world, PlayerEntity player) {
 		if (!Instruments.holdingAny(player) || player.isUsingItem() || active(player) || OverdriveSolo.playing(player)
 				|| BassSolo.playing(player) || DrumSolo.playing(player) || SynthSolo.playing(player)
-				|| ViolinSolo.playing(player) || SynthSkills.standing(player)) {
+				|| ViolinSolo.playing(player) || AltoSaxSolo.playing(player) || SynthSkills.standing(player)) {
 			return false;
 		}
 		boolean bass = BassSkills.holding(player);
 		boolean drum = DrumSkills.holding(player);
 		boolean synth = SynthSkills.holding(player);
 		boolean violin = ViolinSkills.holding(player);
-		SHOWS.add(new Show(world, player, GuitarSkills.now(world), bass, drum, synth, violin));
+		boolean alto = AltoSaxSkills.holding(player);
+		SHOWS.add(new Show(world, player, GuitarSkills.now(world), bass, drum, synth, violin, alto));
 		if (violin) {
 			ViolinSkills.play(world, player, ViolinSounds.TUNE, 1.3F, 1.0F);
+		} else if (alto) {
+			AltoSaxSkills.play(world, player, AltoSaxSounds.INSPECT, 1.4F, 1.0F);
 		}
-		GuitarSkills.anim(player, violin ? GuitarAnim.VIOLIN_INSPECT
+		GuitarSkills.anim(player, alto ? GuitarAnim.ALTO_INSPECT : violin ? GuitarAnim.VIOLIN_INSPECT
 				: synth ? GuitarAnim.SYNTH_INSPECT : drum ? GuitarAnim.DRUM_INSPECT
 				: bass ? GuitarAnim.BASS_INSPECT : GuitarAnim.INSPECT);
 		return true;
@@ -89,7 +95,9 @@ public final class Inspect {
 			if (show.player == player) {
 				SHOWS.remove(show);
 				int t = GuitarSkills.now(show.world) - show.start;
-				if (show.violin) {
+				if (show.alto) {
+					stopSound(player, AltoSaxSounds.INSPECT);
+				} else if (show.violin) {
 					stopSound(player, ViolinSounds.TUNE);
 				} else if (show.synth) {
 					if (t >= SYNTH_CHECK_AT) {
@@ -132,6 +140,10 @@ public final class Inspect {
 			ServerWorld world = show.world;
 			if (show.violin) {
 				violin(world, player, t);
+				continue;
+			}
+			if (show.alto) {
+				alto(world, player, t);
 				continue;
 			}
 			if (show.synth) {
@@ -198,6 +210,19 @@ public final class Inspect {
 					(t - 36) / 24.0);
 		} else if (t == 62) {
 			WaveFx.burst(world, ViolinSkills.bowPoint(player).add(0.0, 0.1, 0.0), 0.6, 3, false);
+		}
+	}
+
+	/** 알토 색소폰: 키를 누를 때마다 작은 빛, 리드 확인·테스트 톤에 음표, 옥타브에서 가벼운 하얀 고리 */
+	private static void alto(ServerWorld world, PlayerEntity player, int t) {
+		if (t >= 6 && t <= 22 && (t - 6) % 4 == 0) {
+			Vec3d keys = around(player, -0.1, 1.05, 0.5);
+			world.spawnParticles(WaveFx.PALE, keys.x, keys.y, keys.z, 2, 0.05, 0.05, 0.05, 0.0);
+		} else if (t == 40 || t == 50) {
+			Vec3d bell = AltoSaxSkills.bell(player);
+			world.spawnParticles(ParticleTypes.NOTE, bell.x, bell.y + 0.4, bell.z, 1, 0.05, 0.05, 0.05, t / 80.0);
+		} else if (t == 62) {
+			WaveFx.burst(world, AltoSaxSkills.bell(player).add(0.0, 0.2, 0.0), 0.6, 3, false);
 		}
 	}
 

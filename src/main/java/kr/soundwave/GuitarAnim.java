@@ -38,17 +38,24 @@ public final class GuitarAnim {
 	public static final int VIOLIN_RELEASE = 34;
 	public static final int VIOLIN_SOLO = 35;
 	public static final int VIOLIN_INSPECT = 36;
-	public static final int COUNT = 37;
+	// 알토 색소폰 (ALTO_STACCATO ~ +3: 스타카토 네 음)
+	public static final int ALTO_STACCATO = 37;
+	public static final int ALTO_BLAST = 41;
+	public static final int ALTO_WAVE = 42;
+	public static final int ALTO_SOLO = 43;
+	public static final int ALTO_INSPECT = 44;
+	public static final int COUNT = 45;
 	public static final String[] NAMES = {"guitar_strum", "guitar_strum_big", "guitar_pinch", "guitar_bend", "guitar_solo",
 			"guitar_inspect", "bass_groove", "bass_groove_big", "bass_slap", "bass_drop", "bass_solo", "bass_inspect",
 			"drum_clash", "drum_kick", "drum_hihat", "drum_snare", "drum_crash", "drum_choke", "drum_solo", "drum_inspect",
 			"synth_press", "synth_lead_1", "synth_lead_2", "synth_lead_3", "synth_lead_4", "synth_stab", "synth_drop",
 			"synth_solo", "synth_inspect", "violin_spiccato_1", "violin_spiccato_2", "violin_spiccato_3", "violin_spiccato_4",
-			"violin_pizz", "violin_release", "violin_solo", "violin_inspect"};
+			"violin_pizz", "violin_release", "violin_solo", "violin_inspect", "alto_staccato_1", "alto_staccato_2",
+			"alto_staccato_3", "alto_staccato_4", "alto_blast", "alto_wave", "alto_solo", "alto_inspect"};
 
 	public static boolean inspect(int anim) {
 		return anim == INSPECT || anim == BASS_INSPECT || anim == DRUM_INSPECT || anim == SYNTH_INSPECT
-				|| anim == VIOLIN_INSPECT;
+				|| anim == VIOLIN_INSPECT || anim == ALTO_INSPECT;
 	}
 
 	private GuitarAnim() {

@@ -439,5 +439,77 @@
     "name": "soundwave:violin_solo"
    }
   ]
+ },
+ "alto_sax_staccato_1": {
+  "subtitle": "subtitles.soundwave.alto_sax_staccato",
+  "sounds": [
+   {
+    "name": "soundwave:alto_sax_staccato_1"
+   }
+  ]
+ },
+ "alto_sax_staccato_2": {
+  "subtitle": "subtitles.soundwave.alto_sax_staccato",
+  "sounds": [
+   {
+    "name": "soundwave:alto_sax_staccato_2"
+   }
+  ]
+ },
+ "alto_sax_staccato_3": {
+  "subtitle": "subtitles.soundwave.alto_sax_staccato",
+  "sounds": [
+   {
+    "name": "soundwave:alto_sax_staccato_3"
+   }
+  ]
+ },
+ "alto_sax_staccato_4": {
+  "subtitle": "subtitles.soundwave.alto_sax_staccato",
+  "sounds": [
+   {
+    "name": "soundwave:alto_sax_staccato_4"
+   }
+  ]
+ },
+ "alto_sax_blast": {
+  "subtitle": "subtitles.soundwave.alto_sax_blast",
+  "sounds": [
+   {
+    "name": "soundwave:alto_sax_blast"
+   }
+  ]
+ },
+ "alto_sax_charge": {
+  "subtitle": "subtitles.soundwave.alto_sax_charge",
+  "sounds": [
+   {
+    "name": "soundwave:alto_sax_charge"
+   }
+  ]
+ },
+ "alto_sax_wave": {
+  "subtitle": "subtitles.soundwave.alto_sax_wave",
+  "sounds": [
+   {
+    "name": "soundwave:alto_sax_wave"
+   }
+  ]
+ },
+ "alto_sax_solo": {
+  "subtitle": "subtitles.soundwave.alto_sax_solo",
+  "sounds": [
+   {
+    "name": "soundwave:alto_sax_solo"
+   }
+  ]
+ },
+ "alto_sax_inspect": {
+  "subtitle": "subtitles.soundwave.alto_sax_inspect",
+  "sounds": [
+   {
+    "name": "soundwave:alto_sax_inspect"
+   }
+  ]
  }
 }

@@ -25,7 +25,7 @@ import net.minecraft.util.math.RotationAxis;
  * 앉아 있으면 실제 몸 위치 그대로라 스틱이 눈앞의 실제 세트(월드에 놓인 모델)를 때린다. 어깨는 눈 바로 옆이라
  * 팔 전체를 그리면 화면을 덮으므로 아래팔(팔꿈치 아래)만 그린다.
  * 서 있으면 팔을 화면 아래쪽으로 내려 앞이 보이게 그린다 (1.5.2: 너무 가린다는 의견).
- * 신디사이저(미니 건반)와 바이올린(턱 아래 바이올린 + 활)도 같은 방법으로 그린다.
+ * 신디사이저(미니 건반), 바이올린(턱 아래 바이올린 + 활), 알토 색소폰도 같은 방법으로 그린다.
  */
 final class DrumFirstPerson {
 	/** 눈 → 목(모델 원점) 높이 (블록): 눈높이 1.62, 목 1.5 */
@@ -54,6 +54,7 @@ final class DrumFirstPerson {
 		boolean seated = player.getVehicle() instanceof StageMountEntity;     // 드럼 의자에 앉았거나 신디사이저 앞에 섰다
 		boolean synth = player.getMainHandStack().isOf(SoundwaveMod.STAGE_SYNTH);
 		boolean violin = player.getMainHandStack().isOf(SoundwaveMod.CONCERT_VIOLIN);
+		boolean alto = player.getMainHandStack().isOf(SoundwaveMod.ALTO_SAXOPHONE);
 		matrices.push();
 		if (seated) {
 			float bodyYaw = MathHelper.lerpAngleDegrees(tickDelta, player.prevBodyYaw, player.bodyYaw);
@@ -70,7 +71,9 @@ final class DrumFirstPerson {
 		VertexConsumer skin = vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(player.getSkinTextures().texture()));
 		arm(matrices, skin, light, player, model, anim, true, tickDelta, seated);
 		arm(matrices, skin, light, player, model, anim, false, tickDelta, seated);
-		if (violin) {
+		if (alto) {
+			SaxProps.render(matrices, vertexConsumers, light, player, anim, null, tickDelta);
+		} else if (violin) {
 			ViolinProps.render(matrices, vertexConsumers, light, player, anim, null, model.rightArm, model.leftArm, tickDelta);
 		} else if (synth) {
 			if (!seated) {

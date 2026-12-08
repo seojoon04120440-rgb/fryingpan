@@ -2,6 +2,9 @@ package kr.soundwave.test;
 
 import java.util.Arrays;
 
+import kr.soundwave.AltoSaxConfig;
+import kr.soundwave.AltoSaxSkills;
+import kr.soundwave.AltoSaxSolo;
 import kr.soundwave.BassConfig;
 import kr.soundwave.BassSkills;
 import kr.soundwave.BassSolo;
@@ -276,7 +279,7 @@ public class SoundwaveGameTests implements FabricGameTest {
 		SoundwaveMod.ITEM_GROUP.updateEntries(new ItemGroup.DisplayContext(world.getEnabledFeatures(), false,
 				world.getRegistryManager()));
 		java.util.List<ItemStack> shown = java.util.List.copyOf(SoundwaveMod.ITEM_GROUP.getDisplayStacks());
-		context.assertTrue(shown.size() == 90, "five sections of two rows: " + shown.size());
+		context.assertTrue(shown.size() == 108, "six sections of two rows: " + shown.size());
 		context.assertTrue(shown.get(0).isOf(SoundwaveMod.TAB_SECTION) && TabSections.kind(shown.get(0)) == TabSections.HEAD
 				&& TabSections.section(shown.get(0)) == 0, "guitar banner first");
 		context.assertTrue(shown.get(9).isOf(SoundwaveMod.DISTORTION_GUITAR), "guitar under its banner");
@@ -711,6 +714,113 @@ public class SoundwaveGameTests implements FabricGameTest {
 					"switch to performance and back");
 			context.assertTrue(!ViolinSolo.start(world, player), "switching modes does not skip the battle cooldown");
 			context.assertTrue(ViolinSkills.orbs() == 0 && WaveFx.count() == 0, "effects are cleaned up: " + WaveFx.count());
+			context.complete();
+		});
+	}
+
+	private static PlayerEntity saxophonist(TestContext context, double x, double z) {
+		PlayerEntity player = guitarist(context, x, z);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(SoundwaveMod.ALTO_SAXOPHONE));
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_alto", tickLimit = 120)
+	public void altoSaxShootsBlastsAndPushes(TestContext context) {
+		ServerWorld world = context.getWorld();
+		Item b = Items.BAMBOO;
+		Item g = Items.GOLD_INGOT;
+		Item n = Items.NOTE_BLOCK;
+		Item a = Items.AIR;
+		CraftingRecipeInput input = CraftingRecipeInput.create(3, 3, Arrays.stream(new Item[] {a, a, b, g, n, g, g, g, a})
+				.map(item -> item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item)).toList());
+		ItemStack result = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, input, world)
+				.map(entry -> entry.value().craft(input, world.getRegistryManager())).orElse(ItemStack.EMPTY);
+		context.assertTrue(result.isOf(SoundwaveMod.ALTO_SAXOPHONE), "recipe should give the alto sax: " + result);
+		PlayerEntity player = saxophonist(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 3.5F, 6.5F);
+		PlayerEntity friend = friend(context, player);
+		context.assertTrue(Inspect.start(world, player), "reed check");
+		context.runAtTick(1, () -> {
+			pin(context, husk, 3.5, 6.5);
+			context.assertTrue(AltoSaxSkills.staccato(world, player), "staccato fires a white orb");
+			context.assertTrue(!Inspect.active(player), "playing cuts the reed check short");
+			context.assertTrue(!AltoSaxSkills.staccato(world, player), "too fast");
+		});
+		context.runAtTick(7, () -> {
+			context.assertTrue(husk.getHealth() < 400.0F, "the staccato orb hits: " + husk.getHealth());
+			context.assertTrue(Resonance.stacks(husk) >= 1, "and leaves resonance");
+			husk.setHealth(400.0F);
+		});
+		for (int k = 0; k < 3; k++) {
+			int note = k + 1;
+			context.runAtTick(9 + k * 6L, () -> {
+				pin(context, husk, 3.5, 6.5);
+				context.assertTrue(AltoSaxSkills.staccato(world, player), "staccato note " + note);
+			});
+		}
+		context.runAtTick(30, () -> {
+			context.assertTrue(AltoSaxSkills.state(player).note == 0, "the four notes wrap around");
+			context.assertTrue(husk.getHealth() < 400.0F - AltoSaxConfig.DOIT_DAMAGE, "the doit burst hits: "
+					+ husk.getHealth());
+			friend.setHealth(10.0F);
+			pin(context, husk, 3.5, 4.0);
+			context.assertTrue(AltoSaxSkills.blast(world, player), "brass blast");
+			context.assertTrue(!AltoSaxSkills.blast(world, player), "blast has a cooldown");
+			context.assertTrue(friend.getHealth() >= 10.0F + AltoSaxConfig.HEAL_BLAST - 0.01F, "blast heals at once: "
+					+ friend.getHealth());
+			Vec3d push = husk.getVelocity();
+			context.assertTrue(push.horizontalLength() > 0.4, "the blast shoves back: " + push);
+		});
+		context.runAtTick(36, () -> {
+			for (int i = 0; i <= AltoSaxConfig.CHARGE_MAX; i++) {
+				AltoSaxSkills.overblow(world, player, AltoSaxConfig.TAP_TICKS + i * AltoSaxConfig.CHARGE_INTERVAL);
+			}
+			context.assertTrue(AltoSaxSkills.state(player).charge == AltoSaxConfig.CHARGE_MAX, "full breath");
+			context.assertTrue(Instruments.humming(player), "the overblow sound is playing");
+		});
+		context.runAtTick(38, () -> {
+			pin(context, husk, 3.5, 6.0);
+			context.assertTrue(AltoSaxSkills.wave(world, player) == 1, "the melody wave hits");
+			context.assertTrue(husk.getVelocity().horizontalLength() > 0.4, "and pushes: " + husk.getVelocity());
+			context.assertTrue(!Instruments.humming(player), "letting go cuts the overblow sound");
+			context.assertTrue(AltoSaxSkills.wave(world, player) == 0, "the wave has a cooldown");
+		});
+		context.runAtTick(100, () -> {
+			context.assertTrue(WaveFx.count() == 0, "effects vanish: " + WaveFx.count());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_alto_solo", tickLimit = 220)
+	public void altoBrassFinaleSpeedsUpTheParty(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = saxophonist(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 4.5F, 6.5F);
+		PlayerEntity friend = friend(context, player);
+		context.assertTrue(AltoSaxSolo.start(world, player), "the finale starts");
+		context.assertTrue(!AltoSaxSolo.start(world, player), "one solo at a time");
+		context.assertTrue(!AltoSaxSkills.toggleMode(world, player), "no mode switch during the solo");
+		context.runAtTick(12, () -> {
+			context.assertTrue(friend.hasStatusEffect(StatusEffects.SPEED), "speed for the party");
+			context.assertTrue(friend.hasStatusEffect(StatusEffects.HASTE), "attack speed for the party");
+			context.assertTrue(friend.hasStatusEffect(StatusEffects.REGENERATION), "regeneration for the party");
+			friend.setHealth(8.0F);
+		});
+		context.runAtTick(40, () -> {
+			context.assertTrue(husk.getHealth() < 400.0F, "the orbs find the husk: " + husk.getHealth());
+			context.assertTrue(Resonance.stacks(husk) >= 2, "resonance builds fast: " + Resonance.stacks(husk));
+			context.assertTrue(friend.getHealth() >= 14.0F, "the party keeps healing: " + friend.getHealth());
+		});
+		context.runAtTick(AltoSaxConfig.SOLO_FINALE + 12, () ->
+				context.assertTrue(husk.getHealth() < 400.0F - AltoSaxConfig.SOLO_FINALE_DAMAGE, "the finale hits: "
+						+ husk.getHealth()));
+		context.runAtTick(AltoSaxConfig.SOLO_TICKS + 25, () -> {
+			context.assertTrue(!AltoSaxSolo.playing(player), "solo ends");
+			context.assertTrue(!AltoSaxSolo.start(world, player), "solo has a cooldown");
+			context.assertTrue(AltoSaxSkills.toggleMode(world, player) && AltoSaxSkills.toggleMode(world, player),
+					"switch to performance and back");
+			context.assertTrue(!AltoSaxSolo.start(world, player), "switching modes does not skip the battle cooldown");
+			context.assertTrue(WaveFx.count() == 0, "effects are cleaned up: " + WaveFx.count());
 			context.complete();
 		});
 	}

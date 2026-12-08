@@ -269,17 +269,18 @@ public final class ViolinSkills {
 		float damage = ViolinConfig.BEAM_DAMAGE + charge * ViolinConfig.BEAM_DAMAGE_PER;
 		int hits = beam(world, player, player.getEyePos().add(0.0, -0.3, 0.0), player.getRotationVec(1.0F), length,
 				ViolinConfig.BEAM_WIDTH, damage, charge >= ViolinConfig.CHARGE_MAX / 2 ? 2 : 1,
-				DistortionGuitarItem.performance(player.getMainHandStack()));
+				DistortionGuitarItem.performance(player.getMainHandStack()), 0.0F);
 		sync(player);
 		return hits;
 	}
 
 	/**
 	 * from 에서 dir 로 length 블록, 폭 width 의 선을 따라 하얀 고리를 촘촘히 늘어놓고 (가까운 고리부터 차례로 퍼진다)
-	 * 그 선에 걸친 적을 모두 꿰뚫어 때린다. show 면 피해 없이 연출만.
+	 * 그 선에 걸친 적을 모두 꿰뚫어 때린다. show 면 피해 없이 연출만. push 가 있으면 맞은 적을 선 방향으로 밀어낸다.
+	 * (알토 색소폰의 오버블로우 웨이브도 이 선을 쓴다.)
 	 */
 	static int beam(ServerWorld world, PlayerEntity player, Vec3d from, Vec3d dir, double length, double width,
-			float damage, int stacks, boolean show) {
+			float damage, int stacks, boolean show, float push) {
 		Vec3d d = dir.normalize();
 		Vec3d end = from.add(d.multiply(length));
 		BlockHitResult wall = world.raycast(new RaycastContext(from, end, RaycastContext.ShapeType.COLLIDER,
@@ -310,6 +311,11 @@ public final class ViolinSkills {
 			if (target.getBoundingBox().expand(width * 0.5).raycast(from, stop).isPresent()
 					&& strike(world, player, target, damage, stacks)) {
 				hits++;
+				if (push > 0.0F) {
+					target.takeKnockback(push, -d.x, -d.z);
+					target.addVelocity(0.0, 0.15, 0.0);
+					target.velocityModified = true;
+				}
 				Vec3d c = target.getBoundingBox().getCenter();
 				world.spawnParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 4, 0.2, 0.3, 0.2, 0.05);
 			}

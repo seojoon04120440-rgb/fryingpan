@@ -16,6 +16,8 @@ import kr.soundwave.StageMountEntity;
 import kr.soundwave.SynthConfig;
 import kr.soundwave.SynthSounds;
 import kr.soundwave.SynthStandEntity;
+import kr.soundwave.AltoSaxConfig;
+import kr.soundwave.AltoSaxSounds;
 import kr.soundwave.ViolinConfig;
 import kr.soundwave.ViolinSounds;
 import kr.soundwave.ModePayload;
@@ -128,7 +130,9 @@ public class SoundwaveClient implements ClientModInitializer {
 		boolean drum = player.getMainHandStack().isOf(SoundwaveMod.FULL_DRUM_KIT);
 		boolean synth = player.getMainHandStack().isOf(SoundwaveMod.STAGE_SYNTH);
 		boolean violin = player.getMainHandStack().isOf(SoundwaveMod.CONCERT_VIOLIN);
-		int interval = violin ? ViolinConfig.SPICCATO_INTERVAL : synth ? (player.getVehicle() instanceof SynthStandEntity ? SynthConfig.LEAD_INTERVAL : SynthConfig.MINI_INTERVAL)
+		boolean alto = player.getMainHandStack().isOf(SoundwaveMod.ALTO_SAXOPHONE);
+		int interval = alto ? AltoSaxConfig.STACCATO_INTERVAL : violin ? ViolinConfig.SPICCATO_INTERVAL
+				: synth ? (player.getVehicle() instanceof SynthStandEntity ? SynthConfig.LEAD_INTERVAL : SynthConfig.MINI_INTERVAL)
 				: !drum ? GuitarConfig.CHORD_INTERVAL
 				: player.getVehicle() instanceof DrumSeatEntity ? DrumConfig.BEAT_INTERVAL : DrumConfig.CLASH_INTERVAL;
 		if (!player.isUsingItem() && (player.age < lastChord || player.age - lastChord >= interval)
@@ -143,7 +147,8 @@ public class SoundwaveClient implements ClientModInitializer {
 	public static void renderFirstPerson(AbstractClientPlayerEntity player, float tickDelta, float pitch,
 			float equipProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
 		if (player.getMainHandStack().isOf(SoundwaveMod.FULL_DRUM_KIT) || player.getMainHandStack().isOf(SoundwaveMod.STAGE_SYNTH)
-				|| player.getMainHandStack().isOf(SoundwaveMod.CONCERT_VIOLIN)) {
+				|| player.getMainHandStack().isOf(SoundwaveMod.CONCERT_VIOLIN)
+				|| player.getMainHandStack().isOf(SoundwaveMod.ALTO_SAXOPHONE)) {
 			DrumFirstPerson.render(player, tickDelta, pitch, equipProgress, matrices, vertexConsumers, light);
 		} else {
 			GuitarFirstPerson.render(player, tickDelta, pitch, equipProgress, matrices, vertexConsumers, light);
@@ -151,9 +156,13 @@ public class SoundwaveClient implements ClientModInitializer {
 	}
 
 	/** 1인칭 왼손 칸의 바이올린 하드케이스 (mixin 에서) */
-	public static void renderCaseFirstPerson(AbstractClientPlayerEntity player, float equipProgress, MatrixStack matrices,
-			VertexConsumerProvider vertexConsumers, int light) {
-		ViolinProps.renderCaseFirstPerson(matrices, vertexConsumers, light, player, equipProgress);
+	public static void renderCaseFirstPerson(AbstractClientPlayerEntity player, net.minecraft.item.ItemStack item,
+			float equipProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
+		if (item.isOf(SoundwaveMod.ALTO_SAXOPHONE)) {
+			SaxProps.renderCaseFirstPerson(matrices, vertexConsumers, light, player, equipProgress);
+		} else {
+			ViolinProps.renderCaseFirstPerson(matrices, vertexConsumers, light, player, equipProgress);
+		}
 	}
 
 	/** 핫바 오른쪽: 다음 코드(음), 텐션(그루브) 칸, 하모닉스(슬랩)·솔로 대기 */
@@ -175,9 +184,13 @@ public class SoundwaveClient implements ClientModInitializer {
 			violinHud(context, client);
 			return;
 		}
+		if (client.player.getMainHandStack().isOf(SoundwaveMod.ALTO_SAXOPHONE)) {
+			altoHud(context, client);
+			return;
+		}
 		boolean bass = client.player.getMainHandStack().isOf(SoundwaveMod.HEAVY_BASS);
-		// 다른 악기(드럼 8, 신디사이저 32, 바이올린 64)의 상태가 남아 있으면 처음 상태로 보인다.
-		int kind = SoundwaveClient.state.flags() & (4 | 8 | 32 | 64);
+		// 다른 악기(드럼 8, 신디사이저 32, 바이올린 64, 알토 색소폰 128)의 상태가 남아 있으면 처음 상태로 보인다.
+		int kind = SoundwaveClient.state.flags() & (4 | 8 | 32 | 64 | 128);
 		GuitarStatePayload state = kind == (bass ? 4 : 0) ? SoundwaveClient.state
 				: new GuitarStatePayload(0, 0, bass ? 4 : 0, 0, 0, 0);
 		int passed = clientTicks - stateAge;
@@ -345,6 +358,53 @@ public class SoundwaveClient implements ClientModInitializer {
 				: Text.translatable("hud.soundwave.violin_solo", soloKey.getBoundKeyLocalizedText())
 						.append(solo > 0 ? " " + seconds(solo) : " ✔");
 		int sx = x + client.textRenderer.getWidth(pizzText) + 8;
+		boolean fits = sx + client.textRenderer.getWidth(soloText) <= screenW - 2;
+		context.drawTextWithShadow(client.textRenderer, soloText, fits ? sx : x, fits ? y + 22 : y + 32,
+				playing > 0 ? 0xFFFFF4A0 : solo > 0 ? 0xFF808890 : 0xFFFFD36A);
+	}
+
+	/** 알토 색소폰: 모드, 다음 음 (스타카토 4칸), 홀드 중이면 오버블로우 칸, 블래스트·피날레 대기 */
+	private static void altoHud(DrawContext context, MinecraftClient client) {
+		GuitarStatePayload state = (SoundwaveClient.state.flags() & 128) != 0 ? SoundwaveClient.state
+				: new GuitarStatePayload(0, 0, 128, 0, 0, 0);
+		int passed = clientTicks - stateAge;
+		int screenW = context.getScaledWindowWidth();
+		int x = screenW / 2 + 97 + (client.player.getMainArm() == Arm.LEFT ? 29 : 0);
+		int y = context.getScaledWindowHeight() - 46;
+		boolean performance = DistortionGuitarItem.performance(client.player.getMainHandStack());
+		Text mode = Text.translatable(performance ? "hud.soundwave.mode_performance" : "hud.soundwave.mode_battle",
+				modeKey.getBoundKeyLocalizedText());
+		context.drawTextWithShadow(client.textRenderer, mode, x, y - 11, performance ? 0xFF8FE8FF : 0xFFFF8A80);
+		boolean charging = client.player.isUsingItem() && client.player.getActiveItem().isOf(SoundwaveMod.ALTO_SAXOPHONE)
+				&& client.player.getItemUseTime() >= AltoSaxConfig.TAP_TICKS;
+		int next = passed > AltoSaxConfig.STACCATO_KEEP ? 0 : Math.floorMod(state.chord(), 4);
+		Text line = charging ? Text.translatable("hud.soundwave.alto_sax_charge")
+				: Text.translatable("hud.soundwave.note", AltoSaxSounds.STACCATO_NAMES[next]);
+		context.drawTextWithShadow(client.textRenderer, line, x, y, next == 3 && !charging ? 0xFFFFFFFF : 0xFFD8E4F0);
+		if (charging) { // 오버블로우: 모은 단계 (10칸)
+			int cells = AltoSaxConfig.CHARGE_MAX;
+			int charge = Math.min(cells, state.tension());
+			context.fill(x, y + 11, x + cells * 6 + 3, y + 19, 0x90000000);
+			for (int i = 0; i < cells; i++) {
+				int color = i >= charge ? 0xFF3A3E48 : charge >= cells ? 0xFFFFFFFF : 0xFFB8D8FF;
+				context.fill(x + 2 + i * 6, y + 13, x + 7 + i * 6, y + 17, color);
+			}
+		} else {
+			context.fill(x, y + 11, x + 4 * 9 + 3, y + 19, 0x90000000);
+			for (int i = 0; i < 4; i++) {
+				int color = i == next ? (i == 3 ? 0xFFFFF4A0 : 0xFFFFFFFF) : 0xFF3A3E48;
+				context.fill(x + 2 + i * 9, y + 13, x + 10 + i * 9, y + 17, color);
+			}
+		}
+		int blast = Math.max(0, state.pinch() - passed);
+		int solo = Math.max(0, state.solo() - passed);
+		int playing = Math.max(0, state.playing() - passed);
+		Text blastText = Text.translatable("hud.soundwave.alto_sax_blast").append(blast > 0 ? " " + seconds(blast) : " ✔");
+		context.drawTextWithShadow(client.textRenderer, blastText, x, y + 22, blast > 0 ? 0xFF808890 : 0xFFE8F2FF);
+		Text soloText = playing > 0 ? Text.translatable("hud.soundwave.alto_sax_playing")
+				: Text.translatable("hud.soundwave.alto_sax_solo", soloKey.getBoundKeyLocalizedText())
+						.append(solo > 0 ? " " + seconds(solo) : " ✔");
+		int sx = x + client.textRenderer.getWidth(blastText) + 8;
 		boolean fits = sx + client.textRenderer.getWidth(soloText) <= screenW - 2;
 		context.drawTextWithShadow(client.textRenderer, soloText, fits ? sx : x, fits ? y + 22 : y + 32,
 				playing > 0 ? 0xFFFFF4A0 : solo > 0 ? 0xFF808890 : 0xFFFFD36A);
