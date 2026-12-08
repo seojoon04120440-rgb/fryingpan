@@ -56,7 +56,7 @@ public class SoundwaveMod implements ModInitializer {
 		RegistryKey<EntityType<?>> seatKey = RegistryKey.of(RegistryKeys.ENTITY_TYPE, id("drum_seat"));
 		DRUM_SEAT = Registry.register(Registries.ENTITY_TYPE, seatKey,
 				EntityType.Builder.<DrumSeatEntity>create(DrumSeatEntity::new, SpawnGroup.MISC).dimensions(0.6F, 0.4F)
-						.disableSaving().disableSummon().maxTrackingRange(10).build(seatKey));
+						.disableSummon().maxTrackingRange(10).build(seatKey));
 		RESONANCE_WAVE = register("resonance_wave", Item::new, new Item.Settings().maxCount(1));
 		TAB_SECTION = register("tab_section", Item::new, new Item.Settings());
 		GuitarSounds.register();
