@@ -56,6 +56,7 @@ final class DrumFirstPerson {
 		boolean violin = player.getMainHandStack().isOf(SoundwaveMod.CONCERT_VIOLIN);
 		boolean alto = player.getMainHandStack().isOf(SoundwaveMod.ALTO_SAXOPHONE);
 		boolean dj = player.getMainHandStack().isOf(SoundwaveMod.DJ_CONTROLLER);
+		boolean vocal = player.getMainHandStack().isOf(SoundwaveMod.VOCAL_MIC);
 		matrices.push();
 		if (seated) {
 			float bodyYaw = MathHelper.lerpAngleDegrees(tickDelta, player.prevBodyYaw, player.bodyYaw);
@@ -72,7 +73,11 @@ final class DrumFirstPerson {
 		VertexConsumer skin = vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(player.getSkinTextures().texture()));
 		arm(matrices, skin, light, player, model, anim, true, tickDelta, seated);
 		arm(matrices, skin, light, player, model, anim, false, tickDelta, seated);
-		if (dj) {
+		if (vocal) {
+			if (!seated) {
+				VocalProps.renderMic(matrices, vertexConsumers, light, player, anim, model.rightArm, tickDelta);
+			}
+		} else if (dj) {
 			if (!seated) {
 				DjProps.renderPad(matrices, vertexConsumers, light, player, anim, model.leftArm, tickDelta);
 			}

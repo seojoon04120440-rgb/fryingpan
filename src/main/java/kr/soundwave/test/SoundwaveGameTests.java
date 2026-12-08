@@ -13,6 +13,10 @@ import kr.soundwave.DjConfig;
 import kr.soundwave.DjSkills;
 import kr.soundwave.DjSolo;
 import kr.soundwave.DjStandEntity;
+import kr.soundwave.VocalConfig;
+import kr.soundwave.VocalSkills;
+import kr.soundwave.VocalSolo;
+import kr.soundwave.VocalStandEntity;
 import kr.soundwave.DrumConfig;
 import kr.soundwave.DrumSeatEntity;
 import kr.soundwave.DrumSkills;
@@ -283,7 +287,7 @@ public class SoundwaveGameTests implements FabricGameTest {
 		SoundwaveMod.ITEM_GROUP.updateEntries(new ItemGroup.DisplayContext(world.getEnabledFeatures(), false,
 				world.getRegistryManager()));
 		java.util.List<ItemStack> shown = java.util.List.copyOf(SoundwaveMod.ITEM_GROUP.getDisplayStacks());
-		context.assertTrue(shown.size() == 126, "seven sections of two rows: " + shown.size());
+		context.assertTrue(shown.size() == 144, "eight sections of two rows: " + shown.size());
 		context.assertTrue(shown.get(0).isOf(SoundwaveMod.TAB_SECTION) && TabSections.kind(shown.get(0)) == TabSections.HEAD
 				&& TabSections.section(shown.get(0)) == 0, "guitar banner first");
 		context.assertTrue(shown.get(9).isOf(SoundwaveMod.DISTORTION_GUITAR), "guitar under its banner");
@@ -931,6 +935,113 @@ public class SoundwaveGameTests implements FabricGameTest {
 					"switch to performance and back");
 			context.assertTrue(!DjSolo.start(world, player), "switching modes does not skip the battle cooldown");
 			context.assertTrue(DjSkills.retract(world, player), "pack the deck away");
+			context.assertTrue(WaveFx.count() == 0, "effects are cleaned up: " + WaveFx.count());
+			context.complete();
+		});
+	}
+
+	private static PlayerEntity singer(TestContext context, double x, double z) {
+		PlayerEntity player = guitarist(context, x, z);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(SoundwaveMod.VOCAL_MIC));
+		player.setOnGround(true);
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_vocal", tickLimit = 110)
+	public void vocalMicSingsShoutsAndHitsTheHighNote(TestContext context) {
+		ServerWorld world = context.getWorld();
+		Item b = Items.IRON_BARS;
+		Item i = Items.IRON_INGOT;
+		Item n = Items.NOTE_BLOCK;
+		Item a = Items.AIR;
+		CraftingRecipeInput input = CraftingRecipeInput.create(3, 3, Arrays.stream(new Item[] {a, b, a, a, i, a, a, n, a})
+				.map(item -> item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item)).toList());
+		ItemStack result = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, input, world)
+				.map(entry -> entry.value().craft(input, world.getRegistryManager())).orElse(ItemStack.EMPTY);
+		context.assertTrue(result.isOf(SoundwaveMod.VOCAL_MIC), "recipe should give the vocal mic: " + result);
+		PlayerEntity player = singer(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 3.5F, 6.5F);
+		PlayerEntity friend = friend(context, player);
+		context.runAtTick(1, () -> {
+			pin(context, husk, 3.5, 6.5);
+			context.assertTrue(VocalSkills.note(world, player), "a handheld vocal line");
+			context.assertTrue(!VocalSkills.note(world, player), "too fast");
+		});
+		context.runAtTick(8, () -> {
+			context.assertTrue(husk.getHealth() < 400.0F, "the vocal orb hits: " + husk.getHealth());
+			context.assertTrue(Resonance.stacks(husk) >= 1, "and leaves resonance");
+			context.assertTrue(VocalSkills.deploy(world, player), "the mic stand is set up");
+			context.assertTrue(VocalSkills.standing(player), "standing at the mic");
+			husk.setHealth(400.0F);
+		});
+		for (int k = 0; k < 4; k++) {
+			int note = k;
+			context.runAtTick(10 + k * 6L, () -> {
+				pin(context, husk, 3.5, 6.5);
+				context.assertTrue(VocalSkills.note(world, player), "scale note " + note);
+			});
+		}
+		context.runAtTick(40, () -> {
+			context.assertTrue(VocalSkills.state(player).note == 0, "the scale wraps after four notes");
+			context.assertTrue(husk.getHealth() < 400.0F - VocalConfig.NOTE_DAMAGE, "scale orbs and the powered burst hit: "
+					+ husk.getHealth());
+			friend.setHealth(10.0F);
+			pin(context, husk, 3.5, 4.5);
+			context.assertTrue(VocalSkills.shout(world, player), "shout");
+			context.assertTrue(!VocalSkills.shout(world, player), "shout has a cooldown");
+			context.assertTrue(friend.getHealth() >= 10.0F + VocalConfig.HEAL_SHOUT - 0.01F, "the shout heals at once: "
+					+ friend.getHealth());
+			context.assertTrue(husk.getVelocity().horizontalLength() > 0.3, "and shoves back: " + husk.getVelocity());
+		});
+		context.runAtTick(48, () -> {
+			pin(context, husk, 3.5, 6.5);
+			int before = Resonance.stacks(husk);
+			VocalSkills.highNote(world, player, VocalConfig.TAP_TICKS);
+			context.assertTrue(Instruments.humming(player), "the high note sounds");
+			context.assertTrue(Resonance.stacks(husk) > before, "the high note stacks resonance ahead");
+		});
+		context.runAtTick(50, () -> {
+			pin(context, husk, 3.5, 7.5);
+			husk.setHealth(400.0F);
+			context.assertTrue(VocalSkills.release(world, player) >= 1, "the release wave hits");
+			context.assertTrue(husk.getHealth() < 400.0F, "release damage: " + husk.getHealth());
+			context.assertTrue(!Instruments.humming(player), "the high note sound stops");
+		});
+		context.runAtTick(55, () -> {
+			VocalStandEntity stand = VocalSkills.stand(player);
+			context.assertTrue(VocalSkills.retract(world, player), "back to the handheld mic");
+			context.assertTrue(!VocalSkills.standing(player) && stand != null && stand.isRemoved(), "the stand is gone");
+		});
+		context.runAtTick(100, () -> {
+			context.assertTrue(WaveFx.count() == 0, "effects vanish: " + WaveFx.count());
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "sw_vocal_solo", tickLimit = 220)
+	public void symphonicFinaleSetsUpAndRallitesTheParty(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = singer(context, 3.5, 1.5);
+		HuskEntity husk = husk(context, 4.5F, 6.5F);
+		PlayerEntity friend = friend(context, player);
+		context.assertTrue(VocalSolo.start(world, player), "the vocal finale starts");
+		context.assertTrue(VocalSkills.standing(player), "it sets up the mic stand first");
+		context.assertTrue(!VocalSolo.start(world, player), "one solo at a time");
+		context.assertTrue(!VocalSkills.toggleMode(world, player), "no mode switch during the solo");
+		context.runAtTick(12, () -> {
+			context.assertTrue(friend.hasStatusEffect(StatusEffects.STRENGTH), "attack for the party");
+			context.assertTrue(friend.hasStatusEffect(StatusEffects.RESISTANCE), "morale for the party");
+			context.assertTrue(friend.hasStatusEffect(StatusEffects.REGENERATION), "regeneration for the party");
+		});
+		context.runAtTick(VocalConfig.SOLO_FINALE + 14, () ->
+				context.assertTrue(husk.getHealth() < 400.0F - VocalConfig.SOLO_FINALE_DAMAGE, "the finale hits: " + husk.getHealth()));
+		context.runAtTick(VocalConfig.SOLO_TICKS + 25, () -> {
+			context.assertTrue(!VocalSolo.playing(player), "solo ends");
+			context.assertTrue(!VocalSolo.start(world, player), "solo has a cooldown");
+			context.assertTrue(VocalSkills.toggleMode(world, player) && VocalSkills.toggleMode(world, player),
+					"switch to performance and back");
+			context.assertTrue(!VocalSolo.start(world, player), "switching modes does not skip the battle cooldown");
+			context.assertTrue(VocalSkills.retract(world, player), "back to the handheld mic");
 			context.assertTrue(WaveFx.count() == 0, "effects are cleaned up: " + WaveFx.count());
 			context.complete();
 		});

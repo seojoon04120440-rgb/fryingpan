@@ -297,7 +297,7 @@ public final class DjSkills {
 			s.pulses = 0;
 			Inspect.cancel(player);
 		}
-		if (t % 20 == 0) {
+		if (t % 60 == 0) { // 3초짜리 소리: 다 끝날 때마다 (겹쳐 쌓이지 않게)
 			Instruments.hum(world, player, DjSounds.BUILDUP, 1.5F, 1.0F, healOf(DjSounds.BUILDUP));
 		}
 		if (t % DjConfig.BUILD_INTERVAL != 0) {

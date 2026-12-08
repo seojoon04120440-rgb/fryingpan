@@ -6,6 +6,7 @@
 - synth: 무광 검정 패널 + 흰·검은 건반 줄 + 파란 화면 + 하얀 사인 파형
 - violin: 붉은 호박색 니스 그러데이션 + 단풍 불꽃무늬 + 가는 현 네 줄 위로 하얀 선율 파형
 - alto_sax: 금빛 래커 그러데이션 + 오른쪽에 흰 펄 키 줄 + 굵게 출렁이는 하얀 파형
+- vocal: 짙은 남색 무대 + 스포트라이트 + 은빛 마이크 머리 + 넓게 퍼지는 하얀 파형
 - dj: 검은 섀시 + 오른쪽에 무지개 패드 격자 + 조그 휠 둘 + 킥처럼 뛰는 하얀 파형
 """
 import math
@@ -178,10 +179,29 @@ def dj():
     return img
 
 
+def vocal():
+    img = base((30, 34, 60), (8, 8, 18), (80, 90, 140), (4, 4, 10))
+    yy, xx = np.mgrid[0:H, 0:W]
+    spot = np.clip(1 - np.abs(xx - 130 - (yy - 2) * 0.6) / (3 + yy * 0.9), 0, 1) * 70
+    img[2:-2, 17:-1, :3] += spot[2:-2, 17:-1, None]
+    for y in range(4, 10):                         # 은빛 마이크 머리 + 손잡이
+        for x in range(146, 156):
+            if (x - 151) ** 2 + (y - 6.5) ** 2 <= 9:
+                img[y, x, :3] = (200, 204, 210) if (x + y) % 2 else (150, 154, 160)
+    img[10:15, 150:153, :3] = (60, 62, 66)
+    for amp, x0 in ((2.0, 104), (3.2, 116), (4.4, 128)):   # 넓게 퍼지는 파형 고리
+        for y in range(2, H - 2):
+            dx = int(round(amp * ((y - 9) / 7.0) ** 2))
+            if 0 <= x0 - dx < W:
+                img[y, x0 - dx, :3] = (255, 255, 255)
+    return img
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, fn in (("guitar", guitar), ("bass", bass), ("drum", drum), ("synth", synth),
-                     ("violin", violin), ("alto_sax", alto_sax), ("dj", dj)):
+                     ("violin", violin), ("alto_sax", alto_sax), ("dj", dj),
+                     ("vocal", vocal)):
         Image.fromarray(np.clip(fn(), 0, 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, name + ".png"))
         print(name)
 

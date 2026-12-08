@@ -18,7 +18,7 @@ public final class TabSections {
 	public static final int CELL = 1;
 	public static final int BLANK = 2;
 	/** 구역 이름 (lang: itemGroup.soundwave.section.&lt;이름&gt;, 배너 그림: textures/gui/section/&lt;이름&gt;.png) */
-	public static final String[] SECTIONS = {"guitar", "bass", "drum", "synth", "violin", "alto_sax", "dj"};
+	public static final String[] SECTIONS = {"guitar", "bass", "drum", "synth", "violin", "alto_sax", "dj", "vocal"};
 
 	private TabSections() {
 	}
@@ -61,6 +61,8 @@ public final class TabSections {
 				List.of(performance(new ItemStack(SoundwaveMod.ALTO_SAXOPHONE))));
 		section(entries, 6, List.of(new ItemStack(SoundwaveMod.DJ_CONTROLLER)),
 				List.of(performance(new ItemStack(SoundwaveMod.DJ_CONTROLLER))));
+		section(entries, 7, List.of(new ItemStack(SoundwaveMod.VOCAL_MIC)),
+				List.of(performance(new ItemStack(SoundwaveMod.VOCAL_MIC))));
 	}
 
 	/** main: 검색에도 나오는 악기, extra: 이 탭에만 (공연 모드로 맞춰 둔 악기) */

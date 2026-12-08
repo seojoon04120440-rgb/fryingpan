@@ -47,13 +47,17 @@ public final class GuitarAnimations {
 	private static final Identifier DJ_CARRY = SoundwaveMod.id("dj_carry");
 	private static final Identifier DJ_DECK = SoundwaveMod.id("dj_deck");
 	private static final Identifier DJ_BUILDUP = SoundwaveMod.id("dj_buildup");
+	private static final Identifier VOCAL_CARRY = SoundwaveMod.id("vocal_carry");
+	private static final Identifier VOCAL_STAND = SoundwaveMod.id("vocal_stand");
+	private static final Identifier VOCAL_HIGH = SoundwaveMod.id("vocal_high");
 	/** 1인칭에서 쓰는 동작 길이 (밀리초), GuitarAnim 번호 순서 */
 	static final int[] DURATION = {500, 800, 600, 800, 7000, 4000, 500, 800, 600, 900, 7000, 4000,
 			500, 300, 300, 300, 700, 900, 7500, 4000,
 			300, 400, 400, 400, 400, 600, 800, 7500, 4000,
 			300, 300, 300, 300, 400, 800, 7500, 4200,
 			300, 300, 300, 300, 600, 900, 7500, 4000,
-			300, 300, 300, 300, 300, 650, 900, 7500, 4000};
+			300, 300, 300, 300, 300, 650, 900, 7500, 4000,
+			400, 400, 400, 400, 400, 700, 900, 7500, 4000};
 
 	record Play(int anim, long start) {
 		float progress() {
@@ -134,7 +138,9 @@ public final class GuitarAnimations {
 			boolean violin = player.getMainHandStack().isOf(SoundwaveMod.CONCERT_VIOLIN);
 			boolean alto = player.getMainHandStack().isOf(SoundwaveMod.ALTO_SAXOPHONE);
 			boolean dj = player.getMainHandStack().isOf(SoundwaveMod.DJ_CONTROLLER);
-			Identifier want = dj ? (player.getVehicle() instanceof kr.soundwave.DjStandEntity ? DJ_DECK : DJ_CARRY)
+			boolean vocal = player.getMainHandStack().isOf(SoundwaveMod.VOCAL_MIC);
+			Identifier want = vocal ? (player.getVehicle() instanceof kr.soundwave.VocalStandEntity ? VOCAL_STAND : VOCAL_CARRY)
+					: dj ? (player.getVehicle() instanceof kr.soundwave.DjStandEntity ? DJ_DECK : DJ_CARRY)
 					: alto ? ALTO_IDLE : violin ? VIOLIN_IDLE : synth ? (player.getVehicle() instanceof kr.soundwave.SynthStandEntity ? SYNTH_STAND : SYNTH_CARRY)
 					: drum ? (player.getVehicle() instanceof kr.soundwave.DrumSeatEntity ? DRUM_SEAT : DRUM_CARRY)
 					: bass ? BASS_IDLE : IDLE;
@@ -146,7 +152,7 @@ public final class GuitarAnimations {
 			boolean busy = action.isActive() && current != null && current != CHUGGING && !GuitarAnim.inspect(current);
 			if (chugging(player)) {
 				if (!busy && (current == null || current != CHUGGING || !action.isActive())) {
-					KeyframeAnimationPlayer chug = animation(dj ? DJ_BUILDUP : alto ? ALTO_CHARGE : violin ? VIOLIN_LEGATO : synth ? SYNTH_GLISS : drum ? DRUM_ROLL : bass ? BASS_PULSE : CHUG);
+					KeyframeAnimationPlayer chug = animation(vocal ? VOCAL_HIGH : dj ? DJ_BUILDUP : alto ? ALTO_CHARGE : violin ? VIOLIN_LEGATO : synth ? SYNTH_GLISS : drum ? DRUM_ROLL : bass ? BASS_PULSE : CHUG);
 					if (chug != null) {
 						action.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(2, Ease.INOUTSINE), chug, true);
 						CURRENT.put(id, CHUGGING);
