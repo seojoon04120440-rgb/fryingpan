@@ -12,6 +12,10 @@ import kr.soundwave.DrumConfig;
 import kr.soundwave.DrumRetractPayload;
 import kr.soundwave.DrumSeatEntity;
 import kr.soundwave.DrumSounds;
+import kr.soundwave.StageMountEntity;
+import kr.soundwave.SynthConfig;
+import kr.soundwave.SynthSounds;
+import kr.soundwave.SynthStandEntity;
 import kr.soundwave.ModePayload;
 import kr.soundwave.InspectPayload;
 import kr.soundwave.SoloPayload;
@@ -53,6 +57,7 @@ public class SoundwaveClient implements ClientModInitializer {
 		GuitarAnimations.register();
 		PartyClient.register();
 		EntityRendererRegistry.register(SoundwaveMod.DRUM_SEAT, DrumKitRenderer::new);
+		EntityRendererRegistry.register(SoundwaveMod.SYNTH_STAND, SynthStandRenderer::new);
 		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof PlayerEntityRenderer playerRenderer) {
 				helper.register(new GuitarFeatureRenderer(playerRenderer));
@@ -75,7 +80,7 @@ public class SoundwaveClient implements ClientModInitializer {
 			// 드럼 의자에서 점프: 일어나며 세트를 바로 거둔다.
 			boolean jump = client.options.jumpKey.isPressed();
 			if (jump && !jumpHeld && client.player != null && client.currentScreen == null
-					&& client.player.getVehicle() instanceof DrumSeatEntity && ClientPlayNetworking.canSend(DrumRetractPayload.ID)) {
+					&& client.player.getVehicle() instanceof StageMountEntity && ClientPlayNetworking.canSend(DrumRetractPayload.ID)) {
 				ClientPlayNetworking.send(DrumRetractPayload.INSTANCE);
 			}
 			jumpHeld = jump;
@@ -119,7 +124,9 @@ public class SoundwaveClient implements ClientModInitializer {
 			return false;
 		}
 		boolean drum = player.getMainHandStack().isOf(SoundwaveMod.FULL_DRUM_KIT);
-		int interval = !drum ? GuitarConfig.CHORD_INTERVAL
+		boolean synth = player.getMainHandStack().isOf(SoundwaveMod.STAGE_SYNTH);
+		int interval = synth ? (player.getVehicle() instanceof SynthStandEntity ? SynthConfig.LEAD_INTERVAL : SynthConfig.MINI_INTERVAL)
+				: !drum ? GuitarConfig.CHORD_INTERVAL
 				: player.getVehicle() instanceof DrumSeatEntity ? DrumConfig.BEAT_INTERVAL : DrumConfig.CLASH_INTERVAL;
 		if (!player.isUsingItem() && (player.age < lastChord || player.age - lastChord >= interval)
 				&& ClientPlayNetworking.canSend(ChordPayload.ID)) {
@@ -132,7 +139,7 @@ public class SoundwaveClient implements ClientModInitializer {
 
 	public static void renderFirstPerson(AbstractClientPlayerEntity player, float tickDelta, float pitch,
 			float equipProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
-		if (player.getMainHandStack().isOf(SoundwaveMod.FULL_DRUM_KIT)) {
+		if (player.getMainHandStack().isOf(SoundwaveMod.FULL_DRUM_KIT) || player.getMainHandStack().isOf(SoundwaveMod.STAGE_SYNTH)) {
 			DrumFirstPerson.render(player, tickDelta, pitch, equipProgress, matrices, vertexConsumers, light);
 		} else {
 			GuitarFirstPerson.render(player, tickDelta, pitch, equipProgress, matrices, vertexConsumers, light);
@@ -148,6 +155,10 @@ public class SoundwaveClient implements ClientModInitializer {
 		}
 		if (client.player.getMainHandStack().isOf(SoundwaveMod.FULL_DRUM_KIT)) {
 			drumHud(context, client);
+			return;
+		}
+		if (client.player.getMainHandStack().isOf(SoundwaveMod.STAGE_SYNTH)) {
+			synthHud(context, client);
 			return;
 		}
 		boolean bass = client.player.getMainHandStack().isOf(SoundwaveMod.HEAVY_BASS);
@@ -235,6 +246,43 @@ public class SoundwaveClient implements ClientModInitializer {
 				: Text.translatable("hud.soundwave.drum_solo", soloKey.getBoundKeyLocalizedText())
 						.append(solo > 0 ? " " + seconds(solo) : " ✔");
 		int sx = x + client.textRenderer.getWidth(crashText) + 8;
+		boolean fits = sx + client.textRenderer.getWidth(soloText) <= screenW - 2;
+		context.drawTextWithShadow(client.textRenderer, soloText, fits ? sx : x, fits ? y + 22 : y + 32,
+				playing > 0 ? 0xFFFFF4A0 : solo > 0 ? 0xFF808890 : 0xFFFFD36A);
+	}
+
+	/** 신디사이저: 모드, 다음 음 (펼쳤으면 리프 4칸), 코드 스탭·솔로 대기 */
+	private static void synthHud(DrawContext context, MinecraftClient client) {
+		GuitarStatePayload state = (SoundwaveClient.state.flags() & 32) != 0 ? SoundwaveClient.state
+				: new GuitarStatePayload(0, 0, 32, 0, 0, 0);
+		int passed = clientTicks - stateAge;
+		int screenW = context.getScaledWindowWidth();
+		int x = screenW / 2 + 97 + (client.player.getMainArm() == Arm.LEFT ? 29 : 0);
+		int y = context.getScaledWindowHeight() - 46;
+		boolean performance = DistortionGuitarItem.performance(client.player.getMainHandStack());
+		Text mode = Text.translatable(performance ? "hud.soundwave.mode_performance" : "hud.soundwave.mode_battle",
+				modeKey.getBoundKeyLocalizedText());
+		context.drawTextWithShadow(client.textRenderer, mode, x, y - 11, performance ? 0xFF8FE8FF : 0xFFFF8A80);
+		boolean on = client.player.getVehicle() instanceof SynthStandEntity;
+		int next = on && passed > SynthConfig.LEAD_KEEP ? 0 : state.chord();
+		String[] names = on ? SynthSounds.LEAD_NAMES : SynthSounds.MINI_NAMES;
+		Text line = on ? Text.translatable("hud.soundwave.note", names[Math.floorMod(next, names.length)])
+				: Text.translatable("hud.soundwave.synth_deploy");
+		context.drawTextWithShadow(client.textRenderer, line, x, y, next == 3 && on ? 0xFFFFFFFF : 0xFFD8E4F0);
+		context.fill(x, y + 11, x + 4 * 9 + 3, y + 19, 0x90000000);
+		for (int i = 0; i < 4; i++) {
+			int color = on && i == Math.floorMod(next, 4) ? (i == 3 ? 0xFFFFF4A0 : 0xFFFFFFFF) : 0xFF3A3E48;
+			context.fill(x + 2 + i * 9, y + 13, x + 10 + i * 9, y + 17, color);
+		}
+		int stab = Math.max(0, state.pinch() - passed);
+		int solo = Math.max(0, state.solo() - passed);
+		int playing = Math.max(0, state.playing() - passed);
+		Text stabText = Text.translatable("hud.soundwave.synth_stab").append(stab > 0 ? " " + seconds(stab) : " ✔");
+		context.drawTextWithShadow(client.textRenderer, stabText, x, y + 22, stab > 0 ? 0xFF808890 : 0xFFE8F2FF);
+		Text soloText = playing > 0 ? Text.translatable("hud.soundwave.synth_playing")
+				: Text.translatable("hud.soundwave.synth_solo", soloKey.getBoundKeyLocalizedText())
+						.append(solo > 0 ? " " + seconds(solo) : " ✔");
+		int sx = x + client.textRenderer.getWidth(stabText) + 8;
 		boolean fits = sx + client.textRenderer.getWidth(soloText) <= screenW - 2;
 		context.drawTextWithShadow(client.textRenderer, soloText, fits ? sx : x, fits ? y + 22 : y + 32,
 				playing > 0 ? 0xFFFFF4A0 : solo > 0 ? 0xFF808890 : 0xFFFFD36A);

@@ -25,13 +25,22 @@ public final class GuitarAnim {
 	public static final int CHOKE = 17;
 	public static final int DRUM_SOLO = 18;
 	public static final int DRUM_INSPECT = 19;
-	public static final int COUNT = 20;
+	// 스테이지 신디사이저 (SYNTH_LEAD ~ SYNTH_LEAD + 3: 리프 네 음)
+	public static final int SYNTH_PRESS = 20;
+	public static final int SYNTH_LEAD = 21;
+	public static final int SYNTH_STAB = 25;
+	public static final int SYNTH_DROP = 26;
+	public static final int SYNTH_SOLO = 27;
+	public static final int SYNTH_INSPECT = 28;
+	public static final int COUNT = 29;
 	public static final String[] NAMES = {"guitar_strum", "guitar_strum_big", "guitar_pinch", "guitar_bend", "guitar_solo",
 			"guitar_inspect", "bass_groove", "bass_groove_big", "bass_slap", "bass_drop", "bass_solo", "bass_inspect",
-			"drum_clash", "drum_kick", "drum_hihat", "drum_snare", "drum_crash", "drum_choke", "drum_solo", "drum_inspect"};
+			"drum_clash", "drum_kick", "drum_hihat", "drum_snare", "drum_crash", "drum_choke", "drum_solo", "drum_inspect",
+			"synth_press", "synth_lead_1", "synth_lead_2", "synth_lead_3", "synth_lead_4", "synth_stab", "synth_drop",
+			"synth_solo", "synth_inspect"};
 
 	public static boolean inspect(int anim) {
-		return anim == INSPECT || anim == BASS_INSPECT || anim == DRUM_INSPECT;
+		return anim == INSPECT || anim == BASS_INSPECT || anim == DRUM_INSPECT || anim == SYNTH_INSPECT;
 	}
 
 	private GuitarAnim() {

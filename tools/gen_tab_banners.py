@@ -3,6 +3,7 @@
 - guitar: 월넛 나뭇결 그러데이션 + 하얀 고음 파형
 - bass: 유광 검정 + 아래 거북등 띠 + 크고 느린 하얀 저음 파형
 - drum: 검정 스파클 셸 + 금빛 심벌 두 장 + 킥처럼 뾰족한 하얀 박자 파형
+- synth: 무광 검정 패널 + 흰·검은 건반 줄 + 파란 화면 + 하얀 사인 파형
 """
 import math
 import os
@@ -97,9 +98,35 @@ def drum():
     return img
 
 
+def synth():
+    img = base((34, 34, 40), (12, 12, 16), (88, 88, 98), (4, 4, 6))
+    # 아래쪽 건반 줄 (흰 건반 + 검은 건반)
+    for x in range(86, 160):
+        k = (x - 86) % 4
+        img[12:16, x, :3] = (236, 234, 228) if k != 3 else (70, 70, 76)
+    for x in range(86, 160):
+        w = (x - 86) // 4
+        if w % 7 in (0, 1, 3, 4, 5) and (x - 86) % 4 in (2, 3, 0) and ((x - 86) % 4 != 0 or True):
+            if (x - 86) % 4 in (3,):
+                img[12:14, x - 1:x + 1, :3] = (14, 14, 16)
+    # 파란 화면
+    img[3:7, 100:116, :3] = (60, 140, 225)
+    img[4, 102:110, :3] = (230, 240, 255)
+    # 하얀 사인 파형 (위쪽)
+    prev = None
+    for x in range(120, 158):
+        y = int(round(6 + 2.6 * math.sin((x - 120) * 0.42)))
+        lo, hi = (y, y) if prev is None else (min(prev, y), max(prev, y))
+        for yy in range(lo, hi + 1):
+            img[yy, x, :3] = (255, 255, 255)
+        prev = y
+    img[5:8, 158:160, :3] = (235, 245, 255)
+    return img
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name, fn in (("guitar", guitar), ("bass", bass), ("drum", drum)):
+    for name, fn in (("guitar", guitar), ("bass", bass), ("drum", drum), ("synth", synth)):
         Image.fromarray(np.clip(fn(), 0, 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, name + ".png"))
         print(name)
 

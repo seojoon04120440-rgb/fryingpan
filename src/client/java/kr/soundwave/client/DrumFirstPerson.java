@@ -4,7 +4,8 @@ import dev.kosmx.playerAnim.api.PartKey;
 import dev.kosmx.playerAnim.api.TransformType;
 import dev.kosmx.playerAnim.api.layered.AnimationStack;
 import dev.kosmx.playerAnim.core.util.Vec3f;
-import kr.soundwave.DrumSeatEntity;
+import kr.soundwave.SoundwaveMod;
+import kr.soundwave.StageMountEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -49,7 +50,8 @@ final class DrumFirstPerson {
 		}
 		PlayerEntityModel model = renderer.getModel();
 		AnimationStack anim = DrumSticks.stack(player);
-		boolean seated = player.getVehicle() instanceof DrumSeatEntity;
+		boolean seated = player.getVehicle() instanceof StageMountEntity;     // 드럼 의자에 앉았거나 신디사이저 앞에 섰다
+		boolean synth = player.getMainHandStack().isOf(SoundwaveMod.STAGE_SYNTH);
 		matrices.push();
 		if (seated) {
 			float bodyYaw = MathHelper.lerpAngleDegrees(tickDelta, player.prevBodyYaw, player.bodyYaw);
@@ -66,8 +68,14 @@ final class DrumFirstPerson {
 		VertexConsumer skin = vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(player.getSkinTextures().texture()));
 		arm(matrices, skin, light, player, model, anim, true, tickDelta, seated);
 		arm(matrices, skin, light, player, model, anim, false, tickDelta, seated);
-		DrumSticks.render(matrices, vertexConsumers, light, player, anim, model.rightArm, true, tickDelta);
-		DrumSticks.render(matrices, vertexConsumers, light, player, anim, model.leftArm, false, tickDelta);
+		if (synth) {
+			if (!seated) {
+				SynthProps.renderMini(matrices, vertexConsumers, light, player, anim, model.leftArm, tickDelta);
+			}
+		} else {
+			DrumSticks.render(matrices, vertexConsumers, light, player, anim, model.rightArm, true, tickDelta);
+			DrumSticks.render(matrices, vertexConsumers, light, player, anim, model.leftArm, false, tickDelta);
+		}
 		matrices.pop();
 	}
 

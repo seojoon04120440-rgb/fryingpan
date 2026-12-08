@@ -30,9 +30,12 @@ public final class Inspect {
 
 	public static final int COUNT_AT = 40;
 
-	private record Show(ServerWorld world, PlayerEntity player, int start, boolean bass, boolean drum) {
+	public static final int SYNTH_CHECK_AT = 8;
+
+	private record Show(ServerWorld world, PlayerEntity player, int start, boolean bass, boolean drum, boolean synth) {
 		boolean holding() {
-			return this.drum ? DrumSkills.holding(this.player)
+			return this.synth ? SynthSkills.holding(this.player) && !SynthSkills.standing(this.player)
+					: this.drum ? DrumSkills.holding(this.player)
 					: this.bass ? BassSkills.holding(this.player) : GuitarSkills.holding(this.player);
 		}
 	}
@@ -53,13 +56,16 @@ public final class Inspect {
 
 	public static boolean start(ServerWorld world, PlayerEntity player) {
 		if (!Instruments.holdingAny(player) || player.isUsingItem() || active(player) || OverdriveSolo.playing(player)
-				|| BassSolo.playing(player) || DrumSolo.playing(player)) {
+				|| BassSolo.playing(player) || DrumSolo.playing(player) || SynthSolo.playing(player)
+				|| SynthSkills.standing(player)) {
 			return false;
 		}
 		boolean bass = BassSkills.holding(player);
 		boolean drum = DrumSkills.holding(player);
-		SHOWS.add(new Show(world, player, GuitarSkills.now(world), bass, drum));
-		GuitarSkills.anim(player, drum ? GuitarAnim.DRUM_INSPECT : bass ? GuitarAnim.BASS_INSPECT : GuitarAnim.INSPECT);
+		boolean synth = SynthSkills.holding(player);
+		SHOWS.add(new Show(world, player, GuitarSkills.now(world), bass, drum, synth));
+		GuitarSkills.anim(player, synth ? GuitarAnim.SYNTH_INSPECT : drum ? GuitarAnim.DRUM_INSPECT
+				: bass ? GuitarAnim.BASS_INSPECT : GuitarAnim.INSPECT);
 		return true;
 	}
 
@@ -69,7 +75,11 @@ public final class Inspect {
 			if (show.player == player) {
 				SHOWS.remove(show);
 				int t = GuitarSkills.now(show.world) - show.start;
-				if (show.drum) {
+				if (show.synth) {
+					if (t >= SYNTH_CHECK_AT) {
+						stopSound(player, SynthSounds.CHECK);
+					}
+				} else if (show.drum) {
 					if (t >= COUNT_AT) {
 						stopSound(player, DrumSounds.STICK_COUNT);
 					}
@@ -104,6 +114,15 @@ public final class Inspect {
 				continue;
 			}
 			ServerWorld world = show.world;
+			if (show.synth) {
+				if (t == SYNTH_CHECK_AT) {
+					SynthSkills.play(world, player, SynthSounds.CHECK, 1.3F, 1.0F);
+				} else if (t >= 29 && t <= 44 && t % 2 == 1) { // 패드를 두드릴 때마다 작은 빛
+					Vec3d pad = around(player, -0.05, 1.15, 0.55);
+					world.spawnParticles(WaveFx.PALE, pad.x, pad.y, pad.z, 2, 0.05, 0.03, 0.05, 0.0);
+				}
+				continue;
+			}
 			if (show.drum) {
 				drum(world, player, t);
 				continue;

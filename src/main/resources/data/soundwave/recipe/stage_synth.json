@@ -1,0 +1,20 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"QBQ",
+		"RNR",
+		"I I"
+	],
+	"key": {
+		"Q": "minecraft:quartz",
+		"B": "minecraft:black_dye",
+		"R": "minecraft:redstone",
+		"N": "minecraft:note_block",
+		"I": "minecraft:iron_ingot"
+	},
+	"result": {
+		"id": "soundwave:stage_synth",
+		"count": 1
+	}
+}

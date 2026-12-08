@@ -46,6 +46,12 @@ final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderStat
 			DrumSticks.render(matrices, vertexConsumers, light, drummer, anim, this.getContextModel().rightArm, true, tickDelta);
 			DrumSticks.render(matrices, vertexConsumers, light, drummer, anim, this.getContextModel().leftArm, false, tickDelta);
 		}
+		if (player.getMainHandStack().isOf(SoundwaveMod.STAGE_SYNTH) && !(player.getVehicle() instanceof kr.soundwave.SynthStandEntity)
+				&& player instanceof net.minecraft.client.network.AbstractClientPlayerEntity keys) {
+			// 신디사이저 (펼치지 않았을 때): 왼손에 미니 건반
+			SynthProps.renderMini(matrices, vertexConsumers, light, keys, DrumSticks.stack(keys),
+					this.getContextModel().leftArm, client.getRenderTickCounter().getTickDelta(false));
+		}
 		Rig worn = Rig.of(player.getMainHandStack());
 		Rig bagged = Rig.of(player.getOffHandStack());
 		if (worn == null && bagged == null) {

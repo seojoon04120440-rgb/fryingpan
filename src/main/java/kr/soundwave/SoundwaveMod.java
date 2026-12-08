@@ -28,6 +28,9 @@ public class SoundwaveMod implements ModInitializer {
 	public static Item FULL_DRUM_KIT;
 	/** 펼친 드럼 세트의 의자 (DrumSeatEntity) */
 	public static EntityType<DrumSeatEntity> DRUM_SEAT;
+	public static Item STAGE_SYNTH;
+	/** 펼친 스테이지 신디사이저 앞자리 (SynthStandEntity) */
+	public static EntityType<SynthStandEntity> SYNTH_STAND;
 	/** 음파 구슬·충격파 고리 연출에만 쓰는 숨은 아이템 (크리에이티브 탭에 없음) */
 	public static Item RESONANCE_WAVE;
 	/** 크리에이티브 탭의 구역 배너·빈칸 자리 (보이지 않는 표시용, TabSections) */
@@ -57,11 +60,17 @@ public class SoundwaveMod implements ModInitializer {
 		DRUM_SEAT = Registry.register(Registries.ENTITY_TYPE, seatKey,
 				EntityType.Builder.<DrumSeatEntity>create(DrumSeatEntity::new, SpawnGroup.MISC).dimensions(0.6F, 0.4F)
 						.disableSummon().maxTrackingRange(10).build(seatKey));
+		STAGE_SYNTH = register("stage_synth", StageSynthItem::new, new Item.Settings().maxCount(1).rarity(Rarity.EPIC));
+		RegistryKey<EntityType<?>> standKey = RegistryKey.of(RegistryKeys.ENTITY_TYPE, id("synth_stand"));
+		SYNTH_STAND = Registry.register(Registries.ENTITY_TYPE, standKey,
+				EntityType.Builder.<SynthStandEntity>create(SynthStandEntity::new, SpawnGroup.MISC).dimensions(0.6F, 0.4F)
+						.disableSummon().maxTrackingRange(10).build(standKey));
 		RESONANCE_WAVE = register("resonance_wave", Item::new, new Item.Settings().maxCount(1));
 		TAB_SECTION = register("tab_section", Item::new, new Item.Settings());
 		GuitarSounds.register();
 		BassSounds.register();
 		DrumSounds.register();
+		SynthSounds.register();
 
 		// 악기마다 배너가 달린 구역으로 나눈 탭 (TabSections)
 		ITEM_GROUP = Registry.register(Registries.ITEM_GROUP, GROUP, FabricItemGroup.builder()
@@ -79,7 +88,9 @@ public class SoundwaveMod implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(GuitarStatePayload.ID, GuitarStatePayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ChordPayload.ID,
 				(payload, context) -> {
-					if (DrumSkills.holding(context.player())) {
+					if (SynthSkills.holding(context.player())) {
+						SynthSkills.note(context.player().getServerWorld(), context.player());
+					} else if (DrumSkills.holding(context.player())) {
 						DrumSkills.beat(context.player().getServerWorld(), context.player());
 					} else if (BassSkills.holding(context.player())) {
 						BassSkills.groove(context.player().getServerWorld(), context.player());
@@ -88,12 +99,18 @@ public class SoundwaveMod implements ModInitializer {
 					}
 				});
 		ServerPlayNetworking.registerGlobalReceiver(DrumRetractPayload.ID,
-				(payload, context) -> DrumSkills.retract(context.player().getServerWorld(), context.player()));
+				(payload, context) -> {
+					if (!DrumSkills.retract(context.player().getServerWorld(), context.player())) {
+						SynthSkills.retract(context.player().getServerWorld(), context.player());
+					}
+				});
 		ServerPlayNetworking.registerGlobalReceiver(InspectPayload.ID,
 				(payload, context) -> Inspect.start(context.player().getServerWorld(), context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(ModePayload.ID,
 				(payload, context) -> {
-					if (DrumSkills.holding(context.player())) {
+					if (SynthSkills.holding(context.player())) {
+						SynthSkills.toggleMode(context.player().getServerWorld(), context.player());
+					} else if (DrumSkills.holding(context.player())) {
 						DrumSkills.toggleMode(context.player().getServerWorld(), context.player());
 					} else if (BassSkills.holding(context.player())) {
 						BassSkills.toggleMode(context.player().getServerWorld(), context.player());
@@ -103,7 +120,9 @@ public class SoundwaveMod implements ModInitializer {
 				});
 		ServerPlayNetworking.registerGlobalReceiver(SoloPayload.ID,
 				(payload, context) -> {
-					if (DrumSkills.holding(context.player())) {
+					if (SynthSkills.holding(context.player())) {
+						SynthSolo.start(context.player().getServerWorld(), context.player());
+					} else if (DrumSkills.holding(context.player())) {
 						DrumSolo.start(context.player().getServerWorld(), context.player());
 					} else if (BassSkills.holding(context.player())) {
 						BassSolo.start(context.player().getServerWorld(), context.player());
@@ -122,6 +141,8 @@ public class SoundwaveMod implements ModInitializer {
 		BassSolo.register();
 		DrumSkills.register();
 		DrumSolo.register();
+		SynthSkills.register();
+		SynthSolo.register();
 		kr.soundwave.party.Party.register();
 	}
 }

@@ -271,5 +271,101 @@
     "name": "soundwave:drum_solo"
    }
   ]
+ },
+ "synth_mini_1": {
+  "subtitle": "subtitles.soundwave.synth_mini",
+  "sounds": [
+   {
+    "name": "soundwave:synth_mini_1"
+   }
+  ]
+ },
+ "synth_mini_2": {
+  "subtitle": "subtitles.soundwave.synth_mini",
+  "sounds": [
+   {
+    "name": "soundwave:synth_mini_2"
+   }
+  ]
+ },
+ "synth_mini_3": {
+  "subtitle": "subtitles.soundwave.synth_mini",
+  "sounds": [
+   {
+    "name": "soundwave:synth_mini_3"
+   }
+  ]
+ },
+ "synth_lead_1": {
+  "subtitle": "subtitles.soundwave.synth_lead",
+  "sounds": [
+   {
+    "name": "soundwave:synth_lead_1"
+   }
+  ]
+ },
+ "synth_lead_2": {
+  "subtitle": "subtitles.soundwave.synth_lead",
+  "sounds": [
+   {
+    "name": "soundwave:synth_lead_2"
+   }
+  ]
+ },
+ "synth_lead_3": {
+  "subtitle": "subtitles.soundwave.synth_lead",
+  "sounds": [
+   {
+    "name": "soundwave:synth_lead_3"
+   }
+  ]
+ },
+ "synth_lead_4": {
+  "subtitle": "subtitles.soundwave.synth_lead",
+  "sounds": [
+   {
+    "name": "soundwave:synth_lead_4"
+   }
+  ]
+ },
+ "synth_chord_stab": {
+  "subtitle": "subtitles.soundwave.synth_chord_stab",
+  "sounds": [
+   {
+    "name": "soundwave:synth_chord_stab"
+   }
+  ]
+ },
+ "synth_glissando": {
+  "subtitle": "subtitles.soundwave.synth_glissando",
+  "sounds": [
+   {
+    "name": "soundwave:synth_glissando"
+   }
+  ]
+ },
+ "synth_drop": {
+  "subtitle": "subtitles.soundwave.synth_drop",
+  "sounds": [
+   {
+    "name": "soundwave:synth_drop"
+   }
+  ]
+ },
+ "synth_check": {
+  "subtitle": "subtitles.soundwave.synth_check",
+  "sounds": [
+   {
+    "name": "soundwave:synth_check"
+   }
+  ]
+ },
+ "synth_solo": {
+  "subtitle": "subtitles.soundwave.synth_solo",
+  "sounds": [
+   {
+    "name": "soundwave:synth_solo"
+   }
+  ]
  }
 }
