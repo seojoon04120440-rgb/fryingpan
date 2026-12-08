@@ -234,7 +234,7 @@ public final class ViolinSkills {
 			Inspect.cancel(player);
 		}
 		if (t % 60 == 0) {
-			play(world, player, ViolinSounds.LEGATO_CHARGE, 1.4F, 1.0F);
+			Instruments.hum(world, player, ViolinSounds.LEGATO_CHARGE, 1.4F, 1.0F, healOf(ViolinSounds.LEGATO_CHARGE));
 		}
 		if (t % ViolinConfig.CHARGE_INTERVAL != 0) {
 			return;

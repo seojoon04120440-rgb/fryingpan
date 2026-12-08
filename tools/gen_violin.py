@@ -3,7 +3,7 @@
 설계 좌표는 2배 크기(손에 들 때 Java 가 0.5배): 바이올린 길이 30 (= 실제 15픽셀), 활 37 (= 18.5픽셀).
 바이올린: 긴 축 -Z 쪽이 스크롤(머리), +Z 쪽이 꼬리(엔드핀), 윗판이 +Y, 가운데 x = 8. 스크롤 쪽을 보며 오른쪽(+X)이 E 현.
 활: 프로그(손잡이)가 +Z, 팁이 -Z, 스틱 위(+Y)·말털 아래(-Y).
-출력: models/item/violin.json, violin_bow.json, violin_rosin.json, violin_icon.json, textures/item/violin.png,
+출력: models/item/violin.json, violin_bow.json, violin_rosin.json, violin_case.json(하드케이스), violin_icon.json, textures/item/violin.png,
 items/concert_violin.json
 사용법: python3 tools/gen_violin.py [미리보기.png]
 """
@@ -23,7 +23,7 @@ SCALE = 0.5
 
 SW = {}
 NAMES = ["top", "back", "rib", "edge", "ebony", "maple", "bridge", "string", "gold", "fhole", "scroll", "silver",
-         "hair", "stick", "pearl", "rosin"]
+         "hair", "stick", "pearl", "rosin", "shell", "panel", "stitch", "grip"]
 for i, n in enumerate(NAMES):
     SW[n] = ((i % 8) * 8, (i // 8) * 8)
 
@@ -58,6 +58,10 @@ def paint():
     fill("stick", (96, 44, 22), 4)                  # 활 스틱 (페르남부코)
     fill("pearl", (236, 240, 246), 8)
     fill("rosin", (206, 140, 52), 6)                # 송진
+    fill("shell", (30, 30, 36), 3)                  # 하드케이스 겉 (무광 검정)
+    fill("panel", (46, 44, 56), 4)                  # 옆면 볼록한 판
+    fill("stitch", (150, 150, 158), 5)              # 테두리 바느질·지퍼
+    fill("grip", (18, 16, 16), 2)                   # 가죽 손잡이
     return Image.fromarray(img.astype(np.uint8), "RGBA")
 
 
@@ -264,6 +268,56 @@ def shifted(els, dx=0.0, dy=0.0, dz=0.0):
     return out
 
 
+# ---------------------------------------------------------------- 하드케이스 (긴 축 Z, 좁은 끝 -Z = 스크롤 쪽, 손잡이 +Y)
+
+CASE_Z0, CASE_Z1 = -15.5, 18.5
+CASE_MID = 6.0                     # 높이 가운데
+CASE_X0, CASE_X1 = 5.0, 11.0       # 두께 (6 = 실제 3픽셀)
+CASE_HANDLE = (8.0, 12.6, 1.0)     # 손으로 쥐는 손잡이 가운데
+
+
+def case_half(z):
+    """다트 모양 케이스 반높이: 스크롤 쪽 3.4 → 몸통 쪽 6, 양 끝은 둥글게"""
+    k = (z - CASE_Z0) / (CASE_Z1 - CASE_Z0)
+    hh = 3.4 + 2.6 * k ** 0.8
+    end = min(z - CASE_Z0, CASE_Z1 - z)
+    if end < 2.5:
+        hh *= math.sqrt(max(0.05, end / 2.5)) * 0.4 + 0.6
+    return hh
+
+
+def build_case():
+    m = Model()
+    step = 2.0
+    z = CASE_Z0
+    while z < CASE_Z1 - 1e-6:
+        z1 = min(CASE_Z1, z + step)
+        hh = case_half((z + z1) / 2)
+        m.box((CASE_X0, CASE_MID - hh, z), (CASE_X1, CASE_MID + hh, z1), "shell")
+        m.box((7.85, CASE_MID - hh - 0.15, z), (8.15, CASE_MID + hh + 0.15, z1), "stitch")      # 둘레 지퍼
+        if hh > 1.6:
+            for x0, x1 in ((CASE_X0 - 0.2, CASE_X0), (CASE_X1, CASE_X1 + 0.2)):                # 옆면 볼록 판
+                m.box((x0, CASE_MID - hh + 1.0, z), (x1, CASE_MID + hh - 1.0, z1), "panel")
+        z = z1
+    # 양 끝 지퍼 마감
+    for zz in (CASE_Z0 - 0.15, CASE_Z1):
+        hh = case_half(CASE_Z0 + 0.5 if zz < 0 else CASE_Z1 - 0.5)
+        m.box((7.85, CASE_MID - hh, zz), (8.15, CASE_MID + hh, zz + 0.15), "stitch")
+    # 손잡이 (가죽, 두 받침 + 쥐는 막대) 와 은빛 잠금쇠 둘
+    top = CASE_MID + case_half(CASE_HANDLE[2])
+    for zz in (-1.0, 3.0):
+        m.box((7.3, top - 0.2, zz - 0.45), (8.7, top + 1.4, zz + 0.45), "grip")
+    m.box((7.4, top + 1.1, -1.4), (8.6, top + 2.0, 3.4), "grip")
+    for zz in (-7.0, 10.0):
+        t2 = CASE_MID + case_half(zz)
+        m.box((7.2, t2 - 0.3, zz - 0.7), (8.8, t2 + 0.35, zz + 0.7), "silver")
+    # 어깨끈 고리 (양 끝 위)
+    for zz in (-12.0, 14.0):
+        t2 = CASE_MID + case_half(zz)
+        m.box((7.6, t2, zz - 0.35), (8.4, t2 + 0.5, zz + 0.35), "silver")
+    return m.elements
+
+
 def build_icon():
     """인벤토리 아이콘: 바이올린 옆에 활을 나란히"""
     return shifted(build_violin(), dz=VIOLIN_DZ) + shifted(build_bow(), dx=6.8, dy=1.0, dz=-4.0)
@@ -275,11 +329,13 @@ def main():
     tex.save(os.path.join(ROOT, "textures", "item", "violin.png"))
     t = {"t": "soundwave:item/violin", "particle": "soundwave:item/violin"}
     violin, bow, rosin, icon = shifted(build_violin(), dz=VIOLIN_DZ), build_bow(), build_rosin(), build_icon()
-    for els in (violin, bow, rosin, icon):
+    case = build_case()
+    for els in (violin, bow, rosin, icon, case):
         g.check(els)
     g.write_json("models/item/violin.json", g.model(t, violin))
     g.write_json("models/item/violin_bow.json", g.model(t, bow))
     g.write_json("models/item/violin_rosin.json", g.model(t, rosin))
+    g.write_json("models/item/violin_case.json", g.model(t, case))
     im = g.model(t, icon, gen_drums.display_for(icon, (60, 35, 0)))
     im["gui_light"] = "side"
     g.write_json("models/item/violin_icon.json", im)
@@ -287,7 +343,7 @@ def main():
     g.write_json("items/concert_violin.json", {"model": {
         "type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0,
         "entries": [{"threshold": 1, "model": ref("violin")}, {"threshold": 2, "model": ref("violin_bow")},
-                    {"threshold": 3, "model": ref("violin_rosin")}],
+                    {"threshold": 3, "model": ref("violin_rosin")}, {"threshold": 4, "model": ref("violin_case")}],
         "fallback": {
             "type": "minecraft:select", "property": "minecraft:display_context",
             "cases": [{"when": ["thirdperson_righthand", "thirdperson_lefthand", "head", "firstperson_righthand",
@@ -299,10 +355,11 @@ def main():
         out = Image.new("RGB", (1040, 920))
         qv = preview.element_quads(violin, tex)
         qb = preview.element_quads(bow, tex)
+        qc = preview.element_quads(case, tex)
         views = [(qv, preview.rot_matrix("x", 80) @ preview.rot_matrix("y", 180), 12, (8, 2, 2)),
                  (qv, preview.rot_matrix("x", 25) @ preview.rot_matrix("y", 140), 14, (8, 2, 2)),
                  (qv, preview.rot_matrix("x", 20) @ preview.rot_matrix("y", 60), 14, (8, 2, 2)),
-                 (qb, preview.rot_matrix("x", 10) @ preview.rot_matrix("y", 100), 11, (8, -0.5, 11))]
+                 (qc, preview.rot_matrix("x", 20) @ preview.rot_matrix("y", 120), 12, (8, 6, 1))]
         for i, (q, v, sc, c) in enumerate(views):
             out.paste(preview.render(q, v, size=(520, 460), scale=sc, center=c), ((i % 2) * 520, (i // 2) * 460))
         out.save(sys.argv[1])

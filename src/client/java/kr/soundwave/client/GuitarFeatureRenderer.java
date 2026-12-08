@@ -1,5 +1,6 @@
 package kr.soundwave.client;
 
+import kr.soundwave.Instruments;
 import kr.soundwave.SoundwaveMod;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayTexture;
@@ -58,6 +59,19 @@ final class GuitarFeatureRenderer extends FeatureRenderer<PlayerEntityRenderStat
 			ViolinProps.render(matrices, vertexConsumers, light, violinist, DrumSticks.stack(violinist),
 					this.getContextModel().body, this.getContextModel().rightArm, this.getContextModel().leftArm,
 					client.getRenderTickCounter().getTickDelta(false));
+		}
+		if (player.getOffHandStack().isOf(SoundwaveMod.CONCERT_VIOLIN) && !player.isSleeping()
+				&& player instanceof net.minecraft.client.network.AbstractClientPlayerEntity carrier) {
+			// F 로 왼손 칸에 넣은 바이올린: 하드케이스를 왼손에 (오른손이 악기라 왼손이 바쁘면 등에)
+			if (Instruments.isInstrument(player.getMainHandStack())) {
+				matrices.push();
+				this.getContextModel().body.rotate(matrices);
+				backpackStraps(matrices, vertexConsumers, light);
+				ViolinProps.renderCaseOnBack(matrices, vertexConsumers, light, carrier);
+				matrices.pop();
+			} else {
+				ViolinProps.renderCaseInHand(matrices, vertexConsumers, light, carrier, this.getContextModel().leftArm);
+			}
 		}
 		Rig worn = Rig.of(player.getMainHandStack());
 		Rig bagged = Rig.of(player.getOffHandStack());

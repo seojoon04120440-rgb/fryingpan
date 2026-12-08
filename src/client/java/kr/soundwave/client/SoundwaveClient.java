@@ -150,6 +150,12 @@ public class SoundwaveClient implements ClientModInitializer {
 		}
 	}
 
+	/** 1인칭 왼손 칸의 바이올린 하드케이스 (mixin 에서) */
+	public static void renderCaseFirstPerson(AbstractClientPlayerEntity player, float equipProgress, MatrixStack matrices,
+			VertexConsumerProvider vertexConsumers, int light) {
+		ViolinProps.renderCaseFirstPerson(matrices, vertexConsumers, light, player, equipProgress);
+	}
+
 	/** 핫바 오른쪽: 다음 코드(음), 텐션(그루브) 칸, 하모닉스(슬랩)·솔로 대기 */
 	private static void hud(DrawContext context) {
 		MinecraftClient client = MinecraftClient.getInstance();

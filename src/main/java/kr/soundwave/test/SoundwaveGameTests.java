@@ -16,6 +16,7 @@ import kr.soundwave.SynthSolo;
 import kr.soundwave.SynthStandEntity;
 import kr.soundwave.GuitarConfig;
 import kr.soundwave.Inspect;
+import kr.soundwave.Instruments;
 import kr.soundwave.party.Party;
 import kr.soundwave.GuitarSkills;
 import kr.soundwave.OverdriveSolo;
@@ -661,6 +662,7 @@ public class SoundwaveGameTests implements FabricGameTest {
 				ViolinSkills.legato(world, player, ViolinConfig.TAP_TICKS + i * ViolinConfig.CHARGE_INTERVAL);
 			}
 			context.assertTrue(ViolinSkills.state(player).charge == ViolinConfig.CHARGE_MAX, "the crescendo is full");
+			context.assertTrue(Instruments.humming(player), "the legato sound is playing");
 		});
 		context.runAtTick(36, () -> {
 			pin(context, husk, 3.5, 5.0);
@@ -669,6 +671,7 @@ public class SoundwaveGameTests implements FabricGameTest {
 			behind.setVelocity(Vec3d.ZERO);
 			context.assertTrue(ViolinSkills.release(world, player) == 2, "the melody wave pierces both");
 			context.assertTrue(ViolinSkills.state(player).charge == 0, "the energy is spent");
+			context.assertTrue(!Instruments.humming(player), "letting go cuts the legato sound");
 			context.assertTrue(ViolinSkills.release(world, player) == 0, "release has a cooldown");
 		});
 		context.runAtTick(100, () -> {

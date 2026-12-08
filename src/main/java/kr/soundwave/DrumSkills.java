@@ -413,7 +413,7 @@ public final class DrumSkills {
 			Inspect.cancel(player);
 		}
 		if (t % 20 == 0) {
-			play(world, player, DrumSounds.ROLL, 1.6F, 1.0F);
+			Instruments.hum(world, player, DrumSounds.ROLL, 1.6F, 1.0F, healOf(DrumSounds.ROLL));
 			tempo(world, player);
 		}
 		if (t % DrumConfig.ROLL_INTERVAL != 0) {

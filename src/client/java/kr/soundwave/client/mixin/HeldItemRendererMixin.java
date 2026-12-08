@@ -22,6 +22,11 @@ public abstract class HeldItemRendererMixin {
 			VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
 		// 왼손 칸의 악기는 긱백에 넣어 등에 메고 있으므로 1인칭에서는 보이지 않는다.
 		if (hand == Hand.OFF_HAND && Instruments.isInstrument(item)) {
+			// 바이올린만은 하드케이스에 넣어 왼손에 들고 있다 (오른손이 악기면 등에 멘다).
+			if (item.isOf(kr.soundwave.SoundwaveMod.CONCERT_VIOLIN) && !Instruments.isInstrument(player.getMainHandStack())) {
+				kr.soundwave.client.SoundwaveClient.renderCaseFirstPerson(player, equipProgress, matrices, vertexConsumers,
+						light);
+			}
 			ci.cancel();
 			return;
 		}

@@ -23,14 +23,64 @@ public final class Instruments {
 	public static final int HEAL_GAP = 8;
 
 	private static final Map<UUID, Integer> LAST_HEAL = new HashMap<>();
+	/** 우클릭을 누르고 있는 동안 울리는 긴 소리 (떼면 바로 끊는다) */
+	private record Hum(PlayerEntity player, SoundEvent sound) {
+	}
+
+	private static final Map<UUID, Hum> HUMS = new HashMap<>();
 
 	private Instruments() {
 	}
 
 	static void register() {
-		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server -> LAST_HEAL.clear());
-		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
-				(handler, server) -> LAST_HEAL.remove(handler.player.getUuid()));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			LAST_HEAL.clear();
+			HUMS.clear();
+		});
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			LAST_HEAL.remove(handler.player.getUuid());
+			HUMS.remove(handler.player.getUuid());
+		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (HUMS.isEmpty()) {
+				return;
+			}
+			HUMS.values().removeIf(hum -> {
+				if (hum.player.isUsingItem() && hum.player.isAlive() && !hum.player.isRemoved()) {
+					return false;
+				}
+				stop(hum.player, hum.sound);
+				return true;
+			});
+		});
+	}
+
+	/**
+	 * 우클릭을 누르고 있는 동안의 소리 (레가토, 글리산도, 스네어 롤): play 와 같지만, 우클릭을 떼거나 아이템을 바꾸면
+	 * 남은 소리를 바로 끊는다 (1.7.1: 다 모으기 전에 떼면 소리가 끝까지 이어지던 것).
+	 */
+	public static void hum(ServerWorld world, PlayerEntity performer, SoundEvent sound, float volume, float pitch,
+			float heal) {
+		play(world, performer, sound, volume, pitch, heal);
+		HUMS.put(performer.getUuid(), new Hum(performer, sound));
+	}
+
+	/** 지금 우클릭 소리가 울리고 있는가 (점검용) */
+	public static boolean humming(PlayerEntity player) {
+		return HUMS.containsKey(player.getUuid());
+	}
+
+	/** 연주자와 그 둘레에서 이 소리를 멈춘다 */
+	public static void stop(PlayerEntity player, SoundEvent sound) {
+		net.minecraft.network.packet.s2c.play.StopSoundS2CPacket packet =
+				new net.minecraft.network.packet.s2c.play.StopSoundS2CPacket(sound.id(), SoundCategory.PLAYERS);
+		for (net.minecraft.server.network.ServerPlayerEntity viewer
+				: net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(player)) {
+			viewer.networkHandler.sendPacket(packet);
+		}
+		if (player instanceof net.minecraft.server.network.ServerPlayerEntity self) {
+			self.networkHandler.sendPacket(packet);
+		}
 	}
 
 	/** 이 모드의 악기인가 (기타, 베이스, 드럼, 신디사이저, 바이올린) */

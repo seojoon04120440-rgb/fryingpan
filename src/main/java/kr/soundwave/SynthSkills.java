@@ -327,7 +327,7 @@ public final class SynthSkills {
 			Inspect.cancel(player);
 		}
 		if (t % 20 == 0) {
-			play(world, player, SynthSounds.GLISSANDO, 1.5F, 1.0F);
+			Instruments.hum(world, player, SynthSounds.GLISSANDO, 1.5F, 1.0F, healOf(SynthSounds.GLISSANDO));
 		}
 		if (t % SynthConfig.GLISS_INTERVAL != 0) {
 			return;

@@ -19,13 +19,16 @@ import net.minecraft.component.type.CustomModelDataComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.math.MathHelper;
+import org.joml.Matrix3f;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * 콘서트 바이올린 그리기 (tools/gen_violin_anims.py 가 계산한 값).
  * 바이올린은 몸에 붙어 턱 아래 왼쪽 가슴 위에서 스크롤이 왼쪽 앞을 향한다 (PLACE_*).
  * 활은 오른손 주먹에 붙고 붙는 모양은 동작의 "rightProp" (회전 + 위치) 를 읽는다: 활 털이 늘 현 위에 닿게 계산돼 있다.
  * 송진은 자세히 보기 중 송진을 문지르는 동안만 왼손에 ("leftProp").
+ * F 로 왼손 칸에 넣으면 하드케이스에 넣어 왼손에 든다 (오른손이 다른 악기면 등에 멘다).
  * 모델은 2배 설계 좌표라 0.46배로 줄여 그린다.
  */
 final class ViolinProps {
@@ -49,7 +52,13 @@ final class ViolinProps {
 	private static final float ROSIN_TO = 31.0F;
 	/** 동작이 송진 자리를 주지 않을 때 (그리지 않는다) */
 	private static final float NONE = 9999.0F;
-	private static final ItemStack[] MODELS = new ItemStack[3];
+	private static final ItemStack[] MODELS = new ItemStack[4];
+	/** 하드케이스 (gen_violin.build_case): 손잡이 가운데, 등에 멜 때 등에 닿는 옆면 가운데 */
+	private static final float CASE_SCALE = 0.5F;
+	private static final float[] CASE_HANDLE = {8.0F, 12.6F, 1.0F};
+	private static final float[] CASE_BACK = {5.0F, 6.0F, 1.0F};
+	/** 왼손 주먹 안에서 손잡이를 쥐는 곳 (팔 모델 픽셀) */
+	private static final float[] FIST = {1.0F, 9.6F, 0.0F};
 
 	private ViolinProps() {
 	}
@@ -107,10 +116,53 @@ final class ViolinProps {
 		}
 	}
 
+	/**
+	 * F 로 왼손 칸에 넣은 바이올린: 하드케이스에 넣어 왼손에 든다. 손잡이를 주먹에 쥐고, 팔이 흔들려도 케이스는
+	 * 몸 기준으로 똑바로 매달려 있다 (긴 축은 앞뒤, 좁은 스크롤 쪽이 앞).
+	 */
+	static void renderCaseInHand(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light,
+			AbstractClientPlayerEntity player, ModelPart leftArm) {
+		matrices.push();
+		leftArm.rotate(matrices);
+		matrices.translate(FIST[0] / 16.0F, FIST[1] / 16.0F, FIST[2] / 16.0F);
+		matrices.multiply(new Quaternionf().rotationZYX(leftArm.roll, leftArm.yaw, leftArm.pitch).conjugate());
+		matrices.multiply(new Quaternionf().rotationZ((float) Math.PI)); // 모델 위(+Y) → 몸 위(-Y)
+		draw(matrices, vertexConsumers, light, player, model(4), CASE_HANDLE, CASE_SCALE);
+		matrices.pop();
+	}
+
+	/** 오른손에 다른 악기를 들고 있어 왼손이 바쁘면: 하드케이스를 등에 세로로 비스듬히 멘다 (몸 좌표, body 를 돌린 뒤) */
+	static void renderCaseOnBack(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light,
+			AbstractClientPlayerEntity player) {
+		matrices.push();
+		matrices.translate(0.0F, 9.4F / 16.0F, 2.15F / 16.0F);
+		// 모델 두께(+X) → 등 바깥(+Z), 손잡이 쪽(+Y) → 오른쪽(-X), 긴 축(+Z) → 위(-Y), 그리고 10도 비스듬히
+		Quaternionf axes = new Quaternionf().setFromNormalized(new Matrix3f(new Vector3f(0.0F, 0.0F, 1.0F),
+				new Vector3f(-1.0F, 0.0F, 0.0F), new Vector3f(0.0F, -1.0F, 0.0F)));
+		matrices.multiply(new Quaternionf().rotationZ(10.0F * MathHelper.RADIANS_PER_DEGREE).mul(axes));
+		draw(matrices, vertexConsumers, light, player, model(4), CASE_BACK, CASE_SCALE);
+		matrices.pop();
+	}
+
+	/** 1인칭: 왼손 칸의 하드케이스가 화면 왼쪽 아래에 손잡이째 보인다 (손에 든 아이템 자리) */
+	static void renderCaseFirstPerson(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light,
+			AbstractClientPlayerEntity player, float equipProgress) {
+		matrices.push();
+		matrices.translate(-0.56F, -0.42F - equipProgress * 0.6F, -0.72F);
+		matrices.multiply(new Quaternionf().rotationY((float) Math.PI + 12.0F * MathHelper.RADIANS_PER_DEGREE));
+		draw(matrices, vertexConsumers, light, player, model(4), CASE_HANDLE, CASE_SCALE);
+		matrices.pop();
+	}
+
 	/** 모델의 anchor 점을 지금 자리에 맞춰 SCALE 배로 그린다 */
 	private static void draw(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light,
 			AbstractClientPlayerEntity player, ItemStack stack, float[] anchor) {
-		matrices.scale(SCALE, SCALE, SCALE);
+		draw(matrices, vertexConsumers, light, player, stack, anchor, SCALE);
+	}
+
+	private static void draw(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light,
+			AbstractClientPlayerEntity player, ItemStack stack, float[] anchor, float scale) {
+		matrices.scale(scale, scale, scale);
 		matrices.translate((8.0F - anchor[0]) / 16.0F, (8.0F - anchor[1]) / 16.0F, (8.0F - anchor[2]) / 16.0F);
 		MinecraftClient.getInstance().getItemRenderer().renderItem(stack, ModelTransformationMode.NONE, light,
 				OverlayTexture.DEFAULT_UV, matrices, vertexConsumers, player.getWorld(), 0);
