@@ -1,8 +1,8 @@
 사운드 웨이브: 심포니 오브 디스트럭션 (마인크래프트 1.21.4 Fabric)
 
 1. 마인크래프트 1.21.4 용 Fabric Loader 설치
-2. mods 폴더에 Fabric API (1.21.4용) 와 soundwave-1.5.0.jar 넣기
+2. mods 폴더에 Fabric API (1.21.4용) 와 soundwave-1.5.1.jar 넣기
    (playerAnimator 는 jar 안에 들어 있어 따로 받지 않아도 됩니다)
 3. 서버에서 함께 하려면 서버와 친구 모두 설치
 
-다운로드: https://github.com/seojoon04120440-rgb/fryingpan/releases/tag/soundwave-v1.5.0
+다운로드: https://github.com/seojoon04120440-rgb/fryingpan/releases/tag/soundwave-v1.5.1

@@ -1,5 +1,6 @@
 package kr.soundwave.client;
 
+import dev.kosmx.playerAnim.api.PartKey;
 import dev.kosmx.playerAnim.api.TransformType;
 import dev.kosmx.playerAnim.api.layered.AnimationStack;
 import dev.kosmx.playerAnim.core.util.Vec3f;
@@ -70,13 +71,13 @@ final class DrumFirstPerson {
 			PlayerEntityModel model, AnimationStack anim, boolean right, float tickDelta) {
 		ModelPart arm = right ? model.rightArm : model.leftArm;
 		ModelPart sleeve = right ? model.rightSleeve : model.leftSleeve;
-		String name = right ? "rightArm" : "leftArm";
+		PartKey key = right ? PartKey.RIGHT_ARM : PartKey.LEFT_ARM;
 		arm.resetTransform();
 		arm.visible = true;
 		if (anim != null && anim.isActive()) {
-			Vec3f pos = anim.get3DTransform(name, TransformType.POSITION, tickDelta,
+			Vec3f pos = DrumSticks.transform(anim, key, TransformType.POSITION, tickDelta,
 					new Vec3f(arm.pivotX, arm.pivotY, arm.pivotZ));
-			Vec3f rot = anim.get3DTransform(name, TransformType.ROTATION, tickDelta, new Vec3f(-0.6F, 0.0F, 0.0F));
+			Vec3f rot = DrumSticks.transform(anim, key, TransformType.ROTATION, tickDelta, new Vec3f(-0.6F, 0.0F, 0.0F));
 			arm.pivotX = pos.getX();
 			arm.pivotY = pos.getY();
 			arm.pivotZ = pos.getZ();

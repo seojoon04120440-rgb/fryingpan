@@ -2,6 +2,7 @@ package kr.soundwave.client;
 
 import java.util.List;
 
+import dev.kosmx.playerAnim.api.PartKey;
 import dev.kosmx.playerAnim.api.TransformType;
 import dev.kosmx.playerAnim.api.layered.AnimationStack;
 import dev.kosmx.playerAnim.core.util.Vec3f;
@@ -33,7 +34,11 @@ final class DrumSticks {
 	/** 동작이 없을 때 스틱 각도 (도): 손목 pitch, 안쪽 yaw */
 	private static final float REST_PITCH = 30.0F;
 	private static final float REST_IN = 18.0F;
+	private static final PartKey RIGHT_STICK = PartKey.keyForId("rightStick");
+	private static final PartKey LEFT_STICK = PartKey.keyForId("leftStick");
 	private static ItemStack stick;
+	/** playerAnimator 가 값을 못 주면(버전이 달라 API 가 바뀐 경우) 기본 자세로 그리고 다시 묻지 않는다. */
+	private static boolean broken;
 
 	private DrumSticks() {
 	}
@@ -60,19 +65,24 @@ final class DrumSticks {
 		}
 	}
 
-	/** 지금 동작이 정한 부분의 회전 (라디안). 동작이 그 부분을 건드리지 않으면 fallback */
-	static Vec3f rotation(AnimationStack anim, String part, float tickDelta, Vec3f fallback) {
-		if (anim == null || !anim.isActive()) {
+	/** 지금 동작이 정한 부분의 값 (회전은 라디안). 동작이 그 부분을 건드리지 않으면 fallback */
+	static Vec3f transform(AnimationStack anim, PartKey part, TransformType type, float tickDelta, Vec3f fallback) {
+		if (anim == null || broken || !anim.isActive()) {
 			return fallback;
 		}
-		return anim.get3DTransform(part, TransformType.ROTATION, tickDelta, fallback);
+		try {
+			return anim.get3DTransform(part, type, tickDelta, fallback);
+		} catch (Throwable e) { // 게임이 튕기지 않게
+			broken = true;
+			return fallback;
+		}
 	}
 
 	/** arm 이 이미 자세를 잡은 팔(3인칭 모델 또는 1인칭에서 직접 맞춘 팔)일 때, 그 주먹에 스틱을 그린다. */
 	static void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light,
 			AbstractClientPlayerEntity player, AnimationStack anim, ModelPart arm, boolean right, float tickDelta) {
 		float in = (right ? -REST_IN : REST_IN) * MathHelper.RADIANS_PER_DEGREE;
-		Vec3f rot = rotation(anim, right ? "rightStick" : "leftStick", tickDelta,
+		Vec3f rot = transform(anim, right ? RIGHT_STICK : LEFT_STICK, TransformType.ROTATION, tickDelta,
 				new Vec3f(REST_PITCH * MathHelper.RADIANS_PER_DEGREE, in, 0.0F));
 		matrices.push();
 		arm.rotate(matrices);
