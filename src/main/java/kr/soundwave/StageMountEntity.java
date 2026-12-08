@@ -97,6 +97,35 @@ public abstract class StageMountEntity extends Entity {
 		passenger.setHeadYaw(passenger.getYaw());
 	}
 
+	/**
+	 * 펼칠 자리가 비어 있는가: 서 있는 곳에서 보는 방향으로 forward 블록, 좌우 half 블록 안 (무릎·허리 높이) 에 막힌 블록이 없어야 한다.
+	 * (벽에 붙어 펼치면 악기가 벽 속에 박혀 보이던 것)
+	 */
+	public static boolean roomFor(net.minecraft.world.World world, Vec3d at, float yaw, double forward, double half) {
+		Vec3d f = Vec3d.fromPolar(0.0F, yaw);
+		Vec3d l = new Vec3d(f.z, 0.0, -f.x);
+		for (double d = 0.4; d <= forward + 1.0E-3; d += 0.4) {
+			for (double s = -half; s <= half + 1.0E-3; s += half) {
+				for (double h : new double[] {0.35, 1.0}) {
+					Vec3d p = at.add(f.multiply(d)).add(l.multiply(s)).add(0.0, h, 0.0);
+					net.minecraft.util.math.BlockPos pos = net.minecraft.util.math.BlockPos.ofFloored(p);
+					net.minecraft.util.shape.VoxelShape shape = world.getBlockState(pos).getCollisionShape(world, pos);
+					if (!shape.isEmpty() && shape.getBoundingBox().offset(pos).contains(p)) {
+						return false;
+					}
+				}
+			}
+		}
+		return true;
+	}
+
+	/** 몸집이 작은 엔티티라 기본으로는 30여 블록 밖에서 안 보인다: 펼친 악기는 플레이어처럼 멀리서도 보이게 */
+	@Override
+	public boolean shouldRender(double distance) {
+		double d = 96.0 * getRenderDistanceMultiplier();
+		return distance < d * d;
+	}
+
 	@Override
 	public Vec3d updatePassengerForDismount(LivingEntity passenger) {
 		return this.getPos();

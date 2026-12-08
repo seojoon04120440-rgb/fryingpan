@@ -145,8 +145,12 @@ public final class DrumSkills {
 			player.sendMessage(Text.translatable("message.soundwave.drum_ground").formatted(Formatting.GRAY), true);
 			return false;
 		}
-		DrumSeatEntity seat = new DrumSeatEntity(SoundwaveMod.DRUM_SEAT, world);
 		float yaw = player.getYaw();
+		if (!StageMountEntity.roomFor(world, player.getPos(), yaw, 1.6, 1.0)) {
+			player.sendMessage(Text.translatable("message.soundwave.no_room").formatted(Formatting.GRAY), true);
+			return false;
+		}
+		DrumSeatEntity seat = new DrumSeatEntity(SoundwaveMod.DRUM_SEAT, world);
 		seat.refreshPositionAndAngles(player.getX(), player.getY(), player.getZ(), yaw, 0.0F);
 		if (!world.spawnEntity(seat)) {
 			return false;

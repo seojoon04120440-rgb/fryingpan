@@ -2,6 +2,7 @@ package kr.soundwave;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -15,10 +16,10 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.CustomModelDataComponent;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.decoration.Brightness;
 import net.minecraft.entity.decoration.DisplayEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ModelTransformationMode;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
@@ -41,6 +42,8 @@ public final class WaveFx {
 	/** 모델 크기 1 일 때의 지름 (블록): wave_orb 는 13칸, wave_ring 은 15.5칸 */
 	private static final float ORB_SIZE = 13.0F / 16.0F;
 	private static final float RING_SIZE = 15.5F / 16.0F;
+	/** 한 번에 떠 있는 연출의 최대 개수: 넘으면 새 연출은 보이지 않는 빈 연출로 (여럿이 궁극기를 겹쳐 써도 서버·화면이 버티게) */
+	static final int MAX_LIVE = 320;
 	static final ParticleEffect WHITE = new DustParticleEffect(0xFFFFFF, 1.6F);
 	static final ParticleEffect PALE = new DustParticleEffect(0xE8F4FF, 1.0F);
 
@@ -59,6 +62,10 @@ public final class WaveFx {
 		public int life;
 		int model;
 		Step step;
+		/** 마지막으로 보낸 모양 (같으면 다시 보내지 않는다) */
+		float sentS = -1.0F;
+		float sentH = -1.0F;
+		final Quaternionf sentRot = new Quaternionf();
 
 		public void kill() {
 			life = Math.min(life, age);
@@ -108,16 +115,17 @@ public final class WaveFx {
 	}
 
 	public static Fx spawn(ServerWorld world, int model, Vec3d pos, int life, Step step) {
+		if (ALL.size() >= MAX_LIVE) { // 너무 많으면 빈 연출 (부른 쪽은 그대로 위치를 바꾸거나 끝낼 수 있다)
+			Fx empty = new Fx();
+			empty.pos = pos;
+			empty.life = life;
+			return empty;
+		}
 		DisplayEntity.ItemDisplayEntity prop = new DisplayEntity.ItemDisplayEntity(EntityType.ITEM_DISPLAY, world);
 		prop.refreshPositionAndAngles(pos.x, pos.y, pos.z, 0.0F, 0.0F);
-		// 밤이나 동굴에서도 눈부시게: 밝기를 최대로 고정
-		NbtCompound nbt = prop.writeNbt(new NbtCompound());
-		NbtCompound brightness = new NbtCompound();
-		brightness.putInt("sky", 15);
-		brightness.putInt("block", 15);
-		nbt.put("brightness", brightness);
-		nbt.putFloat("view_range", 2.0F);
-		prop.readNbt(nbt);
+		// 밤이나 동굴에서도 눈부시게: 밝기를 최대로 고정 (예전에는 NBT 를 통째로 쓰고 읽어 무거웠다)
+		((DisplayEntityAccessor) prop).soundwave$setBrightness(Brightness.FULL);
+		((DisplayEntityAccessor) prop).soundwave$setViewRange(2.0F);
 		prop.addCommandTag(TAG);
 		((ItemDisplayEntityAccessor) prop).soundwave$setItemStack(stack(model));
 		((ItemDisplayEntityAccessor) prop).soundwave$setTransformationMode(ModelTransformationMode.NONE);
@@ -140,6 +148,12 @@ public final class WaveFx {
 		float base = fx.model == RING ? RING_SIZE : ORB_SIZE;
 		float s = Math.max(0.01F, fx.width / base);
 		float h = fx.model == RING ? Math.max(0.01F, Math.min(s, 2.5F) * fx.height) : s;
+		if (Math.abs(s - fx.sentS) < 1.0E-4F && Math.abs(h - fx.sentH) < 1.0E-4F && fx.rot.equals(fx.sentRot, 1.0E-5F)) {
+			return; // 바뀐 게 없으면 보내지 않는다 (네트워크 절약)
+		}
+		fx.sentS = s;
+		fx.sentH = h;
+		fx.sentRot.set(fx.rot);
 		DisplayEntityAccessor accessor = (DisplayEntityAccessor) fx.prop;
 		accessor.soundwave$setTransformation(new AffineTransformation(new Vector3f(), new Quaternionf(fx.rot),
 				new Vector3f(s, h, s), new Quaternionf()));
@@ -148,9 +162,10 @@ public final class WaveFx {
 	}
 
 	private static void tick(MinecraftServer server) {
-		for (Fx fx : List.copyOf(ALL)) {
+		for (Iterator<Fx> it = ALL.iterator(); it.hasNext(); ) {
+			Fx fx = it.next();
 			if (fx.dead()) {
-				ALL.remove(fx);
+				it.remove();
 				if (fx.prop != null) {
 					LIVE.remove(fx.prop.getUuid());
 					fx.prop.discard();
@@ -161,7 +176,9 @@ public final class WaveFx {
 			if (fx.step != null) {
 				fx.step.run(fx);
 			}
-			fx.prop.setPosition(fx.pos.x, fx.pos.y, fx.pos.z);
+			if (fx.prop.getX() != fx.pos.x || fx.prop.getY() != fx.pos.y || fx.prop.getZ() != fx.pos.z) {
+				fx.prop.setPosition(fx.pos.x, fx.pos.y, fx.pos.z);
+			}
 			pose(fx);
 		}
 	}

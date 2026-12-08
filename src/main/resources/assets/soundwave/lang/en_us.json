@@ -161,5 +161,6 @@
  "subtitles.soundwave.synth_check": "Synthesizer sound check",
  "subtitles.soundwave.synth_solo": "Synth solo",
  "itemGroup.soundwave.section.synth": "Stage Synthesizer",
- "message.soundwave.synth_ground": "You need to stand on the ground to set up the keys"
+ "message.soundwave.synth_ground": "You need to stand on the ground to set up the keys",
+ "message.soundwave.no_room": "There is no room in front to set up the instrument (step away from the wall)"
 }

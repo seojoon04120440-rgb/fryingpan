@@ -161,6 +161,10 @@ public final class SynthSkills {
 			player.sendMessage(Text.translatable("message.soundwave.synth_ground").formatted(Formatting.GRAY), true);
 			return false;
 		}
+		if (!StageMountEntity.roomFor(world, player.getPos(), player.getYaw(), 1.2, 1.0)) {
+			player.sendMessage(Text.translatable("message.soundwave.no_room").formatted(Formatting.GRAY), true);
+			return false;
+		}
 		SynthStandEntity stand = new SynthStandEntity(SoundwaveMod.SYNTH_STAND, world);
 		stand.refreshPositionAndAngles(player.getX(), player.getY(), player.getZ(), player.getYaw(), 0.0F);
 		if (!world.spawnEntity(stand)) {

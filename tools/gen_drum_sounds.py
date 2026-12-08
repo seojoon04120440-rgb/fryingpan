@@ -167,9 +167,21 @@ def glue(x, drive=1.4):
     return np.tanh(x * drive) / np.tanh(drive)
 
 
+def trim(x, floor=0.003, keep=0.05):
+    """들리지 않는 꼬리(-50dB 아래)를 잘라 파일과 겹쳐 울리는 소리를 줄인다."""
+    loud = np.nonzero(np.abs(x) > floor)[0]
+    if len(loud) == 0:
+        return x
+    end = min(len(x), loud[-1] + int(keep * SR))
+    y = x[:end].copy()
+    n = min(len(y), int(keep * SR))
+    y[-n:] *= np.linspace(1, 0, n)
+    return y
+
+
 def mixdown(mix, amount=0.12, fade=0.2):
     x = big_room(mix, amount * 1.6)
-    return finish(glue(x / (np.max(np.abs(x)) + 1e-9)), fade=fade)
+    return trim(finish(glue(x / (np.max(np.abs(x)) + 1e-9)), fade=fade))
 
 
 # ---------------------------------------------------------------- 소리 파일

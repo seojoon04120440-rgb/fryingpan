@@ -1,5 +1,6 @@
 package kr.soundwave.mixin;
 
+import net.minecraft.entity.decoration.Brightness;
 import net.minecraft.entity.decoration.DisplayEntity;
 import net.minecraft.util.math.AffineTransformation;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,4 +19,10 @@ public interface DisplayEntityAccessor {
 
 	@Invoker("setTeleportDuration")
 	void soundwave$setTeleportDuration(int ticks);
+
+	@Invoker("setBrightness")
+	void soundwave$setBrightness(Brightness brightness);
+
+	@Invoker("setViewRange")
+	void soundwave$setViewRange(float range);
 }

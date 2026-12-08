@@ -78,7 +78,7 @@ class Anim:
             "isLoop": self.loop, "returnTick": 0, "degrees": True, "moves": self.moves}}
         os.makedirs(OUT, exist_ok=True)
         with open(os.path.join(OUT, self.name + ".json"), "w") as f:
-            json.dump(data, f, indent=1)
+            json.dump(data, f, separators=(",", ":"))
         return data
 
 

@@ -16,7 +16,7 @@ import sys
 import numpy as np
 
 from gen_sounds import SR, filt, finish, write
-from gen_drum_sounds import big_room, glue, place, t_of
+from gen_drum_sounds import big_room, glue, place, t_of, trim
 
 RNG = np.random.default_rng(4040)
 
@@ -133,7 +133,7 @@ def noise_riser(seconds):
 def master(x, room=0.18, drive=1.3, fade=0.15):
     y = big_room(x, room, 1.0)
     y = y / (np.max(np.abs(y)) + 1e-9)
-    return finish(glue(y, drive), fade=fade)
+    return trim(finish(glue(y, drive), fade=fade))
 
 
 # ---------------------------------------------------------------- 소리 파일

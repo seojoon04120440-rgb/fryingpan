@@ -132,6 +132,7 @@ public class SoundwaveMod implements ModInitializer {
 				});
 
 		WaveFx.register();
+		Instruments.register();
 		Resonance.register();
 		GuitarSkills.register();
 		OverdriveSolo.register();

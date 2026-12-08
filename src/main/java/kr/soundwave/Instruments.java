@@ -27,6 +27,12 @@ public final class Instruments {
 	private Instruments() {
 	}
 
+	static void register() {
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server -> LAST_HEAL.clear());
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
+				(handler, server) -> LAST_HEAL.remove(handler.player.getUuid()));
+	}
+
 	/** 이 모드의 악기인가 (기타, 베이스, 드럼) */
 	public static boolean isInstrument(ItemStack stack) {
 		return stack.isOf(SoundwaveMod.DISTORTION_GUITAR) || stack.isOf(SoundwaveMod.HEAVY_BASS)

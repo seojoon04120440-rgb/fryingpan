@@ -162,8 +162,9 @@ public class SoundwaveClient implements ClientModInitializer {
 			return;
 		}
 		boolean bass = client.player.getMainHandStack().isOf(SoundwaveMod.HEAVY_BASS);
-		// 다른 악기의 상태가 남아 있으면 처음 상태로 보인다.
-		GuitarStatePayload state = bass == ((SoundwaveClient.state.flags() & 4) != 0) ? SoundwaveClient.state
+		// 다른 악기(드럼 8, 신디사이저 32)의 상태가 남아 있으면 처음 상태로 보인다.
+		int kind = SoundwaveClient.state.flags() & (4 | 8 | 32);
+		GuitarStatePayload state = kind == (bass ? 4 : 0) ? SoundwaveClient.state
 				: new GuitarStatePayload(0, 0, bass ? 4 : 0, 0, 0, 0);
 		int passed = clientTicks - stateAge;
 		int screenW = context.getScaledWindowWidth();
