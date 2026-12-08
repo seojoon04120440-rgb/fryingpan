@@ -78,25 +78,46 @@ def key_x(midi):
     return 8.0 - (gs.KEY_X0 + w * WHITE_W)
 
 
-def key(midi, down=0.0, z=0.0):
-    """그 건반 위 손끝 자리 (down: 누른 깊이, 0 이면 0.6 위에 띄움)"""
-    return np.array([key_x(midi), KEY_Y - 0.6 + down, PLAY_Z + z])
+REACH = float(np.linalg.norm(R_TIP))
+
+
+def key(midi, down=0.0, z=0.0, hand=None):
+    """그 건반 위 손끝 자리 (down: 누른 깊이, 0 이면 0.6 위에 띄움).
+    팔이 굽지 않아 손끝은 어깨에서 REACH 거리에만 닿으므로, 건반 위에서 그 거리가 되는 앞뒤 자리를 고른다 (1.6.2:
+    예전에는 늘 건반 앞쪽을 눌러 가운데 건반에서 손이 건반 속으로 파고들었다)."""
+    x = key_x(midi)
+    y = KEY_Y - 0.6 + down
+    if hand is None:
+        hand = "r" if x < 0.5 else "l"
+    sx = -5.0 if hand == "r" else 5.0
+    flat = REACH ** 2 - (x - sx) ** 2 - (y - 2.0) ** 2
+    zz = -math.sqrt(flat) if flat > 0 else PLAY_Z
+    zz = min(-4.8, max(gs.KEY_FRONT - gs.KEY_LEN - gs.STAND_Z + 0.5, zz))
+    return np.array([x, y, zz + z])
+
+
+def rkey(midi, down=0.0, z=0.0):
+    return key(midi, down, z, "r")
+
+
+def lkey(midi, down=0.0, z=0.0):
+    return key(midi, down, z, "l")
 
 
 def press_r(midi, ref=None, z=0.0):
-    up = right(key(midi, 0.0, z) + np.array([0, -1.6, 0.4]), ref, "r_up_%d" % midi)
-    down = right(key(midi, 0.75, z), up, "r_%d" % midi)
+    up = right(rkey(midi, 0.0, z) + np.array([0, -1.6, 0.4]), ref, "r_up_%d" % midi)
+    down = right(rkey(midi, 0.75, z), up, "r_%d" % midi)
     return up, down
 
 
 def press_l(midi, ref=None, z=0.0):
-    up = left(key(midi, 0.0, z) + np.array([0, -1.6, 0.4]), ref, "l_up_%d" % midi)
-    down = left(key(midi, 0.75, z), up, "l_%d" % midi)
+    up = left(lkey(midi, 0.0, z) + np.array([0, -1.6, 0.4]), ref, "l_up_%d" % midi)
+    down = left(lkey(midi, 0.75, z), up, "l_%d" % midi)
     return up, down
 
 
-R_REST = right(key(67) + np.array([0, -1.0, 0.2]), name="r_rest")         # G4 위
-L_REST = left(key(52) + np.array([0, -1.0, 0.2]), name="l_rest")          # E3 위
+R_REST = right(rkey(67) + np.array([0, -1.0, 0.2]), name="r_rest")         # G4 위
+L_REST = left(lkey(52) + np.array([0, -1.0, 0.2]), name="l_rest")          # E3 위
 LEGS = (0.0, 0.0, 0.0)
 R_LEG = (0.0, 0.0, 2.0)
 L_LEG = (0.0, 0.0, -2.0)
@@ -256,10 +277,10 @@ CHORD_R = 67   # 오른손 화음 자리 (G4 근처)
 def stab():
     """우클릭 탭 코드 스탭: 두 손을 들었다가 화음을 한꺼번에 내리친다."""
     a = Anim("synth_stab", 12)
-    rl_up = right(key(CHORD_R) + np.array([0, -3.0, 0.8]), R_REST, "r_stab_up")
-    ll_up = left(key(CHORD_L) + np.array([0, -3.0, 0.8]), L_REST, "l_stab_up")
-    rd = right(key(CHORD_R, 0.8), rl_up, "r_stab")
-    ld = left(key(CHORD_L, 0.8), ll_up, "l_stab")
+    rl_up = right(rkey(CHORD_R) + np.array([0, -3.0, 0.8]), R_REST, "r_stab_up")
+    ll_up = left(lkey(CHORD_L) + np.array([0, -3.0, 0.8]), L_REST, "l_stab_up")
+    rd = right(rkey(CHORD_R, 0.8), rl_up, "r_stab")
+    ld = left(lkey(CHORD_L, 0.8), ll_up, "l_stab")
     a.key(0, "rightArm", R_REST).key(3, "rightArm", rl_up, "easeOutQuad").key(5, "rightArm", rd, "easeInQuad")
     a.key(9, "rightArm", rl_up, "easeOutQuad").key(12, "rightArm", R_REST)
     a.key(0, "leftArm", L_REST).key(3, "leftArm", ll_up, "easeOutQuad").key(5, "leftArm", ld, "easeInQuad")
@@ -277,12 +298,12 @@ def gliss():
     ref = R_REST
     first = None
     for k, n in enumerate(xs):
-        p = right(key(n, 0.5, 0.3), ref, "r_gliss")
+        p = right(rkey(n, 0.2), ref, "r_gliss")
         ref = p
         first = first or p
-        a.key(k * 2 if k < 5 else 9, "rightArm", (p[0], p[1], p[2] + 25.0), "linear")
-    a.key(10, "rightArm", (first[0], first[1], first[2] + 25.0))
-    a.key(0, "leftArm", left(key(45, 0.8), L_REST, "l_gliss")).key(10, "leftArm", left(key(45, 0.8), L_REST, "l_gliss"))
+        a.key(round(k * 7 / 5), "rightArm", (p[0], p[1], p[2] + 12.0), "linear")
+    a.key(10, "rightArm", (first[0], first[1], first[2] + 12.0), "easeInOutSine")   # 3틱 동안 돌아온다
+    a.key(0, "leftArm", left(lkey(45, 0.8), L_REST, "l_gliss")).key(10, "leftArm", left(lkey(45, 0.8), L_REST, "l_gliss"))
     a.key(0, "body", (5, -6, 0)).key(5, "body", (5, 6, 0)).key(10, "body", (5, -6, 0))
     stand_legs(a, 0)
     stand_legs(a, 10)
@@ -296,8 +317,8 @@ L_SKY = (-168.0, 10.0, 15.0)
 def drop():
     """우클릭 떼기: 두 손을 머리 위로 → 건반 양 끝을 크게 내리친다."""
     a = Anim("synth_drop", 16)
-    rd = right(key(77, 0.8), R_REST, "r_drop")
-    ld = left(key(43, 0.8), L_REST, "l_drop")
+    rd = right(rkey(77, 0.8), R_REST, "r_drop")
+    ld = left(lkey(43, 0.8), L_REST, "l_drop")
     a.key(0, "rightArm", R_REST).key(4, "rightArm", R_SKY, "easeOutQuad").key(7, "rightArm", rd, "easeInQuad")
     a.key(12, "rightArm", rd).key(16, "rightArm", R_REST)
     a.key(0, "leftArm", L_REST).key(4, "leftArm", L_SKY, "easeOutQuad").key(7, "leftArm", ld, "easeInQuad")
@@ -307,6 +328,11 @@ def drop():
     stand_legs(a, 0)
     stand_legs(a, 16)
     return a.write()
+
+
+def vis(n):
+    """오른손 아르페지오가 건반 끝에서 끝으로 휙휙 튀지 않게, 보이는 손 자리는 한 옥타브 반 안으로 접는다"""
+    return 64 + (n - 64) % 14
 
 
 def solo():
@@ -319,31 +345,30 @@ def solo():
     ref = R_REST
     for i in range(16):
         n = arp[i % 8] + (12 if i >= 8 else 0) - (12 if i < 4 else 0)
-        n = min(n, 93)
-        p = right(key(n, 0.7), ref, "r_arp")
+        p = right(rkey(vis(n), 0.7), ref, "r_arp")
         ref = p
         a.key(i * 2, "rightArm", p, "easeInQuad")
         a.key(i * 2 + 1, "rightArm", (p[0] - 6.0, p[1], p[2]), "easeOutQuad")
-    la = left(key(45, 0.8), L_REST, "l_am")
+    la = left(lkey(45, 0.8), L_REST, "l_am")
     a.key(1, "leftArm", la)
     # 32~95: 반 마디마다 왼손 화음 스탭 + 오른손 16분음표 아르페지오
     chords = [(57, 60, 64), (53, 57, 60), (48, 55, 60), (55, 59, 62)]
     for ci, ch in enumerate(chords):
         start = 32 + ci * 16
-        lu = left(key(ch[0] - 12) + np.array([0, -2.5, 0.6]), la, "l_ch_up")
-        ld = left(key(ch[0] - 12, 0.8), lu, "l_ch")
+        lu = left(lkey(ch[0] - 12) + np.array([0, -2.5, 0.6]), la, "l_ch_up")
+        ld = left(lkey(ch[0] - 12, 0.8), lu, "l_ch")
         a.key(start - 2, "leftArm", lu, "easeOutQuad").key(start, "leftArm", ld, "easeInQuad")
         notes = [ch[0] + 12, ch[1] + 12, ch[2] + 12, ch[0] + 24]
         for k in range(8):
             n = notes[[0, 1, 2, 3, 2, 1, 2, 3][k]]
-            p = right(key(n, 0.7), ref, "r_arp2")
+            p = right(rkey(vis(n), 0.7), ref, "r_arp2")
             ref = p
             t = start + k * 2
             a.key(t, "rightArm", p, "easeInQuad")
             a.key(t + 1, "rightArm", (p[0] - 6.0, p[1], p[2]), "easeOutQuad")
         a.key(start, "body", (7, 0, 0), "easeInQuad").key(start + 4, "body", (3, 0, 0))
     # 96~119: 라이저: 오른손 글리산도를 점점 빠르게, 왼손은 낮은 A 를 누른 채
-    lo = left(key(45, 0.8), la, "l_low")
+    lo = left(lkey(45, 0.8), la, "l_low")
     a.key(96, "leftArm", lo)
     t = 96
     sweep = (60, 67, 74, 81, 88)
@@ -352,15 +377,15 @@ def solo():
         for n in sweep:
             if t >= 119:
                 break
-            p = right(key(n, 0.5, 0.3), ref, "r_rise")
+            p = right(rkey(n, 0.2), ref, "r_rise")
             ref = p
-            a.key(t, "rightArm", (p[0], p[1], p[2] + 25.0), "linear")
+            a.key(t, "rightArm", (p[0], p[1], p[2] + 12.0), "linear")
             t += step
         step = 2 if t > 106 else step
     # 121 들어 올림 → 124 드롭 (양 끝을 내리친다) → 오른손을 하늘로
     a.key(121, "rightArm", R_SKY, "easeOutQuad").key(121, "leftArm", L_SKY, "easeOutQuad")
-    rd = right(key(77, 0.8), R_REST, "r_drop")
-    ld = left(key(43, 0.8), L_REST, "l_drop")
+    rd = right(rkey(77, 0.8), R_REST, "r_drop")
+    ld = left(lkey(43, 0.8), L_REST, "l_drop")
     a.key(124, "rightArm", rd, "easeInQuad").key(124, "leftArm", ld, "easeInQuad")
     a.key(132, "rightArm", rd).key(138, "rightArm", R_SKY, "easeOutQuad").key(144, "rightArm", R_SKY)
     a.key(144, "leftArm", ld)

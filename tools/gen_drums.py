@@ -333,20 +333,24 @@ def bounds(els):
     return pts.min(0), pts.max(0)
 
 
-def display_for(els):
+def display_for(els, gui_rot=(25, 155, 0)):
+    """아이템 표시 크기·위치: 돌린 뒤 화면에 보이는 가로·세로 중 큰 쪽이 px 픽셀(칸 = 16)이 되게, 가운데로.
+    (1.6.2: 예전에는 돌리기 전 크기로 맞춰 인벤토리 칸 밖으로 삐져나갔다)"""
+    import preview
     lo, hi = bounds(els)
-    c = (lo + hi) / 2
-    size = float(np.max(hi - lo))
+    corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
 
     def fit(rot, px, extra=(0, 0, 0)):
-        import preview
-        s = px / size
         r = preview.rot_matrix("x", rot[0]) @ preview.rot_matrix("y", rot[1]) @ preview.rot_matrix("z", rot[2])
-        t = -(r @ ((c / 16 - 0.5) * s)) * 16 + np.array(extra)
+        p = (r @ (corners / 16 - 0.5).T).T
+        ext = p.max(0) - p.min(0)
+        s = min(4.0, px / 16 / max(ext[0], ext[1]))
+        mid = (p.max(0) + p.min(0)) / 2
+        t = -mid * s * 16 + np.array(extra)
         return {"rotation": list(rot), "translation": [round(float(v), 3) for v in np.clip(t, -80, 80)],
                 "scale": [round(s, 4)] * 3}
     return {
-        "gui": fit((25, 155, 0), 18.0),
+        "gui": fit(gui_rot, 15.5),
         "fixed": fit((0, 180, 0), 15.0),
         "ground": fit((0, 0, 0), 8.0, (0, 2, 0)),
         "head": fit((0, 0, 0), 8.0, (0, 10, 0)),

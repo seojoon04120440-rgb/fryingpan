@@ -230,7 +230,7 @@ def bounds(els):
 
 def display_for(els):
     import gen_drums
-    return gen_drums.display_for(els)
+    return gen_drums.display_for(els, (35, -30, 0))     # 건반·패드가 있는 앞(+Z)과 윗면이 보이게
 
 
 def main():

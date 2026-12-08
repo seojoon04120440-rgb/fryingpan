@@ -24,6 +24,8 @@ class Anim(_Anim):
     """같은 틱·같은 부분·같은 축에 키가 둘이면 나중 것만 남긴다 (playerAnimator 가 겹친 키를 이상하게 잇지 않게)."""
 
     def write(self):
+        if self.name.startswith("drum_") and self.name not in ("drum_carry", "drum_clash", "drum_inspect"):
+            fix_paths(self)
         last = {}
         for i, m in enumerate(self.moves):
             part = next(k for k in m if k not in ("tick", "easing"))
@@ -171,8 +173,9 @@ R_SKY = (-168.0, -10.0, -15.0, 40.0, R_IN)
 L_SKY = (-168.0, 10.0, 15.0, 40.0, L_IN)
 
 # 서서 들고 다니는 자세: 허리 앞에 두 스틱을 모아 쥔다.
-R_CARRY = (-34.0, 12.0, 4.0, 30.0, R_IN)
-L_CARRY = (-34.0, -12.0, -4.0, 30.0, L_IN)
+# 1.6.2: 예전에는 팔을 바깥으로 벌려 어색했다 → 두 주먹을 배 앞에 모으고 스틱은 앞으로 비스듬히
+R_CARRY = (-39.1, -34.1, 4.0, 35.0, R_IN)
+L_CARRY = (-39.1, 34.1, -4.0, 35.0, L_IN)
 
 
 def arms(a, t, r=None, l=None, easing="easeInOutSine"):
@@ -335,8 +338,9 @@ def choke():
 
 def count_poses():
     """머리 위에서 두 스틱을 X 자로 맞부딪치는 자세 (자세히 보기의 카운트, 솔로의 카운트인)"""
-    r_count = right(np.array([1.0, -14.5, -4.5]), (-170, 10, R_ROLL, 0), down=False, name="r_count")
-    l_count = left(np.array([-1.0, -14.0, -4.5]), (-170, -10, L_ROLL, 0), down=False, name="l_count")
+    # 1.6.2: 머리 위가 아니라 이마 앞 위에서 맞부딪친다 (예전 자세는 팔이 머리를 뚫었다)
+    r_count = right(np.array([0.8, -11.0, -8.0]), (-145, -33, R_ROLL, 0), down=False, name="r_count")
+    l_count = left(np.array([-0.8, -10.6, -8.0]), (-145, 33, L_ROLL, 0), down=False, name="l_count")
     r_apart = (r_count[0] + 6, r_count[1] - 8, r_count[2], r_count[3] - 20, R_IN)
     l_apart = (l_count[0] + 6, l_count[1] + 8, l_count[2], l_count[3] - 20, L_IN)
     return r_count, l_count, r_apart, l_apart
@@ -352,11 +356,11 @@ def solo():
     legs(a, 0, RL_REST, LL_REST)
     for t in (0, 8, 16, 24):
         arms(a, t, r_count, l_count, "easeInQuad")
-        arms(a, t + 4, r_apart, l_apart, "easeOutQuad")
+        if t < 24:
+            arms(a, t + 4, r_apart, l_apart, "easeOutQuad")
         legs(a, t, RL_REST, None, "easeInQuad")
         legs(a, t + 4, RL_KICK, None, "easeOutQuad")
     legs(a, 28, RL_KICK)
-    arms(a, 30, R_HAT_UP, L_SNARE_UP, "easeInOutSine")
     for t in range(32, 88, 4):           # 하이햇 8분음표 (오른손), 마디 첫 박은 크래시
         if t in (32, 64):
             arms(a, t, R_RIDE, L_CRASH, "easeInQuad")
@@ -443,6 +447,73 @@ def inspect():
                  (66, (-28, 0, 0)), (80, (0, 0, 0))):
         a.key(t, "head", h)
     return a.write()
+
+
+# ---------------------------------------------------------------- 지나가는 길 고치기
+
+def _tracks(moves):
+    tr = {}
+    for m in moves:
+        part = next(k for k in m if k not in ("tick", "easing"))
+        for axis, v in m[part].items():
+            tr.setdefault((part, axis), {})[m["tick"]] = v
+    return tr
+
+
+def _pose_at(tr, part, t, axes=("pitch", "yaw", "roll")):
+    out = []
+    for axis in axes:
+        keys = sorted(tr.get((part, axis), {}).items())
+        if not keys:
+            out.append(0.0)
+            continue
+        v = keys[-1][1]
+        for (t0, v0), (t1, v1) in zip(keys, keys[1:]):
+            if t0 <= t <= t1:
+                v = v0 if t1 == t0 else v0 + (v1 - v0) * (t - t0) / (t1 - t0)
+                break
+        else:
+            if t < keys[0][0]:
+                v = keys[0][1]
+        out.append(v)
+    return tuple(out)
+
+
+def fix_paths(anim, rounds=3):
+    """팔·스틱이 키 사이를 지나가다 북·심벌을 뚫으면, 그 사이에 위로 비켜 가는 키를 하나 넣는다 (1.6.2)."""
+    import audit_anims as au
+    for _ in range(rounds):
+        tr = _tracks(anim.moves)
+        added = False
+        for side, arm_part, stick_part, solver, pivot, hand, inward in (
+                ("r", "rightArm", "rightStick", right, R_PIVOT, R_HAND, R_IN),
+                ("l", "leftArm", "leftStick", left, L_PIVOT, L_HAND, L_IN)):
+            ticks = sorted(set(tr.get((arm_part, "pitch"), {}).keys()))
+            for t0, t1 in zip(ticks, ticks[1:]):
+                if t1 - t0 < 2:
+                    continue
+                bad = False
+                for t in np.arange(t0 + 0.25, t1, 0.25):
+                    arm = _pose_at(tr, arm_part, t)
+                    stick = _pose_at(tr, stick_part, t)
+                    pts = au.arm_points(side, arm)[1:] + au.stick_points(side, arm, stick)
+                    if any(au.drum_hits(q) for q in pts):
+                        bad = True
+                        break
+                if not bad:
+                    continue
+                a0, s0 = _pose_at(tr, arm_part, t0), _pose_at(tr, stick_part, t0)
+                a1, s1 = _pose_at(tr, arm_part, t1), _pose_at(tr, stick_part, t1)
+                tip0 = tip_of(pivot, hand, a0, s0)
+                tip1 = tip_of(pivot, hand, a1, s1)
+                via = (tip0 + tip1) / 2 + np.array([0.0, -4.0, 2.0])
+                via[0] = min(via[0], 1.5) if side == "l" else max(via[0], -1.5)
+                pose = solver(via, (a0[0], a0[1], a0[2], s0[0]), down=False, name="via")
+                mid = (t0 + t1) // 2
+                arms(anim, mid, pose if side == "r" else None, pose if side == "l" else None)
+                added = True
+        if not added:
+            break
 
 
 # ---------------------------------------------------------------- 미리보기
