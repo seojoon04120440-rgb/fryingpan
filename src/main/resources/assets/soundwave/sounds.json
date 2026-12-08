@@ -583,5 +583,77 @@
     "name": "soundwave:dj_inspect"
    }
   ]
+ },
+ "vocal_note_1": {
+  "subtitle": "subtitles.soundwave.vocal_note",
+  "sounds": [
+   {
+    "name": "soundwave:vocal_note_1"
+   }
+  ]
+ },
+ "vocal_note_2": {
+  "subtitle": "subtitles.soundwave.vocal_note",
+  "sounds": [
+   {
+    "name": "soundwave:vocal_note_2"
+   }
+  ]
+ },
+ "vocal_note_3": {
+  "subtitle": "subtitles.soundwave.vocal_note",
+  "sounds": [
+   {
+    "name": "soundwave:vocal_note_3"
+   }
+  ]
+ },
+ "vocal_note_4": {
+  "subtitle": "subtitles.soundwave.vocal_note",
+  "sounds": [
+   {
+    "name": "soundwave:vocal_note_4"
+   }
+  ]
+ },
+ "vocal_shout": {
+  "subtitle": "subtitles.soundwave.vocal_shout",
+  "sounds": [
+   {
+    "name": "soundwave:vocal_shout"
+   }
+  ]
+ },
+ "vocal_high_charge": {
+  "subtitle": "subtitles.soundwave.vocal_high_charge",
+  "sounds": [
+   {
+    "name": "soundwave:vocal_high_charge"
+   }
+  ]
+ },
+ "vocal_high_release": {
+  "subtitle": "subtitles.soundwave.vocal_high_release",
+  "sounds": [
+   {
+    "name": "soundwave:vocal_high_release"
+   }
+  ]
+ },
+ "vocal_solo": {
+  "subtitle": "subtitles.soundwave.vocal_solo",
+  "sounds": [
+   {
+    "name": "soundwave:vocal_solo"
+   }
+  ]
+ },
+ "vocal_inspect": {
+  "subtitle": "subtitles.soundwave.vocal_inspect",
+  "sounds": [
+   {
+    "name": "soundwave:vocal_inspect"
+   }
+  ]
  }
 }
