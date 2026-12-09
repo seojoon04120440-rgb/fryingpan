@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "decorations",
+  "pattern": [
+    "I I",
+    "IGI",
+    "III"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:green_dye"
+  },
+  "result": {
+    "id": "chainsawman:trash_can",
+    "count": 1
+  }
+}

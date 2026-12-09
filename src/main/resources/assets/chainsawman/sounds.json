@@ -1,0 +1,44 @@
+{
+  "heartbeat": {
+    "subtitle": "subtitles.chainsawman.heartbeat",
+    "sounds": [
+      "chainsawman:heartbeat"
+    ]
+  },
+  "chainsaw_rev": {
+    "subtitle": "subtitles.chainsawman.rev",
+    "sounds": [
+      "chainsawman:chainsaw_rev"
+    ]
+  },
+  "chainsaw_idle": {
+    "subtitle": "subtitles.chainsawman.idle",
+    "sounds": [
+      "chainsawman:chainsaw_idle"
+    ]
+  },
+  "chainsaw_hit": {
+    "subtitle": "subtitles.chainsawman.hit",
+    "sounds": [
+      "chainsawman:chainsaw_hit"
+    ]
+  },
+  "cord_pull": {
+    "subtitle": "subtitles.chainsawman.cord",
+    "sounds": [
+      "chainsawman:cord_pull"
+    ]
+  },
+  "lid_burst": {
+    "subtitle": "subtitles.chainsawman.burst",
+    "sounds": [
+      "chainsawman:lid_burst"
+    ]
+  },
+  "pochita_bark": {
+    "subtitle": "subtitles.chainsawman.bark",
+    "sounds": [
+      "chainsawman:pochita_bark"
+    ]
+  }
+}

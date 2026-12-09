@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "chainsawman",
+	"version": "${version}",
+	"name": "Chainsaw Heart",
+	"description": "다친 강아지 악마 포치타를 길들여 지내다, 배신당해 쓰러진 밤 쓰레기통 속에서 계약하고 깨어나는 모드. 시동줄 키로 변신.",
+	"license": "CC0-1.0",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["kr.chainsaw.ChainsawMod"],
+		"client": ["kr.chainsaw.client.ChainsawClient"],
+		"fabric-gametest": ["kr.chainsaw.test.ChainsawGameTests"]
+	},
+	"mixins": [
+		{ "config": "chainsawman.client.mixins.json", "environment": "client" }
+	],
+	"depends": {
+		"fabricloader": ">=0.16.9",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"geckolib": ">=4.7"
+	}
+}

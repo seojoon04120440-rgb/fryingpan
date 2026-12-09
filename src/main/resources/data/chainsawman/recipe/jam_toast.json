@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:sweet_berries"
+  ],
+  "result": {
+    "id": "chainsawman:jam_toast",
+    "count": 2
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "facing=north,occupied=false,open=false": {
+      "model": "chainsawman:block/trash_can"
+    },
+    "facing=north,occupied=false,open=true": {
+      "model": "chainsawman:block/trash_can"
+    },
+    "facing=north,occupied=true,open=false": {
+      "model": "chainsawman:block/trash_can"
+    },
+    "facing=north,occupied=true,open=true": {
+      "model": "chainsawman:block/trash_can"
+    },
+    "facing=south,occupied=false,open=false": {
+      "model": "chainsawman:block/trash_can"
+    },
+    "facing=south,occupied=false,open=true": {
+      "model": "chainsawman:block/trash_can"
+    },
+    "facing=south,occupied=true,open=false": {
+      "model": "chainsawman:block/trash_can"
+    },
+    "facing=south,occupied=true,open=true": {
+      "model": "chainsawman:block/trash_can"
+    },
+    "facing=east,occupied=false,open=false": {
+      "model": "chainsawman:block/trash_can"
+    },
+    "facing=east,occupied=false,open=true": {
+      "model": "chainsawman:block/trash_can"
+    },
+    "facing=east,occupied=true,open=false": {
+      "model": "chainsawman:block/trash_can"
+    },
+    "facing=east,occupied=true,open=true": {
+      "model": "chainsawman:block/trash_can"
+    },
+    "facing=west,occupied=false,open=false": {
+      "model": "chainsawman:block/trash_can"
+    },
+    "facing=west,occupied=false,open=true": {
+      "model": "chainsawman:block/trash_can"
+    },
+    "facing=west,occupied=true,open=false": {
+      "model": "chainsawman:block/trash_can"
+    },
+    "facing=west,occupied=true,open=true": {
+      "model": "chainsawman:block/trash_can"
+    }
+  }
+}
