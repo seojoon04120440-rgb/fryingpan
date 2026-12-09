@@ -303,8 +303,11 @@ public class ChainsawGameTests implements FabricGameTest {
 		ZombieEntity zombie = zombie(context, 2.5F, 3.5F);
 		float start = zombie.getHealth();
 		zombie.damage(world, world.getDamageSources().playerAttack(player), 4.0F);
+		float first = start - zombie.getHealth();
 		zombie.damage(world, world.getDamageSources().playerAttack(player), 4.0F);
-		context.assertTrue(zombie.getHealth() <= start - 7.9F, "both hits land right away: " + zombie.getHealth());
+		float second = start - first - zombie.getHealth();
+		context.assertTrue(first > 3.0F && Math.abs(second - first) < 0.01F,
+				"the second hit lands in full right away: " + first + " / " + second);
 		context.assertTrue(Form.tryMeleeHit(player), "first swing");
 		context.assertTrue(!Form.tryMeleeHit(player), "a swing faster than the interval is ignored");
 		context.waitAndRun(Form.HIT_INTERVAL, () -> {
