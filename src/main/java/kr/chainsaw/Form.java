@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -67,7 +68,10 @@ public final class Form {
 	/** 벤 피해 중 체력으로 돌아오는 비율 (폭주 중에는 두 배) */
 	public static final float LIFESTEAL = 0.25F;
 	/** 벤 피해 1당 차는 피 */
-	public static final float BLOOD_PER_DAMAGE = 1.5F;
+	public static final float BLOOD_PER_DAMAGE = 1.0F;
+	/** 좌클릭 톱질 간격 (틱): 무적 시간 없이 이 간격으로 드르륵 들어간다. 꾹 누르면 계속 */
+	public static final int HIT_INTERVAL = 4;
+	public static final int RAMPAGE_HIT_INTERVAL = 3;
 	/** 죽을 피해를 버티는 데 드는 피 */
 	public static final int LAST_STAND_COST = 50;
 	public static final float LAST_STAND_HEALTH = 8.0F;
@@ -137,15 +141,16 @@ public final class Form {
 	}
 
 	private static final List<Boost> BOOSTS = List.of(
-			new Boost(EntityAttributes.ATTACK_DAMAGE, ChainsawMod.id("form_damage"), 9.0, EntityAttributeModifier.Operation.ADD_VALUE),
-			new Boost(EntityAttributes.ATTACK_SPEED, ChainsawMod.id("form_attack_speed"), 1.2, EntityAttributeModifier.Operation.ADD_VALUE),
+			// 한 번에 5 (맨손 1 + 4), 대신 0.2초마다 무적 시간 없이 들어간다
+			new Boost(EntityAttributes.ATTACK_DAMAGE, ChainsawMod.id("form_damage"), 4.0, EntityAttributeModifier.Operation.ADD_VALUE),
+			// 공격 게이지(공속 바)가 늘 가득 차 있도록 아주 빠르게: 실제 간격은 HIT_INTERVAL 이 정한다
+			new Boost(EntityAttributes.ATTACK_SPEED, ChainsawMod.id("form_attack_speed"), 100.0, EntityAttributeModifier.Operation.ADD_VALUE),
 			new Boost(EntityAttributes.MOVEMENT_SPEED, ChainsawMod.id("form_move"), 0.2, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
 			new Boost(EntityAttributes.ARMOR, ChainsawMod.id("form_armor"), 8.0, EntityAttributeModifier.Operation.ADD_VALUE),
 			new Boost(EntityAttributes.KNOCKBACK_RESISTANCE, ChainsawMod.id("form_knockback"), 0.5, EntityAttributeModifier.Operation.ADD_VALUE),
 			new Boost(EntityAttributes.ENTITY_INTERACTION_RANGE, ChainsawMod.id("form_reach"), 0.75, EntityAttributeModifier.Operation.ADD_VALUE));
 	private static final List<Boost> RAMPAGE_BOOSTS = List.of(
-			new Boost(EntityAttributes.ATTACK_DAMAGE, ChainsawMod.id("rampage_damage"), 4.0, EntityAttributeModifier.Operation.ADD_VALUE),
-			new Boost(EntityAttributes.ATTACK_SPEED, ChainsawMod.id("rampage_attack_speed"), 1.5, EntityAttributeModifier.Operation.ADD_VALUE),
+			new Boost(EntityAttributes.ATTACK_DAMAGE, ChainsawMod.id("rampage_damage"), 2.0, EntityAttributeModifier.Operation.ADD_VALUE),
 			new Boost(EntityAttributes.MOVEMENT_SPEED, ChainsawMod.id("rampage_move"), 0.1, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 	private static final Boost GRIND_SLOW = new Boost(EntityAttributes.MOVEMENT_SPEED, ChainsawMod.id("grind_slow"), -0.45,
 			EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -161,6 +166,8 @@ public final class Form {
 		int grindUntil = -1;
 		int grindReady;
 		int grappleUntil = -1;
+		int lastHit = -1000;
+		int lastHitSound = -1000;
 	}
 
 	/** 변신 중인 플레이어 */
@@ -179,10 +186,21 @@ public final class Form {
 		ServerTickEvents.END_SERVER_TICK.register(Form::tick);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (source.getAttacker() instanceof PlayerEntity player && source.getSource() == player
-					&& entity != player && taken > 0.0F && isActive(player)) {
-				drink(player, entity, taken);
+					&& entity != player && isActive(player)) {
+				// 무적 시간 없이 다음 톱질이 바로 들어가게, 밀려나지 않고 붙잡힌 채로 갈리게
+				entity.timeUntilRegen = 0;
+				if (!(entity instanceof ZombieDevilEntity) && entity.getVelocity().y < 0.6) {
+					entity.setVelocity(entity.getVelocity().multiply(0.25, 1.0, 0.25));
+					entity.velocityModified = true;
+				}
+				if (taken > 0.0F) {
+					drink(player, entity, taken);
+				}
 			}
 		});
+		// 좌클릭 톱질 간격: 더 빨리 누른 것은 무시 (서버가 정한다)
+		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) ->
+				world.isClient || !isActive(player) || tryMeleeHit(player) ? ActionResult.PASS : ActionResult.FAIL);
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
 			if (entity instanceof PlayerEntity player && isActive(player)) {
 				return !lastStand(player);
@@ -281,7 +299,14 @@ public final class Form {
 			play(player, TRANSFORM);
 		}
 		sound(player, CsmSounds.CHAINSAW_REV, 0.8F, 1.0F);
-		world.spawnParticles(blood(), player.getX(), player.getY() + 1.5, player.getZ(), 20, 0.3, 0.4, 0.3, 0.2);
+		// 톱날이 몸을 뚫고 튀어나오며 피가 터진다 (머리와 양팔)
+		float yaw = player.getBodyYaw() * MathHelper.RADIANS_PER_DEGREE;
+		double sideX = MathHelper.cos(yaw) * 0.45;
+		double sideZ = MathHelper.sin(yaw) * 0.45;
+		world.spawnParticles(blood(), player.getX(), player.getY() + 1.75, player.getZ(), 30, 0.2, 0.25, 0.2, 0.35);
+		world.spawnParticles(blood(), player.getX() + sideX, player.getY() + 0.9, player.getZ() + sideZ, 18, 0.1, 0.3, 0.1, 0.3);
+		world.spawnParticles(blood(), player.getX() - sideX, player.getY() + 0.9, player.getZ() - sideZ, 18, 0.1, 0.3, 0.1, 0.3);
+		world.spawnParticles(ParticleTypes.CRIT, player.getX(), player.getY() + 1.2, player.getZ(), 20, 0.5, 0.6, 0.5, 0.4);
 		broadcast(world.getServer(), player.getUuid(), true);
 		sendState(player);
 	}
@@ -350,6 +375,17 @@ public final class Form {
 		}
 	}
 
+	/** 변신 중 좌클릭 한 번: 간격이 지났으면 기록하고 true */
+	public static boolean tryMeleeHit(PlayerEntity player) {
+		State state = state(player);
+		int interval = state.rampageUntil > clock ? RAMPAGE_HIT_INTERVAL : HIT_INTERVAL;
+		if (clock - state.lastHit < interval - 1) {
+			return false;
+		}
+		state.lastHit = clock;
+		return true;
+	}
+
 	/** 피를 마신다: 체력 회복 + 피 게이지 */
 	static void drink(PlayerEntity player, LivingEntity target, float damage) {
 		boolean rampage = state(player).rampageUntil > clock;
@@ -357,9 +393,13 @@ public final class Form {
 		Contract contract = Contract.of(player);
 		Contract.set(player, contract.withBlood(contract.blood() + Math.round(damage * BLOOD_PER_DAMAGE)));
 		if (player.getWorld() instanceof ServerWorld world) {
-			world.playSound(null, target.getX(), target.getY(), target.getZ(), CsmSounds.CHAINSAW_HIT, SoundCategory.PLAYERS,
-					0.45F, 0.95F + world.random.nextFloat() * 0.1F);
-			world.spawnParticles(blood(), target.getX(), target.getBodyY(0.6), target.getZ(), 10, 0.25, 0.3, 0.25, 0.15);
+			State state = state(player);
+			if (clock - state.lastHitSound >= 6) { // 드르륵 연타 때 소리가 겹쳐 시끄럽지 않게
+				state.lastHitSound = clock;
+				world.playSound(null, target.getX(), target.getY(), target.getZ(), CsmSounds.CHAINSAW_HIT, SoundCategory.PLAYERS,
+						0.4F, 0.95F + world.random.nextFloat() * 0.1F);
+			}
+			world.spawnParticles(blood(), target.getX(), target.getBodyY(0.6), target.getZ(), 6, 0.25, 0.3, 0.25, 0.15);
 		}
 	}
 

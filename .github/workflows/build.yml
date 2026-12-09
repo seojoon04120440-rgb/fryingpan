@@ -37,13 +37,14 @@ jobs:
           jar=$(find .gradle ~/.gradle -name "minecraft-client*.jar" -path "*yarn*" 2>/dev/null | grep -v sources | head -1)
           if [ -z "$jar" ]; then jar=$(find .gradle ~/.gradle -name "minecraft-merged*.jar" -path "*yarn*" 2>/dev/null | grep -v sources | head -1); fi
           echo "jar: $jar"
-          javap -p -cp "$jar" net.minecraft.client.render.Camera net.minecraft.client.render.entity.EntityRenderDispatcher > targets.txt
+          javap -p -cp "$jar" net.minecraft.client.render.Camera net.minecraft.client.render.entity.EntityRenderDispatcher net.minecraft.client.render.GameRenderer > targets.txt
           for want in "void update(net.minecraft.world.BlockView, net.minecraft.entity.Entity, boolean, boolean, float)" \
                       "void setPos(double, double, double)" "void setRotation(float, float)" \
-                      "net.minecraft.client.render.entity.EntityRenderer<? super T, ?> getRenderer(T)"; do
-            grep -F "$want" targets.txt || { echo "::error title=mixin target::missing $want"; grep -E "update|setPos|setRotation|getRenderer" targets.txt; exit 1; }
+                      "net.minecraft.client.render.entity.EntityRenderer<? super T, ?> getRenderer(T)" \
+                      " renderHand(net.minecraft.client.render.Camera, float, org.joml.Matrix4f)"; do
+            grep -F "$want" targets.txt || { echo "::error title=mixin target::missing $want"; grep -E "update|setPos|setRotation|getRenderer|renderHand" targets.txt; exit 1; }
           done
-          echo "::notice title=mixin targets::Camera.update/setPos/setRotation, EntityRenderDispatcher.getRenderer OK"
+          echo "::notice title=mixin targets::Camera.update/setPos/setRotation, EntityRenderDispatcher.getRenderer, GameRenderer.renderHand OK"
       - name: game tests
         run: |
           set -o pipefail

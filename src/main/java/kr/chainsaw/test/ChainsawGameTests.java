@@ -120,7 +120,8 @@ public class ChainsawGameTests implements FabricGameTest {
 		awaken(player, 100);
 		double base = player.getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
 		context.assertTrue(Form.toggle(player) && Form.isActive(player), "should transform");
-		context.assertTrue(player.getAttributeValue(EntityAttributes.ATTACK_DAMAGE) >= base + 8.0, "chainsaw arms hit hard");
+		context.assertTrue(player.getAttributeValue(EntityAttributes.ATTACK_DAMAGE) >= base + 3.5, "chainsaw arms hit hard");
+		context.assertTrue(player.getAttributeValue(EntityAttributes.ATTACK_SPEED) > 50.0, "no attack cooldown bar");
 		context.assertTrue(!Form.toggle(player), "too soon to toggle again");
 		context.waitAndRun(Form.TOGGLE_COOLDOWN + 2, () -> {
 			context.assertTrue(Form.toggle(player) && !Form.isActive(player), "should turn back");
@@ -281,13 +282,33 @@ public class ChainsawGameTests implements FabricGameTest {
 		Form.activate(player, world, false);
 		context.assertTrue(!Form.rampage(player), "not enough blood");
 		Contract.set(player, Contract.of(player).withBlood(100));
-		double speed = player.getAttributeValue(EntityAttributes.ATTACK_SPEED);
+		double speed = player.getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
 		context.assertTrue(Form.rampage(player) && Form.isRampaging(player), "rampage starts");
 		context.assertTrue(Contract.of(player).blood() == 100 - Form.RAMPAGE_COST, "blood spent");
-		context.assertTrue(player.getAttributeValue(EntityAttributes.ATTACK_SPEED) > speed + 1.0, "faster");
+		context.assertTrue(player.getAttributeValue(EntityAttributes.ATTACK_DAMAGE) > speed + 1.5, "stronger");
 		context.waitAndRun(Form.RAMPAGE_TICKS + 2, () -> {
 			context.assertTrue(!Form.isRampaging(player), "wears off");
-			context.assertTrue(Math.abs(player.getAttributeValue(EntityAttributes.ATTACK_SPEED) - speed) < 1.0E-6, "speed back");
+			context.assertTrue(Math.abs(player.getAttributeValue(EntityAttributes.ATTACK_DAMAGE) - speed) < 1.0E-6, "damage back");
+			Form.deactivate(player, false);
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "rapid", tickLimit = 40)
+	public void chainsawHitsLandWithoutInvulnerability(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 2.5, 2.5);
+		awaken(player, 100);
+		Form.activate(player, world, false);
+		ZombieEntity zombie = zombie(context, 2.5F, 3.5F);
+		float start = zombie.getHealth();
+		zombie.damage(world, world.getDamageSources().playerAttack(player), 4.0F);
+		zombie.damage(world, world.getDamageSources().playerAttack(player), 4.0F);
+		context.assertTrue(zombie.getHealth() <= start - 7.9F, "both hits land right away: " + zombie.getHealth());
+		context.assertTrue(Form.tryMeleeHit(player), "first swing");
+		context.assertTrue(!Form.tryMeleeHit(player), "a swing faster than the interval is ignored");
+		context.waitAndRun(Form.HIT_INTERVAL, () -> {
+			context.assertTrue(Form.tryMeleeHit(player), "next swing after the interval");
 			Form.deactivate(player, false);
 			context.complete();
 		});
@@ -298,7 +319,7 @@ public class ChainsawGameTests implements FabricGameTest {
 	public void modelsAnimationsAndSoundsMatch(TestContext context) {
 		checkModel(context, "entity/chainsaw_form", Set.of("head", "head_mount", "body", "right_arm", "right_forearm",
 				"right_mount", "left_arm", "left_forearm", "left_mount", "right_leg", "right_shin", "left_leg", "left_shin",
-				"tongue"),
+				"tongue", "right_blade", "left_blade"),
 				Set.of("idle", "walk", "run", "sneak", "fall", "attack_right", "attack_left", "spin", "transform", "roar",
 						"tongue_in", "tongue_out", "dash", "grind", "chain_throw", "rampage", "chain_idle", "chain_fast"));
 		checkModel(context, "entity/pochita", Set.of("head", "head_mount", "body", "tail"),

@@ -310,6 +310,14 @@ def form():
         "right_shin": {"rotation": keys((0, [7, 0, 0]), (0.65, [22, 0, 0]), (1.3, [7, 0, 0]))},
         "left_shin": {"rotation": keys((0, [7, 0, 0]), (0.65, [12, 0, 0]), (1.3, [7, 0, 0]))},
     }}
+    # 시동줄을 당기는 순간(0.45초) 팔뚝의 톱날과 머리가 '팍' 튀어나온다: 작게 숨어 있다가 크게 부풀었다 제자리로
+    burst_blade = keys((0, [0, 0, 0]), (0.42, [0, 0, 0]), (0.52, [1.3, 1.3, 1.3]), (0.6, [0.92, 0.92, 0.92]),
+                       (0.68, [1.04, 1.04, 1.04]), (0.76, [1, 1, 1]))
+    anims["transform"]["bones"]["right_blade"] = {"scale": burst_blade}
+    anims["transform"]["bones"]["left_blade"] = {"scale": burst_blade}
+    anims["transform"]["bones"]["head"]["scale"] = keys((0, [0.55, 0.55, 0.55]), (0.42, [0.55, 0.55, 0.55]),
+                                                        (0.5, [1.25, 1.25, 1.25]), (0.6, [0.95, 0.95, 0.95]),
+                                                        (0.7, [1, 1, 1]))
     # 다리를 넓게 벌려 낮추고, 팔은 옆으로 뻗은 채 팔꿈치를 꺾어 위로, 고개를 젖혀 포효
     roar_hold = [(0.0, 0.0), (0.35, 1.0), (1.6, 1.0), (2.0, 0.0)]
 
@@ -401,6 +409,10 @@ def form():
     anims["tongue_out"] = {"loop": True, "animation_length": 1.2, "bones": {
         "tongue": {"scale": keys((0, [1, 1, 1])),
                    "rotation": sample(1.2, lambda t: [6 + 7 * S(T * t / 0.6), 9 * S(T * t / 1.2), 4 * S(T * t / 0.4)])}}}
+    # 쓰레기통에서 깨어날 때(포효)도 처음에 톱날이 튀어나온다
+    pop = keys((0, [0, 0, 0]), (0.1, [1.35, 1.35, 1.35]), (0.2, [0.92, 0.92, 0.92]), (0.3, [1, 1, 1]))
+    anims["roar"]["bones"]["right_blade"] = {"scale": pop}
+    anims["roar"]["bones"]["left_blade"] = {"scale": pop}
     write_json("animations/entity/chainsaw_form.animation.json", anim_file(anims))
 
 

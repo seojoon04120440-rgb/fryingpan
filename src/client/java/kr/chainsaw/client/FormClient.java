@@ -40,6 +40,8 @@ public final class FormClient {
 	private static final Set<Integer> GRINDING = new HashSet<>();
 
 	private static boolean wasUsing;
+	private static boolean wasAttacking;
+	private static int attackHeld;
 	private static int useHeld = -1;
 	private static boolean sentGrind;
 
@@ -132,6 +134,22 @@ public final class FormClient {
 		skillKey(ChainsawClient.SPIN_KEY, me, Form.SKILL_SPIN);
 		skillKey(ChainsawClient.CHAIN_KEY, me, Form.SKILL_CHAIN);
 		skillKey(ChainsawClient.RAMPAGE_KEY, me, Form.SKILL_RAMPAGE);
+
+		// 좌클릭을 꾹 누르면 보고 있는 적을 계속 톱질한다 (첫 번째는 바닐라가 친다)
+		boolean attacking = client.options.attackKey.isPressed();
+		if (me && attacking && client.currentScreen == null && client.interactionManager != null
+				&& client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit) {
+			attackHeld = wasAttacking ? attackHeld + 1 : 0;
+			int interval = isRampaging(client.player) ? Form.RAMPAGE_HIT_INTERVAL : Form.HIT_INTERVAL;
+			if (attackHeld >= interval) {
+				attackHeld = 0;
+				client.interactionManager.attackEntity(client.player, hit.getEntity());
+				client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+			}
+		} else {
+			attackHeld = 0;
+		}
+		wasAttacking = attacking;
 
 		// 빈손 우클릭 (블록을 보고 있을 때는 문·상자 쓰기를 위해 빼둔다): 짧게 = 돌진, 꾹 = 갈기
 		boolean using = client.options.useKey.isPressed();

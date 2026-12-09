@@ -91,12 +91,87 @@ def split_chains(d):
     return axes
 
 
+def fix_tongue_and_blades(d, log):
+    """혀 뼈에 섞인 밝은 색 조각(윗니)을 머리로 돌려보내고, 팔뚝의 톱날 부분을 *_blade 뼈로 묶는다
+    (변신할 때 톱날이 팔에서 튀어나오는 크기 애니메이션용)."""
+    import base64
+    import io
+
+    from PIL import Image
+    groups = {g["uuid"]: g for g in d["groups"]}
+    elements = {e["uuid"]: e for e in d["elements"]}
+
+    def find(nodes, name):
+        for n in nodes:
+            if isinstance(n, str):
+                continue
+            if groups[n["uuid"]]["name"] == name:
+                return n
+            r = find(n.get("children", []), name)
+            if r:
+                return r
+        return None
+
+    tex = d["textures"][0]
+    img = np.array(Image.open(io.BytesIO(base64.b64decode(tex["source"].split(",", 1)[1]))).convert("RGBA")).astype(float)
+    sc = img.shape[1] / tex["uv_width"]
+
+    def brightness(e):
+        cols = []
+        for fc in e["faces"].values():
+            u1, v1, u2, v2 = fc["uv"]
+            x0, x1 = sorted((u1, u2))
+            y0, y1 = sorted((v1, v2))
+            patch = img[int(y0 * sc):max(int(y0 * sc) + 1, int(y1 * sc)), int(x0 * sc):max(int(x0 * sc) + 1, int(x1 * sc))]
+            px = patch.reshape(-1, 4)
+            px = px[px[:, 3] > 0]
+            if len(px):
+                cols.append(px[:, :3].mean())
+        return float(np.mean(cols)) if cols else 0.0
+
+    tongue = find(d["outliner"], "tongue")
+    head = find(d["outliner"], "head")
+    moved = 0
+    if tongue and head:
+        for u in [c for c in tongue["children"] if isinstance(c, str)]:
+            if brightness(elements[u]) > 100.0:  # 흰색·회색 = 이빨
+                tongue["children"].remove(u)
+                head["children"].append(u)
+                moved += 1
+    log["teeth_moved_out_of_tongue"] = moved
+
+    for side in ("right", "left"):
+        forearm = find(d["outliner"], side + "_forearm")
+        if forearm is None or find(d["outliner"], side + "_blade"):
+            continue
+        keep = []
+        blade = []
+        for c in forearm["children"]:
+            if isinstance(c, str) and elements[c]["name"] == side + "_forearm":
+                keep.append(c)
+            elif not isinstance(c, str) and groups[c["uuid"]]["name"] == side + "_mount":
+                keep.append(c)
+            else:
+                blade.append(c)
+        if not blade:
+            continue
+        o = groups[forearm["uuid"]]["origin"]
+        gid = str(uuidlib.uuid4())
+        g = {"name": side + "_blade", "origin": [o[0], 15, 0], "rotation": [0, 0, 0], "uuid": gid, "export": True,
+             "isOpen": False, "visibility": True, "autouv": 0, "color": 0, "mirror_uv": False, "locked": False}
+        d["groups"].append(g)
+        groups[gid] = g
+        forearm["children"] = keep + [{"uuid": gid, "isOpen": False, "children": blade}]
+    return log
+
+
 def main(src):
     out = os.path.join(REPO, "models", "chainsaw_form.bbmodel")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     subprocess.run([sys.executable, os.path.join(HERE, "organize_bbmodel.py"), src, out], check=True)
     d = json.load(open(out, encoding="utf-8"))
     axes = split_chains(d)
+    print(json.dumps(fix_tongue_and_blades(d, {}), ensure_ascii=False))
     json.dump(d, open(out, "w", encoding="utf-8"), ensure_ascii=False)
     json.dump(axes, open(os.path.join(REPO, "models", "chain_axes.json"), "w"), indent=2)
     subprocess.run([sys.executable, os.path.join(HERE, "bbmodel_to_geo.py"), out,

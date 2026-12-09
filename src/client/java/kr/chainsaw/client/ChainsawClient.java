@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.option.KeyBinding;
@@ -88,5 +89,17 @@ public final class ChainsawClient implements ClientModInitializer {
 			CutsceneClient.stop(client);
 		});
 		HudRenderCallback.EVENT.register((context, tickCounter) -> FormHud.render(context));
+		// 1인칭으로 변신했을 때 내 몸(머리 빼고)을 그린다
+		WorldRenderEvents.AFTER_ENTITIES.register(context -> {
+			MinecraftClient client = MinecraftClient.getInstance();
+			if (client.player == null || FormClient.renderer == null || context.matrixStack() == null
+					|| context.consumers() == null || !FormClient.isTransformed(client.player)
+					|| !client.options.getPerspective().isFirstPerson() || CutsceneClient.isActive()
+					|| context.camera().getFocusedEntity() != client.player) {
+				return;
+			}
+			FormClient.renderer.renderFirstPerson(client.player, context.camera(),
+					context.tickCounter().getTickDelta(false), context.matrixStack(), context.consumers());
+		});
 	}
 }
