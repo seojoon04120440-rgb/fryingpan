@@ -217,8 +217,10 @@ public class ChainsawGameTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "assets")
 	public void modelsAnimationsAndSoundsMatch(TestContext context) {
 		checkModel(context, "entity/chainsaw_form", Set.of("head", "head_mount", "body", "right_arm", "right_forearm",
-				"right_mount", "left_arm", "left_forearm", "left_mount", "right_leg", "right_shin", "left_leg", "left_shin"),
-				Set.of("idle", "walk", "run", "sneak", "fall", "attack_right", "attack_left", "spin", "transform", "roar"));
+				"right_mount", "left_arm", "left_forearm", "left_mount", "right_leg", "right_shin", "left_leg", "left_shin",
+				"tongue"),
+				Set.of("idle", "walk", "run", "sneak", "fall", "attack_right", "attack_left", "spin", "transform", "roar",
+						"tongue_in", "tongue_out"));
 		checkModel(context, "entity/pochita", Set.of("head", "head_mount", "body", "tail"),
 				Set.of("idle", "walk", "sit", "injured", "bite"));
 		checkModel(context, "block/trash_can", Set.of("can", "lid"), Set.of("shut", "open", "beat", "burst"));

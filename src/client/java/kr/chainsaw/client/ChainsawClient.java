@@ -62,6 +62,9 @@ public final class ChainsawClient implements ClientModInitializer {
 			Entity entity = client.world == null ? null : client.world.getEntityById(payload.entityId());
 			if (entity instanceof AbstractClientPlayerEntity player && payload.anim() >= 0 && payload.anim() < Form.ANIMS.length) {
 				FormAnimatable.INSTANCE.triggerAnim(player, "action", Form.ANIMS[payload.anim()]);
+				if (payload.anim() != Form.TRANSFORM) {
+					FormClient.markAction(player); // 포효·회전 베기 때 혀가 나온다
+				}
 			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(CsmNet.FormStatePayload.ID, (payload, context) -> FormClient.state = payload);

@@ -184,8 +184,11 @@ def form():
         lx = -3.9 if sx < 0 else -0.1
         g.bone(f"{side}_leg", "root", (1.9 * sx, 12, 0), [((lx, 6, -2), (4, 6, 4), limb(skin))])
         g.bone(f"{side}_shin", f"{side}_leg", (1.9 * sx, 6, 0), [((lx, 0, -2), (4, 6, 4), limb(dark))])
-    write_json("geo/entity/chainsaw_form.geo.json", g.geo_json())
-    save_png("textures/entity/chainsaw_form.png", g.texture(seed=3, noise=8))
+    # 모양과 텍스처는 사용자가 블록벤치로 만든 models/chainsaw_form.bbmodel 이 원본이다
+    # (tools/bbmodel_to_geo.py 로 변환). 여기서는 파일이 없을 때만 임시 마네킹을 쓴다.
+    if not os.path.exists(os.path.join(ROOT, "geo/entity/chainsaw_form.geo.json")):
+        write_json("geo/entity/chainsaw_form.geo.json", g.geo_json())
+        save_png("textures/entity/chainsaw_form.png", g.texture(seed=3, noise=8))
 
     # 회전 부호 (GeckoLib/블록벤치): 팔 x 음수 = 앞으로 듦, 팔뚝 x 음수 = 팔꿈치 굽힘,
     # 허벅지 x 음수 = 앞으로, 정강이 x 양수 = 무릎 굽힘, 몸 x 양수 = 앞으로 숙임,
@@ -325,6 +328,12 @@ def form():
         "right_forearm": {"rotation": roar([-8, 0, 92], [-28, 0, 0])},
         "left_forearm": {"rotation": roar([-8, 0, -92], [-28, 0, 0])},
     }}
+    # 혀: 평소엔 숨기고(크기 0), 싸울 때 나와서 흔들린다 (따로 도는 tongue 컨트롤러)
+    anims["tongue_in"] = {"loop": True, "animation_length": 1.0, "bones": {
+        "tongue": {"scale": keys((0, [0, 0, 0]))}}}
+    anims["tongue_out"] = {"loop": True, "animation_length": 1.2, "bones": {
+        "tongue": {"scale": keys((0, [1, 1, 1])),
+                   "rotation": sample(1.2, lambda t: [6 + 7 * S(T * t / 0.6), 9 * S(T * t / 1.2), 4 * S(T * t / 0.4)])}}}
     write_json("animations/entity/chainsaw_form.animation.json", anim_file(anims))
 
 

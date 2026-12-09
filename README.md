@@ -29,6 +29,11 @@
 - **버티기:** 변신 중 죽을 피해를 받으면 피 50을 써서 체력 8로 버팁니다.
 
 ## 관절 모델 (GeckoLib)
+**변신 모습 원본은 `models/chainsaw_form.bbmodel` (사용자가 블록벤치로 만든 모델)** 입니다. 고친 뒤에는
+`python3 tools/organize_bbmodel.py 새파일.bbmodel models/chainsaw_form.bbmodel` 로 뼈·칸을 정리하고
+`python3 tools/bbmodel_to_geo.py models/chainsaw_form.bbmodel src/main/resources/assets/chainsawman/geo/entity/chainsaw_form.geo.json src/main/resources/assets/chainsawman/textures/entity/chainsaw_form.png`
+으로 모드에 넣습니다. 혀(`tongue` 뼈)는 공격·포효·회전 베기 뒤 3초 동안 나와서 흔들립니다.
+
 변신한 모습은 바닐라 6조각 대신 **팔꿈치·무릎이 있는 모델**로 그립니다 (`assets/chainsawman/geo/entity/chainsaw_form.geo.json`).
 지금 모델과 포치타·변신 텍스처는 **임시(마네킹·강아지)** 입니다. 블록벤치(GeckoLib 플러그인, Bedrock 모델)로 열어
 모양과 텍스처를 바꾸면 됩니다. 뼈 이름만 그대로 두세요.

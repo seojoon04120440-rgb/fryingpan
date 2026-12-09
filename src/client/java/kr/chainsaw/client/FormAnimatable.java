@@ -24,6 +24,8 @@ public final class FormAnimatable implements GeoReplacedEntity {
 	private static final RawAnimation RUN = RawAnimation.begin().thenLoop("run");
 	private static final RawAnimation SNEAK = RawAnimation.begin().thenLoop("sneak");
 	private static final RawAnimation FALL = RawAnimation.begin().thenLoop("fall");
+	private static final RawAnimation TONGUE_IN = RawAnimation.begin().thenLoop("tongue_in");
+	private static final RawAnimation TONGUE_OUT = RawAnimation.begin().thenLoop("tongue_out");
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -51,6 +53,11 @@ public final class FormAnimatable implements GeoReplacedEntity {
 				}
 			}
 			return state.setAndContinue(IDLE);
+		}));
+		// 혀: 싸우는 동안 나와서 흔들리고, 3초 지나면 들어간다 (전환 6틱 동안 스르륵)
+		controllers.add(new AnimationController<>(this, "tongue", 6, state -> {
+			Entity entity = state.getData(DataTickets.ENTITY);
+			return state.setAndContinue(entity != null && FormClient.tongueOut(entity) ? TONGUE_OUT : TONGUE_IN);
 		}));
 		controllers.add(new AnimationController<>(this, "action", 1, state -> PlayState.STOP)
 				.triggerableAnim("attack_right", RawAnimation.begin().thenPlay("attack_right"))

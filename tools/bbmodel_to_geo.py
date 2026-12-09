@@ -39,7 +39,11 @@ def convert(src, geo_out, png_out, ident="chainsaw_form"):
                 if fc.get("texture") is None:
                     continue
                 u1, v1, u2, v2 = fc["uv"]
-                uv[face] = {"uv": [u1, v1], "uv_size": [u2 - u1, v2 - v1]}
+                if face in ("up", "down"):
+                    # 블록벤치의 Bedrock 내보내기와 같게: 위·아래 면은 뒤집어 적는다
+                    uv[face] = {"uv": [u2, v2], "uv_size": [u1 - u2, v1 - v2]}
+                else:
+                    uv[face] = {"uv": [u1, v1], "uv_size": [u2 - u1, v2 - v1]}
             out["uv"] = uv
         return out
 

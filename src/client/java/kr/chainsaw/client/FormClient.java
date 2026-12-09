@@ -24,7 +24,12 @@ public final class FormClient {
 	@Nullable
 	static FormRenderer renderer;
 
+	/** 혀를 내미는 시간 (틱): 마지막 공격·포효 뒤 이만큼 */
+	public static final int TONGUE_TICKS = 60;
+
 	private static final Map<Integer, Boolean> SWINGING = new HashMap<>();
+	/** 엔티티 번호 -> 마지막으로 싸운(휘두름·포효·회전 베기) 때의 나이 */
+	private static final Map<Integer, Integer> LAST_ACTION = new HashMap<>();
 	private static final Map<Integer, Integer> SWING_COUNT = new HashMap<>();
 	private static boolean wasUsing;
 
@@ -46,6 +51,17 @@ public final class FormClient {
 			return null;
 		}
 		return renderer;
+	}
+
+	/** 싸우는 동작을 했다고 기록 (혀가 나온다) */
+	public static void markAction(Entity entity) {
+		LAST_ACTION.put(entity.getId(), entity.age);
+	}
+
+	/** 최근에 싸웠으면 혀를 내민다 */
+	public static boolean tongueOut(Entity entity) {
+		Integer last = LAST_ACTION.get(entity.getId());
+		return last != null && entity.age - last >= 0 && entity.age - last < TONGUE_TICKS;
 	}
 
 	static void tick(MinecraftClient client) {
@@ -75,6 +91,7 @@ public final class FormClient {
 			boolean before = SWINGING.getOrDefault(player.getId(), false);
 			if (swinging && (!before || player.handSwingTicks == 0)) {
 				int count = SWING_COUNT.merge(player.getId(), 1, Integer::sum);
+				markAction(player);
 				FormAnimatable.INSTANCE.triggerAnim(player, "action", count % 2 == 0 ? "attack_left" : "attack_right");
 			}
 			SWINGING.put(player.getId(), swinging);
