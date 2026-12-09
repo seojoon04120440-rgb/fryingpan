@@ -125,33 +125,33 @@ def organize(d, log):
                 moved += len(cs)
     log["arm_cubes_moved_from_head"] = moved
 
-    # 3. 뼈 밖의 상자: 팔 옆이면 팔뚝, 나머지(입 주변)는 혀
+    # 3. 뼈 밖의 상자: 팔 옆이면 팔뚝, 머리 높이면 머리, 나머지는 가장 가까운 기본 상자(몸통·팔·다리)의 뼈
     loose = [u for u in d["outliner"] if isinstance(u, str)]
     d["outliner"] = [n for n in d["outliner"] if not isinstance(n, str)]
-    tongue_ids = []
+    base = {}
+    for bone_name in ("body", "right_arm", "right_forearm", "left_arm", "left_forearm",
+                      "right_leg", "right_shin", "left_leg", "left_shin"):
+        node = find(d["outliner"], bone_name)
+        for u in (node or {}).get("children", []):
+            if isinstance(u, str) and elements[u]["name"] == bone_name:
+                base[bone_name] = (node, elements[u])
+    placed = {}
     for u in loose:
-        side = arm_side(elements[u])
+        e = elements[u]
+        c = center(e)
+        side = arm_side(e)
         if side:
-            forearms[side]["children"].append(u)
+            target = forearms[side]
+        elif c[1] >= 24.0 and abs(c[0]) <= 6.0:
+            target = head
         else:
-            tongue_ids.append(u)
-    if tongue_ids:
-        tongue = find(d["outliner"], "tongue")
-        if tongue is None:
-            # 회전 중심: 입 안쪽 끝 (앞이 -z 이므로 가장 +z 쪽), 높이는 그쪽 상자들 가운데
-            zs = [max(elements[u]["from"][2], elements[u]["to"][2]) for u in tongue_ids]
-            back = max(zs)
-            near = [u for u, z in zip(tongue_ids, zs) if z > back - 1.0]
-            y = sum(center(elements[u])[1] for u in near) / len(near)
-            gid = str(uuidlib.uuid4())
-            d["groups"].append({"name": "tongue", "origin": [0, round(y, 3), round(back, 3)], "rotation": [0, 0, 0],
-                                "uuid": gid, "export": True, "isOpen": True, "visibility": True, "autouv": 0,
-                                "color": 0, "mirror_uv": False, "locked": False})
-            groups[gid] = d["groups"][-1]
-            tongue = {"uuid": gid, "isOpen": True, "children": []}
-            head["children"].append(tongue)
-        tongue["children"] += tongue_ids
-    log["loose_cubes_to_tongue"] = len(tongue_ids)
+            def dist(item):
+                b = item[1]
+                return sum(max(b["from"][i] - c[i], 0.0, c[i] - b["to"][i]) ** 2 for i in range(3))
+            target = min(base.values(), key=dist)[0] if base else head
+        target["children"].append(u)
+        placed[name(target)] = placed.get(name(target), 0) + 1
+    log["loose_cubes_placed"] = placed
 
     # 4. 빈 bone* 폴더 지우고 이름 정리
     def prune(nodes):
@@ -198,8 +198,9 @@ def relayout_uv(d, log, uv_size=128, px=8):
         dims = {"north": (size[0], size[1]), "south": (size[0], size[1]), "east": (size[2], size[1]),
                 "west": (size[2], size[1]), "up": (size[0], size[2]), "down": (size[0], size[2])}
         for f, fc in e["faces"].items():
-            if fc.get("texture") is None:
-                continue
+            if fc.get("texture") is None or fc.get("texture") is False:  # 0 은 첫 텍스처라 그대로
+                fc["texture"] = 0
+                fc["uv"] = [0, 0, 0, 0]
             faces.append((e, f, fc, dims[f]))
 
     # 같은 칸 + 같은 면 + 같은 크기 = 같은 조각(복제본): 한 칸을 계속 같이 쓴다
@@ -251,6 +252,9 @@ def relayout_uv(d, log, uv_size=128, px=8):
         nv = [y, y + h] if v1 <= v2 else [y + h, y]
         for e, f, fc, dim in members:
             fc["uv"] = [nu[0], nv[0], nu[1], nv[1]]
+            fc["texture"] = 0
+            e["box_uv"] = False  # 면마다 자기 칸 (얇은 상자도 최소 1칸)
+            e.pop("uv_offset", None)
     buf = io.BytesIO()
     new.save(buf, "PNG")
     tex.pop("path", None)
