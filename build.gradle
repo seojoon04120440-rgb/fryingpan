@@ -3,10 +3,11 @@ plugins {
 }
 
 repositories {
+	// GeckoLib 의 1.21.4 판은 Modrinth Maven 에서 받는다.
 	maven {
-		name = 'GeckoLib'
-		url = 'https://dl.cloudsmith.io/public/geckolib-3/geckolib/maven/'
-		content { includeGroup 'software.bernie.geckolib' }
+		name = 'Modrinth'
+		url = 'https://api.modrinth.com/maven'
+		content { includeGroup 'maven.modrinth' }
 	}
 }
 
@@ -38,7 +39,7 @@ dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
 	// GeckoLib (MIT). 모드 jar 안에 함께 들어가므로 따로 설치하지 않아도 된다.
-	include modImplementation("software.bernie.geckolib:geckolib-fabric-${project.minecraft_version}:${project.geckolib_version}")
+	include modImplementation("maven.modrinth:geckolib:${project.geckolib_version}")
 }
 
 processResources {
