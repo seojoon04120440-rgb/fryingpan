@@ -131,11 +131,16 @@ def main(src, dst):
     buf = io.BytesIO()
     img.save(buf, "PNG")
     t = d["textures"][tex_index]
-    t.update({"width": UV * PX, "height": UV * PX, "uv_width": UV, "uv_height": UV,
+    # 같은 폴더의 옛 텍스처 파일을 이름으로 불러오지 않게: 이름을 바꾸고 경로를 지운다
+    t.pop("path", None)
+    t.update({"name": "chainsaw_form_paint.png", "relative_path": "", "id": "0", "width": UV * PX, "height": UV * PX, "uv_width": UV, "uv_height": UV,
               "source": "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode(), "saved": False})
     d["resolution"] = {"width": UV, "height": UV}
-    for other in d["textures"]:
-        other["uv_width"], other["uv_height"] = UV, UV
+    d["textures"] = [t]  # 쓰지 않는 텍스처는 뺀다
+    d.pop("texture_groups", None)
+    for e in d["elements"]:
+        for fc in e["faces"].values():
+            fc["texture"] = 0
     json.dump(d, open(dst, "w", encoding="utf-8"), ensure_ascii=False)
     img.save(dst.rsplit(".", 1)[0] + "_texture.png")
     report["cubes"] = len(d["elements"])
