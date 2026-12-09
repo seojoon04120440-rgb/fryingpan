@@ -59,6 +59,9 @@ public class PochitaEntity extends TameableEntity implements GeoEntity {
 	private static final RawAnimation BITE = RawAnimation.begin().thenPlay("bite");
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+	/** 길들인 사람 (월드에서 찾을 수 없을 때를 위한 기억) */
+	@Nullable
+	private PlayerEntity tamer;
 
 	public PochitaEntity(EntityType<? extends TameableEntity> type, World world) {
 		super(type, world);
@@ -150,7 +153,8 @@ public class PochitaEntity extends TameableEntity implements GeoEntity {
 
 	/** 길들이고 계약 1단계를 맺는다. */
 	public void tameBy(PlayerEntity player) {
-		this.setOwner(player);
+		this.setTamedBy(player);
+		this.tamer = player;
 		this.getNavigation().stop();
 		this.setTarget(null);
 		this.setSitting(false);
@@ -186,7 +190,9 @@ public class PochitaEntity extends TameableEntity implements GeoEntity {
 	@Override
 	public void onDeath(DamageSource source) {
 		super.onDeath(source);
-		if (this.getWorld() instanceof ServerWorld && this.getOwner() instanceof PlayerEntity owner) {
+		PlayerEntity owner = this.getOwner() instanceof PlayerEntity found ? found
+				: this.tamer != null && this.isOwner(this.tamer) ? this.tamer : null;
+		if (this.getWorld() instanceof ServerWorld && owner != null) {
 			Contract contract = Contract.of(owner);
 			if (contract.stage() == Contract.BOUND) {
 				Contract.set(owner, contract.withStage(Contract.NONE));
