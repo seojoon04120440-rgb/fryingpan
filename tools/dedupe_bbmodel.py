@@ -3,9 +3,9 @@
 python3 tools/dedupe_bbmodel.py in.bbmodel out.bbmodel
 
 - 같은 뼈 안에서만 비교한다 (뼈가 다르면 따로 움직이니까)
-- 상자 회전까지 계산해서, 꼭짓점 8개가 모두 다른 상자 안(오차 0.06)에 들어가면 '묻힌 상자'
-- 둘이 서로 안에 들어가면(거의 같은 상자) 하나만 남긴다
-- 밖으로 조금이라도 삐져나온 상자는 남긴다: 모양은 바뀌지 않는다
+- 상자 회전까지 계산해서, 꼭짓점 8개가 모두 다른 상자 면보다 0.01 이상 안쪽이면 '묻힌 상자'
+- 꼭짓점이 모두 겹치는 똑같은 상자는 하나만 남긴다
+- 표면에 붙인 얇은 장식(단추 줄, 버클 등)이나 조금이라도 삐져나온 상자는 남긴다
 """
 import json
 import math
@@ -13,7 +13,8 @@ import sys
 
 import numpy as np
 
-TOL = 0.06
+INSIDE = 0.01   # 묻힌 상자: 모든 꼭짓점이 큰 상자 면에서 이만큼 안쪽 (표면에 붙인 장식은 남김)
+SAME = 0.02     # 같은 상자: 꼭짓점 8개가 이 거리 안에서 일치
 
 
 def rot_matrix(r):
@@ -41,7 +42,12 @@ class Box:
 
     def contains(self, pts):
         local = (pts - self.o) @ self.r + self.o  # 역회전
-        return bool(np.all(local >= self.lo - TOL) and np.all(local <= self.hi + TOL))
+        return bool(np.all(local >= self.lo + INSIDE) and np.all(local <= self.hi - INSIDE))
+
+    def same_as(self, other):
+        a = self.corners()
+        b = other.corners()
+        return all(np.min(np.linalg.norm(b - p, axis=1)) <= SAME for p in a)
 
 
 def main(src, dst):
@@ -72,7 +78,7 @@ def main(src, dst):
                     continue
                 if big.vol + 1e-6 < small.vol:
                     continue
-                if big.contains(pts):
+                if big.contains(pts) or big.same_as(small):
                     remove.add(small.e["uuid"])
                     break
 
