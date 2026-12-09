@@ -316,7 +316,7 @@ public final class Betrayal {
 		PlayerEntity player = run.player;
 		ServerWorld world = run.world;
 		BlockPos pos = findCanSpot(world, player.getBlockPos());
-		run.facing = Direction.fromRotation(player.getYaw()).getOpposite();
+		run.facing = player.getHorizontalFacing().getOpposite();
 		if (world.getBlockState(pos).isReplaceable()) {
 			world.setBlockState(pos, CsmContent.TRASH_CAN.getDefaultState().with(TrashCanBlock.OCCUPIED, true)
 					.with(TrashCanBlock.FACING, run.facing));
