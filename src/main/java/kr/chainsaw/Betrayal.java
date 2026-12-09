@@ -162,7 +162,7 @@ public final class Betrayal {
 	@Nullable
 	public static PochitaEntity findPochita(PlayerEntity player) {
 		List<PochitaEntity> found = player.getWorld().getEntitiesByClass(PochitaEntity.class,
-				player.getBoundingBox().expand(32.0), pochita -> pochita.isAlive() && pochita.isOwner(player));
+				player.getBoundingBox().expand(32.0), pochita -> pochita.isAlive() && pochita.ownedBy(player));
 		return found.isEmpty() ? null : found.get(0);
 	}
 

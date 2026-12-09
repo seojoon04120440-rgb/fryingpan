@@ -129,7 +129,7 @@ public class PochitaEntity extends TameableEntity implements GeoEntity {
 			}
 			return ActionResult.SUCCESS;
 		}
-		if (this.isTamed() && this.isOwner(player)) {
+		if (this.isTamed() && ownedBy(player)) {
 			if ((toast || bread) && this.getHealth() < this.getMaxHealth()) {
 				if (!this.getWorld().isClient) {
 					stack.decrementUnlessCreative(1, player);
@@ -151,9 +151,14 @@ public class PochitaEntity extends TameableEntity implements GeoEntity {
 		return super.interactMob(player, hand);
 	}
 
+	/** 이 플레이어가 주인인지 (UUID 로 비교: 월드에서 찾지 못해도 맞게) */
+	public boolean ownedBy(PlayerEntity player) {
+		return this.isTamed() && player.getUuid().equals(this.getOwnerUuid());
+	}
+
 	/** 길들이고 계약 1단계를 맺는다. */
 	public void tameBy(PlayerEntity player) {
-		this.setTamedBy(player);
+		this.setOwner(player);
 		this.tamer = player;
 		this.getNavigation().stop();
 		this.setTarget(null);
@@ -191,7 +196,7 @@ public class PochitaEntity extends TameableEntity implements GeoEntity {
 	public void onDeath(DamageSource source) {
 		super.onDeath(source);
 		PlayerEntity owner = this.getOwner() instanceof PlayerEntity found ? found
-				: this.tamer != null && this.isOwner(this.tamer) ? this.tamer : null;
+				: this.tamer != null && ownedBy(this.tamer) ? this.tamer : null;
 		if (this.getWorld() instanceof ServerWorld && owner != null) {
 			Contract contract = Contract.of(owner);
 			if (contract.stage() == Contract.BOUND) {

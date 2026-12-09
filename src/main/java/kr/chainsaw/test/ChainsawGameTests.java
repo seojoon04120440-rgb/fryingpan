@@ -43,7 +43,7 @@ public class ChainsawGameTests implements FabricGameTest {
 		context.assertTrue(pochita.isInjured() || pochita.getHealth() > 0.0F, "pochita should exist");
 		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(CsmContent.JAM_TOAST, 2));
 		pochita.interactMob(player, Hand.MAIN_HAND);
-		context.assertTrue(pochita.isTamed() && pochita.isOwner(player), "jam toast should always tame");
+		context.assertTrue(pochita.ownedBy(player), "jam toast should always tame");
 		context.assertTrue(player.getMainHandStack().getCount() == 1, "one toast should be eaten");
 		Contract contract = Contract.of(player);
 		context.assertTrue(contract.stage() == Contract.BOUND, "taming should bind the contract");
