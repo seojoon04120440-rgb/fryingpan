@@ -86,51 +86,52 @@ def heartbeat():
 def engine(t, freq, rough=0.35):
     """2행정 엔진: 톱니파 배음 + 폭발 간격의 거친 떨림 + 체인 소리"""
     phase = np.cumsum(freq) / RATE
-    tone = 0.6 * saw(phase) + 0.3 * saw(phase * 2.0 + 0.1) + 0.15 * np.sin(2 * np.pi * phase * 3.0)
-    pulse = 0.55 + 0.45 * np.maximum(0.0, np.sin(2 * np.pi * phase)) ** 3
-    jitter = 1.0 + rough * lowpass(rng.standard_normal(len(t)), 60)
-    chain = highpass(rng.standard_normal(len(t)), 2500) * (0.08 + 0.25 * np.clip((freq - 60) / 120, 0, 1))
-    body = lowpass(tone * pulse * jitter, 3500)
+    # 부드럽게: 사인파 위주 + 약한 톱니파, 체인 쉿 소리는 아주 작게, 높은 소리는 깎는다
+    tone = 0.55 * np.sin(2 * np.pi * phase) + 0.25 * saw(phase) + 0.18 * np.sin(2 * np.pi * phase * 2.0 + 0.3)
+    pulse = 0.7 + 0.3 * np.maximum(0.0, np.sin(2 * np.pi * phase)) ** 2
+    jitter = 1.0 + rough * 0.5 * lowpass(rng.standard_normal(len(t)), 40)
+    chain = lowpass(highpass(rng.standard_normal(len(t)), 1800), 4000) * (0.02 + 0.06 * np.clip((freq - 60) / 120, 0, 1))
+    body = lowpass(tone * pulse * jitter, 1600)
     return body + chain
 
 
 def chainsaw_rev():
     """시동: 털털거리다 '부르르르릉' 하고 높이 치솟는다"""
-    t = t_axis(2.6)
-    freq = np.interp(t, [0, 0.25, 0.45, 0.9, 1.5, 2.1, 2.6], [22, 30, 55, 150, 170, 160, 120])
-    x = engine(t, freq, rough=0.45)
-    x *= np.interp(t, [0, 0.1, 0.4, 1.0, 2.2, 2.6], [0.2, 0.6, 0.8, 1.0, 1.0, 0.0])
-    return fade(norm(x), 5, 120)
+    t = t_axis(1.8)
+    freq = np.interp(t, [0, 0.2, 0.4, 0.8, 1.3, 1.8], [24, 32, 60, 120, 115, 90])
+    x = engine(t, freq, rough=0.35)
+    x *= np.interp(t, [0, 0.08, 0.4, 0.9, 1.4, 1.8], [0.2, 0.6, 0.85, 1.0, 0.7, 0.0])
+    return fade(norm(x, 0.7), 5, 200)
 
 
 def chainsaw_idle():
     """시동이 걸린 채 털털털"""
     t = t_axis(1.8)
     freq = 34 + 4 * np.sin(2 * np.pi * t * 0.7)
-    x = engine(t, freq, rough=0.6) * 0.8
-    return fade(norm(x, 0.7), 30, 200)
+    x = engine(t, freq, rough=0.4) * 0.8
+    return fade(norm(x, 0.4), 60, 300)
 
 
 def chainsaw_hit():
     """살을 가르는 짧은 고음 + 갈리는 소리"""
-    t = t_axis(0.55)
-    freq = np.interp(t, [0, 0.08, 0.4, 0.55], [140, 190, 175, 150])
-    x = engine(t, freq, rough=0.2)
-    grind = highpass(rng.standard_normal(len(t)), 900) * (0.5 + 0.5 * np.sin(2 * np.pi * 38 * t) ** 2)
-    x = x + 0.6 * grind
-    x *= env(t, 0.01, 0.25)
-    return fade(norm(x), 2, 80)
+    t = t_axis(0.3)
+    freq = np.interp(t, [0, 0.06, 0.3], [110, 130, 110])
+    x = engine(t, freq, rough=0.15)
+    grind = lowpass(highpass(rng.standard_normal(len(t)), 600), 2500) * (0.5 + 0.5 * np.sin(2 * np.pi * 30 * t) ** 2)
+    x = x + 0.25 * grind
+    x *= env(t, 0.01, 0.12)
+    return fade(norm(x, 0.6), 2, 60)
 
 
 def cord_pull():
     """시동줄을 홱 당기는 소리"""
     t = t_axis(0.4)
     sweep = np.cumsum(np.interp(t, [0, 0.25, 0.4], [300, 1400, 500])) / RATE
-    zip_ = np.sign(np.sin(2 * np.pi * sweep * 18)) * highpass(rng.standard_normal(len(t)), 1500) * 0.5
+    zip_ = np.sign(np.sin(2 * np.pi * sweep * 18)) * lowpass(highpass(rng.standard_normal(len(t)), 900), 3500) * 0.5
     x = zip_ * np.interp(t, [0, 0.03, 0.25, 0.4], [0, 1, 0.8, 0])
     click = np.zeros_like(t)
     click[:int(0.01 * RATE)] = rng.standard_normal(int(0.01 * RATE))
-    return fade(norm(x + click * 0.8), 1, 40)
+    return fade(norm(lowpass(x + click * 0.5, 4000), 0.6), 1, 40)
 
 
 def lid_burst():
@@ -140,8 +141,8 @@ def lid_burst():
     for f, d, a in ((310, 0.5, 1.0), (847, 0.35, 0.6), (1460, 0.25, 0.5), (2210, 0.18, 0.35), (3120, 0.12, 0.25)):
         x += a * np.sin(2 * np.pi * f * t * (1 + 0.003 * np.sin(2 * np.pi * 5 * t))) * np.exp(-t / d)
     boom = lowpass(rng.standard_normal(len(t)), 220) * np.exp(-t / 0.12) * 3.0
-    crack = highpass(rng.standard_normal(len(t)), 2000) * np.exp(-t / 0.03)
-    return fade(norm(x + boom + crack), 1, 200)
+    crack = lowpass(highpass(rng.standard_normal(len(t)), 1500), 5000) * np.exp(-t / 0.03) * 0.5
+    return fade(norm(lowpass(x + boom + crack, 3500), 0.75), 1, 200)
 
 
 def pochita_bark():

@@ -399,10 +399,10 @@ public final class Betrayal {
 			world.spawnParticles(ParticleTypes.SMOKE, c.x, c.y + 1.0, c.z, 2, 0.2, 0.05, 0.2, 0.01);
 		}
 		if (t == AwakeningScript.CORD) {
-			world.playSound(null, can, CsmSounds.CORD_PULL, SoundCategory.PLAYERS, 1.4F, 1.0F);
+			world.playSound(null, can, CsmSounds.CORD_PULL, SoundCategory.PLAYERS, 1.0F, 1.0F);
 		}
 		if (t == AwakeningScript.REV) {
-			world.playSound(null, can, CsmSounds.CHAINSAW_REV, SoundCategory.PLAYERS, 2.0F, 1.0F);
+			world.playSound(null, can, CsmSounds.CHAINSAW_REV, SoundCategory.PLAYERS, 1.2F, 1.0F);
 		}
 		if (t > AwakeningScript.REV && t < AwakeningScript.BURST && t % 3 == 0) {
 			world.spawnParticles(ParticleTypes.CRIT, c.x, c.y + 0.9, c.z, 4, 0.3, 0.1, 0.3, 0.2);
@@ -431,8 +431,8 @@ public final class Betrayal {
 		if (state.isOf(CsmContent.TRASH_CAN)) {
 			world.setBlockState(can, state.with(TrashCanBlock.OCCUPIED, false).with(TrashCanBlock.OPEN, true));
 		}
-		world.playSound(null, can, CsmSounds.LID_BURST, SoundCategory.PLAYERS, 2.0F, 1.0F);
-		world.playSound(null, can, CsmSounds.CHAINSAW_HIT, SoundCategory.PLAYERS, 2.0F, 0.8F);
+		world.playSound(null, can, CsmSounds.LID_BURST, SoundCategory.PLAYERS, 1.2F, 1.0F);
+		world.playSound(null, can, CsmSounds.CHAINSAW_HIT, SoundCategory.PLAYERS, 0.8F, 0.8F);
 		world.spawnParticles(ParticleTypes.EXPLOSION, c.x, c.y + 1.0, c.z, 3, 0.4, 0.4, 0.4, 0.0);
 		world.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK,
 				net.minecraft.block.Blocks.REDSTONE_BLOCK.getDefaultState()), c.x, c.y + 1.0, c.z, 80, 1.5, 0.8, 1.5, 0.3);

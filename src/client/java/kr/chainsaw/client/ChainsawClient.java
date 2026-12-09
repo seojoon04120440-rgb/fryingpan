@@ -30,6 +30,10 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public final class ChainsawClient implements ClientModInitializer {
 	/** 시동줄 키: 변신 / 해제 (기본 Y) */
 	public static KeyBinding CORD_KEY;
+	/** 스킬 키 (변신 중): Z 회전 베기, X 사슬, C 폭주 */
+	public static KeyBinding SPIN_KEY;
+	public static KeyBinding CHAIN_KEY;
+	public static KeyBinding RAMPAGE_KEY;
 
 	@Override
 	public void onInitializeClient() {
@@ -49,6 +53,13 @@ public final class ChainsawClient implements ClientModInitializer {
 
 		CORD_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.chainsawman.cord",
 				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Y, "category.chainsawman"));
+		SPIN_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.chainsawman.spin",
+				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Z, "category.chainsawman"));
+		CHAIN_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.chainsawman.chain",
+				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_X, "category.chainsawman"));
+		RAMPAGE_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.chainsawman.rampage",
+				InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "category.chainsawman"));
+		Form.clientTransformed = FormClient::isTransformed;
 
 		ClientPlayNetworking.registerGlobalReceiver(CsmNet.FormSyncPayload.ID, (payload, context) -> {
 			if (payload.on() != 0) {
@@ -60,11 +71,8 @@ public final class ChainsawClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(CsmNet.FormAnimPayload.ID, (payload, context) -> {
 			MinecraftClient client = context.client();
 			Entity entity = client.world == null ? null : client.world.getEntityById(payload.entityId());
-			if (entity instanceof AbstractClientPlayerEntity player && payload.anim() >= 0 && payload.anim() < Form.ANIMS.length) {
-				FormAnimatable.INSTANCE.triggerAnim(player, "action", Form.ANIMS[payload.anim()]);
-				if (payload.anim() != Form.TRANSFORM) {
-					FormClient.markAction(player); // 포효·회전 베기 때 혀가 나온다
-				}
+			if (entity instanceof AbstractClientPlayerEntity player) {
+				FormClient.onAnim(player, payload.anim());
 			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(CsmNet.FormStatePayload.ID, (payload, context) -> FormClient.state = payload);
@@ -76,8 +84,7 @@ public final class ChainsawClient implements ClientModInitializer {
 			CutsceneClient.tick(client);
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-			FormClient.TRANSFORMED.clear();
-			FormClient.state = null;
+			FormClient.clear();
 			CutsceneClient.stop(client);
 		});
 		HudRenderCallback.EVENT.register((context, tickCounter) -> FormHud.render(context));

@@ -1,5 +1,6 @@
 package kr.chainsaw;
 
+import java.util.List;
 import java.util.UUID;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -17,7 +18,7 @@ public final class CsmNet {
 
 	static void register() {
 		PayloadTypeRegistry.playC2S().register(TransformPayload.ID, TransformPayload.CODEC);
-		PayloadTypeRegistry.playC2S().register(SpinPayload.ID, SpinPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(SkillPayload.ID, SkillPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(FormSyncPayload.ID, FormSyncPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(FormAnimPayload.ID, FormAnimPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(FormStatePayload.ID, FormStatePayload.CODEC);
@@ -36,11 +37,11 @@ public final class CsmNet {
 		}
 	}
 
-	/** 클라이언트 → 서버: 변신 중 빈손 우클릭 (회전 베기) */
-	public record SpinPayload() implements CustomPayload {
-		public static final SpinPayload INSTANCE = new SpinPayload();
-		public static final Id<SpinPayload> ID = new Id<>(ChainsawMod.id("spin"));
-		public static final PacketCodec<RegistryByteBuf, SpinPayload> CODEC = PacketCodec.unit(INSTANCE);
+	/** 클라이언트 → 서버: 스킬 (Form.SKILL_*) */
+	public record SkillPayload(int skill) implements CustomPayload {
+		public static final Id<SkillPayload> ID = new Id<>(ChainsawMod.id("skill"));
+		public static final PacketCodec<RegistryByteBuf, SkillPayload> CODEC = PacketCodec.tuple(
+				PacketCodecs.VAR_INT, SkillPayload::skill, SkillPayload::new);
 
 		@Override
 		public Id<? extends CustomPayload> getId() {
@@ -74,13 +75,25 @@ public final class CsmNet {
 		}
 	}
 
-	/** 서버 → 본인: 계약 단계, 피 게이지, 변신 여부, 회전 베기 남은 틱 */
-	public record FormStatePayload(int stage, int blood, int transformed, int spinCooldown) implements CustomPayload {
+	/**
+	 * 서버 → 본인: 계약 단계, 피 게이지, 상태(1 변신, 2 갈기, 4 폭주),
+	 * 남은 틱 [회전 베기, 돌진, 사슬, 폭주 재사용, 폭주 남은 시간]
+	 */
+	public record FormStatePayload(int stage, int blood, int flags, List<Integer> cooldowns) implements CustomPayload {
 		public static final Id<FormStatePayload> ID = new Id<>(ChainsawMod.id("form_state"));
 		public static final PacketCodec<RegistryByteBuf, FormStatePayload> CODEC = PacketCodec.tuple(
 				PacketCodecs.VAR_INT, FormStatePayload::stage, PacketCodecs.VAR_INT, FormStatePayload::blood,
-				PacketCodecs.VAR_INT, FormStatePayload::transformed, PacketCodecs.VAR_INT, FormStatePayload::spinCooldown,
+				PacketCodecs.VAR_INT, FormStatePayload::flags,
+				PacketCodecs.VAR_INT.collect(PacketCodecs.toList()), FormStatePayload::cooldowns,
 				FormStatePayload::new);
+
+		public boolean transformed() {
+			return (flags & 1) != 0;
+		}
+
+		public int cooldown(int index) {
+			return index < cooldowns.size() ? cooldowns.get(index) : 0;
+		}
 
 		@Override
 		public Id<? extends CustomPayload> getId() {

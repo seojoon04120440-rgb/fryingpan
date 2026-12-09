@@ -5,10 +5,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
+
+import org.jetbrains.annotations.Nullable;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -23,21 +27,35 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.particle.BlockStateParticleEffect;
+import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
 
 /**
- * 체인소맨 변신. 시동줄 키로 켜고 끈다.
+ * 체인소맨 변신과 스킬. 시동줄 키로 켜고 끈다.
  * 변신 중에는 피 게이지가 줄고, 적을 베면 피를 마셔 체력과 게이지가 찬다.
+ *
+ * 스킬 (변신 중, 빈손):
+ * - 우클릭 짧게: 돌진 베기 / 우클릭 꾹: 갈아버리기
+ * - Z: 회전 베기 / X: 사슬 (적은 끌어오고, 벽이면 날아간다) / C: 폭주
  */
 public final class Form {
 	/** 변신하려면 필요한 피 */
@@ -46,52 +64,115 @@ public final class Form {
 	public static final int DRAIN_EVERY = 20;
 	/** 변신하지 않았을 때 피가 1 차는 간격 (틱) */
 	public static final int REGEN_EVERY = 30;
-	/** 벤 피해 중 체력으로 돌아오는 비율 */
+	/** 벤 피해 중 체력으로 돌아오는 비율 (폭주 중에는 두 배) */
 	public static final float LIFESTEAL = 0.25F;
 	/** 벤 피해 1당 차는 피 */
 	public static final float BLOOD_PER_DAMAGE = 1.5F;
 	/** 죽을 피해를 버티는 데 드는 피 */
 	public static final int LAST_STAND_COST = 50;
 	public static final float LAST_STAND_HEALTH = 8.0F;
-	public static final int SPIN_COOLDOWN = 100;
-	public static final float SPIN_DAMAGE = 12.0F;
-	public static final double SPIN_RADIUS = 3.5;
 	/** 변신을 껐다 켜는 최소 간격 */
 	public static final int TOGGLE_COOLDOWN = 20;
 
-	/** 동작 번호 (FormAnimPayload) */
+	/** Z 회전 베기 */
+	public static final int SPIN_COOLDOWN = 100;
+	public static final float SPIN_DAMAGE = 12.0F;
+	public static final double SPIN_RADIUS = 3.5;
+	/** 짧은 우클릭: 돌진 베기 */
+	public static final int DASH_COOLDOWN = 50;
+	public static final float DASH_DAMAGE = 10.0F;
+	public static final double DASH_DISTANCE = 6.0;
+	/** 우클릭 꾹: 갈아버리기 */
+	public static final int GRIND_EVERY = 4;
+	public static final float GRIND_DAMAGE = 3.0F;
+	public static final double GRIND_RANGE = 3.2;
+	public static final int GRIND_MAX = 100;
+	public static final int GRIND_REST = 20;
+	/** X 사슬 */
+	public static final int CHAIN_COOLDOWN = 120;
+	public static final float CHAIN_DAMAGE = 6.0F;
+	public static final double CHAIN_RANGE = 18.0;
+	/** C 폭주 */
+	public static final int RAMPAGE_COOLDOWN = 600;
+	public static final int RAMPAGE_TICKS = 160;
+	public static final int RAMPAGE_COST = 30;
+
+	/** 클라이언트가 보내는 스킬 번호 (SkillPayload) */
+	public static final int SKILL_SPIN = 0;
+	public static final int SKILL_DASH = 1;
+	public static final int SKILL_GRIND_START = 2;
+	public static final int SKILL_GRIND_STOP = 3;
+	public static final int SKILL_CHAIN = 4;
+	public static final int SKILL_RAMPAGE = 5;
+
+	/** 동작 번호 (FormAnimPayload). 6·7 은 갈기 켜짐/꺼짐 표시 */
 	public static final int TRANSFORM = 0;
 	public static final int ROAR = 1;
 	public static final int SPIN = 2;
-	public static final String[] ANIMS = {"transform", "roar", "spin"};
+	public static final int DASH = 3;
+	public static final int CHAIN = 4;
+	public static final int RAMPAGE = 5;
+	public static final int GRIND_ON = 6;
+	public static final int GRIND_OFF = 7;
+	public static final String[] ANIMS = {"transform", "roar", "spin", "dash", "chain_throw", "rampage"};
 
-	private static final Identifier DAMAGE_ID = ChainsawMod.id("form_damage");
-	private static final Identifier SPEED_ID = ChainsawMod.id("form_attack_speed");
-	private static final Identifier MOVE_ID = ChainsawMod.id("form_move");
-	private static final Identifier ARMOR_ID = ChainsawMod.id("form_armor");
-	private static final Identifier STEADY_ID = ChainsawMod.id("form_knockback");
-	private static final Identifier REACH_ID = ChainsawMod.id("form_reach");
+	/** 클라이언트 쪽에서 '이 플레이어가 변신했는지' 알려 주는 곳 (클라이언트가 채운다) */
+	public static Predicate<PlayerEntity> clientTransformed = player -> false;
 
 	private record Boost(RegistryEntry<EntityAttribute> attribute, Identifier id, double value,
 			EntityAttributeModifier.Operation operation) {
+		void apply(PlayerEntity player) {
+			EntityAttributeInstance instance = player.getAttributeInstance(attribute);
+			if (instance != null && !instance.hasModifier(id)) {
+				instance.addTemporaryModifier(new EntityAttributeModifier(id, value, operation));
+			}
+		}
+
+		void remove(PlayerEntity player) {
+			EntityAttributeInstance instance = player.getAttributeInstance(attribute);
+			if (instance != null) {
+				instance.removeModifier(id);
+			}
+		}
 	}
 
 	private static final List<Boost> BOOSTS = List.of(
-			new Boost(EntityAttributes.ATTACK_DAMAGE, DAMAGE_ID, 9.0, EntityAttributeModifier.Operation.ADD_VALUE),
-			new Boost(EntityAttributes.ATTACK_SPEED, SPEED_ID, 1.2, EntityAttributeModifier.Operation.ADD_VALUE),
-			new Boost(EntityAttributes.MOVEMENT_SPEED, MOVE_ID, 0.2, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
-			new Boost(EntityAttributes.ARMOR, ARMOR_ID, 8.0, EntityAttributeModifier.Operation.ADD_VALUE),
-			new Boost(EntityAttributes.KNOCKBACK_RESISTANCE, STEADY_ID, 0.5, EntityAttributeModifier.Operation.ADD_VALUE),
-			new Boost(EntityAttributes.ENTITY_INTERACTION_RANGE, REACH_ID, 0.75, EntityAttributeModifier.Operation.ADD_VALUE));
+			new Boost(EntityAttributes.ATTACK_DAMAGE, ChainsawMod.id("form_damage"), 9.0, EntityAttributeModifier.Operation.ADD_VALUE),
+			new Boost(EntityAttributes.ATTACK_SPEED, ChainsawMod.id("form_attack_speed"), 1.2, EntityAttributeModifier.Operation.ADD_VALUE),
+			new Boost(EntityAttributes.MOVEMENT_SPEED, ChainsawMod.id("form_move"), 0.2, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+			new Boost(EntityAttributes.ARMOR, ChainsawMod.id("form_armor"), 8.0, EntityAttributeModifier.Operation.ADD_VALUE),
+			new Boost(EntityAttributes.KNOCKBACK_RESISTANCE, ChainsawMod.id("form_knockback"), 0.5, EntityAttributeModifier.Operation.ADD_VALUE),
+			new Boost(EntityAttributes.ENTITY_INTERACTION_RANGE, ChainsawMod.id("form_reach"), 0.75, EntityAttributeModifier.Operation.ADD_VALUE));
+	private static final List<Boost> RAMPAGE_BOOSTS = List.of(
+			new Boost(EntityAttributes.ATTACK_DAMAGE, ChainsawMod.id("rampage_damage"), 4.0, EntityAttributeModifier.Operation.ADD_VALUE),
+			new Boost(EntityAttributes.ATTACK_SPEED, ChainsawMod.id("rampage_attack_speed"), 1.5, EntityAttributeModifier.Operation.ADD_VALUE),
+			new Boost(EntityAttributes.MOVEMENT_SPEED, ChainsawMod.id("rampage_move"), 0.1, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+	private static final Boost GRIND_SLOW = new Boost(EntityAttributes.MOVEMENT_SPEED, ChainsawMod.id("grind_slow"), -0.45,
+			EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+
+	/** 플레이어마다의 재사용 시각 등 (서버 시계 기준) */
+	static final class State {
+		int toggled = -1000;
+		int spinReady;
+		int dashReady;
+		int chainReady;
+		int rampageReady;
+		int rampageUntil = -1;
+		int grindUntil = -1;
+		int grindReady;
+		int grappleUntil = -1;
+	}
 
 	/** 변신 중인 플레이어 */
 	static final Map<UUID, PlayerEntity> ACTIVE = new HashMap<>();
-	/** 회전 베기를 다시 쓸 수 있는 틱, 마지막으로 껐다 켠 틱 */
-	private static final Map<UUID, Integer> SPIN_READY = new HashMap<>();
-	private static final Map<UUID, Integer> TOGGLED = new HashMap<>();
+	private static final Map<UUID, State> STATES = new HashMap<>();
 	private static int clock;
 
 	private Form() {
+	}
+
+	static State state(PlayerEntity player) {
+		return STATES.computeIfAbsent(player.getUuid(), uuid -> new State());
 	}
 
 	static void register() {
@@ -108,10 +189,21 @@ public final class Form {
 			}
 			return true;
 		});
+		// 사슬로 날아가는 동안에는 떨어져도 다치지 않는다.
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+				!(entity instanceof PlayerEntity player && source.isIn(DamageTypeTags.IS_FALL)
+						&& state(player).grappleUntil > clock));
+		// 변신 중 빈손으로 생물을 우클릭하면 상호작용 대신 스킬만 나간다.
+		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+			boolean transformed = world.isClient ? clientTransformed.test(player) : isActive(player);
+			return transformed && player.getMainHandStack().isEmpty() && entity instanceof LivingEntity
+					? ActionResult.FAIL : ActionResult.PASS;
+		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			if (isActive(handler.player)) {
 				deactivate(handler.player, false);
 			}
+			STATES.remove(handler.player.getUuid());
 		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
 			for (UUID uuid : ACTIVE.keySet()) {
@@ -127,12 +219,25 @@ public final class Form {
 		});
 		ServerPlayNetworking.registerGlobalReceiver(CsmNet.TransformPayload.ID,
 				(payload, context) -> toggle(context.player()));
-		ServerPlayNetworking.registerGlobalReceiver(CsmNet.SpinPayload.ID,
-				(payload, context) -> spin(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(CsmNet.SkillPayload.ID,
+				(payload, context) -> skill(context.player(), payload.skill()));
 	}
 
 	public static boolean isActive(PlayerEntity player) {
 		return ACTIVE.containsKey(player.getUuid());
+	}
+
+	/** 클라이언트가 보낸 스킬 번호를 실행한다. */
+	public static boolean skill(PlayerEntity player, int skill) {
+		return switch (skill) {
+			case SKILL_SPIN -> spin(player) >= 0;
+			case SKILL_DASH -> dash(player) >= 0;
+			case SKILL_GRIND_START -> startGrind(player);
+			case SKILL_GRIND_STOP -> stopGrind(player);
+			case SKILL_CHAIN -> chain(player);
+			case SKILL_RAMPAGE -> rampage(player);
+			default -> false;
+		};
 	}
 
 	/** 시동줄 키: 변신하거나 푼다. 결과를 알려 준다. */
@@ -145,8 +250,8 @@ public final class Form {
 			player.sendMessage(Text.translatable("message.chainsawman.no_contract").formatted(Formatting.GRAY), true);
 			return false;
 		}
-		int last = TOGGLED.getOrDefault(player.getUuid(), -1000);
-		if (clock - last < TOGGLE_COOLDOWN) {
+		State state = state(player);
+		if (clock - state.toggled < TOGGLE_COOLDOWN) {
 			return false;
 		}
 		if (isActive(player)) {
@@ -167,20 +272,16 @@ public final class Form {
 			return;
 		}
 		ACTIVE.put(player.getUuid(), player);
-		TOGGLED.put(player.getUuid(), clock);
+		state(player).toggled = clock;
 		for (Boost boost : BOOSTS) {
-			EntityAttributeInstance instance = player.getAttributeInstance(boost.attribute());
-			if (instance != null && !instance.hasModifier(boost.id())) {
-				instance.addTemporaryModifier(new EntityAttributeModifier(boost.id(), boost.value(), boost.operation()));
-			}
+			boost.apply(player);
 		}
 		if (pullCord) {
-			world.playSound(null, player.getX(), player.getY(), player.getZ(), CsmSounds.CORD_PULL, SoundCategory.PLAYERS, 1.2F, 1.0F);
+			sound(player, CsmSounds.CORD_PULL, 0.7F, 1.0F);
 			play(player, TRANSFORM);
 		}
-		world.playSound(null, player.getX(), player.getY(), player.getZ(), CsmSounds.CHAINSAW_REV, SoundCategory.PLAYERS, 1.5F, 1.0F);
-		world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.getDefaultState()),
-				player.getX(), player.getY() + 1.5, player.getZ(), 30, 0.3, 0.4, 0.3, 0.2);
+		sound(player, CsmSounds.CHAINSAW_REV, 0.8F, 1.0F);
+		world.spawnParticles(blood(), player.getX(), player.getY() + 1.5, player.getZ(), 20, 0.3, 0.4, 0.3, 0.2);
 		broadcast(world.getServer(), player.getUuid(), true);
 		sendState(player);
 	}
@@ -190,12 +291,11 @@ public final class Form {
 		if (ACTIVE.remove(player.getUuid()) == null) {
 			return;
 		}
-		TOGGLED.put(player.getUuid(), clock);
+		stopGrind(player);
+		endRampage(player);
+		state(player).toggled = clock;
 		for (Boost boost : BOOSTS) {
-			EntityAttributeInstance instance = player.getAttributeInstance(boost.attribute());
-			if (instance != null) {
-				instance.removeModifier(boost.id());
-			}
+			boost.remove(player);
 		}
 		if (exhausted) {
 			player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 200, 0));
@@ -216,18 +316,24 @@ public final class Form {
 				deactivate(player, false);
 				continue;
 			}
+			State state = state(player);
+			if (state.rampageUntil >= 0 && clock >= state.rampageUntil) {
+				endRampage(player);
+			}
+			if (state.grindUntil >= 0) {
+				if (clock >= state.grindUntil) {
+					stopGrind(player);
+				} else if (clock % GRIND_EVERY == 0) {
+					grindTick(player);
+				}
+			}
 			if (clock % DRAIN_EVERY == 0) {
 				Contract contract = Contract.of(player);
 				Contract drained = contract.withBlood(contract.blood() - 1);
 				Contract.set(player, drained);
 				if (drained.blood() <= 0) {
 					deactivate(player, true);
-					continue;
 				}
-			}
-			if (clock % 40 == 0) {
-				player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(), CsmSounds.CHAINSAW_IDLE,
-						SoundCategory.PLAYERS, 0.35F, 1.0F);
 			}
 		}
 		for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
@@ -246,14 +352,14 @@ public final class Form {
 
 	/** 피를 마신다: 체력 회복 + 피 게이지 */
 	static void drink(PlayerEntity player, LivingEntity target, float damage) {
-		player.heal(damage * LIFESTEAL);
+		boolean rampage = state(player).rampageUntil > clock;
+		player.heal(damage * LIFESTEAL * (rampage ? 2.0F : 1.0F));
 		Contract contract = Contract.of(player);
 		Contract.set(player, contract.withBlood(contract.blood() + Math.round(damage * BLOOD_PER_DAMAGE)));
 		if (player.getWorld() instanceof ServerWorld world) {
 			world.playSound(null, target.getX(), target.getY(), target.getZ(), CsmSounds.CHAINSAW_HIT, SoundCategory.PLAYERS,
-					1.0F, 0.9F + world.random.nextFloat() * 0.2F);
-			world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.getDefaultState()),
-					target.getX(), target.getBodyY(0.6), target.getZ(), 14, 0.25, 0.3, 0.25, 0.15);
+					0.45F, 0.95F + world.random.nextFloat() * 0.1F);
+			world.spawnParticles(blood(), target.getX(), target.getBodyY(0.6), target.getZ(), 10, 0.25, 0.3, 0.25, 0.15);
 		}
 	}
 
@@ -267,49 +373,33 @@ public final class Form {
 		player.setHealth(LAST_STAND_HEALTH);
 		player.sendMessage(Text.translatable("message.chainsawman.last_stand").formatted(Formatting.RED), true);
 		if (player.getWorld() instanceof ServerWorld world) {
-			world.playSound(null, player.getX(), player.getY(), player.getZ(), CsmSounds.CHAINSAW_REV, SoundCategory.PLAYERS, 1.5F, 1.3F);
-			world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.getDefaultState()),
-					player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.4, 0.6, 0.4, 0.2);
+			sound(player, CsmSounds.CHAINSAW_REV, 0.8F, 1.3F);
+			world.spawnParticles(blood(), player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.4, 0.6, 0.4, 0.2);
 		}
 		sendState(player);
 		return true;
 	}
 
-	/** 빈손 우클릭: 양팔 톱날로 한 바퀴 돌며 벤다. 맞힌 수를 돌려준다. */
+	// ------------------------------------------------------------------ 스킬
+
+	/** Z: 양팔 톱으로 한 바퀴 돌며 벤다. 맞힌 수 (못 쓰면 -1). */
 	public static int spin(PlayerEntity player) {
-		if (!isActive(player) || !(player.getWorld() instanceof ServerWorld world)) {
-			return 0;
+		State state = state(player);
+		if (!isActive(player) || !(player.getWorld() instanceof ServerWorld world) || clock < state.spinReady) {
+			return -1;
 		}
-		int ready = SPIN_READY.getOrDefault(player.getUuid(), 0);
-		if (clock < ready) {
-			return 0;
-		}
-		SPIN_READY.put(player.getUuid(), clock + SPIN_COOLDOWN);
+		state.spinReady = clock + SPIN_COOLDOWN;
 		play(player, SPIN);
-		world.playSound(null, player.getX(), player.getY(), player.getZ(), CsmSounds.CHAINSAW_REV, SoundCategory.PLAYERS, 1.3F, 1.25F);
+		sound(player, CsmSounds.CHAINSAW_REV, 0.7F, 1.25F);
 		Vec3d c = player.getPos();
-		boolean pvp = world.getServer().isPvpEnabled();
 		int hits = 0;
-		for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, player.getBoundingBox().expand(SPIN_RADIUS, 1.0, SPIN_RADIUS),
-				e -> e != player && e.isAlive() && e.squaredDistanceTo(player) <= SPIN_RADIUS * SPIN_RADIUS)) {
-			if (target instanceof PlayerEntity && !pvp) {
+		for (LivingEntity target : targets(player, player.getBoundingBox().expand(SPIN_RADIUS, 1.0, SPIN_RADIUS))) {
+			if (target.squaredDistanceTo(player) > SPIN_RADIUS * SPIN_RADIUS) {
 				continue;
 			}
-			if (target instanceof TameableEntity tame && tame.isTamed() && tame.isOwner(player)) {
-				continue;
-			}
-			if (!(target instanceof Monster) && target.isTeammate(player)) {
-				continue;
-			}
-			target.timeUntilRegen = 0;
-			if (target.damage(world, world.getDamageSources().playerAttack(player), SPIN_DAMAGE)) {
+			if (hit(player, world, target, SPIN_DAMAGE)) {
 				hits++;
-				Vec3d away = target.getPos().subtract(c).multiply(1.0, 0.0, 1.0);
-				if (away.lengthSquared() > 1.0E-4) {
-					away = away.normalize();
-					target.addVelocity(away.x * 0.8, 0.25, away.z * 0.8);
-					target.velocityModified = true;
-				}
+				push(target, target.getPos().subtract(c), 0.8, 0.25);
 			}
 		}
 		world.spawnParticles(ParticleTypes.SWEEP_ATTACK, c.x, c.y + 1.0, c.z, 6, 1.6, 0.2, 1.6, 0.0);
@@ -317,8 +407,258 @@ public final class Form {
 		return hits;
 	}
 
+	/** 짧은 우클릭: 보는 방향으로 돌진하며 지나간 자리의 적을 벤다. 맞힌 수 (못 쓰면 -1). */
+	public static int dash(PlayerEntity player) {
+		State state = state(player);
+		if (!isActive(player) || !(player.getWorld() instanceof ServerWorld world) || clock < state.dashReady
+				|| state.grindUntil >= 0) {
+			return -1;
+		}
+		state.dashReady = clock + DASH_COOLDOWN;
+		Vec3d dir = flatLook(player);
+		Vec3d start = player.getPos().add(0.0, 0.9, 0.0);
+		BlockHitResult wall = world.raycast(new RaycastContext(start, start.add(dir.multiply(DASH_DISTANCE)),
+				RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, player));
+		double distance = wall.getType() == HitResult.Type.MISS ? DASH_DISTANCE
+				: Math.max(0.0, wall.getPos().distanceTo(start) - 0.6);
+		Vec3d end = start.add(dir.multiply(distance));
+		player.setVelocity(dir.multiply(0.35 + distance * 0.27).add(0.0, 0.12, 0.0));
+		player.velocityModified = true;
+		play(player, DASH);
+		sound(player, CsmSounds.CHAINSAW_REV, 0.6F, 1.45F);
+		int hits = 0;
+		Box path = new Box(start, end).expand(1.1, 1.0, 1.1);
+		for (LivingEntity target : targets(player, path)) {
+			if (distanceToSegment(target.getBoundingBox().getCenter(), start, end) > 1.6) {
+				continue;
+			}
+			if (hit(player, world, target, DASH_DAMAGE)) {
+				hits++;
+				Vec3d side = target.getPos().subtract(player.getPos());
+				push(target, side.subtract(dir.multiply(side.dotProduct(dir))), 0.5, 0.2);
+			}
+		}
+		for (double d = 0.0; d <= distance; d += 0.8) {
+			Vec3d p = start.add(dir.multiply(d));
+			world.spawnParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 2, 0.2, 0.3, 0.2, 0.05);
+		}
+		sendState(player);
+		return hits;
+	}
+
+	/** 우클릭 꾹: 갈기 시작 */
+	public static boolean startGrind(PlayerEntity player) {
+		State state = state(player);
+		if (!isActive(player) || state.grindUntil >= 0 || clock < state.grindReady) {
+			return false;
+		}
+		state.grindUntil = clock + GRIND_MAX;
+		GRIND_SLOW.apply(player);
+		play(player, GRIND_ON);
+		sound(player, CsmSounds.CHAINSAW_REV, 0.6F, 1.2F);
+		sendState(player);
+		return true;
+	}
+
+	/** 우클릭을 떼면(또는 오래 갈면) 멈춘다. */
+	public static boolean stopGrind(PlayerEntity player) {
+		State state = state(player);
+		if (state.grindUntil < 0) {
+			return false;
+		}
+		state.grindUntil = -1;
+		state.grindReady = clock + GRIND_REST;
+		GRIND_SLOW.remove(player);
+		play(player, GRIND_OFF);
+		sendState(player);
+		return true;
+	}
+
+	public static boolean isGrinding(PlayerEntity player) {
+		return state(player).grindUntil >= 0;
+	}
+
+	/** 갈기 한 번: 앞쪽 부채꼴의 적을 짧게 여러 번 갈며 붙잡아 둔다. 맞힌 수. */
+	static int grindTick(PlayerEntity player) {
+		if (!(player.getWorld() instanceof ServerWorld world)) {
+			return 0;
+		}
+		Vec3d eye = player.getEyePos();
+		Vec3d look = player.getRotationVector();
+		Vec3d hold = eye.add(look.multiply(1.6));
+		int hits = 0;
+		for (LivingEntity target : targets(player, player.getBoundingBox().expand(GRIND_RANGE))) {
+			Vec3d to = target.getBoundingBox().getCenter().subtract(eye);
+			double dist = to.length();
+			if (dist > GRIND_RANGE + target.getWidth() * 0.5 || dist < 1.0E-3 || to.normalize().dotProduct(look) < 0.55) {
+				continue;
+			}
+			if (hit(player, world, target, GRIND_DAMAGE)) {
+				hits++;
+				target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 12, 2, false, false));
+				Vec3d pull = hold.subtract(target.getBoundingBox().getCenter());
+				target.setVelocity(target.getVelocity().multiply(0.3).add(pull.multiply(0.25)));
+				target.velocityModified = true;
+				Vec3d at = target.getBoundingBox().getCenter();
+				world.spawnParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 4, 0.2, 0.2, 0.2, 0.25);
+			}
+		}
+		if (clock % (GRIND_EVERY * 2) == 0) {
+			sound(player, CsmSounds.CHAINSAW_HIT, hits > 0 ? 0.35F : 0.2F, 1.1F);
+		}
+		return hits;
+	}
+
+	/** X: 사슬을 던진다. 생물에 걸리면 끌어오고, 벽·땅에 걸리면 그쪽으로 날아간다. */
+	public static boolean chain(PlayerEntity player) {
+		State state = state(player);
+		if (!isActive(player) || !(player.getWorld() instanceof ServerWorld world) || clock < state.chainReady) {
+			return false;
+		}
+		Vec3d eye = player.getEyePos();
+		Vec3d end = eye.add(player.getRotationVector().multiply(CHAIN_RANGE));
+		BlockHitResult block = world.raycast(new RaycastContext(eye, end, RaycastContext.ShapeType.COLLIDER,
+				RaycastContext.FluidHandling.NONE, player));
+		Vec3d reach = block.getType() == HitResult.Type.MISS ? end : block.getPos();
+		EntityHitResult entityHit = ProjectileUtil.raycast(player, eye, reach,
+				player.getBoundingBox().stretch(reach.subtract(eye)).expand(1.0),
+				e -> e instanceof LivingEntity && e.isAlive() && e != player && !e.isSpectator(),
+				eye.squaredDistanceTo(reach));
+		if (entityHit == null && block.getType() == HitResult.Type.MISS) {
+			return false;
+		}
+		state.chainReady = clock + CHAIN_COOLDOWN;
+		play(player, CHAIN);
+		sound(player, CsmSounds.CORD_PULL, 0.8F, 0.7F);
+		Vec3d tip = entityHit != null ? entityHit.getEntity().getBoundingBox().getCenter() : block.getPos();
+		DustParticleEffect links = new DustParticleEffect(0x4A4A50, 0.9F);
+		double length = eye.distanceTo(tip);
+		for (double d = 0.6; d < length; d += 0.45) {
+			Vec3d p = eye.add(tip.subtract(eye).multiply(d / length)).add(0.0, -0.3, 0.0);
+			world.spawnParticles(links, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+		}
+		if (entityHit != null && entityHit.getEntity() instanceof LivingEntity target) {
+			hit(player, world, target, CHAIN_DAMAGE);
+			Vec3d toMe = player.getPos().subtract(target.getPos());
+			double strength = Math.min(2.0, toMe.length() * 0.22) * (1.0 - target.getAttributeValue(EntityAttributes.KNOCKBACK_RESISTANCE) * 0.7);
+			if (toMe.lengthSquared() > 1.0E-4) {
+				target.setVelocity(toMe.normalize().multiply(strength).add(0.0, 0.35, 0.0));
+				target.velocityModified = true;
+			}
+			target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 1));
+		} else {
+			Vec3d toWall = block.getPos().subtract(player.getPos());
+			player.setVelocity(toWall.normalize().multiply(Math.min(2.2, toWall.length() * 0.18)).add(0.0, 0.4, 0.0));
+			player.velocityModified = true;
+			state.grappleUntil = clock + 60;
+		}
+		sendState(player);
+		return true;
+	}
+
+	/** C: 폭주. 피를 써서 잠시 더 빠르고 세게, 흡혈 두 배. */
+	public static boolean rampage(PlayerEntity player) {
+		State state = state(player);
+		if (!isActive(player) || !(player.getWorld() instanceof ServerWorld world) || clock < state.rampageReady) {
+			return false;
+		}
+		Contract contract = Contract.of(player);
+		if (contract.blood() < RAMPAGE_COST + 5) {
+			player.sendMessage(Text.translatable("message.chainsawman.need_blood", RAMPAGE_COST + 5).formatted(Formatting.RED), true);
+			return false;
+		}
+		Contract.set(player, contract.withBlood(contract.blood() - RAMPAGE_COST));
+		state.rampageReady = clock + RAMPAGE_COOLDOWN;
+		state.rampageUntil = clock + RAMPAGE_TICKS;
+		for (Boost boost : RAMPAGE_BOOSTS) {
+			boost.apply(player);
+		}
+		play(player, RAMPAGE);
+		sound(player, CsmSounds.CHAINSAW_REV, 1.0F, 0.85F);
+		world.spawnParticles(blood(), player.getX(), player.getY() + 1.2, player.getZ(), 40, 0.5, 0.8, 0.5, 0.3);
+		sendState(player);
+		return true;
+	}
+
+	public static boolean isRampaging(PlayerEntity player) {
+		return state(player).rampageUntil > clock;
+	}
+
+	static void endRampage(PlayerEntity player) {
+		State state = state(player);
+		if (state.rampageUntil < 0) {
+			return;
+		}
+		state.rampageUntil = -1;
+		for (Boost boost : RAMPAGE_BOOSTS) {
+			boost.remove(player);
+		}
+		sendState(player);
+	}
+
+	// ------------------------------------------------------------------ 도우미
+
+	/** 맞힐 수 있는 대상: 나·내 펫·(PvP 꺼짐이면) 플레이어·같은 팀은 뺀다. */
+	private static List<LivingEntity> targets(PlayerEntity player, Box box) {
+		boolean pvp = player.getServer() != null && player.getServer().isPvpEnabled();
+		return player.getWorld().getEntitiesByClass(LivingEntity.class, box, e -> {
+			if (e == player || !e.isAlive() || e.isSpectator()) {
+				return false;
+			}
+			if (e instanceof PlayerEntity && !pvp) {
+				return false;
+			}
+			if (e instanceof TameableEntity tame && tame.isTamed() && player.getUuid().equals(tame.getOwnerUuid())) {
+				return false;
+			}
+			return e instanceof Monster || !e.isTeammate(player);
+		});
+	}
+
+	private static boolean hit(PlayerEntity player, ServerWorld world, LivingEntity target, float damage) {
+		target.timeUntilRegen = 0;
+		return target.damage(world, world.getDamageSources().playerAttack(player), damage);
+	}
+
+	private static void push(LivingEntity target, Vec3d away, double strength, double up) {
+		Vec3d flat = away.multiply(1.0, 0.0, 1.0);
+		if (flat.lengthSquared() < 1.0E-4) {
+			return;
+		}
+		flat = flat.normalize();
+		target.addVelocity(flat.x * strength, up, flat.z * strength);
+		target.velocityModified = true;
+	}
+
+	private static Vec3d flatLook(PlayerEntity player) {
+		float yaw = player.getYaw() * MathHelper.RADIANS_PER_DEGREE;
+		return new Vec3d(-MathHelper.sin(yaw), 0.0, MathHelper.cos(yaw));
+	}
+
+	private static double distanceToSegment(Vec3d p, Vec3d a, Vec3d b) {
+		Vec3d ab = b.subtract(a);
+		double len = ab.lengthSquared();
+		double t = len < 1.0E-6 ? 0.0 : MathHelper.clamp(p.subtract(a).dotProduct(ab) / len, 0.0, 1.0);
+		return p.distanceTo(a.add(ab.multiply(t)));
+	}
+
+	private static BlockStateParticleEffect blood() {
+		return new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.getDefaultState());
+	}
+
+	private static void sound(PlayerEntity player, net.minecraft.sound.SoundEvent sound, float volume, float pitch) {
+		player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundCategory.PLAYERS, volume, pitch);
+	}
+
 	public static int spinCooldown(PlayerEntity player) {
-		return Math.max(0, SPIN_READY.getOrDefault(player.getUuid(), 0) - clock);
+		return Math.max(0, state(player).spinReady - clock);
+	}
+
+	/** 남은 재사용 시간들: 회전, 돌진, 사슬, 폭주, 폭주 남은 시간 (틱) */
+	static List<Integer> cooldowns(PlayerEntity player) {
+		State s = state(player);
+		return List.of(Math.max(0, s.spinReady - clock), Math.max(0, s.dashReady - clock), Math.max(0, s.chainReady - clock),
+				Math.max(0, s.rampageReady - clock), Math.max(0, s.rampageUntil - clock));
 	}
 
 	/** 변신한 모습의 동작을 본인과 주변 사람에게 보낸다. */
@@ -335,7 +675,7 @@ public final class Form {
 		ServerPlayNetworking.send(serverPlayer, payload);
 	}
 
-	private static void broadcast(MinecraftServer server, UUID uuid, boolean on) {
+	private static void broadcast(@Nullable MinecraftServer server, UUID uuid, boolean on) {
 		if (server == null) {
 			return;
 		}
@@ -348,8 +688,9 @@ public final class Form {
 	static void sendState(PlayerEntity player) {
 		if (player instanceof ServerPlayerEntity serverPlayer && ServerPlayNetworking.canSend(serverPlayer, CsmNet.FormStatePayload.ID)) {
 			Contract contract = Contract.of(player);
-			ServerPlayNetworking.send(serverPlayer, new CsmNet.FormStatePayload(contract.stage(), contract.blood(),
-					isActive(player) ? 1 : 0, spinCooldown(player)));
+			int flags = (isActive(player) ? 1 : 0) | (isGrinding(player) ? 2 : 0) | (isRampaging(player) ? 4 : 0);
+			ServerPlayNetworking.send(serverPlayer, new CsmNet.FormStatePayload(contract.stage(), contract.blood(), flags,
+					cooldowns(player)));
 		}
 	}
 }

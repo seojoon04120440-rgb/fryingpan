@@ -1,0 +1,38 @@
+{
+  "head_chain": {
+    "direction": [
+      -0.0,
+      -0.0311,
+      0.9995
+    ],
+    "spacing": 1.011,
+    "teeth": {
+      "a": 14,
+      "b": 14
+    }
+  },
+  "right_chain": {
+    "direction": [
+      0.0,
+      0.8978,
+      -0.4403
+    ],
+    "spacing": 0.676,
+    "teeth": {
+      "a": 11,
+      "b": 30
+    }
+  },
+  "left_chain": {
+    "direction": [
+      0.0,
+      0.8978,
+      -0.4403
+    ],
+    "spacing": 0.676,
+    "teeth": {
+      "a": 30,
+      "b": 11
+    }
+  }
+}

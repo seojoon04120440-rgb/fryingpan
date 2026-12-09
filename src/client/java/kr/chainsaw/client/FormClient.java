@@ -9,14 +9,16 @@ import java.util.UUID;
 import org.jetbrains.annotations.Nullable;
 
 import kr.chainsaw.CsmNet;
+import kr.chainsaw.Form;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.hit.HitResult;
 
-/** 클라이언트 쪽 변신 상태: 누가 변신했는지, 내 피 게이지, 키 입력, 공격 동작 */
+/** 클라이언트 쪽 변신 상태: 누가 변신했는지, 내 피 게이지, 키 입력, 동작 표시 */
 public final class FormClient {
 	public static final Set<UUID> TRANSFORMED = new HashSet<>();
 	@Nullable
@@ -26,12 +28,20 @@ public final class FormClient {
 
 	/** 혀를 내미는 시간 (틱): 마지막 공격·포효 뒤 이만큼 */
 	public static final int TONGUE_TICKS = 60;
+	/** 우클릭을 이만큼(틱) 누르고 있으면 갈기, 그보다 짧으면 돌진 */
+	public static final int HOLD_TICKS = 5;
 
 	private static final Map<Integer, Boolean> SWINGING = new HashMap<>();
-	/** 엔티티 번호 -> 마지막으로 싸운(휘두름·포효·회전 베기) 때의 나이 */
-	private static final Map<Integer, Integer> LAST_ACTION = new HashMap<>();
 	private static final Map<Integer, Integer> SWING_COUNT = new HashMap<>();
+	/** 엔티티 번호 -> 마지막으로 싸운(휘두름·포효·스킬) 때의 나이 */
+	private static final Map<Integer, Integer> LAST_ACTION = new HashMap<>();
+	/** 엔티티 번호 -> 폭주가 끝나는 나이 */
+	private static final Map<Integer, Integer> RAMPAGE_UNTIL = new HashMap<>();
+	private static final Set<Integer> GRINDING = new HashSet<>();
+
 	private static boolean wasUsing;
+	private static int useHeld = -1;
+	private static boolean sentGrind;
 
 	private FormClient() {
 	}
@@ -53,15 +63,60 @@ public final class FormClient {
 		return renderer;
 	}
 
-	/** 싸우는 동작을 했다고 기록 (혀가 나온다) */
+	/** 싸우는 동작을 했다고 기록 (혀가 나오고 체인이 빨리 돈다) */
 	public static void markAction(Entity entity) {
 		LAST_ACTION.put(entity.getId(), entity.age);
 	}
 
-	/** 최근에 싸웠으면 혀를 내민다 */
 	public static boolean tongueOut(Entity entity) {
+		return recentlyFought(entity) || isGrinding(entity) || isRampaging(entity);
+	}
+
+	private static boolean recentlyFought(Entity entity) {
 		Integer last = LAST_ACTION.get(entity.getId());
 		return last != null && entity.age - last >= 0 && entity.age - last < TONGUE_TICKS;
+	}
+
+	/** 체인을 빨리 돌릴 때: 싸우는 중, 갈기, 폭주 */
+	public static boolean chainFast(Entity entity) {
+		return tongueOut(entity);
+	}
+
+	public static boolean isGrinding(Entity entity) {
+		return GRINDING.contains(entity.getId());
+	}
+
+	public static boolean isRampaging(Entity entity) {
+		Integer until = RAMPAGE_UNTIL.get(entity.getId());
+		return until != null && entity.age < until;
+	}
+
+	/** 서버가 보낸 동작 번호를 받는다. */
+	static void onAnim(AbstractClientPlayerEntity player, int anim) {
+		switch (anim) {
+			case Form.GRIND_ON -> {
+				GRINDING.add(player.getId());
+				markAction(player);
+			}
+			case Form.GRIND_OFF -> GRINDING.remove(player.getId());
+			default -> {
+				if (anim >= 0 && anim < Form.ANIMS.length) {
+					FormAnimatable.INSTANCE.triggerAnim(player, "action", Form.ANIMS[anim]);
+				}
+				if (anim == Form.RAMPAGE) {
+					RAMPAGE_UNTIL.put(player.getId(), player.age + Form.RAMPAGE_TICKS);
+				}
+				if (anim != Form.TRANSFORM) {
+					markAction(player);
+				}
+			}
+		}
+	}
+
+	private static void send(int skill) {
+		if (ClientPlayNetworking.canSend(CsmNet.SkillPayload.ID)) {
+			ClientPlayNetworking.send(new CsmNet.SkillPayload(skill));
+		}
 	}
 
 	static void tick(MinecraftClient client) {
@@ -73,15 +128,38 @@ public final class FormClient {
 				ClientPlayNetworking.send(CsmNet.TransformPayload.INSTANCE);
 			}
 		}
-		// 변신 중 빈손 우클릭(허공): 회전 베기
+		boolean me = isTransformed(client.player) && !CutsceneClient.isActive();
+		skillKey(ChainsawClient.SPIN_KEY, me, Form.SKILL_SPIN);
+		skillKey(ChainsawClient.CHAIN_KEY, me, Form.SKILL_CHAIN);
+		skillKey(ChainsawClient.RAMPAGE_KEY, me, Form.SKILL_RAMPAGE);
+
+		// 빈손 우클릭 (블록을 보고 있을 때는 문·상자 쓰기를 위해 빼둔다): 짧게 = 돌진, 꾹 = 갈기
 		boolean using = client.options.useKey.isPressed();
-		if (using && !wasUsing && client.currentScreen == null && isTransformed(client.player)
-				&& client.player.getMainHandStack().isEmpty()
-				&& (client.crosshairTarget == null || client.crosshairTarget.getType() == HitResult.Type.MISS)
-				&& ClientPlayNetworking.canSend(CsmNet.SpinPayload.ID)) {
-			ClientPlayNetworking.send(CsmNet.SpinPayload.INSTANCE);
+		boolean free = me && client.currentScreen == null && client.player.getMainHandStack().isEmpty();
+		if (using && !wasUsing && free
+				&& (client.crosshairTarget == null || client.crosshairTarget.getType() != HitResult.Type.BLOCK)) {
+			useHeld = 0;
+			sentGrind = false;
+		}
+		if (useHeld >= 0) {
+			if (!me) {
+				if (sentGrind) {
+					send(Form.SKILL_GRIND_STOP);
+				}
+				useHeld = -1;
+			} else if (using) {
+				useHeld++;
+				if (!sentGrind && useHeld >= HOLD_TICKS) {
+					send(Form.SKILL_GRIND_START);
+					sentGrind = true;
+				}
+			} else {
+				send(sentGrind ? Form.SKILL_GRIND_STOP : Form.SKILL_DASH);
+				useHeld = -1;
+			}
 		}
 		wasUsing = using;
+
 		// 변신한 플레이어가 팔을 휘두르기 시작하면 좌우 번갈아 베는 동작
 		for (AbstractClientPlayerEntity player : client.world.getPlayers()) {
 			if (!isTransformed(player)) {
@@ -96,5 +174,22 @@ public final class FormClient {
 			}
 			SWINGING.put(player.getId(), swinging);
 		}
+	}
+
+	private static void skillKey(KeyBinding key, boolean me, int skill) {
+		while (key.wasPressed()) {
+			if (me) {
+				send(skill);
+			}
+		}
+	}
+
+	static void clear() {
+		TRANSFORMED.clear();
+		GRINDING.clear();
+		RAMPAGE_UNTIL.clear();
+		LAST_ACTION.clear();
+		state = null;
+		useHeld = -1;
 	}
 }

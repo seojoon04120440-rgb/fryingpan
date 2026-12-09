@@ -26,7 +26,6 @@
   "command.chainsawman.days": "포치타와 지낸 날을 %s일로 바꿨습니다.",
   "hud.chainsawman.blood": "피 %s",
   "hud.chainsawman.blood_on": "변신 중 · 피 %s",
-  "hud.chainsawman.spin": "회전 베기 %s초",
   "key.chainsawman.cord": "시동줄 당기기 (변신/해제)",
   "category.chainsawman": "체인소맨",
   "cutscene.chainsawman.title": "각성",
@@ -44,5 +43,13 @@
   "subtitles.chainsawman.hit": "전기톱이 벤다",
   "subtitles.chainsawman.cord": "시동줄을 당긴다",
   "subtitles.chainsawman.burst": "쓰레기통 뚜껑이 날아간다",
-  "subtitles.chainsawman.bark": "포치타가 짖는다"
+  "subtitles.chainsawman.bark": "포치타가 짖는다",
+  "key.chainsawman.spin": "회전 베기 (변신 중)",
+  "key.chainsawman.chain": "사슬 (변신 중)",
+  "key.chainsawman.rampage": "폭주 (변신 중)",
+  "hud.chainsawman.cd_spin": "Z 회전 베기 %s초",
+  "hud.chainsawman.cd_dash": "돌진 %s초",
+  "hud.chainsawman.cd_chain": "X 사슬 %s초",
+  "hud.chainsawman.cd_rampage": "C 폭주 %s초",
+  "hud.chainsawman.rampage_left": "폭주 중 %s초"
 }

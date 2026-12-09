@@ -24,6 +24,9 @@ public final class FormAnimatable implements GeoReplacedEntity {
 	private static final RawAnimation RUN = RawAnimation.begin().thenLoop("run");
 	private static final RawAnimation SNEAK = RawAnimation.begin().thenLoop("sneak");
 	private static final RawAnimation FALL = RawAnimation.begin().thenLoop("fall");
+	private static final RawAnimation GRIND = RawAnimation.begin().thenLoop("grind");
+	private static final RawAnimation CHAIN_IDLE = RawAnimation.begin().thenLoop("chain_idle");
+	private static final RawAnimation CHAIN_FAST = RawAnimation.begin().thenLoop("chain_fast");
 	private static final RawAnimation TONGUE_IN = RawAnimation.begin().thenLoop("tongue_in");
 	private static final RawAnimation TONGUE_OUT = RawAnimation.begin().thenLoop("tongue_out");
 
@@ -54,6 +57,16 @@ public final class FormAnimatable implements GeoReplacedEntity {
 			}
 			return state.setAndContinue(IDLE);
 		}));
+		// 갈기: 우클릭을 꾹 누르는 동안 양팔 톱을 앞에 모아 짓누른다
+		controllers.add(new AnimationController<>(this, "grind", 3, state -> {
+			Entity entity = state.getData(DataTickets.ENTITY);
+			return entity != null && FormClient.isGrinding(entity) ? state.setAndContinue(GRIND) : PlayState.STOP;
+		}));
+		// 체인: 늘 돌고, 싸우는 중·갈기·폭주 때는 빨리 돈다
+		controllers.add(new AnimationController<>(this, "chain", 0, state -> {
+			Entity entity = state.getData(DataTickets.ENTITY);
+			return state.setAndContinue(entity != null && FormClient.chainFast(entity) ? CHAIN_FAST : CHAIN_IDLE);
+		}));
 		// 혀: 싸우는 동안 나와서 흔들리고, 3초 지나면 들어간다 (전환 6틱 동안 스르륵)
 		controllers.add(new AnimationController<>(this, "tongue", 6, state -> {
 			Entity entity = state.getData(DataTickets.ENTITY);
@@ -64,7 +77,10 @@ public final class FormAnimatable implements GeoReplacedEntity {
 				.triggerableAnim("attack_left", RawAnimation.begin().thenPlay("attack_left"))
 				.triggerableAnim("spin", RawAnimation.begin().thenPlay("spin"))
 				.triggerableAnim("transform", RawAnimation.begin().thenPlay("transform"))
-				.triggerableAnim("roar", RawAnimation.begin().thenPlay("roar")));
+				.triggerableAnim("roar", RawAnimation.begin().thenPlay("roar"))
+				.triggerableAnim("dash", RawAnimation.begin().thenPlay("dash"))
+				.triggerableAnim("chain_throw", RawAnimation.begin().thenPlay("chain_throw"))
+				.triggerableAnim("rampage", RawAnimation.begin().thenPlay("rampage")));
 	}
 
 	@Override

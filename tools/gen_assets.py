@@ -328,6 +328,73 @@ def form():
         "right_forearm": {"rotation": roar([-8, 0, 92], [-28, 0, 0])},
         "left_forearm": {"rotation": roar([-8, 0, -92], [-28, 0, 0])},
     }}
+    # ---- 스킬 동작 ----
+    # 짧은 우클릭: 돌진 베기 (몸을 낮추고 양팔 톱을 앞으로 내지르며 미끄러진다)
+    anims["dash"] = {"animation_length": 0.5, "bones": {
+        "body": {"rotation": keys((0, [3, 0, 0]), (0.08, [28, 0, 0]), (0.3, [24, 0, 0]), (0.5, [3, 0, 0]))},
+        "head": {"rotation": keys((0, [0, 0, 0]), (0.08, [-22, 0, 0]), (0.5, [0, 0, 0]))},
+        "right_arm": {"rotation": keys((0, [-10, 0, 7]), (0.08, [-95, -20, 10]), (0.3, [-80, -25, 5]), (0.5, [-10, 0, 7]))},
+        "left_arm": {"rotation": keys((0, [-10, 0, -7]), (0.08, [-95, 20, -10]), (0.3, [-80, 25, -5]), (0.5, [-10, 0, -7]))},
+        "right_forearm": {"rotation": keys((0, [-28, 0, 0]), (0.08, [-5, 0, 0]), (0.5, [-28, 0, 0]))},
+        "left_forearm": {"rotation": keys((0, [-28, 0, 0]), (0.08, [-5, 0, 0]), (0.5, [-28, 0, 0]))},
+        "right_leg": {"rotation": keys((0, [-4, 0, 2]), (0.08, [-45, 0, 4]), (0.3, [-40, 0, 4]), (0.5, [-4, 0, 2]))},
+        "left_leg": {"rotation": keys((0, [-4, 0, -2]), (0.08, [30, 0, -4]), (0.3, [25, 0, -4]), (0.5, [-4, 0, -2]))},
+        "right_shin": {"rotation": keys((0, [7, 0, 0]), (0.08, [50, 0, 0]), (0.5, [7, 0, 0]))},
+        "left_shin": {"rotation": keys((0, [7, 0, 0]), (0.08, [30, 0, 0]), (0.5, [7, 0, 0]))},
+        "root": {"position": keys((0, [0, 0, 0]), (0.08, [0, -2, 0]), (0.3, [0, -1.5, 0]), (0.5, [0, 0, 0]))},
+    }}
+    # 우클릭 꾹: 갈아버리기 (양팔 톱을 앞에 모아 짓누르며 덜덜 떤다) - 따로 도는 grind 컨트롤러
+    anims["grind"] = {"loop": True, "animation_length": 0.2, "bones": {
+        "body": {"rotation": sample(0.2, lambda t: [18 + 1.5 * S(T * t / 0.1), 0, 0], step=0.05)},
+        "head": {"rotation": keys((0, [-14, 0, 0]))},
+        "right_arm": {"rotation": sample(0.2, lambda t: [-78 + 3 * S(T * t / 0.1), -18, 4], step=0.05)},
+        "left_arm": {"rotation": sample(0.2, lambda t: [-78 - 3 * S(T * t / 0.1), 18, -4], step=0.05)},
+        "right_forearm": {"rotation": keys((0, [-35, 0, 0]))},
+        "left_forearm": {"rotation": keys((0, [-35, 0, 0]))},
+        "right_leg": {"rotation": keys((0, [-25, 0, 4]))},
+        "left_leg": {"rotation": keys((0, [15, 0, -4]))},
+        "right_shin": {"rotation": keys((0, [30, 0, 0]))},
+        "left_shin": {"rotation": keys((0, [20, 0, 0]))},
+        "root": {"position": sample(0.2, lambda t: [0, -1.5 + 0.3 * S(T * t / 0.1), 0], step=0.05)},
+    }}
+    # X: 사슬 던지기 (오른팔을 앞으로 뻗었다가 잡아당김)
+    anims["chain_throw"] = {"animation_length": 0.7, "bones": {
+        "right_arm": {"rotation": keys((0, [-10, 0, 7]), (0.12, [-60, 20, -10]), (0.25, [-92, -5, 0]),
+                                       (0.45, [-40, 10, 20]), (0.7, [-10, 0, 7]))},
+        "right_forearm": {"rotation": keys((0, [-28, 0, 0]), (0.12, [-95, 0, 0]), (0.25, [-2, 0, 0]),
+                                           (0.45, [-70, 0, 0]), (0.7, [-28, 0, 0]))},
+        "body": {"rotation": keys((0, [3, 0, 0]), (0.12, [-4, 22, 0]), (0.25, [10, -18, 0]), (0.45, [-6, 10, 0]),
+                                  (0.7, [3, 0, 0]))},
+        "left_arm": {"rotation": keys((0, [-10, 0, -7]), (0.25, [10, 0, -25]), (0.7, [-10, 0, -7]))},
+    }}
+    # C: 폭주 (몸을 크게 젖히며 포효, 양팔 톱을 쳐든다)
+    anims["rampage"] = {"animation_length": 1.2, "bones": {
+        "root": {"position": keys((0, [0, 0, 0]), (0.25, [0, -2.5, 0]), (0.9, [0, -2.5, 0]), (1.2, [0, 0, 0]))},
+        "body": {"rotation": keys((0, [3, 0, 0]), (0.25, [-16, 0, 0]), (0.9, [-14, 0, 0]), (1.2, [3, 0, 0]))},
+        "head": {"rotation": keys((0, [0, 0, 0]), (0.25, [-42, 0, 0]), (0.9, [-38, 0, 0]), (1.2, [0, 0, 0]))},
+        "right_arm": {"rotation": keys((0, [-10, 0, 7]), (0.25, [-160, 0, 30]), (0.9, [-155, 0, 28]), (1.2, [-10, 0, 7]))},
+        "left_arm": {"rotation": keys((0, [-10, 0, -7]), (0.25, [-160, 0, -30]), (0.9, [-155, 0, -28]), (1.2, [-10, 0, -7]))},
+        "right_forearm": {"rotation": keys((0, [-28, 0, 0]), (0.25, [-20, 0, 0]), (1.2, [-28, 0, 0]))},
+        "left_forearm": {"rotation": keys((0, [-28, 0, 0]), (0.25, [-20, 0, 0]), (1.2, [-28, 0, 0]))},
+        "right_leg": {"rotation": keys((0, [-4, 0, 2]), (0.25, [-18, 0, 22]), (0.9, [-18, 0, 22]), (1.2, [-4, 0, 2]))},
+        "left_leg": {"rotation": keys((0, [-4, 0, -2]), (0.25, [-18, 0, -22]), (0.9, [-18, 0, -22]), (1.2, [-4, 0, -2]))},
+        "right_shin": {"rotation": keys((0, [7, 0, 0]), (0.25, [35, 0, 0]), (0.9, [35, 0, 0]), (1.2, [7, 0, 0]))},
+        "left_shin": {"rotation": keys((0, [7, 0, 0]), (0.25, [35, 0, 0]), (0.9, [35, 0, 0]), (1.2, [7, 0, 0]))},
+    }}
+
+    # ---- 체인 돌기: 톱니 줄 둘을 반대 방향으로 톱니 한 칸만큼 밀었다가 되돌린다 (빠르게 되풀이) ----
+    axes_path = os.path.join(os.path.dirname(__file__), "..", "models", "chain_axes.json")
+    axes = json.load(open(axes_path)) if os.path.exists(axes_path) else {}
+    for name, length in (("chain_idle", 0.3), ("chain_fast", 0.1)):
+        bones = {}
+        for prefix, info in axes.items():
+            dx, dy, dz = info["direction"]
+            amp = info["spacing"]
+            for side, sign in (("a", 1), ("b", -1)):
+                end = [round(sign * amp * dx, 3), round(sign * amp * dy, 3), round(sign * amp * dz, 3)]
+                bones[f"{prefix}_{side}"] = {"position": keys((0, [0, 0, 0]), (length * 0.98, end))}
+        anims[name] = {"loop": True, "animation_length": length, "bones": bones}
+
     # 혀: 평소엔 숨기고(크기 0), 싸울 때 나와서 흔들린다 (따로 도는 tongue 컨트롤러)
     anims["tongue_in"] = {"loop": True, "animation_length": 1.0, "bones": {
         "tongue": {"scale": keys((0, [0, 0, 0]))}}}

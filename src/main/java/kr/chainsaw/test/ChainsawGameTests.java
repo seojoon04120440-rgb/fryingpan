@@ -168,7 +168,7 @@ public class ChainsawGameTests implements FabricGameTest {
 		ServerWorld world = context.getWorld();
 		PlayerEntity player = player(context, 3.5, 3.5);
 		awaken(player, 100);
-		context.assertTrue(Form.spin(player) == 0, "spin needs the form");
+		context.assertTrue(Form.spin(player) < 0, "spin needs the form");
 		Form.activate(player, world, false);
 		ZombieEntity a = zombie(context, 5.0F, 3.5F);
 		ZombieEntity b = zombie(context, 2.0F, 3.5F);
@@ -178,7 +178,7 @@ public class ChainsawGameTests implements FabricGameTest {
 		context.assertTrue(hits >= 2, "both near zombies should be cut: " + hits);
 		context.assertTrue(a.getHealth() < a.getMaxHealth() && b.getHealth() < b.getMaxHealth(), "damaged");
 		context.assertTrue(far.getHealth() == health, "far zombie is safe");
-		context.assertTrue(Form.spin(player) == 0 && Form.spinCooldown(player) > 0, "cooldown");
+		context.assertTrue(Form.spin(player) < 0 && Form.spinCooldown(player) > 0, "cooldown");
 		Form.deactivate(player, false);
 		context.complete();
 	}
@@ -213,6 +213,86 @@ public class ChainsawGameTests implements FabricGameTest {
 		context.complete();
 	}
 
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "dash")
+	public void shortRightClickDashesThroughEnemies(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 1.5, 1.5);
+		awaken(player, 100);
+		context.assertTrue(Form.dash(player) < 0, "dash needs the form");
+		Form.activate(player, world, false);
+		ZombieEntity inPath = zombie(context, 1.5F, 4.5F);
+		ZombieEntity aside = zombie(context, 6.5F, 1.5F);
+		int hits = Form.dash(player);
+		context.assertTrue(hits >= 1 && inPath.getHealth() < inPath.getMaxHealth(), "the zombie in front is cut: " + hits);
+		context.assertTrue(aside.getHealth() == aside.getMaxHealth(), "the zombie to the side is safe");
+		context.assertTrue(player.getVelocity().horizontalLength() > 0.5, "the player lunges forward");
+		context.assertTrue(Form.dash(player) < 0, "dash has a cooldown");
+		Form.deactivate(player, false);
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "grind", tickLimit = 200)
+	public void holdingRightClickGrindsUntilReleased(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 1.5, 1.5);
+		awaken(player, 100);
+		Form.activate(player, world, false);
+		ZombieEntity zombie = zombie(context, 1.5F, 3.5F);
+		zombie.setHealth(zombie.getMaxHealth());
+		double speed = player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
+		context.assertTrue(Form.startGrind(player) && Form.isGrinding(player), "grinding starts");
+		context.assertTrue(player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) < speed, "slowed while grinding");
+		context.waitAndRun(Form.GRIND_EVERY * 4 + 1, () -> {
+			context.assertTrue(zombie.getHealth() < zombie.getMaxHealth() - Form.GRIND_DAMAGE * 2, "ground several times: "
+					+ zombie.getHealth());
+			context.assertTrue(Form.stopGrind(player) && !Form.isGrinding(player), "release stops");
+			context.assertTrue(Math.abs(player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) - speed) < 1.0E-6, "speed back");
+			context.assertTrue(!Form.startGrind(player), "a short rest before grinding again");
+			Form.deactivate(player, false);
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "chain")
+	public void chainPullsAnEnemyIn(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 1.5, 1.5);
+		awaken(player, 100);
+		Form.activate(player, world, false);
+		ZombieEntity zombie = zombie(context, 1.5F, 7.5F);
+		player.setPitch(0.0F);
+		player.setYaw(0.0F);
+		Vec3d eye = player.getEyePos();
+		player.refreshPositionAndAngles(player.getX(), zombie.getY() + zombie.getHeight() * 0.5 - (eye.y - player.getY()),
+				player.getZ(), 0.0F, 0.0F);
+		context.assertTrue(Form.chain(player), "the chain hits");
+		context.assertTrue(zombie.getHealth() < zombie.getMaxHealth(), "damaged");
+		context.assertTrue(zombie.getVelocity().z < -0.1, "pulled toward the player: " + zombie.getVelocity());
+		context.assertTrue(!Form.chain(player), "cooldown");
+		Form.deactivate(player, false);
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "rampage", tickLimit = Form.RAMPAGE_TICKS + 40)
+	public void rampageSpendsBloodAndWearsOff(TestContext context) {
+		ServerWorld world = context.getWorld();
+		PlayerEntity player = player(context, 2.5, 2.5);
+		awaken(player, 20);
+		Form.activate(player, world, false);
+		context.assertTrue(!Form.rampage(player), "not enough blood");
+		Contract.set(player, Contract.of(player).withBlood(100));
+		double speed = player.getAttributeValue(EntityAttributes.ATTACK_SPEED);
+		context.assertTrue(Form.rampage(player) && Form.isRampaging(player), "rampage starts");
+		context.assertTrue(Contract.of(player).blood() == 100 - Form.RAMPAGE_COST, "blood spent");
+		context.assertTrue(player.getAttributeValue(EntityAttributes.ATTACK_SPEED) > speed + 1.0, "faster");
+		context.waitAndRun(Form.RAMPAGE_TICKS + 2, () -> {
+			context.assertTrue(!Form.isRampaging(player), "wears off");
+			context.assertTrue(Math.abs(player.getAttributeValue(EntityAttributes.ATTACK_SPEED) - speed) < 1.0E-6, "speed back");
+			Form.deactivate(player, false);
+			context.complete();
+		});
+	}
+
 	/** 모델·애니메이션·소리 파일이 서로 맞는지: 애니메이션이 없는 뼈를 움직이거나, 소리 파일이 빠지면 실패 */
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "assets")
 	public void modelsAnimationsAndSoundsMatch(TestContext context) {
@@ -220,7 +300,7 @@ public class ChainsawGameTests implements FabricGameTest {
 				"right_mount", "left_arm", "left_forearm", "left_mount", "right_leg", "right_shin", "left_leg", "left_shin",
 				"tongue"),
 				Set.of("idle", "walk", "run", "sneak", "fall", "attack_right", "attack_left", "spin", "transform", "roar",
-						"tongue_in", "tongue_out"));
+						"tongue_in", "tongue_out", "dash", "grind", "chain_throw", "rampage", "chain_idle", "chain_fast"));
 		checkModel(context, "entity/pochita", Set.of("head", "head_mount", "body", "tail"),
 				Set.of("idle", "walk", "sit", "injured", "bite"));
 		checkModel(context, "block/trash_can", Set.of("can", "lid"), Set.of("shut", "open", "beat", "burst"));
