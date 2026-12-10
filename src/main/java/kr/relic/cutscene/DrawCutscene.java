@@ -182,14 +182,13 @@ public final class DrawCutscene {
 	private static void give(ServerPlayerEntity player) {
 		ItemStack blade = new ItemStack(RelicItems.RELIC_BLADE);
 		BladeProgress.set(blade, BladeProgress.get(blade));
-		ItemStack held = player.getMainHandStack();
-		if (!held.isEmpty()) {
-			// 손에 든 것은 가방으로 (가득 차면 바닥에)
-			ItemStack moved = held.copy();
-			player.getInventory().setStack(player.getInventory().selectedSlot, ItemStack.EMPTY);
-			player.getInventory().offerOrDrop(moved);
-		}
+		// 손에 든 것은 검을 쥔 다음 가방의 빈칸으로 (가득 차면 바닥에).
+		// 먼저 비우고 넣으면 비운 그 칸(손)으로 되돌아가 검에 덮여 사라지므로 순서가 중요하다.
+		ItemStack held = player.getMainHandStack().copy();
 		player.getInventory().setStack(player.getInventory().selectedSlot, blade);
+		if (!held.isEmpty()) {
+			player.getInventory().offerOrDrop(held);
+		}
 		RelicAttachments.setStory(player, new RelicAttachments.Story(true, true));
 	}
 
