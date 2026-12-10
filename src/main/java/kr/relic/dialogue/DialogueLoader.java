@@ -1,0 +1,115 @@
+package kr.relic.dialogue;
+
+import java.io.Reader;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import kr.relic.RelicMod;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+import net.minecraft.resource.Resource;
+import net.minecraft.resource.ResourceManager;
+import net.minecraft.resource.ResourceType;
+import net.minecraft.util.Identifier;
+
+/**
+ * 대사 JSON 읽기. 데이터팩(data/{아무 이름공간}/blade_dialogue/*.json)으로 대사를 바꾸거나 더할 수 있다.
+ * /reload 하면 다시 읽는다.
+ *
+ * <pre>
+ * {
+ *   "level": 1,              // 어느 단계의 대사인가
+ *   "glitch": true,          // 기본 잡음 효과
+ *   "replace": false,        // true 면 같은 단계의 앞서 읽은 대사를 버리고 이 파일로 바꿈 (데이터팩용)
+ *   "lines": {
+ *     "kill": ["문자열", {"text": "문자열", "weight": 3, "glitch": false}],
+ *     "boot": ["순서대로 전부 말함", "..."]
+ *   }
+ * }
+ * </pre>
+ * 자리표시자: {player} 주인 이름, {kills} 처치 수, {whiffs} 헛스윙 수, {hits} 적중 수, {xp} {need} 게이지, {percent}
+ */
+public final class DialogueLoader implements SimpleSynchronousResourceReloadListener {
+	public static final String FOLDER = "blade_dialogue";
+
+	private DialogueLoader() {
+	}
+
+	public static void register() {
+		ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new DialogueLoader());
+	}
+
+	@Override
+	public Identifier getFabricId() {
+		return RelicMod.id(FOLDER);
+	}
+
+	@Override
+	public void reload(ResourceManager manager) {
+		Map<Integer, DialoguePool> pools = new TreeMap<>();
+		Map<Identifier, Resource> found = new TreeMap<>(manager.findResources(FOLDER, id -> id.getPath().endsWith(".json")));
+		int count = 0;
+		for (Map.Entry<Identifier, Resource> entry : found.entrySet()) {
+			try (Reader reader = entry.getValue().getReader()) {
+				JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
+				DialoguePool parsed = parse(root);
+				boolean replace = root.has("replace") && root.get("replace").getAsBoolean();
+				DialoguePool old = pools.get(parsed.level());
+				pools.put(parsed.level(), replace || old == null ? parsed : merge(old, parsed));
+				count += parsed.lines().values().stream().mapToInt(List::size).sum();
+			} catch (Exception e) {
+				RelicMod.LOG.error("대사 파일을 읽지 못함: {}", entry.getKey(), e);
+			}
+		}
+		DialogueManager.setPools(pools);
+		RelicMod.LOG.info("검의 대사 {}줄을 읽었습니다 (단계 {}개)", count, pools.size());
+	}
+
+	public static DialoguePool parse(JsonObject root) {
+		int level = root.has("level") ? root.get("level").getAsInt() : 1;
+		boolean glitch = root.has("glitch") && root.get("glitch").getAsBoolean();
+		Map<DialogueTrigger, List<DialoguePool.Line>> lines = new EnumMap<>(DialogueTrigger.class);
+		if (root.has("lines")) {
+			for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("lines").entrySet()) {
+				DialogueTrigger trigger = DialogueTrigger.byKey(e.getKey());
+				if (trigger == null) {
+					RelicMod.LOG.warn("모르는 대사 상황 '{}' (단계 {})", e.getKey(), level);
+					continue;
+				}
+				List<DialoguePool.Line> list = new ArrayList<>();
+				JsonArray array = e.getValue().getAsJsonArray();
+				for (JsonElement item : array) {
+					if (item.isJsonPrimitive()) {
+						list.add(new DialoguePool.Line(item.getAsString(), 1, null));
+					} else {
+						JsonObject o = item.getAsJsonObject();
+						list.add(new DialoguePool.Line(o.get("text").getAsString(),
+								o.has("weight") ? Math.max(1, o.get("weight").getAsInt()) : 1,
+								o.has("glitch") ? o.get("glitch").getAsBoolean() : null));
+					}
+				}
+				lines.put(trigger, List.copyOf(list));
+			}
+		}
+		return new DialoguePool(level, glitch, lines);
+	}
+
+	private static DialoguePool merge(DialoguePool a, DialoguePool b) {
+		Map<DialogueTrigger, List<DialoguePool.Line>> lines = new EnumMap<>(DialogueTrigger.class);
+		lines.putAll(a.lines());
+		b.lines().forEach((trigger, list) -> {
+			List<DialoguePool.Line> merged = new ArrayList<>(lines.getOrDefault(trigger, List.of()));
+			merged.addAll(list);
+			lines.put(trigger, List.copyOf(merged));
+		});
+		return new DialoguePool(a.level(), a.glitch() || b.glitch(), lines);
+	}
+}

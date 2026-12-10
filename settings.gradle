@@ -1,0 +1,28 @@
+// Maven Central 이 GitHub 빌드 서버에 429(요청이 너무 많음)를 주는 일이 있어, 같은 내용의 구글 미러를 먼저 본다.
+pluginManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		maven {
+			name = 'CentralMirror'
+			url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+gradle.beforeProject { project ->
+	project.repositories {
+		maven {
+			name = 'CentralMirror'
+			url = centralMirror
+		}
+	}
+}
+
+rootProject.name = 'relicblade'

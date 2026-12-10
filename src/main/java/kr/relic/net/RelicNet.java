@@ -1,0 +1,130 @@
+package kr.relic.net;
+
+import kr.relic.RelicMod;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.entity.Entity;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.server.network.ServerPlayerEntity;
+
+/** 서버와 클라이언트가 주고받는 신호 */
+public final class RelicNet {
+	private RelicNet() {
+	}
+
+	public static void register() {
+		PayloadTypeRegistry.playC2S().register(SwingPayload.ID, SwingPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(MotionPayload.ID, MotionPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(DialoguePayload.ID, DialoguePayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(CutscenePayload.ID, CutscenePayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(ShakePayload.ID, ShakePayload.CODEC);
+	}
+
+	/** 접속이 이 신호를 받을 수 있을 때만 보낸다 (게임 테스트의 가짜 플레이어 대비) */
+	public static void send(ServerPlayerEntity player, CustomPayload payload) {
+		if (ServerPlayNetworking.canSend(player, payload.getId())) {
+			ServerPlayNetworking.send(player, payload);
+		}
+	}
+
+	/** 이 엔티티를 보고 있는 다른 사람들에게 (본인 제외) */
+	public static void sendToTracking(Entity entity, CustomPayload payload) {
+		for (ServerPlayerEntity other : PlayerLookup.tracking(entity)) {
+			if (other != entity) {
+				send(other, payload);
+			}
+		}
+	}
+
+	/** 본인 + 보고 있는 사람들 */
+	public static void sendToSelfAndTracking(ServerPlayerEntity player, CustomPayload payload) {
+		send(player, payload);
+		sendToTracking(player, payload);
+	}
+
+	/**
+	 * 클라이언트 → 서버: 이 검으로 공격 키를 눌렀다.
+	 * motion 은 클라이언트가 이미 재생한 모션(Motion 번호), miss 는 아무것도 맞히지 않았는가.
+	 * 서버는 헛스윙 기록과, 다른 사람 화면에 같은 모션을 보여 주는 데 쓴다.
+	 */
+	public record SwingPayload(int motion, boolean miss) implements CustomPayload {
+		public static final Id<SwingPayload> ID = new Id<>(RelicMod.id("swing"));
+		public static final PacketCodec<RegistryByteBuf, SwingPayload> CODEC = PacketCodec.tuple(
+				PacketCodecs.VAR_INT, SwingPayload::motion, PacketCodecs.BOOLEAN, SwingPayload::miss, SwingPayload::new);
+
+		@Override
+		public Id<? extends CustomPayload> getId() {
+			return ID;
+		}
+	}
+
+	/** 서버 → 클라이언트: 이 플레이어에게 모션 재생 (stop 이면 그 반복 모션을 멈춤) */
+	public record MotionPayload(int entityId, int motion, boolean stop) implements CustomPayload {
+		public static final Id<MotionPayload> ID = new Id<>(RelicMod.id("motion"));
+		public static final PacketCodec<RegistryByteBuf, MotionPayload> CODEC = PacketCodec.tuple(
+				PacketCodecs.VAR_INT, MotionPayload::entityId, PacketCodecs.VAR_INT, MotionPayload::motion,
+				PacketCodecs.BOOLEAN, MotionPayload::stop, MotionPayload::new);
+
+		@Override
+		public Id<? extends CustomPayload> getId() {
+			return ID;
+		}
+	}
+
+	/**
+	 * 서버 → 본인: 검의 대사 한 줄.
+	 * stage 는 말한 검의 단계(색·잡음 효과), ticks 는 화면에 남는 시간, style 비트: 1 잡음(글리치), 2 크게(시스템 메시지),
+	 * 4 번역 키 (text = "키" 또는 "키|인자의 번역 키": 서버는 모드 번역 파일이 없어 클라이언트가 번역한다)
+	 */
+	public record DialoguePayload(int stage, String text, int ticks, int style) implements CustomPayload {
+		public static final int GLITCH = 1;
+		public static final int SYSTEM = 2;
+		public static final int TRANSLATE = 4;
+		public static final Id<DialoguePayload> ID = new Id<>(RelicMod.id("dialogue"));
+		public static final PacketCodec<RegistryByteBuf, DialoguePayload> CODEC = PacketCodec.tuple(
+				PacketCodecs.VAR_INT, DialoguePayload::stage, PacketCodecs.STRING, DialoguePayload::text,
+				PacketCodecs.VAR_INT, DialoguePayload::ticks, PacketCodecs.VAR_INT, DialoguePayload::style,
+				DialoguePayload::new);
+
+		@Override
+		public Id<? extends CustomPayload> getId() {
+			return ID;
+		}
+	}
+
+	/**
+	 * 서버 → 본인: 컷신 시작/끝. kind 0 발도, 1 진화, -1 강제 종료.
+	 * (x, y, z) 는 카메라가 바라볼 곳(꽂힌 검), yaw 는 검이 플레이어를 보는 방향.
+	 */
+	public record CutscenePayload(int kind, double x, double y, double z, float yaw) implements CustomPayload {
+		public static final int DRAW = 0;
+		public static final int EVOLVE = 1;
+		public static final int STOP = -1;
+		public static final Id<CutscenePayload> ID = new Id<>(RelicMod.id("cutscene"));
+		public static final PacketCodec<RegistryByteBuf, CutscenePayload> CODEC = PacketCodec.tuple(
+				PacketCodecs.VAR_INT, CutscenePayload::kind, PacketCodecs.DOUBLE, CutscenePayload::x,
+				PacketCodecs.DOUBLE, CutscenePayload::y, PacketCodecs.DOUBLE, CutscenePayload::z,
+				PacketCodecs.FLOAT, CutscenePayload::yaw, CutscenePayload::new);
+
+		@Override
+		public Id<? extends CustomPayload> getId() {
+			return ID;
+		}
+	}
+
+	/** 서버 → 본인: 화면 흔들림 (세기 0~1, 길이 틱). 접근성의 '피해 기울임' 설정을 따른다 */
+	public record ShakePayload(float strength, int ticks) implements CustomPayload {
+		public static final Id<ShakePayload> ID = new Id<>(RelicMod.id("shake"));
+		public static final PacketCodec<RegistryByteBuf, ShakePayload> CODEC = PacketCodec.tuple(
+				PacketCodecs.FLOAT, ShakePayload::strength, PacketCodecs.VAR_INT, ShakePayload::ticks, ShakePayload::new);
+
+		@Override
+		public Id<? extends CustomPayload> getId() {
+			return ID;
+		}
+	}
+}

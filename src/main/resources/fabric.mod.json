@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "relicblade",
+	"version": "${version}",
+	"name": "??? : Relic Blade",
+	"description": "자아를 가진 진화형 무기 '???'. 첫 접속 때 바위에 꽂힌 낡은 목검을 뽑으면, 수백 년 만에 깨어난 AI 코어가 주인에게 시비를 걸며 함께 싸우고, 전투 데이터를 먹고 진화한다.",
+	"license": "CC0-1.0",
+	"icon": "assets/relicblade/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["kr.relic.RelicMod"],
+		"client": ["kr.relic.client.RelicClient"],
+		"fabric-gametest": ["kr.relic.test.RelicGameTests"]
+	},
+	"mixins": [
+		{ "config": "relicblade.client.mixins.json", "environment": "client" }
+	],
+	"depends": {
+		"fabricloader": ">=0.16.9",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"geckolib": ">=4.7",
+		"playeranimator": ">=2.0.0"
+	}
+}

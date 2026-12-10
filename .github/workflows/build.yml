@@ -1,0 +1,91 @@
+# ??? (relicblade) 모드: 빌드 → 클라이언트 믹스인 대상 확인 → 서버 자동 게임 테스트 → 다운로드 페이지(미리보기 릴리스)
+# 클라이언트 실행, 게임 화면 캡처는 하지 않는다.
+name: build
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+          cache: gradle
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: build
+        run: |
+          set -o pipefail
+          ./gradlew build 2>&1 | tee ci.log
+      - name: check client mixin targets
+        run: |
+          set -o pipefail
+          jar=$(find .gradle ~/.gradle -name "minecraft-client*.jar" -path "*yarn*" 2>/dev/null | grep -v sources | head -1)
+          if [ -z "$jar" ]; then jar=$(find .gradle ~/.gradle -name "minecraft-merged*.jar" -path "*yarn*" 2>/dev/null | grep -v sources | head -1); fi
+          echo "jar: $jar"
+          javap -p -cp "$jar" net.minecraft.client.render.Camera net.minecraft.client.MinecraftClient > targets.txt
+          for want in "void update(net.minecraft.world.BlockView, net.minecraft.entity.Entity, boolean, boolean, float)" \
+                      "void setPos(double, double, double)" "void setRotation(float, float)" \
+                      "float getYaw()" "float getPitch()" "boolean doAttack()" "int attackCooldown;"; do
+            grep -F "$want" targets.txt || { echo "::error title=mixin target::missing $want"; grep -E "update|setPos|setRotation|doAttack|attackCooldown" targets.txt; exit 1; }
+          done
+          echo "::notice title=mixin targets::Camera.update/setPos/setRotation, MinecraftClient.doAttack/attackCooldown OK"
+      - name: check bundled libraries
+        run: |
+          set -o pipefail
+          jar=$(ls build/libs/relicblade-*.jar | grep -v sources)
+          unzip -l "$jar" | grep -o "META-INF/jars/[^ ]*\.jar" | tee bundled.txt
+          grep -q geckolib bundled.txt && grep -q player-animation-lib bundled.txt
+          echo "::notice title=bundled::$(basename "$jar") $(tr '\n' ' ' < bundled.txt)"
+      - name: game tests
+        run: |
+          set -o pipefail
+          ./gradlew runGametest 2>&1 | tee ci.log
+          summary=$(grep -E "required tests passed" ci.log | tail -1)
+          echo "::notice title=game tests::${summary}"
+          echo "$summary" | grep -qE "All ([1-9][0-9]+) required tests passed"
+      - name: show error summary
+        if: failure()
+        run: |
+          msg=$(grep -E -A2 "error:|ERROR|FAIL|failed|Exception|Caused by|What went wrong|Mixin|Couldn't parse|Failed to" ci.log | grep -v "^--$" | head -160 | cut -c1-260 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=build log::$msg"
+      - name: capture build artifacts
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Artifacts
+          path: build/libs/
+
+  # relicblade 가지에 새 버전이 올라가면 로그인 없이 받을 수 있는 '미리보기' 릴리스를 만든다.
+  # 주방 무기 모드의 최신(latest) 다운로드 페이지는 건드리지 않는다. 같은 버전이 있으면 건너뜀.
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/relicblade'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: publish download page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          gh run download "$GITHUB_RUN_ID" -n Artifacts -D out
+          jar=$(ls out/relicblade-*.jar | grep -v sources)
+          version=$(basename "$jar" .jar)
+          version=${version#relicblade-}
+          tag="relicblade-v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::notice title=release::$tag 은 이미 있습니다"
+            exit 0
+          fi
+          gh release create "$tag" "$jar" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "??? 자아를 가진 검 $version (미리보기)" --notes-file .github/release-notes.md
+          echo "::notice title=release::$tag 다운로드 페이지를 만들었습니다"

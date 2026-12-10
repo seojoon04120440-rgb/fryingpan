@@ -1,0 +1,68 @@
+{
+ "boot_wait": {
+  "sounds": [
+   "relicblade:boot_wait"
+  ],
+  "subtitle": "subtitles.relicblade.boot_wait"
+ },
+ "boot_up": {
+  "sounds": [
+   "relicblade:boot_up"
+  ],
+  "subtitle": "subtitles.relicblade.boot_up"
+ },
+ "stone_crack": {
+  "sounds": [
+   "relicblade:stone_crack"
+  ],
+  "subtitle": "subtitles.relicblade.stone_crack"
+ },
+ "draw_rip": {
+  "sounds": [
+   "relicblade:draw_rip"
+  ],
+  "subtitle": "subtitles.relicblade.draw_rip"
+ },
+ "voice_blip": {
+  "sounds": [
+   "relicblade:voice_blip"
+  ],
+  "subtitle": "subtitles.relicblade.voice_blip"
+ },
+ "crude_thunk": {
+  "sounds": [
+   "relicblade:crude_thunk"
+  ],
+  "subtitle": "subtitles.relicblade.crude_thunk"
+ },
+ "whiff": {
+  "sounds": [
+   "relicblade:whiff"
+  ],
+  "subtitle": "subtitles.relicblade.whiff"
+ },
+ "parry_clang": {
+  "sounds": [
+   "relicblade:parry_clang"
+  ],
+  "subtitle": "subtitles.relicblade.parry_clang"
+ },
+ "wave_slash": {
+  "sounds": [
+   "relicblade:wave_slash"
+  ],
+  "subtitle": "subtitles.relicblade.wave_slash"
+ },
+ "evolve_charge": {
+  "sounds": [
+   "relicblade:evolve_charge"
+  ],
+  "subtitle": "subtitles.relicblade.evolve_charge"
+ },
+ "evolve_burst": {
+  "sounds": [
+   "relicblade:evolve_burst"
+  ],
+  "subtitle": "subtitles.relicblade.evolve_burst"
+ }
+}

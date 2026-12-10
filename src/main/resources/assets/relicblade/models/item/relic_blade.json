@@ -1,0 +1,110 @@
+{
+ "textures": {
+  "particle": "relicblade:item/relic_blade_lv1"
+ },
+ "gui_light": "front",
+ "display": {
+  "thirdperson_righthand": {
+   "rotation": [
+    -10.0,
+    -90.0,
+    0.0
+   ],
+   "translation": [
+    0.0,
+    -3.76,
+    1.87
+   ],
+   "scale": [
+    0.66,
+    0.66,
+    0.66
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    20.0,
+    -90.0,
+    0.0
+   ],
+   "translation": [
+    1.13,
+    -2.63,
+    -0.99
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "gui": {
+   "rotation": [
+    20.61,
+    19.39,
+    -48.56
+   ],
+   "translation": [
+    -5.36,
+    -5.01,
+    0.0
+   ],
+   "scale": [
+    0.562,
+    0.562,
+    0.562
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    -180.0,
+    0.0,
+    135.0
+   ],
+   "translation": [
+    4.88,
+    -4.6,
+    0.0
+   ],
+   "scale": [
+    0.515,
+    0.515,
+    0.515
+   ]
+  },
+  "ground": {
+   "rotation": [
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "translation": [
+    -0.03,
+    -3.99,
+    0.0
+   ],
+   "scale": [
+    0.228,
+    0.228,
+    0.228
+   ]
+  },
+  "head": {
+   "rotation": [
+    -0.0,
+    0.0,
+    -45.0
+   ],
+   "translation": [
+    -4.88,
+    0.4,
+    0.0
+   ],
+   "scale": [
+    0.515,
+    0.515,
+    0.515
+   ]
+  }
+ }
+}
