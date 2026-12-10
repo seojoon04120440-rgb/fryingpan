@@ -170,8 +170,9 @@ public final class Phantoms {
 		}
 		pose(prop, rot, new Vector3f(0.01F, 0.01F, 0.01F), 0);
 		ghost.prop = prop;
-		world.spawnEntity(prop);
+		// 목록에 먼저 넣는다: 스폰 순간 ENTITY_LOAD 정리가 '모르는 환영'으로 보고 지우지 않게
 		ALL.add(ghost);
+		world.spawnEntity(prop);
 		return ghost;
 	}
 
