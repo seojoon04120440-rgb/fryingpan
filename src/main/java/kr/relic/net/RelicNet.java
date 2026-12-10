@@ -20,6 +20,8 @@ public final class RelicNet {
 		PayloadTypeRegistry.playC2S().register(SwingPayload.ID, SwingPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(UltimatePayload.ID, UltimatePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(SkillStatePayload.ID, SkillStatePayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(ScreenFxPayload.ID, ScreenFxPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(StylePayload.ID, StylePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(MotionPayload.ID, MotionPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(DialoguePayload.ID, DialoguePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(CutscenePayload.ID, CutscenePayload.CODEC);
@@ -64,11 +66,11 @@ public final class RelicNet {
 		}
 	}
 
-	/** 클라이언트 → 서버: 궁극기 키 (기본 X) */
-	public record UltimatePayload() implements CustomPayload {
-		public static final UltimatePayload INSTANCE = new UltimatePayload();
+	/** 클라이언트 → 서버: 궁극기 키 (기본 X). second = 웅크리고 누름 (Lv.5 두 번째 궁극기) */
+	public record UltimatePayload(boolean second) implements CustomPayload {
 		public static final Id<UltimatePayload> ID = new Id<>(RelicMod.id("ultimate"));
-		public static final PacketCodec<RegistryByteBuf, UltimatePayload> CODEC = PacketCodec.unit(INSTANCE);
+		public static final PacketCodec<RegistryByteBuf, UltimatePayload> CODEC = PacketCodec.tuple(
+				PacketCodecs.BOOLEAN, UltimatePayload::second, UltimatePayload::new);
 
 		@Override
 		public Id<? extends CustomPayload> getId() {
@@ -76,12 +78,12 @@ public final class RelicNet {
 		}
 	}
 
-	/** 서버 → 본인: 남은 재사용 대기 (틱) [대시, 궁극기] */
-	public record SkillStatePayload(int dashCooldown, int ultCooldown) implements CustomPayload {
+	/** 서버 → 본인: 남은 재사용 대기 (틱) [대시, 궁극기, 두 번째 궁극기] */
+	public record SkillStatePayload(int dashCooldown, int ultCooldown, int ult2Cooldown) implements CustomPayload {
 		public static final Id<SkillStatePayload> ID = new Id<>(RelicMod.id("skill_state"));
 		public static final PacketCodec<RegistryByteBuf, SkillStatePayload> CODEC = PacketCodec.tuple(
 				PacketCodecs.VAR_INT, SkillStatePayload::dashCooldown, PacketCodecs.VAR_INT, SkillStatePayload::ultCooldown,
-				SkillStatePayload::new);
+				PacketCodecs.VAR_INT, SkillStatePayload::ult2Cooldown, SkillStatePayload::new);
 
 		@Override
 		public Id<? extends CustomPayload> getId() {
@@ -107,13 +109,14 @@ public final class RelicNet {
 	 * stage 는 말한 검의 단계(색·잡음 효과), ticks 는 화면에 남는 시간, style 비트: 1 잡음(글리치), 2 크게(시스템 메시지),
 	 * 4 번역 키 (text = "키" 또는 "키|인자의 번역 키": 서버는 모드 번역 파일이 없어 클라이언트가 번역한다)
 	 */
-	public record DialoguePayload(int stage, String text, int ticks, int style) implements CustomPayload {
+	public record DialoguePayload(int stage, String speaker, String text, int ticks, int style) implements CustomPayload {
 		public static final int GLITCH = 1;
 		public static final int SYSTEM = 2;
 		public static final int TRANSLATE = 4;
 		public static final Id<DialoguePayload> ID = new Id<>(RelicMod.id("dialogue"));
 		public static final PacketCodec<RegistryByteBuf, DialoguePayload> CODEC = PacketCodec.tuple(
-				PacketCodecs.VAR_INT, DialoguePayload::stage, PacketCodecs.STRING, DialoguePayload::text,
+				PacketCodecs.VAR_INT, DialoguePayload::stage, PacketCodecs.STRING, DialoguePayload::speaker,
+				PacketCodecs.STRING, DialoguePayload::text,
 				PacketCodecs.VAR_INT, DialoguePayload::ticks, PacketCodecs.VAR_INT, DialoguePayload::style,
 				DialoguePayload::new);
 
@@ -136,6 +139,39 @@ public final class RelicNet {
 				PacketCodecs.VAR_INT, CutscenePayload::kind, PacketCodecs.DOUBLE, CutscenePayload::x,
 				PacketCodecs.DOUBLE, CutscenePayload::y, PacketCodecs.DOUBLE, CutscenePayload::z,
 				PacketCodecs.FLOAT, CutscenePayload::yaw, CutscenePayload::new);
+
+		@Override
+		public Id<? extends CustomPayload> getId() {
+			return ID;
+		}
+	}
+
+	/**
+	 * 서버 → 본인: 화면 효과. kind: 0 섬광(가득 찼다가 사라짐), 1 가장자리 물들임(그동안 유지), 2 시간 정지(흑백 + 가장자리),
+	 * 3 맥박(가장자리가 두근거림)
+	 */
+	public record ScreenFxPayload(int kind, int color, int ticks) implements CustomPayload {
+		public static final int FLASH = 0;
+		public static final int VIGNETTE = 1;
+		public static final int TIMESTOP = 2;
+		public static final int PULSE = 3;
+		public static final Id<ScreenFxPayload> ID = new Id<>(RelicMod.id("screen_fx"));
+		public static final PacketCodec<RegistryByteBuf, ScreenFxPayload> CODEC = PacketCodec.tuple(
+				PacketCodecs.VAR_INT, ScreenFxPayload::kind, PacketCodecs.INTEGER, ScreenFxPayload::color,
+				PacketCodecs.VAR_INT, ScreenFxPayload::ticks, ScreenFxPayload::new);
+
+		@Override
+		public Id<? extends CustomPayload> getId() {
+			return ID;
+		}
+	}
+
+	/** 서버 → 본인: 스타일 랭크 (0 D … 6 SSS), 다음 랭크까지 진행(0~1), 연속 타수 */
+	public record StylePayload(int rank, float progress, int combo) implements CustomPayload {
+		public static final Id<StylePayload> ID = new Id<>(RelicMod.id("style"));
+		public static final PacketCodec<RegistryByteBuf, StylePayload> CODEC = PacketCodec.tuple(
+				PacketCodecs.VAR_INT, StylePayload::rank, PacketCodecs.FLOAT, StylePayload::progress,
+				PacketCodecs.VAR_INT, StylePayload::combo, StylePayload::new);
 
 		@Override
 		public Id<? extends CustomPayload> getId() {

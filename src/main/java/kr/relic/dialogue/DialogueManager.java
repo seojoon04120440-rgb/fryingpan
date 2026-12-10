@@ -41,7 +41,7 @@ public final class DialogueManager {
 		final Deque<Queued> queue = new ArrayDeque<>();
 	}
 
-	private record Queued(long at, int stage, String text, int ticks, int style) {
+	private record Queued(long at, int stage, String speaker, String text, int ticks, int style) {
 	}
 
 	private DialogueManager() {
@@ -62,29 +62,46 @@ public final class DialogueManager {
 
 	/** 이 단계에서 쓸 대사 목록 (없으면 아래 단계로 내려가며 찾음) */
 	public static List<DialoguePool.Line> linesFor(int level, DialogueTrigger trigger) {
-		return linesFor(level, java.util.Optional.empty(), trigger);
+		return linesFor(level, java.util.Optional.empty(), trigger, 0);
 	}
 
-	/** 분기 전용 풀 → 그 단계 풀 → 아래 단계 풀 순서 */
 	public static List<DialoguePool.Line> linesFor(int level, java.util.Optional<kr.relic.blade.EvolutionPath> path,
 			DialogueTrigger trigger) {
-		if (path.isPresent()) {
-			DialoguePool pool = pools.get(DialoguePool.key(level, path));
-			if (pool != null && !pool.get(trigger).isEmpty()) {
-				return pool.get(trigger);
-			}
-		}
+		return linesFor(level, path, trigger, 0);
+	}
+
+	/**
+	 * 단계마다 분기 전용 풀 → 그 단계 공통 풀, 위 단계부터 아래로 내려가며, 이 유대 단계에서 말할 수 있는 대사가 있는 첫 풀.
+	 * 돌려주는 목록에는 더 높은 유대 단계 대사도 섞여 있으니 고를 때 거른다.
+	 */
+	public static List<DialoguePool.Line> linesFor(int level, java.util.Optional<kr.relic.blade.EvolutionPath> path,
+			DialogueTrigger trigger, int bondTier) {
 		for (int l = level; l >= 1; l--) {
+			if (path.isPresent()) {
+				DialoguePool branch = pools.get(DialoguePool.key(l, path));
+				if (branch != null && usable(branch.get(trigger), bondTier)) {
+					return branch.get(trigger);
+				}
+			}
 			DialoguePool pool = pools.get(Integer.toString(l));
-			if (pool != null && !pool.get(trigger).isEmpty()) {
+			if (pool != null && usable(pool.get(trigger), bondTier)) {
 				return pool.get(trigger);
 			}
 		}
 		return List.of();
 	}
 
+	private static boolean usable(List<DialoguePool.Line> lines, int bondTier) {
+		for (DialoguePool.Line line : lines) {
+			if (line.minBond() <= bondTier) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public static List<DialoguePool.Line> linesFor(BladeData data, DialogueTrigger trigger) {
-		return linesFor(data.level(), data.path(), trigger);
+		return linesFor(data.level(), data.path(), trigger, data.bondTier());
 	}
 
 	private static boolean glitchFor(BladeData data) {
@@ -121,7 +138,7 @@ public final class DialogueManager {
 			return script(player, data, trigger, 0);
 		}
 		List<DialoguePool.Line> lines = linesFor(data, trigger);
-		DialoguePool.Line line = pick(lines, state.lastText.get(trigger));
+		DialoguePool.Line line = pick(lines, state.lastText.get(trigger), data.bondTier());
 		if (line == null) {
 			return false;
 		}
@@ -129,7 +146,7 @@ public final class DialogueManager {
 		state.lastAny = now;
 		state.lastText.put(trigger, line.text());
 		String text = format(line.text(), player, data);
-		send(player, data.level(), text, styleOf(line, data));
+		send(player, data, text, styleOf(line, data));
 		return true;
 	}
 
@@ -147,9 +164,12 @@ public final class DialogueManager {
 		state.queue.clear();
 		long at = now + delay;
 		for (DialoguePool.Line line : lines) {
+			if (line.minBond() > data.bondTier()) {
+				continue;
+			}
 			String text = format(line.text(), player, data);
 			int ticks = readTicks(text);
-			state.queue.add(new Queued(at, data.level(), text, ticks, styleOf(line, data)));
+			state.queue.add(new Queued(at, data.level(), data.speaker(), text, ticks, styleOf(line, data)));
 			at += ticks + 6;
 		}
 		state.last.put(trigger, now);
@@ -159,7 +179,7 @@ public final class DialogueManager {
 
 	/** 시스템 메시지 (대사 풀과 상관없이 바로). key 는 번역 키, argKey 는 그 안에 넣을 번역 키(없으면 null) */
 	public static void system(ServerPlayerEntity player, int level, String key, @Nullable String argKey) {
-		RelicNet.send(player, new RelicNet.DialoguePayload(level, argKey == null ? key : key + "|" + argKey, 70,
+		RelicNet.send(player, new RelicNet.DialoguePayload(level, "SYSTEM", argKey == null ? key : key + "|" + argKey, 70,
 				RelicNet.DialoguePayload.SYSTEM | RelicNet.DialoguePayload.GLITCH | RelicNet.DialoguePayload.TRANSLATE));
 	}
 
@@ -190,13 +210,13 @@ public final class DialogueManager {
 			}
 			while (!queue.isEmpty() && queue.peekFirst().at() <= now) {
 				Queued q = queue.pollFirst();
-				RelicNet.send(player, new RelicNet.DialoguePayload(q.stage(), q.text(), q.ticks(), q.style()));
+				RelicNet.send(player, new RelicNet.DialoguePayload(q.stage(), q.speaker(), q.text(), q.ticks(), q.style()));
 			}
 		}
 	}
 
-	private static void send(ServerPlayerEntity player, int level, String text, int style) {
-		RelicNet.send(player, new RelicNet.DialoguePayload(level, text, readTicks(text), style));
+	private static void send(ServerPlayerEntity player, BladeData data, String text, int style) {
+		RelicNet.send(player, new RelicNet.DialoguePayload(data.level(), data.speaker(), text, readTicks(text), style));
 	}
 
 	/** 읽는 데 걸리는 시간: 기본 2초 + 글자당 0.08초 (최대 7초) */
@@ -209,14 +229,15 @@ public final class DialogueManager {
 	}
 
 	@Nullable
-	static DialoguePool.Line pick(List<DialoguePool.Line> lines, @Nullable String avoid) {
+	static DialoguePool.Line pick(List<DialoguePool.Line> all, @Nullable String avoid, int bondTier) {
+		List<DialoguePool.Line> lines = all.stream().filter(l -> l.minBond() <= bondTier).toList();
 		if (lines.isEmpty()) {
 			return null;
 		}
 		int total = 0;
 		for (DialoguePool.Line line : lines) {
 			if (lines.size() == 1 || !line.text().equals(avoid)) {
-				total += line.weight();
+				total += weight(line);
 			}
 		}
 		int roll = RANDOM.nextInt(Math.max(1, total));
@@ -224,7 +245,7 @@ public final class DialogueManager {
 			if (lines.size() > 1 && line.text().equals(avoid)) {
 				continue;
 			}
-			roll -= line.weight();
+			roll -= weight(line);
 			if (roll < 0) {
 				return line;
 			}
@@ -232,9 +253,16 @@ public final class DialogueManager {
 		return lines.get(0);
 	}
 
+	/** 높은 유대 단계 대사일수록 자주 (단계 +1 배) */
+	private static int weight(DialoguePool.Line line) {
+		return line.weight() * (1 + line.minBond());
+	}
+
 	public static String format(String text, ServerPlayerEntity player, BladeData data) {
 		int need = data.stage().xpToNext;
 		return text.replace("{player}", player.getName().getString())
+				.replace("{name}", data.speaker())
+				.replace("{bond}", kr.relic.blade.Bond.KO_NAMES[data.bondTier()])
 				.replace("{kills}", Integer.toString(data.log().kills()))
 				.replace("{whiffs}", Integer.toString(data.log().whiffs()))
 				.replace("{hits}", Integer.toString(data.log().hits()))

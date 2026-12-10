@@ -52,12 +52,20 @@ public final class BladeHud {
 		int w = context.getScaledWindowWidth();
 		int h = context.getScaledWindowHeight();
 		int x = w / 2 + 98;
-		int y = h - 21 - (stage.has(BladeStage.Ability.ULTIMATE) ? 12 : stage.has(BladeStage.Ability.DASH_SLASH) ? 6 : 0);
+		int y = h - 21 - (stage.has(BladeStage.Ability.ULTIMATE_TWO) ? 17 : stage.has(BladeStage.Ability.ULTIMATE) ? 12
+				: stage.has(BladeStage.Ability.DASH_SLASH) ? 6 : 0);
 		int barW = 62;
 		int accent = DialogueHud.colorOf(stage);
 
 		shownGauge = MathHelper.lerp(0.15F, shownGauge, data.gauge());
-		context.drawTextWithShadow(font, Text.literal("??? Lv." + stage.level), x, y, 0xFF000000 | accent);
+		String title = data.name().isEmpty() ? "???" : data.name();
+		context.drawTextWithShadow(font, Text.literal(title + " Lv." + stage.level), x, y, 0xFF000000 | accent);
+		// 유대 단계: 작은 하트 다섯 칸
+		int tier = data.bondTier();
+		for (int i = 0; i < 5; i++) {
+			int hx = x + barW + 4 + i * 5;
+			context.fill(hx, y + 2, hx + 4, y + 6, i <= tier && tier > 0 ? 0xFFFFB040 : 0x66FFFFFF);
+		}
 		int by = y + 10;
 		context.fill(x, by, x + barW, by + 4, 0xAA000000);
 		if (stage.xpToNext > 0) {
@@ -78,6 +86,10 @@ public final class BladeHud {
 			EvolutionPath path = data.pathOrLeaning();
 			sy = cooldownBar(context, font, x, sy, barW, Text.translatable("hud.relicblade.ult." + path.key),
 					SkillClient.ultLeft(delta), 0xFF000000 | path.color);
+			if (stage.has(BladeStage.Ability.ULTIMATE_TWO)) {
+				sy = cooldownBar(context, font, x, sy, barW, Text.translatable("hud.relicblade.ult2." + path.key),
+						SkillClient.ult2Left(delta), 0xFF000000 | 0xFFC84A);
+			}
 			if (path == EvolutionPath.ABSORB) {
 				float k = data.charge() / (float) BladeConfig.MAX_CHARGE;
 				context.fill(x, sy, x + barW, sy + 3, 0xAA000000);

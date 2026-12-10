@@ -9,6 +9,8 @@ import kr.relic.blade.BladeCombat;
 import kr.relic.blade.BladeConfig;
 import kr.relic.blade.CombatLog;
 import kr.relic.blade.Motion;
+import kr.relic.fx.Fx;
+import kr.relic.fx.Phantoms;
 import kr.relic.net.RelicNet;
 import kr.relic.registry.RelicSounds;
 import net.minecraft.entity.LivingEntity;
@@ -40,6 +42,9 @@ public class CrimsonRampage extends SkillSession {
 		RelicNet.sendToSelfAndTracking(player, new RelicNet.MotionPayload(player.getId(), Motion.ULT_FURY.ordinal(), false));
 		RelicNet.send(player, new RelicNet.ShakePayload(0.4F, 10));
 		player.stopUsingItem();
+		Fx.glow(world, player.getPos().add(0, 1.0, 0), RED, 3.5F, 10);
+		Fx.shockwave(world, player.getPos(), RED, 1.0F, 6.0F, 10);
+		Fx.screen(player, RelicNet.ScreenFxPayload.VIGNETTE, 0xB0FF1020, 70);
 	}
 
 	@Override
@@ -96,6 +101,8 @@ public class CrimsonRampage extends SkillSession {
 			Vec3d p = from.lerp(land, i / 12.0).add(0, 1.0, 0);
 			world.spawnParticles(new DustParticleEffect(i % 2 == 0 ? RED : 0x2A0008, 1.6F), p.x, p.y, p.z, 2, 0.08, 0.3, 0.08, 0.0);
 		}
+		Fx.streak(world, from.add(0, 1.0, 0), land.add(0, 1.0, 0), RED, 1.6F, 8);
+		Fx.blade(world, from.add(0, 1.2, 0), new Vec3d(0, 1, 0), RED, 2.0F, 8);
 		player.networkHandler.requestTeleport(land.x, target.getY(), land.z, yaw, 10.0F);
 		target.timeUntilRegen = 0;
 		target.damage(world, world.getDamageSources().playerAttack(player), BladeConfig.FURY_HIT_DAMAGE);
@@ -105,8 +112,8 @@ public class CrimsonRampage extends SkillSession {
 		struck.add(target.getUuid());
 		hits++;
 		Vec3d c = target.getBoundingBox().getCenter();
-		world.spawnParticles(ParticleTypes.SWEEP_ATTACK, c.x, c.y, c.z, 2, 0.3, 0.2, 0.3, 0);
 		world.spawnParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 14, 0.3, 0.4, 0.3, 0.5);
+		Fx.slash(world, c, dir, hits % 2 == 0 ? RED : 0xFFFFFF, 3.0F, (hits % 2 == 0 ? 1 : -1) * (25 + world.getRandom().nextInt(25)), 6, 0.6);
 		world.playSound(null, c.x, c.y, c.z, RelicSounds.WAVE_SLASH, SoundCategory.PLAYERS, 1.0F, 0.8F + hits * 0.08F);
 		Motion slash = hits % 2 == 1 ? Motion.LV2_SLASH_1 : Motion.LV2_SLASH_2;
 		RelicNet.sendToSelfAndTracking(player, new RelicNet.MotionPayload(player.getId(), slash.ordinal(), false));
@@ -138,6 +145,14 @@ public class CrimsonRampage extends SkillSession {
 			}
 		}
 		world.spawnParticles(ParticleTypes.EXPLOSION, c.x, c.y + 1, c.z, 2, 0.5, 0.2, 0.5, 0);
+		for (int k = 0; k < 2; k++) {
+			float base = player.getYaw() + k * 180;
+			Phantoms.Ghost spin = Fx.slash(world, c.add(0, 1.0, 0), player.getRotationVector(), k == 0 ? RED : 0xFFFFFF,
+					BladeConfig.FURY_FINISH_RADIUS * 1.6F, k == 0 ? 0 : 10, 10, 0);
+			spin.step = g -> g.rot = Fx.flat(base + 420 * g.progress(), 0);
+		}
+		Fx.shockwave(world, c, RED, 1.0F, BladeConfig.FURY_FINISH_RADIUS * 2.2F, 10);
+		Fx.screen(player, RelicNet.ScreenFxPayload.FLASH, 0x80FF2030, 8);
 		world.playSound(null, c.x, c.y + 1, c.z, RelicSounds.EVOLVE_BURST, SoundCategory.PLAYERS, 1.0F, 1.3F);
 		RelicNet.sendToSelfAndTracking(player, new RelicNet.MotionPayload(player.getId(), Motion.LV2_SLASH_3.ordinal(), false));
 		RelicNet.send(player, new RelicNet.ShakePayload(0.9F, 14));

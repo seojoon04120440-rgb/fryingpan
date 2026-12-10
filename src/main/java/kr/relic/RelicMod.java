@@ -53,6 +53,9 @@ public final class RelicMod implements ModInitializer {
 		BladeCombat.register();
 		EvolutionSequence.register();
 		Skills.register();
+		kr.relic.fx.Phantoms.register();
+		kr.relic.blade.StyleMeter.register();
+		kr.relic.blade.Companion.register();
 		RelicCommands.register();
 	}
 }

@@ -36,6 +36,9 @@ public final class Skills {
 	private static final class Cooldowns {
 		long dashReady;
 		long ultReady;
+		long ult2Ready;
+		long iaiReady;
+		long plungeReady;
 		boolean ultAnnounced = true;
 	}
 
@@ -63,7 +66,13 @@ public final class Skills {
 			COOLDOWNS.remove(handler.player.getUuid());
 		});
 		ServerPlayNetworking.registerGlobalReceiver(RelicNet.UltimatePayload.ID,
-				(payload, context) -> tryUltimate(context.player()));
+				(payload, context) -> {
+					if (payload.second()) {
+						tryUltimateTwo(context.player());
+					} else {
+						tryUltimate(context.player());
+					}
+				});
 	}
 
 	private static long now(ServerPlayerEntity player) {
@@ -91,11 +100,74 @@ public final class Skills {
 		return (int) Math.max(0, cooldowns(player).ultReady - now(player));
 	}
 
+	public static int ult2Cooldown(ServerPlayerEntity player) {
+		return (int) Math.max(0, cooldowns(player).ult2Ready - now(player));
+	}
+
 	public static void resetCooldowns(ServerPlayerEntity player) {
 		Cooldowns c = cooldowns(player);
 		c.dashReady = 0;
 		c.ultReady = 0;
+		c.ult2Ready = 0;
+		c.iaiReady = 0;
+		c.plungeReady = 0;
 		sync(player);
+	}
+
+	/** 발도 일섬 (Lv.2+, 우클릭 차지 후 뗌). 시작했으면 true */
+	public static boolean tryIai(ServerPlayerEntity player, ItemStack stack) {
+		BladeData data = BladeProgress.get(stack);
+		if (!data.stage().has(BladeStage.Ability.PARRY) || busy(player) || cooldowns(player).iaiReady > now(player)) {
+			return false;
+		}
+		cooldowns(player).iaiReady = now(player) + BladeConfig.IAI_COOLDOWN;
+		IaiSlash.fire(player, stack);
+		return true;
+	}
+
+	/** 추락 참격 (Lv.2+): 떨어지는 중 웅크리면 (매 틱 자동 확인) */
+	public static boolean tryPlunge(ServerPlayerEntity player, ItemStack stack) {
+		BladeData data = BladeProgress.get(stack);
+		if (!data.stage().has(BladeStage.Ability.PARRY) || busy(player) || cooldowns(player).plungeReady > now(player)) {
+			return false;
+		}
+		cooldowns(player).plungeReady = now(player) + BladeConfig.PLUNGE_COOLDOWN;
+		start(player, new Plunge(player, player.getInventory().selectedSlot));
+		return true;
+	}
+
+	/** Lv.5 두 번째 궁극기 (웅크리고 X) */
+	public static boolean tryUltimateTwo(ServerPlayerEntity player) {
+		ItemStack stack = BladeCombat.heldBlade(player);
+		if (stack.isEmpty()) {
+			return false;
+		}
+		BladeData data = BladeProgress.get(stack);
+		if (!data.stage().has(BladeStage.Ability.ULTIMATE_TWO)) {
+			// Lv.4 는 웅크려도 첫 궁극기
+			return data.stage().has(BladeStage.Ability.ULTIMATE) && tryUltimate(player);
+		}
+		if (busy(player)) {
+			return false;
+		}
+		if (ult2Cooldown(player) > 0) {
+			player.sendMessage(net.minecraft.text.Text.translatable("message.relicblade.ult2_cooldown",
+					(ult2Cooldown(player) + 19) / 20).formatted(net.minecraft.util.Formatting.GRAY), true);
+			return false;
+		}
+		int slot = player.getInventory().selectedSlot;
+		SkillSession session = switch (data.pathOrLeaning()) {
+			case FURY -> new BloodMoon(player, slot);
+			case TEMPO -> new NamelessFlash(player, slot);
+			case ABSORB -> new EventHorizon(player, slot, data.charge());
+		};
+		cooldowns(player).ult2Ready = now(player) + BladeConfig.ULT2_COOLDOWN;
+		start(player, session);
+		kr.relic.blade.StyleMeter.add(player, kr.relic.blade.StyleMeter.Act.ULT);
+		BladeCombat.bond(player, stack, kr.relic.blade.Bond.ULT);
+		DialogueManager.say(player, BladeProgress.get(stack), DialogueTrigger.ULT2);
+		sync(player);
+		return true;
 	}
 
 	private static boolean busy(ServerPlayerEntity player) {
@@ -109,7 +181,7 @@ public final class Skills {
 		if (!data.stage().has(BladeStage.Ability.DASH_SLASH) || busy(player) || dashCooldown(player) > 0) {
 			return false;
 		}
-		boolean tempo = data.stage() == BladeStage.ASCENDED && data.pathOrLeaning() == EvolutionPath.TEMPO;
+		boolean tempo = data.level() >= BladeStage.ASCENDED.level && data.pathOrLeaning() == EvolutionPath.TEMPO;
 		cooldowns(player).dashReady = now(player) + (tempo ? BladeConfig.DASH_COOLDOWN_TEMPO : BladeConfig.DASH_COOLDOWN);
 		start(player, new DashSlash(player, player.getInventory().selectedSlot));
 		sync(player);
@@ -141,7 +213,9 @@ public final class Skills {
 		c.ultReady = now(player) + BladeConfig.ULT_COOLDOWN;
 		c.ultAnnounced = false;
 		start(player, session);
-		DialogueManager.say(player, data, DialogueTrigger.ULT);
+		kr.relic.blade.StyleMeter.add(player, kr.relic.blade.StyleMeter.Act.ULT);
+		BladeCombat.bond(player, stack, kr.relic.blade.Bond.ULT);
+		DialogueManager.say(player, BladeProgress.get(stack), DialogueTrigger.ULT);
 		sync(player);
 		return true;
 	}
@@ -155,7 +229,7 @@ public final class Skills {
 	}
 
 	public static void sync(ServerPlayerEntity player) {
-		RelicNet.send(player, new RelicNet.SkillStatePayload(dashCooldown(player), ultCooldown(player)));
+		RelicNet.send(player, new RelicNet.SkillStatePayload(dashCooldown(player), ultCooldown(player), ult2Cooldown(player)));
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -187,6 +261,17 @@ public final class Skills {
 				if (!go) {
 					it.remove();
 					session.end(player, false);
+				}
+			}
+		}
+		// 추락 참격: 떨어지는 중에 웅크리면
+		for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+			if (player.isSneaking() && !player.isOnGround() && player.fallDistance >= BladeConfig.PLUNGE_MIN_FALL
+					&& player.getVelocity().y < -0.2 && !player.getAbilities().flying && !player.isTouchingWater()
+					&& !player.isClimbing() && !player.isGliding()) {
+				ItemStack blade = BladeCombat.heldBlade(player);
+				if (!blade.isEmpty()) {
+					tryPlunge(player, blade);
 				}
 			}
 		}

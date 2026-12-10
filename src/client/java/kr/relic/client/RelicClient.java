@@ -7,7 +7,9 @@ import kr.relic.client.cutscene.DrawCutsceneClient;
 import kr.relic.client.cutscene.ScreenShake;
 import kr.relic.client.hud.BladeHud;
 import kr.relic.client.hud.DialogueHud;
+import kr.relic.client.hud.ScreenFx;
 import kr.relic.client.hud.SkillClient;
+import kr.relic.client.hud.StyleHud;
 import kr.relic.client.render.EmbeddedBladeRenderer;
 import kr.relic.client.render.RelicBladeItemRenderer;
 import kr.relic.net.RelicNet;
@@ -62,6 +64,8 @@ public final class RelicClient implements ClientModInitializer {
 				(payload, context) -> DrawCutsceneClient.handle(payload));
 		ClientPlayNetworking.registerGlobalReceiver(RelicNet.SkillStatePayload.ID,
 				(payload, context) -> SkillClient.receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(RelicNet.ScreenFxPayload.ID, (payload, context) -> ScreenFx.receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(RelicNet.StylePayload.ID, (payload, context) -> StyleHud.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(RelicNet.ShakePayload.ID,
 				(payload, context) -> ScreenShake.add(payload.strength(), payload.ticks()));
 
@@ -75,10 +79,13 @@ public final class RelicClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
 			DrawCutsceneClient.stop(client);
 			DialogueHud.clear();
+			ScreenFx.clear();
 		}));
 		HudRenderCallback.EVENT.register((context, tickCounter) -> {
 			float delta = tickCounter.getTickDelta(false);
+			ScreenFx.render(context, delta);
 			BladeHud.render(context, delta);
+			StyleHud.render(context, delta);
 			DialogueHud.render(context, delta);
 		});
 	}

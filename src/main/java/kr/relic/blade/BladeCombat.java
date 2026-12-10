@@ -69,6 +69,12 @@ public final class BladeCombat {
 		long guardEnd = -1000;
 		boolean parryArmed;
 		boolean diedHolding;
+		/** 패링 성공 뒤 반격 일격이 가능한 마지막 틱 */
+		long counterUntil = -1000;
+		/** 대시가 끝난 틱 (연계 베기) */
+		long dashEnd = -1000;
+		/** 체력 30% 아래로 떨어졌던 적이 있는가 (살아남으면 유대) */
+		boolean inDanger;
 	}
 
 	private BladeCombat() {
@@ -132,6 +138,11 @@ public final class BladeCombat {
 	public static BladeData award(ServerPlayerEntity player, ItemStack stack, int xp, UnaryOperator<CombatLog> logChange) {
 		BladeData data = BladeProgress.get(stack);
 		data = data.withLog(logChange.apply(data.log()));
+		if (xp > 0) {
+			// 스타일 랭크(랭크당 +10%)와 유대 '신뢰' 이상(+15%) 보너스
+			float mult = 1.0F + StyleMeter.xpBonus(player) + (data.bondTier() >= Bond.XP_TIER ? 0.15F : 0.0F);
+			xp = Math.round(xp * mult);
+		}
 		BladeProgress.Gain gain = BladeProgress.addXp(data, xp);
 		data = gain.data();
 		if (gain.becameReady() && !data.readyAnnounced()) {
@@ -144,6 +155,27 @@ public final class BladeCombat {
 		}
 		BladeProgress.set(stack, data);
 		return data;
+	}
+
+	/** 유대도를 더한다. 단계가 오르면 대사와 연출 */
+	public static BladeData bond(ServerPlayerEntity player, ItemStack stack, int amount) {
+		BladeData data = BladeProgress.get(stack);
+		int before = data.bondTier();
+		data = data.withBond(data.bond() + amount);
+		BladeProgress.set(stack, data);
+		if (data.bondTier() > before) {
+			DialogueManager.say(player, data, DialogueTrigger.BOND_UP);
+			kr.relic.fx.Fx.glow(player.getServerWorld(), player.getPos().add(0, 1.2, 0), 0xFFD27A, 2.4F, 14);
+			kr.relic.fx.Fx.screen(player, RelicNet.ScreenFxPayload.PULSE, 0x90FFC860, 20);
+			player.sendMessage(net.minecraft.text.Text.translatable("message.relicblade.bond_up",
+					net.minecraft.text.Text.translatable("bond.relicblade." + data.bondTier())).formatted(net.minecraft.util.Formatting.GOLD),
+					true);
+		}
+		return data;
+	}
+
+	public static void markDashEnd(ServerPlayerEntity player) {
+		state(player).dashEnd = now(player);
 	}
 
 	// ───────────────────────── 공격
@@ -176,6 +208,22 @@ public final class BladeCombat {
 			return l;
 		});
 
+		// 스타일·유대
+		if (!mash) {
+			StyleMeter.add(player, crit ? StyleMeter.Act.CRIT : StyleMeter.Act.HIT);
+		}
+		if (crit) {
+			data = bond(player, stack, Bond.CRIT);
+		}
+		// 연계: 패링 직후 반격 일격 / 대시 직후 연계 베기
+		if (!mash && now <= state.counterUntil) {
+			state.counterUntil = -1000;
+			counterStrike(player, stack, living);
+		} else if (!mash && now - state.dashEnd <= BladeConfig.DASH_LINK_WINDOW) {
+			state.dashEnd = -1000;
+			dashLink(player, stack, living);
+		}
+
 		// 대사
 		if (mash) {
 			state.mashStreak = now - state.lastMash < BladeConfig.STREAK_WINDOW ? state.mashStreak + 1 : 1;
@@ -205,6 +253,45 @@ public final class BladeCombat {
 				slashWave(player, stack, living);
 			}
 		}
+	}
+
+	/** 패링 직후 반격 일격: 방어구 무시 추가 피해 + 하얀 초승달 */
+	static void counterStrike(ServerPlayerEntity player, ItemStack stack, LivingEntity target) {
+		ServerWorld world = player.getServerWorld();
+		kr.relic.skill.ServerTasks.later(1, () -> {
+			if (!target.isAlive()) {
+				return;
+			}
+			target.timeUntilRegen = 0;
+			target.damage(world, world.getDamageSources().indirectMagic(player, player), BladeConfig.COUNTER_DAMAGE);
+			if (!kr.relic.skill.Targets.isBoss(target)) {
+				target.takeKnockback(0.7, player.getX() - target.getX(), player.getZ() - target.getZ());
+			}
+		});
+		Vec3d c = target.getBoundingBox().getCenter();
+		kr.relic.fx.Fx.slash(world, c, target.getPos().subtract(player.getPos()), 0xFFFFFF, 2.2F,
+				world.getRandom().nextBoolean() ? 35 : -35, 6, 0);
+		kr.relic.fx.Fx.spark(world, c, 0xFFFFFF, 1.4F, 4);
+		world.playSound(null, c.x, c.y, c.z, RelicSounds.PARRY_CLANG, SoundCategory.PLAYERS, 0.8F, 1.6F);
+		StyleMeter.add(player, StyleMeter.Act.COUNTER);
+		DialogueManager.say(player, BladeProgress.get(stack), DialogueTrigger.COUNTER);
+	}
+
+	/** 대시 직후 연계 베기: 대상 둘레를 휩쓴다 */
+	static void dashLink(ServerPlayerEntity player, ItemStack stack, LivingEntity target) {
+		ServerWorld world = player.getServerWorld();
+		Vec3d c = target.getPos();
+		int color = kr.relic.skill.DashSlash.colorOf(BladeProgress.get(stack));
+		kr.relic.skill.ServerTasks.later(1, () -> {
+			for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, target.getBoundingBox().expand(2.5),
+					e -> e != target && kr.relic.skill.Targets.isSwingTarget(e, player))) {
+				e.damage(world, world.getDamageSources().playerAttack(player), BladeConfig.DASH_LINK_DAMAGE);
+			}
+		});
+		kr.relic.fx.Phantoms.Ghost spin = kr.relic.fx.Fx.slash(world, c.add(0, 1.0, 0), player.getRotationVector(), color, 3.2F, 0, 7, 0);
+		float base = player.getYaw();
+		spin.step = g -> g.rot = kr.relic.fx.Fx.flat(base + 300 * g.progress(), 0);
+		StyleMeter.add(player, StyleMeter.Act.LINK);
 	}
 
 	/** 바닐라 치명타 조건 (떨어지는 중, 땅·사다리·물·탈것 아님, 달리기 아님, 게이지 거의 참) */
@@ -285,6 +372,10 @@ public final class BladeCombat {
 		}
 		world.playSound(null, player.getX(), player.getEyeY(), player.getZ(), RelicSounds.WAVE_SLASH, SoundCategory.PLAYERS,
 				1.0F, 1.0F);
+		int waveColor = kr.relic.skill.DashSlash.colorOf(BladeProgress.get(stack), 0xFF2030);
+		kr.relic.fx.Fx.slash(world, start.add(dir.multiply(1.2)).add(0, -0.2, 0), dir, waveColor, 2.6F, -18.0F, 8,
+				BladeConfig.WAVE_RANGE - 1.5);
+		StyleMeter.add(player, StyleMeter.Act.WAVE);
 		int waveHits = hits;
 		BladeData data = award(player, stack, waveHits * BladeConfig.XP_WAVE_HIT,
 				log -> log.add(CombatLog.Stat.WAVES).add(CombatLog.Stat.ABSORBS, waveHits));
@@ -319,7 +410,7 @@ public final class BladeCombat {
 		long elapsed = now(player) - state.guardStart;
 		BladeData data = BladeProgress.get(active);
 		// Lv.4 패링·기동: 패링 창이 두 배
-		int mult = data.stage() == BladeStage.ASCENDED && data.pathOrLeaning() == EvolutionPath.TEMPO
+		int mult = data.level() >= BladeStage.ASCENDED.level && data.pathOrLeaning() == EvolutionPath.TEMPO
 				? BladeConfig.TEMPO_PARRY_MULTIPLIER : 1;
 		if (!state.parryArmed || elapsed > BladeConfig.PARRY_TICKS * mult) {
 			return true;
@@ -358,6 +449,17 @@ public final class BladeCombat {
 				1.0F, perfect ? 1.25F : 1.0F);
 		RelicNet.sendToSelfAndTracking(player, new RelicNet.MotionPayload(player.getId(), Motion.LV2_PARRY.ordinal(), false));
 		RelicNet.send(player, new RelicNet.ShakePayload(perfect ? 0.45F : 0.2F, 6));
+		kr.relic.fx.Fx.spark(world, spark, perfect ? 0xFFFFFF : 0xFF6050, perfect ? 1.6F : 1.0F, 5);
+		kr.relic.fx.Phantoms.Ghost shield = kr.relic.fx.Phantoms.spawn(world, kr.relic.fx.Phantoms.Kind.RING, perfect ? 0xBFF8FF : 0xFF5040,
+				spark, kr.relic.fx.Fx.facing(look), 0.6F, 6, false);
+		shield.grow = 2.2F;
+		shield.fade = 1;
+		if (perfect) {
+			kr.relic.fx.Fx.screen(player, RelicNet.ScreenFxPayload.FLASH, 0x60FFFFFF, 5);
+		}
+		state.counterUntil = now(player) + BladeConfig.COUNTER_WINDOW;
+		StyleMeter.add(player, perfect ? StyleMeter.Act.PERFECT : StyleMeter.Act.PARRY);
+		bond(player, stack, perfect ? Bond.PERFECT_PARRY : Bond.PARRY);
 
 		Entity attacker = source.getAttacker();
 		if (perfect && attacker instanceof LivingEntity living && living.squaredDistanceTo(player) < 25) {
@@ -381,8 +483,15 @@ public final class BladeCombat {
 		state.guardStart = now;
 	}
 
-	public static void onGuardEnd(ServerPlayerEntity player) {
+	/** 우클릭을 뗐다. 오래 누르고 있었으면(차지) 발도 일섬 */
+	public static void onGuardEnd(ServerPlayerEntity player, int usedTicks) {
 		state(player).guardEnd = now(player);
+		if (usedTicks >= BladeConfig.IAI_CHARGE) {
+			ItemStack stack = heldBlade(player);
+			if (!stack.isEmpty()) {
+				kr.relic.skill.Skills.tryIai(player, stack);
+			}
+		}
 	}
 
 	/** 맞은 쪽: 검을 든 주인이 맞으면 배운다 / Lv.1 으로 때린 쪽은 막 휘두르기 넉백 */
@@ -392,9 +501,13 @@ public final class BladeCombat {
 			if (!stack.isEmpty()) {
 				State state = state(player);
 				state.lastCombat = now(player);
+				StyleMeter.hurt(player);
+				if (player.getHealth() / player.getMaxHealth() < BladeConfig.LOW_HEALTH) {
+					state.inDanger = true;
+				}
 				BladeData data = award(player, stack, BladeConfig.XP_HURT, log -> log.add(CombatLog.Stat.HURT));
 				// Lv.4 속성 흡수: 받은 피해를 충전으로
-				if (data.stage() == BladeStage.ASCENDED && data.pathOrLeaning() == EvolutionPath.ABSORB) {
+				if (data.level() >= BladeStage.ASCENDED.level && data.pathOrLeaning() == EvolutionPath.ABSORB) {
 					data = data.withCharge(data.charge() + Math.max(1, Math.round(taken * 3)));
 					BladeProgress.set(stack, data);
 				}
@@ -433,6 +546,8 @@ public final class BladeCombat {
 	private static void afterDeath(LivingEntity entity, DamageSource source) {
 		if (entity instanceof ServerPlayerEntity dead && !heldBlade(dead).isEmpty()) {
 			state(dead).diedHolding = true;
+			state(dead).inDanger = false;
+			bond(dead, heldBlade(dead), Bond.DEATH);
 		}
 		if (!(source.getAttacker() instanceof ServerPlayerEntity player) || entity == player) {
 			return;
@@ -446,9 +561,11 @@ public final class BladeCombat {
 		state.lastCombat = now;
 		state.killStreak = now - state.lastKill < 200 ? state.killStreak + 1 : 1;
 		state.lastKill = now;
+		StyleMeter.add(player, StyleMeter.Act.KILL);
+		bond(player, stack, Bond.KILL);
 		BladeData data = award(player, stack, BladeProgress.killXp(entity instanceof Monster),
 				log -> log.add(CombatLog.Stat.KILLS));
-		if (data.stage() == BladeStage.ASCENDED) {
+		if (data.level() >= BladeStage.ASCENDED.level) {
 			switch (data.pathOrLeaning()) {
 				case FURY -> player.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, BladeConfig.FURY_KILL_STRENGTH, 0));
 				case ABSORB -> {
@@ -498,6 +615,11 @@ public final class BladeCombat {
 						}
 					}
 				}
+			}
+			// 위험에서 살아남아 절반 넘게 회복하면 유대
+			if (holding && state.inDanger && player.getHealth() / player.getMaxHealth() > 0.5F) {
+				state.inDanger = false;
+				bond(player, stack, Bond.SURVIVED);
 			}
 			if (holding && now - state.lastCombat > BladeConfig.IDLE_TICKS && !DialogueManager.busy(player)) {
 				state.lastCombat = now;

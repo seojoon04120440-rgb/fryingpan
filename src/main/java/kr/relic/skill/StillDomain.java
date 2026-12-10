@@ -4,6 +4,8 @@ import kr.relic.blade.BladeCombat;
 import kr.relic.blade.BladeConfig;
 import kr.relic.blade.CombatLog;
 import kr.relic.blade.Motion;
+import kr.relic.fx.Fx;
+import kr.relic.fx.Phantoms;
 import kr.relic.net.RelicNet;
 import kr.relic.registry.RelicSounds;
 import net.minecraft.entity.Entity;
@@ -40,6 +42,10 @@ public class StillDomain extends SkillSession {
 		world.playSound(null, center.x, center.y + 1, center.z, RelicSounds.ULT_TEMPO, SoundCategory.PLAYERS, 1.3F, 1.0F);
 		RelicNet.sendToSelfAndTracking(player, new RelicNet.MotionPayload(player.getId(), Motion.ULT_TEMPO.ordinal(), false));
 		RelicNet.send(player, new RelicNet.ShakePayload(0.25F, 8));
+		Fx.circle(world, Phantoms.Kind.CLOCK, center, CYAN, BladeConfig.TEMPO_RADIUS * 2.1F, BladeConfig.TEMPO_TICKS, -0.25F);
+		Fx.circle(world, Phantoms.Kind.RUNE, center.add(0, 0.02, 0), 0xFFFFFF, 3.2F, BladeConfig.TEMPO_TICKS, 1.0F);
+		Fx.glow(world, center.add(0, 1.2, 0), CYAN, 4.0F, 8);
+		Fx.screen(player, RelicNet.ScreenFxPayload.TIMESTOP, 0x707FF6FF, BladeConfig.TEMPO_TICKS);
 	}
 
 	public int counters() {
@@ -110,6 +116,7 @@ public class StillDomain extends SkillSession {
 			}
 		}
 		Vec3d s = player.getEyePos().add(player.getRotationVector().multiply(0.8));
+		Fx.spark(world, s, 0xFFFFFF, 1.4F, 4);
 		world.spawnParticles(ParticleTypes.CRIT, s.x, s.y, s.z, 12, 0.2, 0.2, 0.2, 0.4);
 		world.playSound(null, player.getX(), player.getEyeY(), player.getZ(), RelicSounds.PARRY_CLANG, SoundCategory.PLAYERS, 1.0F,
 				1.3F);
@@ -133,8 +140,12 @@ public class StillDomain extends SkillSession {
 				Vec3d p = eye.lerp(c, i / 10.0);
 				world.spawnParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0, 0, 0, 0);
 			}
-			world.spawnParticles(ParticleTypes.SWEEP_ATTACK, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+			Fx.slash(world, c, c.subtract(eye), 0xFFFFFF, 2.6F, world.getRandom().nextInt(80) - 40, 6, 0);
 		}
+		Phantoms.Ghost big = Fx.slash(world, eye, player.getRotationVector(), CYAN, BladeConfig.TEMPO_RADIUS * 2.2F, 0, 9, 0);
+		float base = player.getYaw();
+		big.step = g -> g.rot = Fx.flat(base + 360 * g.progress(), 0);
+		Fx.screen(player, RelicNet.ScreenFxPayload.FLASH, 0xC0FFFFFF, 8);
 		world.playSound(null, eye.x, eye.y, eye.z, RelicSounds.WAVE_SLASH, SoundCategory.PLAYERS, 1.3F, 0.6F);
 		RelicNet.sendToSelfAndTracking(player, new RelicNet.MotionPayload(player.getId(), Motion.ULT_TEMPO_FLASH.ordinal(), false));
 		RelicNet.send(player, new RelicNet.ShakePayload(0.8F, 12));

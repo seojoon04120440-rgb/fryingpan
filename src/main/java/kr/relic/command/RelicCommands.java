@@ -64,8 +64,18 @@ public final class RelicCommands {
 														EvolutionPath.byKey(StringArgumentType.getString(ctx, "path")))))))
 						.then(CommandManager.literal("cooldown").executes(ctx -> {
 							Skills.resetCooldowns(ctx.getSource().getPlayerOrThrow());
+							kr.relic.blade.Companion.resetSave(ctx.getSource().getPlayerOrThrow());
 							return ok(ctx, "command.relicblade.cooldown");
 						}))
+						.then(CommandManager.literal("bond")
+								.then(CommandManager.argument("amount", IntegerArgumentType.integer(0, kr.relic.blade.Bond.MAX)).executes(ctx -> {
+									ItemStack stack = held(ctx);
+									BladeData data = BladeProgress.get(stack).withBond(IntegerArgumentType.getInteger(ctx, "amount"));
+									BladeProgress.set(stack, data);
+									ctx.getSource().sendFeedback(() -> Text.translatable("command.relicblade.bond", data.bond(),
+											Text.translatable("bond.relicblade." + data.bondTier())), false);
+									return 1;
+								})))
 						.then(CommandManager.literal("xp")
 								.then(CommandManager.argument("amount", IntegerArgumentType.integer(1, 100000)).executes(ctx -> {
 									ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();

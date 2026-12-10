@@ -1,0 +1,160 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:custom_model_data",
+  "index": 0,
+  "cases": [
+   {
+    "when": "glow",
+    "model": {
+     "type": "minecraft:model",
+     "model": "relicblade:item/phantom/glow",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": 16777215
+      }
+     ]
+    }
+   },
+   {
+    "when": "crescent",
+    "model": {
+     "type": "minecraft:model",
+     "model": "relicblade:item/phantom/crescent",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": 16777215
+      }
+     ]
+    }
+   },
+   {
+    "when": "ring",
+    "model": {
+     "type": "minecraft:model",
+     "model": "relicblade:item/phantom/ring",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": 16777215
+      }
+     ]
+    }
+   },
+   {
+    "when": "clock",
+    "model": {
+     "type": "minecraft:model",
+     "model": "relicblade:item/phantom/clock",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": 16777215
+      }
+     ]
+    }
+   },
+   {
+    "when": "rune",
+    "model": {
+     "type": "minecraft:model",
+     "model": "relicblade:item/phantom/rune",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": 16777215
+      }
+     ]
+    }
+   },
+   {
+    "when": "void",
+    "model": {
+     "type": "minecraft:model",
+     "model": "relicblade:item/phantom/void",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": 16777215
+      }
+     ]
+    }
+   },
+   {
+    "when": "moon",
+    "model": {
+     "type": "minecraft:model",
+     "model": "relicblade:item/phantom/moon",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": 16777215
+      }
+     ]
+    }
+   },
+   {
+    "when": "blade",
+    "model": {
+     "type": "minecraft:model",
+     "model": "relicblade:item/phantom/blade",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": 16777215
+      }
+     ]
+    }
+   },
+   {
+    "when": "spark",
+    "model": {
+     "type": "minecraft:model",
+     "model": "relicblade:item/phantom/spark",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": 16777215
+      }
+     ]
+    }
+   },
+   {
+    "when": "streak",
+    "model": {
+     "type": "minecraft:model",
+     "model": "relicblade:item/phantom/streak",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": 16777215
+      }
+     ]
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "relicblade:item/phantom/glow",
+   "tints": [
+    {
+     "type": "minecraft:custom_model_data",
+     "index": 0,
+     "default": 16777215
+    }
+   ]
+  }
+ }
+}

@@ -100,6 +100,44 @@ public final class BladeConfig {
 	/** 흡수: 파동이 맞힐 때마다 체력 회복 */
 	public static final float ABSORB_LIFESTEAL = 1.0F;
 
+	// ── 0.3.0 새 기술
+	/** 추락 참격: 공중에서 웅크리면 내리꽂힌다 (이만큼 떨어지고 있을 때부터) */
+	public static final float PLUNGE_MIN_FALL = 2.5F;
+	public static final float PLUNGE_RADIUS = 3.5F;
+	public static final float PLUNGE_BASE = 4.0F;
+	public static final float PLUNGE_PER_BLOCK = 1.2F;
+	public static final float PLUNGE_MAX = 18.0F;
+	public static final int PLUNGE_COOLDOWN = 40;
+	/** 발도 일섬: 우클릭을 이만큼 누르고 있다가 떼면 */
+	public static final int IAI_CHARGE = 30;
+	public static final float IAI_RANGE = 8.0F;
+	public static final float IAI_DAMAGE = 9.0F;
+	/** 단계당 추가 */
+	public static final float IAI_PER_LEVEL = 1.5F;
+	public static final int IAI_COOLDOWN = 60;
+	/** 패링 성공 뒤 이 틱 안에 치면 반격 일격 */
+	public static final int COUNTER_WINDOW = 25;
+	public static final float COUNTER_DAMAGE = 5.0F;
+	/** 대시 직후 이 틱 안에 치면 연계 베기 (대상 둘레) */
+	public static final int DASH_LINK_WINDOW = 15;
+	public static final float DASH_LINK_DAMAGE = 5.0F;
+
+	// ── Lv.5 두 번째 궁극기 (웅크리고 X)
+	public static final int ULT2_COOLDOWN = 20 * 45;
+	/** 혈월 낙인: 16블록 안 적에 낙인 → 1.5초 뒤 거대한 초승달이 모두를 벤다, 체력 30% 이하는 처형 */
+	public static final float MOON_RANGE = 16.0F;
+	public static final float MOON_DAMAGE = 14.0F;
+	public static final float MOON_EXECUTE = 0.3F;
+	/** 무명일섬: 14블록 안 적 최대 8을 멈춘 시간 속에서 지나치며 벤 뒤 한꺼번에 */
+	public static final float NAMELESS_RANGE = 14.0F;
+	public static final int NAMELESS_TARGETS = 8;
+	public static final float NAMELESS_DAMAGE = 16.0F;
+	/** 사건의 지평선: 8초 동안 둘레 6블록 흡수 → 해방 */
+	public static final int HORIZON_TICKS = 160;
+	public static final float HORIZON_RADIUS = 6.0F;
+	public static final float HORIZON_DRAIN = 1.5F;
+	public static final float HORIZON_BURST = 8.0F;
+
 	// ── 대사
 	/** 어떤 대사든 한 번 나온 뒤 다음 대사까지 최소 간격 (우선순위가 높은 대사는 무시) */
 	public static final int DIALOGUE_GLOBAL_GAP = 50;

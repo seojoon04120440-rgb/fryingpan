@@ -164,6 +164,8 @@ public final class DrawCutscene {
 					bx, by + 0.2, bz, 40, 0.5, 0.15, 0.5, 0.15);
 			world.spawnParticles(ParticleTypes.EXPLOSION, bx, by + 0.4, bz, 1, 0, 0, 0, 0);
 			RelicNet.send(player, new RelicNet.ShakePayload(1.0F, 16));
+			kr.relic.fx.Fx.glow(world, new Vec3d(bx, by + 1.6, bz), 0xFF2A1A, 4.0F, 10);
+			kr.relic.fx.Fx.shockwave(world, new Vec3d(bx, by, bz), 0xFF3020, 0.8F, 9.0F, 12);
 		}
 		// 뽑아 올린 검의 붉은 노이즈 (플레이어 머리 위)
 		if (t >= DrawScript.YANK && t < DrawScript.LOWER) {

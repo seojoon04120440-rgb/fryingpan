@@ -19,6 +19,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -105,9 +106,20 @@ public class RelicBladeItem extends Item implements GeoItem {
 	@Override
 	public boolean onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
 		if (user instanceof ServerPlayerEntity player) {
-			BladeCombat.onGuardEnd(player);
+			BladeCombat.onGuardEnd(player, getMaxUseTime(stack, user) - remainingUseTicks);
 		}
 		return false;
+	}
+
+	@Override
+	public void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
+		// 발도 일섬 차지 완료 순간: 칼날에 빛이 모인다
+		if (world instanceof ServerWorld serverWorld && getMaxUseTime(stack, user) - remainingUseTicks == BladeConfig.IAI_CHARGE) {
+			Vec3d hand = user.getEyePos().add(user.getRotationVector().multiply(0.6)).add(0, -0.4, 0);
+			kr.relic.fx.Fx.spark(serverWorld, hand, kr.relic.skill.DashSlash.colorOf(BladeProgress.get(stack)), 1.2F, 6);
+			serverWorld.playSound(null, user.getX(), user.getEyeY(), user.getZ(), kr.relic.registry.RelicSounds.PULSE,
+					net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 1.8F);
+		}
 	}
 
 	@Override
@@ -132,7 +144,7 @@ public class RelicBladeItem extends Item implements GeoItem {
 	/** 이름 번역 키 (Lv.4 는 분기마다 이름이 다르다) */
 	public static String nameKey(BladeData data) {
 		String key = "item.relicblade.relic_blade." + data.stage().key;
-		return data.stage() == BladeStage.ASCENDED && data.path().isPresent() ? key + "." + data.path().get().key : key;
+		return data.level() >= BladeStage.ASCENDED.level && data.path().isPresent() ? key + "." + data.path().get().key : key;
 	}
 
 	@Override
@@ -167,7 +179,7 @@ public class RelicBladeItem extends Item implements GeoItem {
 			}
 			tooltip.add(lean);
 		}
-		if (stage == BladeStage.ASCENDED && data.pathOrLeaning() == EvolutionPath.ABSORB) {
+		if (stage.level >= BladeStage.ASCENDED.level && data.pathOrLeaning() == EvolutionPath.ABSORB) {
 			tooltip.add(Text.translatable("tooltip.relicblade.charge", data.charge(), BladeConfig.MAX_CHARGE)
 					.withColor(EvolutionPath.ABSORB.color));
 		}
@@ -177,7 +189,17 @@ public class RelicBladeItem extends Item implements GeoItem {
 		data.path().ifPresent(path -> {
 			tooltip.add(Text.translatable("path.relicblade." + path.key).withColor(path.color));
 			tooltip.add(Text.translatable("ult.relicblade." + path.key).formatted(Formatting.GRAY));
+			if (stage.has(BladeStage.Ability.ULTIMATE_TWO)) {
+				tooltip.add(Text.translatable("ult2.relicblade." + path.key).formatted(Formatting.GOLD));
+			}
 		});
+		// 유대
+		int tier = data.bondTier();
+		tooltip.add(Text.translatable("tooltip.relicblade.bond", Text.translatable("bond.relicblade." + tier),
+				Math.round(Bond.progress(data.bond()) * 100)).withColor(0xFFC860));
+		if (stage.has(BladeStage.Ability.PARRY)) {
+			tooltip.add(Text.translatable("tooltip.relicblade.moves").formatted(Formatting.DARK_GRAY));
+		}
 	}
 
 	private static Text gaugeLine(BladeData data) {

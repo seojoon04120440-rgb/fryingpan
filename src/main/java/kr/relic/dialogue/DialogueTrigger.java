@@ -32,7 +32,30 @@ public enum DialogueTrigger {
 	// 0.2.0: Lv.3·Lv.4
 	DASH("dash", 200, 0.4F, false, false),
 	ULT("ult", 0, 1.0F, true, false),
-	ULT_READY("ult_ready", 600, 0.7F, false, false);
+	ULT_READY("ult_ready", 600, 0.7F, false, false),
+	// 0.3.0: 새 기술·콤보·스타일
+	PLUNGE("plunge", 200, 0.5F, false, false),
+	IAI("iai", 200, 0.6F, false, false),
+	COUNTER("counter", 200, 0.5F, false, false),
+	STYLE_S("style_s", 600, 1.0F, false, false),
+	STYLE_SSS("style_sss", 1200, 1.0F, true, false),
+	ULT2("ult2", 0, 1.0F, true, false),
+	// 0.3.0: 관계
+	BOND_UP("bond_up", 0, 1.0F, true, false),
+	NAMED("named", 200, 1.0F, true, false),
+	SAVED("saved", 0, 1.0F, true, false),
+	WARN_BEHIND("warn_behind", 200, 1.0F, true, false),
+	// 0.3.0: 검이 먼저 말을 거는 상황 (핫바에 있을 때)
+	NIGHT("night", 20 * 60 * 15, 1.0F, false, false),
+	RAIN("rain", 20 * 60 * 8, 1.0F, false, false),
+	THUNDER("thunder", 20 * 60 * 8, 1.0F, false, false),
+	CAVE("cave", 20 * 60 * 8, 0.8F, false, false),
+	NETHER("nether", 20 * 60 * 10, 1.0F, false, false),
+	END("end", 20 * 60 * 10, 1.0F, false, false),
+	BOSS("boss", 20 * 60 * 3, 1.0F, true, false),
+	OTHER_WEAPON("other_weapon", 20 * 60 * 3, 1.0F, false, false),
+	HUNGRY("hungry", 20 * 60 * 4, 1.0F, false, false),
+	BURNING("burning", 20 * 30, 1.0F, false, false);
 
 	public final String key;
 	public final int cooldown;

@@ -32,7 +32,8 @@ import net.minecraft.util.Identifier;
  *   "replace": false,        // true 면 같은 단계의 앞서 읽은 대사를 버리고 이 파일로 바꿈 (데이터팩용)
  *   "lines": {
  *     "kill": ["문자열", {"text": "문자열", "weight": 3, "glitch": false}],
- *     "boot": ["순서대로 전부 말함", "..."]
+ *     "boot": ["순서대로 전부 말함", "..."],
+ *     "kill+3": ["유대 '신뢰'(3단계)부터 섞여 나오는 대사"]
  *   }
  * }
  * </pre>
@@ -84,21 +85,28 @@ public final class DialogueLoader implements SimpleSynchronousResourceReloadList
 		Map<DialogueTrigger, List<DialoguePool.Line>> lines = new EnumMap<>(DialogueTrigger.class);
 		if (root.has("lines")) {
 			for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("lines").entrySet()) {
-				DialogueTrigger trigger = DialogueTrigger.byKey(e.getKey());
+				String key = e.getKey();
+				int minBond = 0;
+				int plus = key.indexOf('+');
+				if (plus > 0) {
+					minBond = Integer.parseInt(key.substring(plus + 1).trim());
+					key = key.substring(0, plus);
+				}
+				DialogueTrigger trigger = DialogueTrigger.byKey(key);
 				if (trigger == null) {
 					RelicMod.LOG.warn("모르는 대사 상황 '{}' (단계 {})", e.getKey(), level);
 					continue;
 				}
-				List<DialoguePool.Line> list = new ArrayList<>();
+				List<DialoguePool.Line> list = new ArrayList<>(lines.getOrDefault(trigger, List.of()));
 				JsonArray array = e.getValue().getAsJsonArray();
 				for (JsonElement item : array) {
 					if (item.isJsonPrimitive()) {
-						list.add(new DialoguePool.Line(item.getAsString(), 1, null));
+						list.add(new DialoguePool.Line(item.getAsString(), 1, null, minBond));
 					} else {
 						JsonObject o = item.getAsJsonObject();
 						list.add(new DialoguePool.Line(o.get("text").getAsString(),
 								o.has("weight") ? Math.max(1, o.get("weight").getAsInt()) : 1,
-								o.has("glitch") ? o.get("glitch").getAsBoolean() : null));
+								o.has("glitch") ? o.get("glitch").getAsBoolean() : null, minBond));
 					}
 				}
 				lines.put(trigger, List.copyOf(list));

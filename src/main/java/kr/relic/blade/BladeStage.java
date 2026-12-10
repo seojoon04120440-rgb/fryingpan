@@ -24,12 +24,16 @@ public enum BladeStage {
 	OVERDRIVE(3, "overdrive", "relic_blade_lv3", 1500, 9.0, -2.4, Persona.RIVAL, Formatting.AQUA, true,
 			EnumSet.of(Ability.DATA_ABSORB, Ability.PARRY, Ability.THIRD_HIT_WAVE, Ability.DASH_SLASH, Ability.PULSE_ON_HIT)),
 	/** Lv.4 최종 진화: 전투 성향으로 분기 ({@link EvolutionPath}), 분기별 궁극기와 패시브 */
-	ASCENDED(4, "ascended", "relic_blade_lv4", 0, 12.0, -2.2, Persona.PARTNER, Formatting.LIGHT_PURPLE, true,
+	ASCENDED(4, "ascended", "relic_blade_lv4", 3000, 12.0, -2.2, Persona.PARTNER, Formatting.LIGHT_PURPLE, true,
 			EnumSet.of(Ability.DATA_ABSORB, Ability.PARRY, Ability.THIRD_HIT_WAVE, Ability.DASH_SLASH, Ability.PULSE_ON_HIT,
-					Ability.ULTIMATE));
+					Ability.ULTIMATE)),
+	/** Lv.5 각성: 분기의 최종 형태, 두 번째 궁극기 (웅크리고 X) */
+	ZENITH(5, "zenith", "relic_blade_lv5", 0, 14.0, -2.0, Persona.PARTNER, Formatting.GOLD, true,
+			EnumSet.of(Ability.DATA_ABSORB, Ability.PARRY, Ability.THIRD_HIT_WAVE, Ability.DASH_SLASH, Ability.PULSE_ON_HIT,
+					Ability.ULTIMATE, Ability.ULTIMATE_TWO));
 
 	/** 진화로 도달할 수 있는 최고 단계. 단계를 더 만들면 상수를 추가하고 이 값을 올린다. */
-	public static final int maxPrototypeLevel = 4;
+	public static final int maxPrototypeLevel = 5;
 
 	public final int level;
 	/** 번역 키·대사 파일에 쓰는 이름 */
@@ -109,7 +113,9 @@ public enum BladeStage {
 		/** 타격 시 에너지 파동 추가 피해 (Lv.3) */
 		PULSE_ON_HIT,
 		/** 분기별 궁극기 (Lv.4) */
-		ULTIMATE
+		ULTIMATE,
+		/** 분기별 두 번째 궁극기 (Lv.5) */
+		ULTIMATE_TWO
 	}
 
 	/** 말투 (대사 풀은 data/relicblade/blade_dialogue/lv{n}.json) */

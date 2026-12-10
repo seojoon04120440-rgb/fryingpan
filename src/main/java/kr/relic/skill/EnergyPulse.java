@@ -42,7 +42,7 @@ public final class EnergyPulse {
 			return;
 		}
 		BladeData data = BladeProgress.get(stack);
-		EvolutionPath path = data.stage() == BladeStage.ASCENDED ? data.pathOrLeaning() : null;
+		EvolutionPath path = data.level() >= BladeStage.ASCENDED.level ? data.pathOrLeaning() : null;
 		ServerWorld world = player.getServerWorld();
 		DamageSource source = world.getDamageSources().indirectMagic(player, player);
 		float main = BladeConfig.PULSE_DAMAGE * (crit && path == EvolutionPath.FURY ? 1.6F : 1.0F);
@@ -68,6 +68,13 @@ public final class EnergyPulse {
 					0, 0);
 		}
 		world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, 6, 0.25, 0.3, 0.25, 0.2);
+		kr.relic.fx.Phantoms.Ghost ring = kr.relic.fx.Phantoms.spawn(world, kr.relic.fx.Phantoms.Kind.RING, color, c,
+				new org.joml.Quaternionf().rotationX((float) (-Math.PI / 2)), 0.5F, 5, false);
+		ring.grow = BladeConfig.PULSE_RADIUS * 2 / 0.5F * 0.5F;
+		ring.fade = 1;
+		if (splash > 0) {
+			kr.relic.blade.StyleMeter.add(player, kr.relic.blade.StyleMeter.Act.PULSE);
+		}
 		world.playSound(null, c.x, c.y, c.z, RelicSounds.PULSE, SoundCategory.PLAYERS, 0.55F, 0.9F + world.getRandom().nextFloat() * 0.3F);
 		if (path == EvolutionPath.ABSORB && hits > 0) {
 			player.heal(BladeConfig.ABSORB_LIFESTEAL);

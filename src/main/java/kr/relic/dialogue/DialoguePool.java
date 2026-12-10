@@ -25,8 +25,15 @@ public record DialoguePool(int level, Optional<EvolutionPath> path, boolean glit
 		return key(level, path);
 	}
 
-	/** 대사 한 줄. weight 가 클수록 자주 나온다. glitch 가 null 이면 풀의 기본값 */
-	public record Line(String text, int weight, Boolean glitch) {
+	/**
+	 * 대사 한 줄. weight 가 클수록 자주 나온다. glitch 가 null 이면 풀의 기본값.
+	 * minBond: 이 유대 단계부터 나온다 (JSON 의 "kill+3" 같은 키). 높은 단계 대사일수록 더 자주 고른다.
+	 */
+	public record Line(String text, int weight, Boolean glitch, int minBond) {
+		public Line(String text, int weight, Boolean glitch) {
+			this(text, weight, glitch, 0);
+		}
+
 		public boolean glitchOr(boolean fallback) {
 			return glitch == null ? fallback : glitch;
 		}

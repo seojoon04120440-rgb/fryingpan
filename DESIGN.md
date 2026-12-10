@@ -55,11 +55,14 @@ src/client/java/kr/relic/client/        (클라이언트)
 
 | 키 | 형 | 뜻 |
 |---|---|---|
-| `level` | int | 단계 (BladeStage.level, 1~4) |
+| `level` | int | 단계 (BladeStage.level, 1~5) |
 | `xp` | int | 이번 단계에서 쌓은 전투 데이터. 게이지 100% 에서 멈춤 (진화는 주인이 결정) |
 | `log` | CombatLog | swings, whiffs, mashes, hits, crits, kills, hurt, parries, perfect_parries, waves, dashes, absorbs |
 | `ready_announced` | bool | 게이지 100% 대사를 이미 했는가 |
-| `path` | "fury"/"tempo"/"absorb" | Lv.4 분기 (Lv.3 → 4 진화 순간에 정해짐) |
+| `path` | "fury"/"tempo"/"absorb" | Lv.4 분기 (Lv.3 → 4 진화 순간에 정해짐, Lv.5 로 이어짐) |
+| `charge` | int | 공허 충전 (흡수 분기) |
+| `bond` | int | 유대 0~2000 (`Bond`: 100 경계, 300 인정, 700 신뢰, 1500 유대) |
+| `name` | string | 모루로 붙인 이름 (대사창 화자, `{name}`) |
 
 아이템에 저장되므로 상자·친구에게 넘겨도 진화 상태가 따라간다. 클라이언트로도 동기화되어 모델과 HUD 가 단계를 안다.
 모든 필드가 `optionalFieldOf` 라서 항목을 추가해도 예전 저장 데이터가 깨지지 않는다.
@@ -73,7 +76,8 @@ src/client/java/kr/relic/client/        (클라이언트)
 | 1 | `???` 불량 AI 코어 / 낡은 목검 | 200 | 5 / -2.9 | 막 휘두르기, 데이터 흡수 | HOSTILE | 구현 |
 | 2 | `??? [각성 프로토콜]` | 600 | 7 / -2.6 | + 패링, 3타 검기 | GRUDGING | 구현 |
 | 3 | `??? [오버드라이브]` | 1500 | 9 / -2.4 | + 대시 참격, 타격 파동 | RIVAL | 구현 |
-| 4 | `[적혈] / [정적] / [공허]` | - | 12 / -2.2 | + 분기 궁극기·패시브 | PARTNER (+분기 말투) | 구현 |
+| 4 | `[적혈] / [정적] / [공허]` | 3000 | 12 / -2.2 | + 분기 궁극기·패시브 | PARTNER (+분기 말투) | 구현 |
+| 5 | `[핏빛 달] / [이름 없는 섬광] / [사건의 지평선]` | - | 14 / -2.0 | + 두 번째 궁극기 (웅크리고 X) | PARTNER (+분기 말투) | 구현 |
 
 Lv.4 분기는 Lv.3 → 4 진화 순간 `EvolutionPath.decide(log)`: 극딜 = 치명타×3 + 처치×1.5 + 대시×2 + 난타×0.3 + 적중×0.2,
 패링 = 패링×4 + 완벽 패링×6 + 대시×1 − 피격×0.5, 흡수 = 파동 번짐×1.5 + 검기×3 + 피격×1 + 처치×0.5.
@@ -91,9 +95,11 @@ Lv.4 분기는 Lv.3 → 4 진화 순간 `EvolutionPath.decide(log)`: 극딜 = �
 ```
 
 - 대본(`boot`, `evolve_done`): 적힌 순서대로 전부, 앞 줄을 읽을 시간을 두고.
-- 자리표시자: `{player} {kills} {whiffs} {hits} {xp} {need} {percent}`
+- 자리표시자: `{player} {kills} {whiffs} {hits} {xp} {need} {percent} {name} {bond}`
+- 유대 대사: 키 뒤에 `+N` (`"kill+3"`) → 유대 N단계부터 섞이고, 높은 단계 대사일수록 자주 나온다.
+- 상황 대사(`Companion`): 핫바에 검이 있으면 5초마다 네더·엔드·보스·다른 무기·불·허기·동굴·뇌우·비·밤 중 하나.
 - 파일: `src/main/resources/data/relicblade/blade_dialogue/lv1.json` ~ `lv4.json`, Lv.4 분기 전용 `lv4_fury / lv4_tempo / lv4_absorb.json` (`"path"` 키).
-  찾는 순서: 분기 전용 → 그 단계 → 아래 단계. 자리표시자에 `{path}`(분기·성향 이름), `{lean}`(성향 %) 추가. 데이터팩에서 같은 형식으로 추가하거나 `"replace": true` 로 갈아끼운다.
+  찾는 순서: (그 단계 분기 전용 → 그 단계 공통)을 위에서 아래 단계로. 자리표시자에 `{path}`(분기·성향 이름), `{lean}`(성향 %) 추가. 데이터팩에서 같은 형식으로 추가하거나 `"replace": true` 로 갈아끼운다.
 - 말투 변화: 단계마다 파일이 따로 있고, `glitch` (글자 깨짐 효과)도 단계별 기본값이 다르다.
 
 ## 4. 흐름
@@ -111,8 +117,8 @@ Lv.4 분기는 Lv.3 → 4 진화 순간 `EvolutionPath.decide(log)`: 극딜 = �
 | 무엇 | 파일 | 코드 연결 |
 |---|---|---|
 | 단계별 검 3D 모델 (Lv.1·2·3, Lv.4 분기 3) | `assets/relicblade/geo/item/relic_blade_lv{n}.geo.json` + `textures/item/relic_blade_lv{n}.png` (+ `_glowmask.png`) | `client/render/BladeModels` |
-| Lv.4 분기 모델 | `relic_blade_lv4_fury / _tempo / _absorb` | 같음 (없으면 `relic_blade_lv4` → Lv.3 → …) |
-| 코어 점멸 등 아이템 애니메이션 | `animations/item/relic_blade.animation.json` (`idle`, `ready`), 뼈 `core`, `blade`, `energy`(에너지 칼날 떨림), `orbit`(도는 고리·파편), `orb` — 모델에 없는 뼈는 건너뜀 | `RelicBladeItem.registerControllers` |
+| Lv.4·5 분기 모델 | `relic_blade_lv4_fury`, `relic_blade_lv5_tempo` … | 같음 (없으면 아래 단계의 같은 분기 → …) |
+| 코어 점멸 등 아이템 애니메이션 | `animations/item/relic_blade.animation.json` (`idle`, `ready`), 뼈 `core`, `blade`, `energy`(에너지 칼날 떨림), `orbit`(도는 고리·파편), `orb`, Lv.5 `halo`(광륜), `orbit2`(반대로 도는 궤도), `trim` — 모델에 없는 뼈는 건너뜀 | `RelicBladeItem.registerControllers` |
 | 손에 든 위치·크기 | `models/item/relic_blade.json` 의 `display` (블록벤치 Display 탭 값) | - |
 | 꽂힌 검 + 바위 | `geo/entity/embedded_blade.geo.json` 등, 애니메이션 `idle / struggle / drawn`, 뼈 `sword`, `core`, `chunk_a`, `chunk_b` | `client/render/EmbeddedBladeRenderer` |
 | 플레이어 모션 | `assets/relicblade/player_animations/{이름}.json` (Emotecraft v3) | `blade/Motion` + `client/anim/PlayerMotions` |
@@ -121,11 +127,19 @@ Lv.4 분기는 Lv.3 → 4 진화 순간 `EvolutionPath.decide(log)`: 극딜 = �
 애니메이션은 *Export Animations* 로 `relic_blade.animation.json` 에 `idle` / `ready` 이름으로. 코드 수정은 필요 없다.
 지금 들어 있는 모델은 `tools/gen_models.py` 가 만든 것이고 블록벤치로 그대로 열린다 (File → Open Model → .geo.json).
 
+### 0.3.0 연출 (`fx/`)
+
+- `Phantoms`: 아이템 디스플레이 엔티티로 띄우는 3D 환영. 모양(`Kind`: glow, crescent, ring, clock, rune, void, moon, blade, spark, streak)은
+  `items/phantom.json` 이 CustomModelData 문자열로 고르고 색은 CustomModelData 색으로 칠한다. 매 틱 크기·회전·위치를 보간, 수명이 끝나면 사라지고
+  서버가 다시 켜질 때 남은 것은 태그(`relicblade_phantom`)로 지운다. 동시에 최대 240개.
+- `Fx`: 참격·충격파·빛·불꽃·잔광·칼날·마법진 + 화면 효과(`ScreenFxPayload`: 섬광, 가장자리, 시간 정지, 맥박).
+- 모양 바꾸기: `tools/gen_phantoms.py` 또는 `textures/item/phantom/{kind}.png` 를 덮어쓰기 (흰색일수록 지정 색이 그대로).
+
 ## 6. 확장 방법
 
 - **새 기술**: `SkillSession` 을 상속해 `step` 을 채우고 `Skills.start` (재사용 대기는 `Skills` 에). 무적·자동 반격은 `invulnerable`/`allowDamage`.
 - **새 분기**: `EvolutionPath` 에 상수와 점수식 → `Skills.tryUltimate` 의 switch 에 궁극기 → `lv4_{분기}.json` 대사 → 모델 `relic_blade_lv4_{분기}`.
-- **Lv.5 같은 새 단계**: `BladeStage` 에 상수 추가, `maxPrototypeLevel` 올리기, 모델 `relic_blade_lv5`, 대사 `lv5.json`.
+- **Lv.6 같은 새 단계**: `BladeStage` 에 상수 추가, `maxPrototypeLevel` 올리기, 모델 `relic_blade_lv6(_분기)`, 대사 `lv6.json`.
 - **새 대사 상황**: `DialogueTrigger` 에 상수 추가 → JSON 에 같은 키 → 상황이 생기는 곳에서 `DialogueManager.say`.
 - **새 모션**: `Motion` 맨 뒤에 상수 추가 → `tools/gen_player_anims.py` 에 키프레임 → 재생은 `PlayerMotions.play` 또는 서버에서 `MotionPayload`.
 - **새 로그 항목**: `CombatLog` 필드·CODEC·`Stat`·배열 변환에 추가 (`optionalFieldOf` 라 예전 데이터 호환).

@@ -20,6 +20,8 @@ import net.minecraft.util.Rarity;
 /** 아이템과 크리에이티브 탭 */
 public final class RelicItems {
 	public static Item RELIC_BLADE;
+	/** 3D 환영(디스플레이 엔티티)에 쓰는 보이지 않는 아이템. 크리에이티브 탭에 없음 */
+	public static Item PHANTOM;
 
 	public static final RegistryKey<ItemGroup> GROUP = RegistryKey.of(RegistryKeys.ITEM_GROUP, RelicMod.id("main"));
 
@@ -33,13 +35,16 @@ public final class RelicItems {
 				.component(RelicComponents.BLADE, BladeData.DEFAULT)
 				.attributeModifiers(BladeProgress.attributesFor(BladeStage.DORMANT))));
 
+		RegistryKey<Item> phantomKey = RegistryKey.of(RegistryKeys.ITEM, RelicMod.id("phantom"));
+		PHANTOM = Registry.register(Registries.ITEM, phantomKey, new Item(new Item.Settings().registryKey(phantomKey).maxCount(1)));
+
 		Registry.register(Registries.ITEM_GROUP, GROUP, FabricItemGroup.builder()
 				.icon(() -> new ItemStack(RELIC_BLADE))
 				.displayName(Text.translatable("itemGroup.relicblade"))
 				.entries((context, entries) -> {
 					// 단계별로 하나씩, Lv.4 는 분기 셋 (모델 확인·테스트용)
 					for (BladeStage stage : BladeStage.values()) {
-						if (stage == BladeStage.ASCENDED) {
+						if (stage == BladeStage.ASCENDED || stage == BladeStage.ZENITH) {
 							for (EvolutionPath path : EvolutionPath.values()) {
 								entries.add(stackAt(stage, path));
 							}
@@ -60,7 +65,7 @@ public final class RelicItems {
 	public static ItemStack stackAt(BladeStage stage, EvolutionPath path) {
 		ItemStack stack = new ItemStack(RELIC_BLADE);
 		BladeData data = BladeData.DEFAULT.withLevel(stage.level);
-		if (stage == BladeStage.ASCENDED) {
+		if (stage.level >= BladeStage.ASCENDED.level) {
 			data = data.withPath(path);
 		}
 		BladeProgress.set(stack, data);

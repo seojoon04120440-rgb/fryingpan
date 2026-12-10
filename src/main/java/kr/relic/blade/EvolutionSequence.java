@@ -74,6 +74,9 @@ public final class EvolutionSequence {
 		RelicNet.send(player, new RelicNet.CutscenePayload(RelicNet.CutscenePayload.EVOLVE, player.getX(), player.getY(),
 				player.getZ(), player.getYaw()));
 		DialogueManager.say(player, data, DialogueTrigger.EVOLVE_START);
+		int color = kr.relic.skill.DashSlash.colorOf(data, 0xFF3030);
+		kr.relic.fx.Fx.circle(world, kr.relic.fx.Phantoms.Kind.RUNE, player.getPos(), color, 4.5F, BladeConfig.EVOLVE_LENGTH, 1.5F);
+		kr.relic.fx.Fx.screen(player, RelicNet.ScreenFxPayload.VIGNETTE, 0x90000000 | (color & 0xFFFFFF), BladeConfig.EVOLVE_SWAP);
 		return true;
 	}
 
@@ -140,6 +143,13 @@ public final class EvolutionSequence {
 			world.spawnParticles(ParticleTypes.END_ROD, cx, cy, cz, 30, 0.2, 0.2, 0.2, 0.35);
 			world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, cx, cy, cz, 40, 0.6, 0.6, 0.6, 0.5);
 			RelicNet.send(player, new RelicNet.ShakePayload(1.0F, 18));
+			int newColor = kr.relic.skill.DashSlash.colorOf(after, 0xFF5040);
+			kr.relic.fx.Fx.glow(world, new net.minecraft.util.math.Vec3d(cx, cy, cz), newColor, 6.0F, 12);
+			kr.relic.fx.Fx.shockwave(world, player.getPos(), newColor, 1.0F, 14.0F, 14);
+			kr.relic.fx.Fx.blade(world, new net.minecraft.util.math.Vec3d(cx, cy + 1.5, cz), new net.minecraft.util.math.Vec3d(0, 1, 0),
+					newColor, 5.0F, 20);
+			kr.relic.fx.Fx.screen(player, RelicNet.ScreenFxPayload.FLASH, 0xE0FFFFFF, 10);
+			BladeCombat.bond(player, stack, Bond.EVOLVE);
 			BladeStage stage = after.stage();
 			DialogueManager.system(player, stage.level, "system.relicblade.unlocked", RelicBladeItem.nameKey(after));
 		} else if (t % 3 == 0) {

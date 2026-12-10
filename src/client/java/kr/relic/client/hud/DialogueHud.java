@@ -26,7 +26,7 @@ public final class DialogueHud {
 	private static final String NOISE = "#%&@$*!?/\\<>▓▒░";
 	private static final Random RANDOM = Random.create();
 
-	private record Line(int stage, String text, int ticks, int style) {
+	private record Line(int stage, String speaker, String text, int ticks, int style) {
 		boolean glitch() {
 			return (style & RelicNet.DialoguePayload.GLITCH) != 0;
 		}
@@ -52,7 +52,7 @@ public final class DialogueHud {
 			text = parts.length == 2 ? Text.translatable(parts[0], Text.translatable(parts[1])).getString()
 					: Text.translatable(parts[0]).getString();
 		}
-		Line line = new Line(payload.stage(), text, payload.ticks(), payload.style());
+		Line line = new Line(payload.stage(), payload.speaker(), text, payload.ticks(), payload.style());
 		if (line.system()) {
 			system = line;
 			systemAge = 0;
@@ -139,8 +139,8 @@ public final class DialogueHud {
 		int accent = colorOf(stage);
 		context.fill(x, y, x + boxW, y + boxH, argb(0.62F * alpha, 0x08080A));
 		context.fill(x, y, x + 2, y + boxH, argb(alpha, accent));
-		// 화자: ??? (Lv.1 은 이름도 깜빡인다)
-		String name = stage == BladeStage.DORMANT && RANDOM.nextInt(12) == 0 ? "?¿?" : "???";
+		// 화자: 이름을 붙여 줬으면 그 이름, 아니면 ??? (Lv.1 은 이름도 깜빡인다)
+		String name = stage == BladeStage.DORMANT && RANDOM.nextInt(12) == 0 ? "?¿?" : line.speaker();
 		context.drawTextWithShadow(font, Text.literal(name).formatted(Formatting.BOLD), x + 8, y - 9, argb(alpha, accent));
 		int ty = y + 8;
 		for (OrderedText row : wrapped) {
@@ -200,6 +200,7 @@ public final class DialogueHud {
 			case AWAKENED -> 0xFF5A3C;
 			case OVERDRIVE -> 0x39E6FF;
 			case ASCENDED -> 0xD77CFF;
+			case ZENITH -> 0xFFC84A;
 		};
 	}
 

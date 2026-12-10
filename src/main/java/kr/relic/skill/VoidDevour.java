@@ -5,6 +5,8 @@ import kr.relic.blade.BladeConfig;
 import kr.relic.blade.BladeProgress;
 import kr.relic.blade.CombatLog;
 import kr.relic.blade.Motion;
+import kr.relic.fx.Fx;
+import kr.relic.fx.Phantoms;
 import kr.relic.net.RelicNet;
 import kr.relic.registry.RelicSounds;
 import net.minecraft.entity.LivingEntity;
@@ -40,6 +42,22 @@ public class VoidDevour extends SkillSession {
 		world.playSound(null, center.x, center.y, center.z, RelicSounds.ULT_ABSORB, SoundCategory.PLAYERS, 1.4F, 1.0F);
 		RelicNet.sendToSelfAndTracking(player, new RelicNet.MotionPayload(player.getId(), Motion.ULT_ABSORB.ordinal(), false));
 		RelicNet.send(player, new RelicNet.ShakePayload(0.3F, 10));
+		Phantoms.Ghost core = Phantoms.spawn(world, Phantoms.Kind.VOID, 0xFFFFFF, center, new org.joml.Quaternionf(), 3.0F,
+				BladeConfig.ABSORB_TICKS, true);
+		core.fade = 6;
+		core.step = g -> g.size = 3.0F + 0.35F * (float) Math.sin(g.age * 0.6);
+		Phantoms.Ghost halo = Fx.glow(world, center, VIOLET, 7.0F, BladeConfig.ABSORB_TICKS);
+		halo.fade = 8;
+		for (int k = 0; k < 2; k++) {
+			float tilt = k == 0 ? 0.5F : -0.7F;
+			float spin = k == 0 ? 2.0F : -1.5F;
+			Phantoms.Ghost ring = Phantoms.spawn(world, Phantoms.Kind.RUNE, VIOLET, center, new org.joml.Quaternionf(), 5.5F + k * 1.5F,
+					BladeConfig.ABSORB_TICKS, false);
+			ring.fade = 6;
+			ring.step = g -> g.rot = new org.joml.Quaternionf().rotationX((float) (-Math.PI / 2) + tilt)
+					.rotateZ(spin * (float) Math.PI * 2 * g.progress());
+		}
+		Fx.screen(player, RelicNet.ScreenFxPayload.PULSE, 0x909040FF, BladeConfig.ABSORB_TICKS);
 		// 충전은 시작할 때 쓴다
 		ItemStack blade = BladeCombat.heldBlade(player);
 		if (!blade.isEmpty()) {
@@ -119,6 +137,9 @@ public class VoidDevour extends SkillSession {
 		}
 		player.heal(Math.min(10.0F, dealt * 0.25F));
 		world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y, center.z, 1, 0, 0, 0, 0);
+		Fx.glow(world, center, 0xE0B0FF, 9.0F, 8);
+		Fx.shockwave(world, center.subtract(0, 1.0, 0), VIOLET, 1.0F, 12.0F, 12);
+		Fx.screen(player, RelicNet.ScreenFxPayload.FLASH, 0x90B060FF, 8);
 		world.spawnParticles(new DustParticleEffect(VIOLET, 2.0F), center.x, center.y, center.z, 60, 1.6, 1.2, 1.6, 0.0);
 		world.playSound(null, center.x, center.y, center.z, RelicSounds.EVOLVE_BURST, SoundCategory.PLAYERS, 1.2F, 0.7F);
 		RelicNet.send(player, new RelicNet.ShakePayload(0.7F, 14));

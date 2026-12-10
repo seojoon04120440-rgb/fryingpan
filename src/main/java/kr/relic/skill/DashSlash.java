@@ -47,11 +47,21 @@ public class DashSlash extends SkillSession {
 		RelicNet.sendToSelfAndTracking(player, new RelicNet.MotionPayload(player.getId(), Motion.LV3_DASH.ordinal(), false));
 		RelicNet.send(player, new RelicNet.ShakePayload(0.18F, 6));
 		player.stopUsingItem();
+		kr.relic.fx.Fx.glow(world, player.getPos().add(0, 1.0, 0), color, 2.2F, 6);
+		kr.relic.fx.Fx.shockwave(world, player.getPos(), color, 0.6F, 3.0F, 6);
 	}
 
-	/** 단계·분기의 색 (Lv.3 청록, Lv.4 분기 색) */
-	static int colorOf(BladeData data) {
-		return data.path().map(path -> path.color).orElse(0x45E8FF);
+	/** 단계·분기의 색 (Lv.3 청록, Lv.4+ 분기 색) */
+	public static int colorOf(BladeData data) {
+		return colorOf(data, 0x45E8FF);
+	}
+
+	/** Lv.3 미만이면 fallback */
+	public static int colorOf(BladeData data, int fallback) {
+		if (data.path().isPresent() && data.level() >= 4) {
+			return data.path().get().color;
+		}
+		return data.level() >= 3 ? 0x45E8FF : fallback;
 	}
 
 	@Override
@@ -75,6 +85,9 @@ public class DashSlash extends SkillSession {
 			world.spawnParticles(new DustParticleEffect(color, 1.4F), p.x, p.y, p.z, 2, 0.15, 0.4, 0.15, 0.0);
 		}
 		world.spawnParticles(ParticleTypes.END_ROD, now.x, now.y + 1.0, now.z, 2, 0.2, 0.3, 0.2, 0.02);
+		if (now.squaredDistanceTo(last) > 0.04) {
+			kr.relic.fx.Fx.streak(world, last.add(0, 1.0, 0), now.add(0, 1.0, 0), color, 1.4F, 6);
+		}
 		// 길 위의 대상 (한 번씩)
 		for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class,
 				player.getBoundingBox().union(player.getBoundingBox().offset(last.subtract(now))).expand(BladeConfig.DASH_HIT_RADIUS),
@@ -86,6 +99,9 @@ public class DashSlash extends SkillSession {
 				world.spawnParticles(ParticleTypes.SWEEP_ATTACK, c.x, c.y, c.z, 1, 0, 0, 0, 0);
 				world.spawnParticles(new DustParticleEffect(color, 1.8F), c.x, c.y, c.z, 10, 0.3, 0.4, 0.3, 0.0);
 				world.playSound(null, c.x, c.y, c.z, RelicSounds.WAVE_SLASH, SoundCategory.PLAYERS, 0.7F, 1.4F);
+				kr.relic.fx.Fx.slash(world, c, dir, color, 2.4F, world.getRandom().nextBoolean() ? 30 : -30, 6, 0);
+				kr.relic.blade.StyleMeter.add(player, kr.relic.blade.StyleMeter.Act.DASH);
+				kr.relic.blade.BladeCombat.bond(player, player.getMainHandStack(), kr.relic.blade.Bond.DASH_HIT);
 			}
 		}
 		last = now;
@@ -98,6 +114,8 @@ public class DashSlash extends SkillSession {
 		// 미끄러지지 않게 멈춘다
 		player.setVelocity(dir.x * 0.15, Math.min(0.0, player.getVelocity().y), dir.z * 0.15);
 		player.velocityModified = true;
+		BladeCombat.markDashEnd(player);
+		kr.relic.fx.Fx.slash(player.getServerWorld(), player.getPos().add(dir.multiply(0.8)).add(0, 1.0, 0), dir, color, 2.8F, 0, 6, 1.0);
 		ItemStack blade = BladeCombat.heldBlade(player);
 		if (blade.isEmpty()) {
 			return;

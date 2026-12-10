@@ -41,7 +41,18 @@ public enum Motion {
 	/** 패링 궁극기 마지막 일섬 */
 	ULT_TEMPO_FLASH("ult_tempo_flash", true, false),
 	/** 흡수 궁극기: 왼손을 뻗어 블랙홀을 붙잡고 검을 치켜듦 */
-	ULT_ABSORB("ult_absorb", true, false);
+	ULT_ABSORB("ult_absorb", true, false),
+	// ── 0.3.0
+	/** 추락 참격: 검을 거꾸로 세워 내리꽂는 자세 */
+	PLUNGE("plunge", true, false),
+	/** 발도 일섬 */
+	IAI("iai", true, false),
+	/** Lv.5 혈월 낙인: 검을 하늘의 달로 치켜든다 */
+	ULT2_FURY("ult2_fury", true, false),
+	/** Lv.5 사건의 지평선: 두 팔을 벌려 공허를 펼친다 */
+	ULT2_ABSORB("ult2_absorb", true, false),
+	/** 추락 참격 착지: 내리꽂고 한쪽 무릎을 굽힌다 */
+	PLUNGE_LAND("plunge_land", true, false);
 
 	/** 애니메이션 이름 (relicblade:{file}) */
 	public final String file;
