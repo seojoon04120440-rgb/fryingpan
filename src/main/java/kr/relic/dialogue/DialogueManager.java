@@ -28,7 +28,7 @@ import net.minecraft.util.math.random.Random;
  * 바로 아래 단계의 대사를 쓴다 (Lv.3 대사를 아직 안 썼으면 Lv.2 말투로 말함).
  */
 public final class DialogueManager {
-	private static volatile Map<Integer, DialoguePool> pools = new TreeMap<>();
+	private static volatile Map<String, DialoguePool> pools = new TreeMap<>();
 	private static final Map<UUID, State> STATES = new HashMap<>();
 	private static final Random RANDOM = Random.create();
 
@@ -52,18 +52,30 @@ public final class DialogueManager {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> STATES.remove(handler.player.getUuid()));
 	}
 
-	public static void setPools(Map<Integer, DialoguePool> loaded) {
+	public static void setPools(Map<String, DialoguePool> loaded) {
 		pools = new TreeMap<>(loaded);
 	}
 
-	public static Map<Integer, DialoguePool> pools() {
+	public static Map<String, DialoguePool> pools() {
 		return pools;
 	}
 
 	/** 이 단계에서 쓸 대사 목록 (없으면 아래 단계로 내려가며 찾음) */
 	public static List<DialoguePool.Line> linesFor(int level, DialogueTrigger trigger) {
+		return linesFor(level, java.util.Optional.empty(), trigger);
+	}
+
+	/** 분기 전용 풀 → 그 단계 풀 → 아래 단계 풀 순서 */
+	public static List<DialoguePool.Line> linesFor(int level, java.util.Optional<kr.relic.blade.EvolutionPath> path,
+			DialogueTrigger trigger) {
+		if (path.isPresent()) {
+			DialoguePool pool = pools.get(DialoguePool.key(level, path));
+			if (pool != null && !pool.get(trigger).isEmpty()) {
+				return pool.get(trigger);
+			}
+		}
 		for (int l = level; l >= 1; l--) {
-			DialoguePool pool = pools.get(l);
+			DialoguePool pool = pools.get(Integer.toString(l));
 			if (pool != null && !pool.get(trigger).isEmpty()) {
 				return pool.get(trigger);
 			}
@@ -71,8 +83,15 @@ public final class DialogueManager {
 		return List.of();
 	}
 
-	private static boolean glitchFor(int level) {
-		DialoguePool pool = pools.get(level);
+	public static List<DialoguePool.Line> linesFor(BladeData data, DialogueTrigger trigger) {
+		return linesFor(data.level(), data.path(), trigger);
+	}
+
+	private static boolean glitchFor(BladeData data) {
+		DialoguePool pool = data.path().map(p -> pools.get(DialoguePool.key(data.level(), data.path()))).orElse(null);
+		if (pool == null) {
+			pool = pools.get(Integer.toString(data.level()));
+		}
 		return pool != null && pool.glitch();
 	}
 
@@ -101,7 +120,7 @@ public final class DialogueManager {
 		if (trigger.script) {
 			return script(player, data, trigger, 0);
 		}
-		List<DialoguePool.Line> lines = linesFor(data.level(), trigger);
+		List<DialoguePool.Line> lines = linesFor(data, trigger);
 		DialoguePool.Line line = pick(lines, state.lastText.get(trigger));
 		if (line == null) {
 			return false;
@@ -110,7 +129,7 @@ public final class DialogueManager {
 		state.lastAny = now;
 		state.lastText.put(trigger, line.text());
 		String text = format(line.text(), player, data);
-		send(player, data.level(), text, styleOf(line, data.level()));
+		send(player, data.level(), text, styleOf(line, data));
 		return true;
 	}
 
@@ -119,7 +138,7 @@ public final class DialogueManager {
 	 * delay 틱 뒤에 첫 줄.
 	 */
 	public static boolean script(ServerPlayerEntity player, BladeData data, DialogueTrigger trigger, int delay) {
-		List<DialoguePool.Line> lines = linesFor(data.level(), trigger);
+		List<DialoguePool.Line> lines = linesFor(data, trigger);
 		if (lines.isEmpty()) {
 			return false;
 		}
@@ -130,7 +149,7 @@ public final class DialogueManager {
 		for (DialoguePool.Line line : lines) {
 			String text = format(line.text(), player, data);
 			int ticks = readTicks(text);
-			state.queue.add(new Queued(at, data.level(), text, ticks, styleOf(line, data.level())));
+			state.queue.add(new Queued(at, data.level(), text, ticks, styleOf(line, data)));
 			at += ticks + 6;
 		}
 		state.last.put(trigger, now);
@@ -185,8 +204,8 @@ public final class DialogueManager {
 		return Math.min(140, 40 + Math.round(text.length() * 1.6F));
 	}
 
-	private static int styleOf(DialoguePool.Line line, int level) {
-		return line.glitchOr(glitchFor(level)) ? RelicNet.DialoguePayload.GLITCH : 0;
+	private static int styleOf(DialoguePool.Line line, BladeData data) {
+		return line.glitchOr(glitchFor(data)) ? RelicNet.DialoguePayload.GLITCH : 0;
 	}
 
 	@Nullable
@@ -221,7 +240,10 @@ public final class DialogueManager {
 				.replace("{hits}", Integer.toString(data.log().hits()))
 				.replace("{xp}", Integer.toString(data.xp()))
 				.replace("{need}", Integer.toString(need))
-				.replace("{percent}", Integer.toString(Math.round(data.gauge() * 100)));
+				.replace("{percent}", Integer.toString(Math.round(data.gauge() * 100)))
+				.replace("{path}", data.pathOrLeaning().koName)
+				.replace("{lean}", Integer.toString(Math.round(
+						kr.relic.blade.EvolutionPath.shares(data.log())[data.pathOrLeaning().ordinal()] * 100)));
 	}
 
 	private static long now(ServerPlayerEntity player) {

@@ -63,7 +63,7 @@ public final class BladeProgress {
 			return data;
 		}
 		BladeStage next = data.stage().next();
-		BladeData evolved = new BladeData(next.level, 0, data.log(), false, data.path());
+		BladeData evolved = new BladeData(next.level, 0, data.log(), false, data.path(), 0);
 		if (next == BladeStage.ASCENDED && data.path().isEmpty()) {
 			evolved = evolved.withPath(EvolutionPath.decide(data.log()));
 		}

@@ -65,6 +65,13 @@ public class RelicBladeItem extends Item implements GeoItem {
 			}
 			return ActionResult.CONSUME;
 		}
+		// Lv.3+: 웅크리고 우클릭 = 대시 참격
+		if (player.isSneaking() && data.stage().has(BladeStage.Ability.DASH_SLASH)) {
+			if (player instanceof ServerPlayerEntity serverPlayer) {
+				kr.relic.skill.Skills.tryDash(serverPlayer, stack);
+			}
+			return ActionResult.CONSUME;
+		}
 		if (data.stage().has(BladeStage.Ability.PARRY)) {
 			player.setCurrentHand(hand);
 			if (player instanceof ServerPlayerEntity serverPlayer) {
@@ -118,8 +125,14 @@ public class RelicBladeItem extends Item implements GeoItem {
 
 	@Override
 	public Text getName(ItemStack stack) {
-		BladeStage stage = BladeProgress.get(stack).stage();
-		return Text.translatable("item.relicblade.relic_blade." + stage.key).formatted(stage.color);
+		BladeData data = BladeProgress.get(stack);
+		return Text.translatable(nameKey(data)).formatted(data.stage().color);
+	}
+
+	/** 이름 번역 키 (Lv.4 는 분기마다 이름이 다르다) */
+	public static String nameKey(BladeData data) {
+		String key = "item.relicblade.relic_blade." + data.stage().key;
+		return data.stage() == BladeStage.ASCENDED && data.path().isPresent() ? key + "." + data.path().get().key : key;
 	}
 
 	@Override
@@ -143,10 +156,28 @@ public class RelicBladeItem extends Item implements GeoItem {
 								.formatted(stage.implemented ? Formatting.WHITE : Formatting.DARK_GRAY)));
 			}
 		}
+		if (stage == BladeStage.OVERDRIVE) {
+			// 다음 진화의 분기를 미리 보여 준다
+			float[] shares = EvolutionPath.shares(data.log());
+			MutableText lean = Text.translatable("tooltip.relicblade.leaning").formatted(Formatting.GRAY);
+			for (EvolutionPath path : EvolutionPath.values()) {
+				lean.append(Text.literal("  ")).append(Text.translatable("path.relicblade.short." + path.key)
+						.withColor(path.color)).append(Text.literal(" " + Math.round(shares[path.ordinal()] * 100) + "%")
+						.formatted(Formatting.GRAY));
+			}
+			tooltip.add(lean);
+		}
+		if (stage == BladeStage.ASCENDED && data.pathOrLeaning() == EvolutionPath.ABSORB) {
+			tooltip.add(Text.translatable("tooltip.relicblade.charge", data.charge(), BladeConfig.MAX_CHARGE)
+					.withColor(EvolutionPath.ABSORB.color));
+		}
 		CombatLog log = data.log();
 		tooltip.add(Text.translatable("tooltip.relicblade.log", log.kills(), log.hits(), log.whiffs(), log.parries())
 				.formatted(Formatting.DARK_GRAY));
-		data.path().ifPresent(path -> tooltip.add(Text.translatable("path.relicblade." + path.key).formatted(Formatting.LIGHT_PURPLE)));
+		data.path().ifPresent(path -> {
+			tooltip.add(Text.translatable("path.relicblade." + path.key).withColor(path.color));
+			tooltip.add(Text.translatable("ult.relicblade." + path.key).formatted(Formatting.GRAY));
+		});
 	}
 
 	private static Text gaugeLine(BladeData data) {

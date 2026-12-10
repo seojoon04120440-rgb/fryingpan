@@ -64,5 +64,35 @@
    "relicblade:evolve_burst"
   ],
   "subtitle": "subtitles.relicblade.evolve_burst"
+ },
+ "dash": {
+  "sounds": [
+   "relicblade:dash"
+  ],
+  "subtitle": "subtitles.relicblade.dash"
+ },
+ "pulse": {
+  "sounds": [
+   "relicblade:pulse"
+  ],
+  "subtitle": "subtitles.relicblade.pulse"
+ },
+ "ult_fury": {
+  "sounds": [
+   "relicblade:ult_fury"
+  ],
+  "subtitle": "subtitles.relicblade.ult_fury"
+ },
+ "ult_tempo": {
+  "sounds": [
+   "relicblade:ult_tempo"
+  ],
+  "subtitle": "subtitles.relicblade.ult_tempo"
+ },
+ "ult_absorb": {
+  "sounds": [
+   "relicblade:ult_absorb"
+  ],
+  "subtitle": "subtitles.relicblade.ult_absorb"
  }
 }

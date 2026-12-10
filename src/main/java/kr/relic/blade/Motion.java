@@ -30,7 +30,18 @@ public enum Motion {
 	/** Lv.1 들고 서 있을 때 어깨에 걸침 (반복, 가장 낮은 우선순위) */
 	LV1_CARRY("lv1_carry", false, true),
 	/** Lv.1 우클릭: 검을 들여다봄 (툭 치며 시비) */
-	LV1_POKE("lv1_poke", true, false);
+	LV1_POKE("lv1_poke", true, false),
+	// ── 0.2.0: Lv.3 · Lv.4
+	/** Lv.3 대시 참격: 몸을 낮춰 검을 뒤로 끌고 돌진, 끝에서 벤다 */
+	LV3_DASH("lv3_dash", true, false),
+	/** 극딜 궁극기 시작: 검을 비껴 들고 몸을 웅크림 (이후 베기마다 LV2_SLASH 1·2) */
+	ULT_FURY("ult_fury", true, false),
+	/** 패링 궁극기: 발도 자세로 멈춰 선다 (영역이 유지되는 5초) */
+	ULT_TEMPO("ult_tempo", true, false),
+	/** 패링 궁극기 마지막 일섬 */
+	ULT_TEMPO_FLASH("ult_tempo_flash", true, false),
+	/** 흡수 궁극기: 왼손을 뻗어 블랙홀을 붙잡고 검을 치켜듦 */
+	ULT_ABSORB("ult_absorb", true, false);
 
 	/** 애니메이션 이름 (relicblade:{file}) */
 	public final String file;

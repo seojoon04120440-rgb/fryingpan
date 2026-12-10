@@ -190,8 +190,13 @@ public final class BladeCombat {
 			DialogueManager.say(player, data, DialogueTrigger.HIT);
 		}
 
-		// Lv.2: 3타째 검기
+		// Lv.3+: 에너지 파동 (한 틱 뒤)
 		BladeStage stage = before.stage();
+		if (stage.has(BladeStage.Ability.PULSE_ON_HIT) && !mash) {
+			kr.relic.skill.EnergyPulse.schedule(player, living, crit);
+		}
+
+		// Lv.2+: 3타째 검기
 		if (stage.has(BladeStage.Ability.THIRD_HIT_WAVE) && !mash) {
 			state.combo = now - state.lastComboHit <= BladeConfig.COMBO_WINDOW ? state.combo + 1 : 1;
 			state.lastComboHit = now;
@@ -312,10 +317,14 @@ public final class BladeCombat {
 		}
 		State state = state(player);
 		long elapsed = now(player) - state.guardStart;
-		if (!state.parryArmed || elapsed > BladeConfig.PARRY_TICKS) {
+		BladeData data = BladeProgress.get(active);
+		// Lv.4 패링·기동: 패링 창이 두 배
+		int mult = data.stage() == BladeStage.ASCENDED && data.pathOrLeaning() == EvolutionPath.TEMPO
+				? BladeConfig.TEMPO_PARRY_MULTIPLIER : 1;
+		if (!state.parryArmed || elapsed > BladeConfig.PARRY_TICKS * mult) {
 			return true;
 		}
-		boolean perfect = elapsed <= BladeConfig.PERFECT_PARRY_TICKS;
+		boolean perfect = elapsed <= BladeConfig.PERFECT_PARRY_TICKS * mult;
 		parry(player, active, source, perfect);
 		return false;
 	}
@@ -384,6 +393,11 @@ public final class BladeCombat {
 				State state = state(player);
 				state.lastCombat = now(player);
 				BladeData data = award(player, stack, BladeConfig.XP_HURT, log -> log.add(CombatLog.Stat.HURT));
+				// Lv.4 속성 흡수: 받은 피해를 충전으로
+				if (data.stage() == BladeStage.ASCENDED && data.pathOrLeaning() == EvolutionPath.ABSORB) {
+					data = data.withCharge(data.charge() + Math.max(1, Math.round(taken * 3)));
+					BladeProgress.set(stack, data);
+				}
 				if (player.getHealth() / player.getMaxHealth() < BladeConfig.LOW_HEALTH) {
 					DialogueManager.say(player, data, DialogueTrigger.LOW_HEALTH);
 				} else {
@@ -434,6 +448,17 @@ public final class BladeCombat {
 		state.lastKill = now;
 		BladeData data = award(player, stack, BladeProgress.killXp(entity instanceof Monster),
 				log -> log.add(CombatLog.Stat.KILLS));
+		if (data.stage() == BladeStage.ASCENDED) {
+			switch (data.pathOrLeaning()) {
+				case FURY -> player.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, BladeConfig.FURY_KILL_STRENGTH, 0));
+				case ABSORB -> {
+					data = data.withCharge(data.charge() + 5);
+					BladeProgress.set(stack, data);
+				}
+				default -> {
+				}
+			}
+		}
 		if (state.killStreak >= 3) {
 			state.killStreak = 0;
 			DialogueManager.say(player, data, DialogueTrigger.KILL_STREAK);

@@ -11,8 +11,7 @@ import net.minecraft.util.Formatting;
  * <p>모델(3D)은 여기가 아니라 클라이언트의 {@code BladeModels} 에서 단계마다 연결한다.
  * 단계 번호({@link #level})와 모델 이름({@link #modelKey})만 맞추면 된다.
  *
- * <p>Lv.3·Lv.4 는 구조만 있고 능력은 아직 구현하지 않았다 ({@link #implemented} = false).
- * 진화 트리거는 Lv.2 까지만 열려 있다 ({@link #maxPrototypeLevel}).
+ * <p>{@link #maxPrototypeLevel} 까지 진화할 수 있다. Lv.4 는 진화 순간의 전투 로그로 분기({@link EvolutionPath})가 정해진다.
  */
 public enum BladeStage {
 	/** Lv.1 불량 AI 코어 / 낡은 목검: 투박한 막 휘두르기, 데이터 흡수 */
@@ -21,16 +20,16 @@ public enum BladeStage {
 	/** Lv.2 각성 프로토콜 / 보강된 목검: 우클릭 패링, 3타째 약한 검기 */
 	AWAKENED(2, "awakened", "relic_blade_lv2", 600, 7.0, -2.6, Persona.GRUDGING, Formatting.RED, true,
 			EnumSet.of(Ability.DATA_ABSORB, Ability.PARRY, Ability.THIRD_HIT_WAVE)),
-	/** Lv.3 오버드라이브 / 고출력 블레이드: 전방 대시 참격, 타격 에너지 파동 (미구현) */
-	OVERDRIVE(3, "overdrive", "relic_blade_lv3", 1500, 9.0, -2.4, Persona.RIVAL, Formatting.AQUA, false,
+	/** Lv.3 오버드라이브 / 고출력 블레이드: 웅크리고 우클릭 전방 대시 참격, 타격마다 에너지 파동 */
+	OVERDRIVE(3, "overdrive", "relic_blade_lv3", 1500, 9.0, -2.4, Persona.RIVAL, Formatting.AQUA, true,
 			EnumSet.of(Ability.DATA_ABSORB, Ability.PARRY, Ability.THIRD_HIT_WAVE, Ability.DASH_SLASH, Ability.PULSE_ON_HIT)),
-	/** Lv.4 최종 진화: 전투 성향으로 분기 ({@link EvolutionPath}). 미구현 */
-	ASCENDED(4, "ascended", "relic_blade_lv4", 0, 12.0, -2.2, Persona.PARTNER, Formatting.LIGHT_PURPLE, false,
+	/** Lv.4 최종 진화: 전투 성향으로 분기 ({@link EvolutionPath}), 분기별 궁극기와 패시브 */
+	ASCENDED(4, "ascended", "relic_blade_lv4", 0, 12.0, -2.2, Persona.PARTNER, Formatting.LIGHT_PURPLE, true,
 			EnumSet.of(Ability.DATA_ABSORB, Ability.PARRY, Ability.THIRD_HIT_WAVE, Ability.DASH_SLASH, Ability.PULSE_ON_HIT,
 					Ability.ULTIMATE));
 
-	/** 프로토타입에서 진화로 도달할 수 있는 최고 단계. Lv.3 을 구현하면 3 으로 올린다. */
-	public static final int maxPrototypeLevel = 2;
+	/** 진화로 도달할 수 있는 최고 단계. 단계를 더 만들면 상수를 추가하고 이 값을 올린다. */
+	public static final int maxPrototypeLevel = 4;
 
 	public final int level;
 	/** 번역 키·대사 파일에 쓰는 이름 */
@@ -105,11 +104,11 @@ public enum BladeStage {
 		PARRY,
 		/** 3타째 약한 검기 */
 		THIRD_HIT_WAVE,
-		/** 전방 대시 참격 (Lv.3, 미구현) */
+		/** 전방 대시 참격 (Lv.3) */
 		DASH_SLASH,
-		/** 타격 시 에너지 파동 추가 피해 (Lv.3, 미구현) */
+		/** 타격 시 에너지 파동 추가 피해 (Lv.3) */
 		PULSE_ON_HIT,
-		/** 최종 궁극기 (Lv.4 분기별, 미구현) */
+		/** 분기별 궁극기 (Lv.4) */
 		ULTIMATE
 	}
 

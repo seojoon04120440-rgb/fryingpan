@@ -141,7 +141,7 @@ public final class EvolutionSequence {
 			world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, cx, cy, cz, 40, 0.6, 0.6, 0.6, 0.5);
 			RelicNet.send(player, new RelicNet.ShakePayload(1.0F, 18));
 			BladeStage stage = after.stage();
-			DialogueManager.system(player, stage.level, "system.relicblade.unlocked", "item.relicblade.relic_blade." + stage.key);
+			DialogueManager.system(player, stage.level, "system.relicblade.unlocked", RelicBladeItem.nameKey(after));
 		} else if (t % 3 == 0) {
 			world.spawnParticles(new DustParticleEffect(0xFF5050, 0.8F), cx, cy - 0.4, cz, 3, 0.3, 0.6, 0.3, 0.0);
 		}

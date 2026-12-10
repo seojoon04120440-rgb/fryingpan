@@ -28,6 +28,13 @@ public final class RelicSounds {
 	/** 진화 충전 / 폭발 */
 	public static SoundEvent EVOLVE_CHARGE;
 	public static SoundEvent EVOLVE_BURST;
+	/** Lv.3 대시 참격 / 에너지 파동 */
+	public static SoundEvent DASH;
+	public static SoundEvent PULSE;
+	/** Lv.4 궁극기 (분기별) */
+	public static SoundEvent ULT_FURY;
+	public static SoundEvent ULT_TEMPO;
+	public static SoundEvent ULT_ABSORB;
 
 	private RelicSounds() {
 	}
@@ -44,6 +51,11 @@ public final class RelicSounds {
 		WAVE_SLASH = sound("wave_slash");
 		EVOLVE_CHARGE = sound("evolve_charge");
 		EVOLVE_BURST = sound("evolve_burst");
+		DASH = sound("dash");
+		PULSE = sound("pulse");
+		ULT_FURY = sound("ult_fury");
+		ULT_TEMPO = sound("ult_tempo");
+		ULT_ABSORB = sound("ult_absorb");
 	}
 
 	private static SoundEvent sound(String name) {

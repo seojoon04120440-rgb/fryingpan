@@ -51,6 +51,55 @@ public final class BladeConfig {
 	public static final float WAVE_RADIUS = 1.1F;
 	public static final float WAVE_DAMAGE = 4.0F;
 
+	// ── 대시 참격 (Lv.3+, 웅크리고 우클릭)
+	public static final int DASH_TICKS = 6;
+	/** 한 틱에 나아가는 속도 (블록/틱) → 약 7블록 */
+	public static final double DASH_SPEED = 1.25;
+	public static final float DASH_DAMAGE = 8.0F;
+	public static final float DASH_HIT_RADIUS = 1.4F;
+	public static final int DASH_COOLDOWN = 80;
+	/** 패링·기동 분기는 대시 재사용이 절반 */
+	public static final int DASH_COOLDOWN_TEMPO = 40;
+
+	// ── 에너지 파동 (Lv.3+, 난타가 아닌 적중마다)
+	/** 맞은 대상에게 방어구 무시 추가 피해 */
+	public static final float PULSE_DAMAGE = 2.5F;
+	/** 대상 둘레의 다른 적에게 */
+	public static final float PULSE_SPLASH = 1.5F;
+	public static final float PULSE_RADIUS = 2.2F;
+
+	// ── 궁극기 (Lv.4, 기본 X 키)
+	public static final int ULT_COOLDOWN = 20 * 30;
+	/** 극딜·돌진: 적혈 난무 - 적 사이를 순간이동하며 벤다 */
+	public static final int FURY_HITS = 6;
+	public static final int FURY_INTERVAL = 5;
+	public static final float FURY_HIT_DAMAGE = 9.0F;
+	public static final float FURY_FINISH_DAMAGE = 14.0F;
+	public static final float FURY_RANGE = 12.0F;
+	public static final float FURY_FINISH_RADIUS = 4.5F;
+	/** 패링·기동: 정적의 영역 - 둘레 적을 거의 멈추고, 모든 공격을 자동으로 받아치다 마지막에 일섬 */
+	public static final int TEMPO_TICKS = 100;
+	public static final float TEMPO_RADIUS = 9.0F;
+	public static final float TEMPO_FLASH_DAMAGE = 8.0F;
+	public static final float TEMPO_FLASH_PER_COUNTER = 3.0F;
+	/** 속성 흡수: 공허 포식 - 조준한 곳에 블랙홀, 끌어당기다 붕괴 */
+	public static final int ABSORB_TICKS = 60;
+	public static final float ABSORB_RANGE = 18.0F;
+	public static final float ABSORB_RADIUS = 7.0F;
+	public static final float ABSORB_TICK_DAMAGE = 2.0F;
+	public static final float ABSORB_FINISH_DAMAGE = 10.0F;
+	/** 충전 1당 붕괴 추가 피해 */
+	public static final float ABSORB_PER_CHARGE = 0.2F;
+	public static final int MAX_CHARGE = 100;
+
+	// ── Lv.4 분기 패시브
+	/** 극딜: 처치하면 힘 I 이 시간만큼 */
+	public static final int FURY_KILL_STRENGTH = 80;
+	/** 패링: 패링 창이 이 배수만큼 길다 */
+	public static final int TEMPO_PARRY_MULTIPLIER = 2;
+	/** 흡수: 파동이 맞힐 때마다 체력 회복 */
+	public static final float ABSORB_LIFESTEAL = 1.0F;
+
 	// ── 대사
 	/** 어떤 대사든 한 번 나온 뒤 다음 대사까지 최소 간격 (우선순위가 높은 대사는 무시) */
 	public static final int DIALOGUE_GLOBAL_GAP = 50;

@@ -302,6 +302,72 @@ legs(a, [(0, 0, 0), (8, -5, 5), (EVOLVE_SWAP + 2, -9, 9), (EVOLVE_LENGTH - 8, -4
 ANIMS.append(a)
 
 
+# ───────────────────────── 0.2.0: Lv.3 대시 참격, Lv.4 궁극기
+
+a = Anim("lv3_dash", 12)
+# 몸을 낮추고 검을 뒤로 끌며 돌진 → 끝에서 앞으로 크게 벤다
+a.track("rightArm", "pitch", [(0, -30), (2, 18), (6, 22), (8, -96), (9, -92), (12, -30)])
+a.track("rightArm", "yaw", [(0, -4), (2, 24), (6, 26), (8, -54), (9, -56), (12, -4)])
+a.track("rightArm", "roll", [(0, 6), (2, 10), (8, 26), (12, 6)])
+a.track("leftArm", "pitch", [(0, -8), (2, -70), (6, -74), (8, -30), (12, -8)])
+a.track("leftArm", "yaw", [(0, 0), (2, 20), (6, 22), (8, -10), (12, 0)])
+a.track("leftArm", "roll", [(0, -6), (2, -12), (8, -20), (12, -6)])
+a.track("torso", "yaw", [(0, 0), (2, 20), (6, 22), (8, -32), (9, -34), (12, 0)])
+a.track("body", "pitch", [(0, 0), (2, 8), (6, 9), (8, 6), (12, 0)])
+legs(a, [(0, 0, 0), (2, -11, 11), (4, 11, -11), (6, -11, 11), (8, -8, 8), (12, 0, 0)])
+ANIMS.append(a)
+
+a = Anim("ult_fury", 10)
+# 검을 어깨 뒤로 비껴 들고 웅크린다 (이후 순간이동 베기마다 lv2_slash_1·2)
+a.track("rightArm", "pitch", [(0, -30), (4, -150), (10, -146)])
+a.track("rightArm", "yaw", [(0, -4), (4, 40), (10, 42)])
+a.track("rightArm", "roll", [(0, 6), (4, -22), (10, -20)])
+a.track("leftArm", "pitch", [(0, -8), (4, -64), (10, -60)])
+a.track("leftArm", "yaw", [(0, 0), (4, 38), (10, 36)])
+a.track("torso", "yaw", [(0, 0), (4, 28), (10, 26)])
+a.track("body", "pitch", [(0, 0), (4, 7), (10, 6)])
+legs(a, [(0, 0, 0), (4, -10, 10), (10, -10, 10)])
+ANIMS.append(a)
+
+TEMPO_TICKS = java_const("blade/BladeConfig.java", "TEMPO_TICKS")
+a = Anim("ult_tempo", TEMPO_TICKS)
+# 발도 자세: 검을 허리 왼쪽으로 당겨 두 손으로 쥐고 멈춘다 (숨 쉬듯 미세하게)
+a.track("rightArm", "pitch", [(0, -30), (6, -42)] + [(t, -42 - 2 * ((t // 20) % 2)) for t in range(20, TEMPO_TICKS - 6, 20)]
+        + [(TEMPO_TICKS - 4, -42), (TEMPO_TICKS, -40)])
+a.track("rightArm", "yaw", [(0, -4), (6, -62), (TEMPO_TICKS, -62)])
+a.track("rightArm", "roll", [(0, 6), (6, 30), (TEMPO_TICKS, 30)])
+a.track("leftArm", "pitch", [(0, -8), (6, -30), (TEMPO_TICKS, -30)])
+a.track("leftArm", "yaw", [(0, 0), (6, 34), (TEMPO_TICKS, 34)])
+a.track("leftArm", "roll", [(0, -6), (6, -4), (TEMPO_TICKS, -4)])
+a.track("torso", "yaw", [(0, 0), (6, -22), (TEMPO_TICKS, -22)])
+a.track("body", "pitch", [(0, 0), (6, 5), (TEMPO_TICKS, 5)])
+legs(a, [(0, 0, 0), (6, -10, 10), (TEMPO_TICKS, -10, 10)])
+ANIMS.append(a)
+
+a = Anim("ult_tempo_flash", 14)
+# 일섬: 허리에서 단숨에 뽑아 반대편까지 긋고 멈춘다
+a.track("rightArm", "pitch", [(0, -42), (2, -100), (3, -98), (9, -96), (14, -30)])
+a.track("rightArm", "yaw", [(0, -62), (2, 72), (3, 76), (9, 74), (14, -4)])
+a.track("rightArm", "roll", [(0, 30), (2, -42), (9, -40), (14, 6)])
+a.track("leftArm", "pitch", [(0, -30), (2, -18), (9, -16), (14, -8)])
+a.track("leftArm", "yaw", [(0, 34), (2, -20), (14, 0)])
+a.track("torso", "yaw", [(0, -22), (2, 34), (3, 36), (9, 34), (14, 0)])
+a.track("body", "pitch", [(0, 5), (2, 7), (9, 6), (14, 0)])
+legs(a, [(0, -10, 10), (2, -12, 12), (9, -12, 12), (14, 0, 0)])
+ANIMS.append(a)
+
+a = Anim("ult_absorb", 26)
+# 왼손을 뻗어 블랙홀을 붙잡고, 오른손 검을 치켜든다
+a.track("rightArm", "pitch", [(0, -30), (6, -160), (20, -164), (26, -30)])
+a.track("rightArm", "yaw", [(0, -4), (6, -10), (20, -10), (26, -4)])
+a.track("leftArm", "pitch", [(0, -8), (5, -96), (8, -100)] + wobble(-98, 3.0, 10, 20, 2) + [(26, -8)])
+a.track("leftArm", "yaw", [(0, 0), (5, 12), (20, 12), (26, 0)])
+a.track("leftArm", "roll", [(0, -6), (5, -2), (26, -6)])
+a.track("body", "pitch", [(0, 0), (6, -4), (20, -5), (26, 0)])
+legs(a, [(0, 0, 0), (6, -6, 6), (20, -6, 6), (26, 0, 0)])
+ANIMS.append(a)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):

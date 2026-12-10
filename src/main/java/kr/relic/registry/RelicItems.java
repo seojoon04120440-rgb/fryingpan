@@ -4,6 +4,7 @@ import kr.relic.RelicMod;
 import kr.relic.blade.BladeData;
 import kr.relic.blade.BladeProgress;
 import kr.relic.blade.BladeStage;
+import kr.relic.blade.EvolutionPath;
 import kr.relic.blade.RelicBladeItem;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.item.Item;
@@ -36,18 +37,33 @@ public final class RelicItems {
 				.icon(() -> new ItemStack(RELIC_BLADE))
 				.displayName(Text.translatable("itemGroup.relicblade"))
 				.entries((context, entries) -> {
-					// 단계별로 하나씩 (모델 확인·테스트용)
+					// 단계별로 하나씩, Lv.4 는 분기 셋 (모델 확인·테스트용)
 					for (BladeStage stage : BladeStage.values()) {
-						entries.add(stackAt(stage));
+						if (stage == BladeStage.ASCENDED) {
+							for (EvolutionPath path : EvolutionPath.values()) {
+								entries.add(stackAt(stage, path));
+							}
+						} else {
+							entries.add(stackAt(stage));
+						}
 					}
 				})
 				.build());
 	}
 
-	/** 해당 단계의 검 (XP 0) */
+	/** 해당 단계의 검 (XP 0). Lv.4 는 극딜 분기 */
 	public static ItemStack stackAt(BladeStage stage) {
+		return stackAt(stage, EvolutionPath.FURY);
+	}
+
+	/** 해당 단계의 검. Lv.4 면 분기를 정한다 */
+	public static ItemStack stackAt(BladeStage stage, EvolutionPath path) {
 		ItemStack stack = new ItemStack(RELIC_BLADE);
-		BladeProgress.set(stack, BladeData.DEFAULT.withLevel(stage.level));
+		BladeData data = BladeData.DEFAULT.withLevel(stage.level);
+		if (stage == BladeStage.ASCENDED) {
+			data = data.withPath(path);
+		}
+		BladeProgress.set(stack, data);
 		return stack;
 	}
 }

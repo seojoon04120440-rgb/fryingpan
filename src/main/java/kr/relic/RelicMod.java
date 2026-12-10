@@ -15,6 +15,7 @@ import kr.relic.registry.RelicComponents;
 import kr.relic.registry.RelicEntities;
 import kr.relic.registry.RelicItems;
 import kr.relic.registry.RelicSounds;
+import kr.relic.skill.Skills;
 import kr.relic.spawn.FirstSpawn;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.util.Identifier;
@@ -24,7 +25,8 @@ import net.minecraft.util.Identifier;
  *
  * <p>흐름: 첫 접속 → 스폰 앞 바위에 꽂힌 검({@link FirstSpawn}) → 우클릭 발도 컷신({@link DrawCutscene})
  * → Lv.1 목검 지급과 부팅 대사({@link DialogueManager}) → 전투 데이터 누적({@link BladeCombat})
- * → 게이지 100% 에서 웅크리고 우클릭 → 진화 연출({@link EvolutionSequence}) → Lv.2.
+ * → 게이지 100% 에서 웅크리고 우클릭 → 진화 연출({@link EvolutionSequence}) → Lv.2 → Lv.3 → Lv.4(분기).
+ * Lv.3·Lv.4 기술(대시 참격·에너지 파동·궁극기)은 {@link Skills}.
  * 전체 구조는 저장소의 DESIGN.md 를 본다.
  */
 public final class RelicMod implements ModInitializer {
@@ -50,6 +52,7 @@ public final class RelicMod implements ModInitializer {
 		DrawCutscene.register();
 		BladeCombat.register();
 		EvolutionSequence.register();
+		Skills.register();
 		RelicCommands.register();
 	}
 }

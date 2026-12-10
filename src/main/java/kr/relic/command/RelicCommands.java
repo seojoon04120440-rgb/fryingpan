@@ -10,6 +10,8 @@ import kr.relic.blade.BladeData;
 import kr.relic.blade.BladeProgress;
 import kr.relic.blade.BladeStage;
 import kr.relic.blade.CombatLog;
+import kr.relic.blade.EvolutionPath;
+import kr.relic.skill.Skills;
 import kr.relic.dialogue.DialogueManager;
 import kr.relic.dialogue.DialogueTrigger;
 import kr.relic.registry.RelicAttachments;
@@ -26,7 +28,8 @@ import net.minecraft.text.Text;
  * 시험용 명령어 (권한 2, 치트가 켜진 월드)
  * <pre>
  * /relicblade spawn            내 앞에 꽂힌 검 다시 만들기
- * /relicblade give [단계]       검 받기
+ * /relicblade give [단계] [분기]  검 받기 (Lv.4 분기: fury, tempo, absorb)
+ * /relicblade cooldown         대시·궁극기 재사용 대기 초기화
  * /relicblade xp &lt;양&gt;          손에 든 검에 XP 더하기 (진화 시험)
  * /relicblade stage &lt;단계&gt;      손에 든 검의 단계 바꾸기
  * /relicblade log              손에 든 검의 전투 로그 보기
@@ -47,9 +50,22 @@ public final class RelicCommands {
 							return ok(ctx, "command.relicblade.spawned");
 						}))
 						.then(CommandManager.literal("give")
-								.executes(ctx -> give(ctx, 1))
+								.executes(ctx -> give(ctx, 1, EvolutionPath.FURY))
 								.then(CommandManager.argument("level", IntegerArgumentType.integer(1, BladeStage.values().length))
-										.executes(ctx -> give(ctx, IntegerArgumentType.getInteger(ctx, "level")))))
+										.executes(ctx -> give(ctx, IntegerArgumentType.getInteger(ctx, "level"), EvolutionPath.FURY))
+										.then(CommandManager.argument("path", StringArgumentType.word())
+												.suggests((ctx, builder) -> {
+													for (EvolutionPath path : EvolutionPath.values()) {
+														builder.suggest(path.key);
+													}
+													return builder.buildFuture();
+												})
+												.executes(ctx -> give(ctx, IntegerArgumentType.getInteger(ctx, "level"),
+														EvolutionPath.byKey(StringArgumentType.getString(ctx, "path")))))))
+						.then(CommandManager.literal("cooldown").executes(ctx -> {
+							Skills.resetCooldowns(ctx.getSource().getPlayerOrThrow());
+							return ok(ctx, "command.relicblade.cooldown");
+						}))
 						.then(CommandManager.literal("xp")
 								.then(CommandManager.argument("amount", IntegerArgumentType.integer(1, 100000)).executes(ctx -> {
 									ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
@@ -107,9 +123,9 @@ public final class RelicCommands {
 						}))));
 	}
 
-	private static int give(CommandContext<ServerCommandSource> ctx, int level) throws CommandSyntaxException {
+	private static int give(CommandContext<ServerCommandSource> ctx, int level, EvolutionPath path) throws CommandSyntaxException {
 		ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
-		player.getInventory().offerOrDrop(RelicItems.stackAt(BladeStage.byLevel(level)));
+		player.getInventory().offerOrDrop(RelicItems.stackAt(BladeStage.byLevel(level), path));
 		return 1;
 	}
 

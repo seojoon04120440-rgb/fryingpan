@@ -18,6 +18,8 @@ public final class RelicNet {
 
 	public static void register() {
 		PayloadTypeRegistry.playC2S().register(SwingPayload.ID, SwingPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(UltimatePayload.ID, UltimatePayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(SkillStatePayload.ID, SkillStatePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(MotionPayload.ID, MotionPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(DialoguePayload.ID, DialoguePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(CutscenePayload.ID, CutscenePayload.CODEC);
@@ -55,6 +57,31 @@ public final class RelicNet {
 		public static final Id<SwingPayload> ID = new Id<>(RelicMod.id("swing"));
 		public static final PacketCodec<RegistryByteBuf, SwingPayload> CODEC = PacketCodec.tuple(
 				PacketCodecs.VAR_INT, SwingPayload::motion, PacketCodecs.BOOLEAN, SwingPayload::miss, SwingPayload::new);
+
+		@Override
+		public Id<? extends CustomPayload> getId() {
+			return ID;
+		}
+	}
+
+	/** 클라이언트 → 서버: 궁극기 키 (기본 X) */
+	public record UltimatePayload() implements CustomPayload {
+		public static final UltimatePayload INSTANCE = new UltimatePayload();
+		public static final Id<UltimatePayload> ID = new Id<>(RelicMod.id("ultimate"));
+		public static final PacketCodec<RegistryByteBuf, UltimatePayload> CODEC = PacketCodec.unit(INSTANCE);
+
+		@Override
+		public Id<? extends CustomPayload> getId() {
+			return ID;
+		}
+	}
+
+	/** 서버 → 본인: 남은 재사용 대기 (틱) [대시, 궁극기] */
+	public record SkillStatePayload(int dashCooldown, int ultCooldown) implements CustomPayload {
+		public static final Id<SkillStatePayload> ID = new Id<>(RelicMod.id("skill_state"));
+		public static final PacketCodec<RegistryByteBuf, SkillStatePayload> CODEC = PacketCodec.tuple(
+				PacketCodecs.VAR_INT, SkillStatePayload::dashCooldown, PacketCodecs.VAR_INT, SkillStatePayload::ultCooldown,
+				SkillStatePayload::new);
 
 		@Override
 		public Id<? extends CustomPayload> getId() {

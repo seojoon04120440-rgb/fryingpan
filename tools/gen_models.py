@@ -297,6 +297,63 @@ def paint(mat, w, h, seed, face, grain):
         lichen = (noise2(w, h, 3, rng) > 0.85) & (fine > 0.6)
         rgb[lichen] = hexrgb("#9aa06a")
         rgb = edge_shade(rgb, w, h, 0.3, 0.15)
+    elif mat in ("energy_cyan", "energy_red", "energy_violet"):
+        # 에너지 칼날: 가장자리는 진하고 가운데로 갈수록 하얗게 (전부 빛남)
+        edge, mid = {"energy_cyan": ("#1fb8ff", "#9ff8ff"), "energy_red": ("#d0101e", "#ff8a6a"),
+                     "energy_violet": ("#6a1fd0", "#e0a8ff")}[mat]
+        yy, xx = np.mgrid[0:h, 0:w]
+        across = np.abs((xx if along_v else yy) - ((w if along_v else h) - 1) / 2) / max(1, ((w if along_v else h) / 2))
+        t = np.clip(1 - across, 0, 1) ** 1.5
+        flick = 0.85 + 0.15 * noise2(w, h, 3, rng)
+        rgb = (hexrgb(edge) * (1 - t[..., None]) + hexrgb(mid) * t[..., None]) * flick[..., None]
+        streak = (noise2(w, h, 2, rng) > 0.78) & along_v
+        rgb[streak] = rgb[streak] * 0.7 + 255 * 0.3
+        glow[..., :3] = np.clip(rgb, 0, 255)
+        glow[..., 3] = 255
+    elif mat == "energy_white":
+        rgb = np.zeros((h, w, 3), np.float32) + 255
+        glow[..., :3] = 255
+        glow[..., 3] = 255
+    elif mat in ("glowline_cyan", "glowline_violet"):
+        c = {"glowline_cyan": "#40e8ff", "glowline_violet": "#b060ff"}[mat]
+        rgb = np.zeros((h, w, 3), np.float32) + hexrgb(c)
+        rgb[(np.arange(h) % 5 == 0)] = hexrgb("#ffffff")
+        glow[..., :3] = rgb
+        glow[..., 3] = 255
+    elif mat in ("core_blue", "core_void", "core_red"):
+        yy, xx = np.mgrid[0:h, 0:w]
+        cx, cy = (w - 1) / 2, (h - 1) / 2
+        r = np.sqrt(((xx - cx) / max(1, w / 2)) ** 2 + ((yy - cy) / max(1, h / 2)) ** 2)
+        t = np.clip(1 - r, 0, 1)
+        outer, inner, hot = {"core_blue": ("#0a3a7a", "#30d8ff", "#f0ffff"), "core_void": ("#14001e", "#8a30ff", "#2a0040"),
+                             "core_red": ("#5a0008", "#ff2030", "#ffe0d0")}[mat]
+        rgb = hexrgb(outer) * (1 - t[..., None]) + hexrgb(inner) * t[..., None]
+        rgb[t > 0.6] = hexrgb(hot)
+        glow[..., :3] = rgb
+        glow[..., 3] = 255
+    elif mat in ("blacksteel", "silver", "void"):
+        base = {"blacksteel": "#25222a", "silver": "#c9d2dc", "void": "#0d0a14"}[mat]
+        rgb = hexrgb(base) * (0.85 + 0.25 * n[..., None])
+        if along_v:
+            brushed = (np.sin(np.arange(w)[None, :] * 2.3 + noise2(w, h, 8, rng) * 3) * 0.5 + 0.5) * 0.12
+            rgb = rgb * (0.94 + brushed[..., None])
+        if mat == "silver":
+            hl = (np.arange(w)[None, :] if along_v else np.arange(h)[:, None]) == 1
+            rgb = np.where(hl[..., None] if along_v else hl[..., None], np.minimum(255, rgb * 1.25), rgb) if w > 2 else rgb
+        if mat == "void":
+            stars = (rng.random((h, w)) > 0.965)
+            rgb[stars] = hexrgb("#c080ff")
+            glow[stars] = [200, 130, 255, 255]
+            nebula = noise2(w, h, 6, rng) > 0.66
+            rgb[nebula] = rgb[nebula] * 0.5 + hexrgb("#3a1060") * 0.5
+        rgb = edge_shade(rgb, w, h, 0.3, 0.35 if mat == "silver" else 0.15)
+    elif mat in ("wrap_white", "cord_white"):
+        yy, xx = np.mgrid[0:h, 0:w]
+        period = 8 if mat == "wrap_white" else 4
+        dia = ((xx + yy) % period < period // 2) ^ ((xx - yy) % period < period // 2)
+        rgb = np.where(dia[..., None], hexrgb("#e8ecf2"), hexrgb("#a8b4c4"))
+        rgb = rgb * (0.88 + 0.15 * n[..., None])
+        rgb = edge_shade(rgb, w, h, 0.25)
     elif mat == "gap":
         rgb = hexrgb("#0e0b0a") * (0.8 + 0.4 * fine[..., None])
     else:
@@ -494,10 +551,152 @@ def sword_lv2(model, parent, base_y=0.0):
     tip.add([-0.5, y + 30.9, -0.26], [1.0, 1.0, 0.52], "edge_steel", rot=[0, 0, 45], pivot=[0.2, y + 31.4, 0], seed=94)
 
 
-def item_model(level):
-    m = Model("relic_blade_lv%d" % level)
+def hilt_common(model, parent, y, wrap, metal, accent, core_mat, cord_mat="cord"):
+    """Lv.3·Lv.4 공용 손잡이: 팔각 자루 끝, 감은 손잡이, 링 3개, 코어 링 (core 뼈)"""
+    hilt = model.bone("hilt", [0, y, 0], parent=parent)
+    octagon(hilt, [-1.4, y - 1.8, -1.4], [2.8, 1.8, 2.8], metal, seed=1)
+    hilt.add([-0.8, y - 2.5, -0.8], [1.6, 0.7, 1.6], accent, seed=3)
+    hilt.add([-1.0, y, -1.05], [2.0, 7.0, 2.1], wrap)
+    for i, yy in enumerate((0.4, 3.0, 5.4)):
+        octagon(hilt, [-1.16, y + yy, -1.2], [2.32, 0.5, 2.4], accent, seed=50 + i * 2)
+    octagon(hilt, [-1.3, y + 5.95, -1.35], [2.6, 1.1, 2.7], metal, seed=60)
+    core = model.bone("core", [0, y + 6.5, 0], parent="hilt")
+    core.add([-0.6, y + 5.9, -1.5], [1.2, 1.2, 0.36], core_mat)
+    core.add([-0.6, y + 5.9, 1.14], [1.2, 1.2, 0.36], core_mat)
+    core.add([-1.46, y + 6.0, -0.45], [0.32, 1.0, 0.9], core_mat)
+    core.add([1.14, y + 6.0, -0.45], [0.32, 1.0, 0.9], core_mat)
+    c = model.bone("cord", [0, y - 2.0, 0], parent="hilt")
+    c.add([-0.35, y - 2.9, -0.35], [0.7, 0.8, 0.7], cord_mat)
+    c.add([-0.2, y - 6.8, -0.2], [0.4, 4.1, 0.4], cord_mat, rot=[0, 0, 12], pivot=[0, y - 2.7, 0])
+    c.add([-0.18, y - 5.6, -0.18], [0.36, 3.0, 0.36], cord_mat, rot=[8, 0, -16], pivot=[0, y - 2.7, 0], seed=3)
+    return hilt
+
+
+def sword_lv3(model, parent, y=0.0):
+    """Lv.3 오버드라이브: 금속 등뼈 위에 청록 에너지 칼날이 형성된 고출력 블레이드"""
+    hilt_common(model, parent, y, "wrap", "steel_dark", "steel", "core_blue")
+    guard = model.bone("guard", [0, y + 7, 0], parent="hilt")
+    octagon(guard, [-2.4, y + 7.0, -2.0], [4.8, 0.9, 4.0], "steel_dark", seed=70)
+    octagon(guard, [-2.0, y + 7.2, -1.7], [4.0, 0.5, 3.4], "glowline_cyan", seed=72)
+    guard.add([-0.95, y + 7.9, -0.75], [1.9, 0.6, 1.5], "steel", seed=74)
+    # 칼날을 만드는 방출구 두 갈래
+    guard.add([-1.9, y + 7.8, -0.4], [0.7, 2.4, 0.8], "steel_dark", rot=[0, 0, -12], pivot=[-1.55, y + 7.8, 0], seed=75)
+    guard.add([1.2, y + 7.8, -0.4], [0.7, 2.0, 0.8], "steel_dark", rot=[0, 0, 12], pivot=[1.55, y + 7.8, 0], seed=76)
+    blade = model.bone("blade", [0, y + 8.5, 0], parent="hilt")
+    blade.add([-1.6, y + 8.5, -0.38], [0.6, 13.0, 0.76], "steel_dark")           # 실제 쇠 등뼈 (절반만)
+    for i in range(5):
+        blade.add([-1.75, y + 9.5 + i * 2.4, -0.2], [0.2, 0.8, 0.4], "glowline_cyan", seed=77 + i)
+    energy = model.bone("energy", [0, y + 8.5, 0], parent="blade")
+    energy.add([-1.0, y + 8.6, -0.24], [2.3, 19.6, 0.48], "energy_cyan")
+    energy.add([-0.1, y + 9.0, -0.27], [0.25, 19.0, 0.54], "energy_white")
+    energy.add([-1.0, y + 8.6, -0.24], [2.3, 19.6, 0.48], "energy_cyan", inflate=0.12, seed=5)
+    tip = model.bone("blade_tip", [0, y + 28.2, 0], parent="energy", rot=[0, 0, -4])
+    tip.add([-0.85, y + 27.6, -0.22], [1.7, 1.7, 0.44], "energy_cyan", rot=[0, 0, 45], pivot=[0.0, y + 28.45, 0], seed=9)
+    tip.add([-0.45, y + 28.9, -0.2], [0.9, 0.9, 0.4], "energy_white", rot=[0, 0, 45], pivot=[0.1, y + 29.4, 0], seed=10)
+
+
+def sword_lv4_fury(model, parent, y=0.0):
+    """Lv.4 극딜·돌진 [적혈]: 넓고 무거운 흑강 대검, 톱니 날, 붉은 균열과 붉은 에너지 날"""
+    hilt_common(model, parent, y, "wrap", "blacksteel", "blacksteel", "core_red")
+    guard = model.bone("guard", [0, y + 7, 0], parent="hilt")
+    octagon(guard, [-2.8, y + 7.0, -2.1], [5.6, 1.0, 4.2], "blacksteel", seed=70)
+    # 위로 치솟은 뿔 날밑
+    for side in (-1, 1):
+        guard.add([side * 2.3 - 0.4, y + 7.4, -0.45], [0.8, 3.0, 0.9], "blacksteel", rot=[0, 0, -side * 28],
+                  pivot=[side * 2.3, y + 7.4, 0], seed=71 + side)
+        guard.add([side * 2.9 - 0.15, y + 9.4, -0.2], [0.3, 1.2, 0.4], "energy_red", rot=[0, 0, -side * 40],
+                  pivot=[side * 2.9, y + 9.4, 0], seed=73 + side)
+    blade = model.bone("blade", [0, y + 8.0, 0], parent="hilt")
+    blade.add([-1.9, y + 8.0, -0.5], [3.4, 20.0, 1.0], "blacksteel")
+    blade.add([1.45, y + 8.3, -0.3], [0.55, 19.6, 0.6], "energy_red")             # 붉은 에너지 날
+    blade.add([-2.1, y + 8.3, -0.55], [0.4, 19.4, 1.1], "blacksteel", seed=6)
+    # 붉은 균열 (앞뒤)
+    for i, (yy, ang) in enumerate(((10.5, 20), (13.8, -15), (17.2, 25), (21.0, -20), (24.2, 10))):
+        for z in (-0.56, 0.5):
+            blade.add([-1.2, y + yy, z], [2.0, 0.22, 0.06], "glowline", rot=[0, 0, ang], pivot=[-0.2, y + yy, z], seed=80 + i)
+    # 등 쪽 톱니
+    for i in range(7):
+        blade.add([-2.35, y + 10.0 + i * 2.5, -0.35], [0.8, 0.8, 0.7], "blacksteel", rot=[0, 0, 45],
+                  pivot=[-1.95, y + 10.4 + i * 2.5, 0], seed=90 + i)
+    tip = model.bone("blade_tip", [0, y + 28.0, 0], parent="blade", rot=[0, 0, -3])
+    tip.add([-1.6, y + 27.0, -0.48], [2.6, 2.6, 0.96], "blacksteel", rot=[0, 0, 45], pivot=[-0.3, y + 28.3, 0], seed=99)
+    tip.add([0.2, y + 28.0, -0.28], [1.2, 1.2, 0.56], "energy_red", rot=[0, 0, 45], pivot=[0.8, y + 28.6, 0], seed=98)
+
+
+def sword_lv4_tempo(model, parent, y=0.0):
+    """Lv.4 패링·기동 [정적]: 가늘고 길게 휜 은빛 태도, 청록 날빛, 날밑 둘레를 도는 시계 고리"""
+    hilt_common(model, parent, y, "wrap_white", "silver", "steel", "core_blue", cord_mat="cord_white")
+    guard = model.bone("guard", [0, y + 7, 0], parent="hilt")
+    octagon(guard, [-2.0, y + 7.0, -1.7], [4.0, 0.7, 3.4], "silver", seed=70)
+    guard.add([-0.85, y + 7.7, -0.7], [1.7, 0.6, 1.4], "silver", seed=72)
+    orbit = model.bone("orbit", [0, y + 7.3, 0], parent="guard")
+    for i in range(12):
+        a = i / 12 * math.tau
+        r = 3.4
+        cx, cz = math.cos(a) * r, math.sin(a) * r
+        mat = "energy_cyan" if i % 3 == 0 else "silver"
+        size = 0.55 if i % 3 == 0 else 0.35
+        orbit.add([cx - size / 2, y + 7.3 - size / 2, cz - size / 2], [size, size, size], mat, seed=73 + i)
+    blade = model.bone("blade", [0, y + 8.3, 0], parent="hilt")
+    blade.add([-1.0, y + 8.3, -0.36], [1.75, 9.0, 0.72], "silver")
+    blade.add([0.75, y + 8.4, -0.18], [0.4, 9.0, 0.36], "energy_cyan")
+    blade.add([-1.15, y + 8.4, -0.3], [0.3, 8.8, 0.6], "steel", seed=5)
+    mid = model.bone("blade_mid", [0, y + 17.3, 0], parent="blade", rot=[0, 0, -3.5])
+    mid.add([-0.95, y + 17.3, -0.34], [1.65, 8.2, 0.68], "silver", seed=6)
+    mid.add([0.7, y + 17.4, -0.17], [0.38, 8.0, 0.34], "energy_cyan", seed=7)
+    tip = model.bone("blade_tip", [0, y + 25.5, 0], parent="blade_mid", rot=[0, 0, -6])
+    tip.add([-0.9, y + 25.5, -0.32], [1.55, 3.4, 0.64], "silver", seed=8)
+    tip.add([0.65, y + 25.6, -0.16], [0.36, 3.2, 0.32], "energy_cyan", seed=9)
+    tip.add([-0.6, y + 28.0, -0.3], [1.3, 1.3, 0.6], "silver", rot=[0, 0, 45], pivot=[0.05, y + 28.65, 0], seed=10)
+    tip.add([0.1, y + 28.5, -0.15], [0.7, 0.7, 0.3], "energy_white", rot=[0, 0, 45], pivot=[0.45, y + 28.85, 0], seed=11)
+
+
+def sword_lv4_absorb(model, parent, y=0.0):
+    """Lv.4 속성 흡수 [공허]: 별이 비치는 칠흑 칼날, 보랏빛 룬, 날밑의 공허 구슬과 둘레를 도는 파편"""
+    hilt_common(model, parent, y, "wrap", "blacksteel", "blacksteel", "core_void")
+    guard = model.bone("guard", [0, y + 7, 0], parent="hilt")
+    octagon(guard, [-2.5, y + 7.0, -2.0], [5.0, 0.8, 4.0], "blacksteel", seed=70)
+    orb = model.bone("orb", [0, y + 8.4, 0], parent="guard")
+    octagon(orb, [-1.0, y + 7.4, -1.0], [2.0, 2.0, 2.0], "core_void", seed=71)
+    octagon(orb, [-1.25, y + 8.2, -1.25], [2.5, 0.35, 2.5], "glowline_violet", seed=73)
+    blade = model.bone("blade", [0, y + 9.4, 0], parent="hilt")
+    blade.add([-1.5, y + 9.4, -0.45], [2.8, 18.6, 0.9], "void")
+    blade.add([1.25, y + 9.6, -0.25], [0.5, 18.2, 0.5], "energy_violet")
+    blade.add([-1.75, y + 9.6, -0.5], [0.4, 18.0, 1.0], "blacksteel", seed=5)
+    # 룬 (앞뒤에 짧은 빛 줄)
+    for i in range(6):
+        yy = 11.0 + i * 2.7
+        for z in (-0.5, 0.44):
+            blade.add([-0.6, y + yy, z], [0.9 if i % 2 else 0.5, 0.25, 0.06], "glowline_violet", seed=80 + i)
+            blade.add([-0.25, y + yy - 0.6, z], [0.2, 0.9, 0.06], "glowline_violet", seed=86 + i)
+    tip = model.bone("blade_tip", [0, y + 28.0, 0], parent="blade", rot=[0, 0, -2])
+    tip.add([-1.1, y + 27.4, -0.43], [2.2, 2.2, 0.86], "void", rot=[0, 0, 45], pivot=[-0.1, y + 28.5, 0], seed=9)
+    tip.add([0.3, y + 28.0, -0.24], [0.9, 0.9, 0.48], "energy_violet", rot=[0, 0, 45], pivot=[0.75, y + 28.45, 0], seed=10)
+    # 칼날 둘레를 도는 공허 파편
+    orbit = model.bone("orbit", [0, y + 18.0, 0], parent="blade")
+    for i, (yy, ang) in enumerate(((14.0, 0), (19.0, 120), (24.0, 240))):
+        a = math.radians(ang)
+        cx, cz = math.cos(a) * 3.0, math.sin(a) * 3.0
+        orbit.add([cx - 0.4, y + yy, cz - 0.3], [0.8, 1.6, 0.6], "void", rot=[20, ang, 35], pivot=[cx, y + yy + 0.8, cz],
+                  seed=95 + i)
+        orbit.add([cx - 0.15, y + yy + 0.5, cz - 0.15], [0.3, 0.6, 0.3], "energy_violet", seed=98 + i)
+
+
+BUILDERS = {
+    "relic_blade_lv1": sword_lv1,
+    "relic_blade_lv2": sword_lv2,
+    "relic_blade_lv3": sword_lv3,
+    "relic_blade_lv4_fury": sword_lv4_fury,
+    "relic_blade_lv4_tempo": sword_lv4_tempo,
+    "relic_blade_lv4_absorb": sword_lv4_absorb,
+}
+
+
+def item_model(level_or_key):
+    key = level_or_key if isinstance(level_or_key, str) else "relic_blade_lv%d" % level_or_key
+    m = Model(key)
     m.bone("root", [0, 0, 0])
-    (sword_lv1 if level == 1 else sword_lv2)(m, "root")
+    BUILDERS[key](m, "root")
     return m
 
 
@@ -657,6 +856,12 @@ def item_animations():
                 "0.0": vec([1, 1, 1]), "0.2": vec([1.3, 1.3, 1.3]), "0.45": vec([1, 1, 1]),
                 "1.5": vec([1, 1, 1]), "1.58": vec([0.55, 0.55, 0.55]), "1.66": vec([1.05, 1.05, 1.05]),
                 "1.74": vec([0.6, 0.6, 0.6]), "1.85": vec([1, 1, 1]), "2.4": vec([1, 1, 1])}},
+            # Lv.3+ 에너지 칼날의 떨림, Lv.4 의 도는 고리·파편 (그 뼈가 없는 모델은 건너뛴다)
+            "energy": {"scale": {"0.0": vec([1, 1, 1]), "0.3": vec([1.05, 1, 1.1]), "0.6": vec([0.97, 1, 0.95]),
+                                 "1.0": vec([1.03, 1, 1.06]), "1.6": vec([1, 1, 1]), "1.66": vec([0.9, 1, 0.8]),
+                                 "1.72": vec([1.06, 1, 1.1]), "2.4": vec([1, 1, 1])}},
+            "orbit": {"rotation": {"0.0": vec([0, 0, 0]), "2.4": vec([0, 360, 0])}},
+            "orb": {"scale": {"0.0": vec([1, 1, 1]), "1.2": vec([1.12, 1.12, 1.12]), "2.4": vec([1, 1, 1])}},
         },
     }
     ready = {
@@ -667,6 +872,9 @@ def item_animations():
                                "0.45": vec([1.45] * 3), "0.6": vec([1.1] * 3)}},
             "blade": {"position": {"0.0": vec([0, 0, 0]), "0.1": vec([0.06, 0, 0]), "0.2": vec([-0.05, 0.02, 0]),
                                    "0.3": vec([0.04, 0, 0.03]), "0.45": vec([-0.06, 0, 0]), "0.6": vec([0, 0, 0])}},
+            "energy": {"scale": {"0.0": vec([1, 1, 1]), "0.15": vec([1.12, 1, 1.2]), "0.3": vec([0.95, 1, 0.9]),
+                                 "0.45": vec([1.1, 1, 1.18]), "0.6": vec([1, 1, 1])}},
+            "orbit": {"rotation": {"0.0": vec([0, 0, 0]), "0.6": vec([0, 180, 0])}},
         },
     }
     return {"format_version": "1.8.0", "animations": {"idle": idle, "ready": ready}, "geckolib_format_version": 2}
@@ -751,6 +959,8 @@ def java_int(path, name):
 def main():
     lv1 = write_model(item_model(1), "item", 256, (3, 3.5, 1.0))
     lv2 = write_model(item_model(2), "item", 256, (3, 3.5, 1.0))
+    for key in ("relic_blade_lv3", "relic_blade_lv4_fury", "relic_blade_lv4_tempo", "relic_blade_lv4_absorb"):
+        write_model(item_model(key), "item", 256, (3, 3.5, 1.0))
     write_model(embedded_model(), "entity", 256, (2.5, 3, 0.8))
     write_json(os.path.join(ASSETS, "animations/item/relic_blade.animation.json"), item_animations())
     yank = java_int("cutscene/DrawScript.java", "YANK")

@@ -28,7 +28,11 @@ public enum DialogueTrigger {
 	EVOLVE_DONE("evolve_done", 0, 1.0F, true, true),
 	SWITCH_AWAY("switch_away", 600, 0.35F, false, false),
 	RETURN("return", 600, 0.7F, false, false),
-	RESPAWN("respawn", 200, 1.0F, true, false);
+	RESPAWN("respawn", 200, 1.0F, true, false),
+	// 0.2.0: Lv.3·Lv.4
+	DASH("dash", 200, 0.4F, false, false),
+	ULT("ult", 0, 1.0F, true, false),
+	ULT_READY("ult_ready", 600, 0.7F, false, false);
 
 	public final String key;
 	public final int cooldown;

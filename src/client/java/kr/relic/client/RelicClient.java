@@ -7,6 +7,7 @@ import kr.relic.client.cutscene.DrawCutsceneClient;
 import kr.relic.client.cutscene.ScreenShake;
 import kr.relic.client.hud.BladeHud;
 import kr.relic.client.hud.DialogueHud;
+import kr.relic.client.hud.SkillClient;
 import kr.relic.client.render.EmbeddedBladeRenderer;
 import kr.relic.client.render.RelicBladeItemRenderer;
 import kr.relic.net.RelicNet;
@@ -41,6 +42,7 @@ public final class RelicClient implements ClientModInitializer {
 		EntityRendererRegistry.register(RelicEntities.EMBEDDED_BLADE, EmbeddedBladeRenderer::new);
 
 		PlayerMotions.register();
+		SkillClient.register();
 
 		ClientPlayNetworking.registerGlobalReceiver(RelicNet.MotionPayload.ID, (payload, context) -> {
 			if (context.client().world == null) {
@@ -58,6 +60,8 @@ public final class RelicClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(RelicNet.DialoguePayload.ID, (payload, context) -> DialogueHud.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(RelicNet.CutscenePayload.ID,
 				(payload, context) -> DrawCutsceneClient.handle(payload));
+		ClientPlayNetworking.registerGlobalReceiver(RelicNet.SkillStatePayload.ID,
+				(payload, context) -> SkillClient.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(RelicNet.ShakePayload.ID,
 				(payload, context) -> ScreenShake.add(payload.strength(), payload.ticks()));
 
@@ -66,6 +70,7 @@ public final class RelicClient implements ClientModInitializer {
 			ScreenShake.tick();
 			DialogueHud.tick(client);
 			PlayerMotions.tick(client);
+			SkillClient.tick(client);
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
 			DrawCutsceneClient.stop(client);

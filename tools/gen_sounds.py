@@ -156,10 +156,55 @@ def evolve_burst():
     return normalize(boom + shimmer + glass)
 
 
+def dash():
+    t = t_axis(0.55)
+    whoosh = bandnoise(len(t), 500, 7000) * np.sin(np.pi * np.clip(t / 0.45, 0, 1)) ** 1.2
+    hum = sweep(t, 220, 880, 0.6) * np.exp(-t * 4) * 0.5
+    zap = np.sin(2 * np.pi * 1760 * t) * np.exp(-t * 18) * 0.4
+    return normalize(whoosh + hum + zap)
+
+
+def pulse():
+    t = t_axis(0.3)
+    ring = (np.sin(2 * np.pi * sweep_freq(t, 1400, 500)) + 0.4 * np.sin(2 * np.pi * 2100 * t)) * np.exp(-t * 14)
+    crack = bandnoise(len(t), 2500, 9000) * np.exp(-t * 40)
+    return normalize(ring + crack * 0.6, 0.7)
+
+
+def ult_fury():
+    t = t_axis(1.6)
+    roar = bandnoise(len(t), 60, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 7 * t)) * np.exp(-t * 1.6)
+    blade = sweep(t, 300, 2400, 0.5) * np.exp(-t * 2.5) * 0.5
+    sub = np.sin(2 * np.pi * 45 * t) * np.exp(-t * 2) * 0.8
+    return normalize(roar + blade + sub)
+
+
+def ult_tempo():
+    t = t_axis(2.4)
+    chime = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, a, d in
+                ((1046, 1.0, 1.2), (1568, 0.6, 1.5), (2093, 0.45, 1.8), (523, 0.5, 0.9)))
+    tick = np.zeros_like(t)
+    for k in range(5):
+        st = 0.3 + k * 0.4
+        m = (t >= st) & (t < st + 0.02)
+        tick[m] = bandnoise(m.sum(), 3000, 9000) * 0.8
+    whoosh = sweep(t, 900, 80, 0.5) * np.exp(-t * 3) * 0.3
+    return normalize(chime * 0.6 + tick + whoosh)
+
+
+def ult_absorb():
+    t = t_axis(2.6)
+    void = sum(np.sin(2 * np.pi * f * t + 0.3 * np.sin(2 * np.pi * 0.7 * t)) for f in (38, 57, 76)) * 0.4
+    suck = sweep(t, 1200, 60, 0.4) * 0.35 * env(len(t), 0.2, 0.6)
+    grain = bandnoise(len(t), 200, 2500) * (0.3 + 0.7 * (t / t[-1])) * 0.3
+    return normalize((void + suck + grain) * env(len(t), 0.3, 0.5))
+
+
 SOUNDS = {
     "boot_wait": boot_wait, "boot_up": boot_up, "stone_crack": stone_crack, "draw_rip": draw_rip,
     "voice_blip": voice_blip, "crude_thunk": crude_thunk, "whiff": whiff, "parry_clang": parry_clang,
     "wave_slash": wave_slash, "evolve_charge": evolve_charge, "evolve_burst": evolve_burst,
+    "dash": dash, "pulse": pulse, "ult_fury": ult_fury, "ult_tempo": ult_tempo, "ult_absorb": ult_absorb,
 }
 
 

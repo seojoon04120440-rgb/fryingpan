@@ -193,6 +193,7 @@ public final class DialogueHud {
 		return sb.toString();
 	}
 
+	/** 말한 검의 색. Lv.4 는 분기 색을 쓰고 싶지만 대사 신호에는 단계만 있으므로 단계 색 */
 	public static int colorOf(BladeStage stage) {
 		return switch (stage) {
 			case DORMANT -> 0xE0262B;

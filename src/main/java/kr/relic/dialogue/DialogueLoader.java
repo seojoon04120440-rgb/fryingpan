@@ -27,6 +27,7 @@ import net.minecraft.util.Identifier;
  * <pre>
  * {
  *   "level": 1,              // 어느 단계의 대사인가
+ *   "path": "fury",          // (Lv.4) 이 분기 전용 대사. 없는 상황은 분기 없는 lv4 풀 → 아래 단계 순으로 찾는다
  *   "glitch": true,          // 기본 잡음 효과
  *   "replace": false,        // true 면 같은 단계의 앞서 읽은 대사를 버리고 이 파일로 바꿈 (데이터팩용)
  *   "lines": {
@@ -35,7 +36,8 @@ import net.minecraft.util.Identifier;
  *   }
  * }
  * </pre>
- * 자리표시자: {player} 주인 이름, {kills} 처치 수, {whiffs} 헛스윙 수, {hits} 적중 수, {xp} {need} 게이지, {percent}
+ * 자리표시자: {player} 주인 이름, {kills} 처치 수, {whiffs} 헛스윙 수, {hits} 적중 수, {xp} {need} 게이지, {percent},
+ * {path} 분기 이름(Lv.4 는 정해진 분기, 그 전에는 지금 성향), {lean} 그 성향 비율(%)
  */
 public final class DialogueLoader implements SimpleSynchronousResourceReloadListener {
 	public static final String FOLDER = "blade_dialogue";
@@ -54,7 +56,7 @@ public final class DialogueLoader implements SimpleSynchronousResourceReloadList
 
 	@Override
 	public void reload(ResourceManager manager) {
-		Map<Integer, DialoguePool> pools = new TreeMap<>();
+		Map<String, DialoguePool> pools = new TreeMap<>();
 		Map<Identifier, Resource> found = new TreeMap<>(manager.findResources(FOLDER, id -> id.getPath().endsWith(".json")));
 		int count = 0;
 		for (Map.Entry<Identifier, Resource> entry : found.entrySet()) {
@@ -62,8 +64,8 @@ public final class DialogueLoader implements SimpleSynchronousResourceReloadList
 				JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
 				DialoguePool parsed = parse(root);
 				boolean replace = root.has("replace") && root.get("replace").getAsBoolean();
-				DialoguePool old = pools.get(parsed.level());
-				pools.put(parsed.level(), replace || old == null ? parsed : merge(old, parsed));
+				DialoguePool old = pools.get(parsed.key());
+				pools.put(parsed.key(), replace || old == null ? parsed : merge(old, parsed));
 				count += parsed.lines().values().stream().mapToInt(List::size).sum();
 			} catch (Exception e) {
 				RelicMod.LOG.error("대사 파일을 읽지 못함: {}", entry.getKey(), e);
@@ -75,6 +77,9 @@ public final class DialogueLoader implements SimpleSynchronousResourceReloadList
 
 	public static DialoguePool parse(JsonObject root) {
 		int level = root.has("level") ? root.get("level").getAsInt() : 1;
+		java.util.Optional<kr.relic.blade.EvolutionPath> path = root.has("path")
+				? java.util.Optional.of(kr.relic.blade.EvolutionPath.byKey(root.get("path").getAsString()))
+				: java.util.Optional.empty();
 		boolean glitch = root.has("glitch") && root.get("glitch").getAsBoolean();
 		Map<DialogueTrigger, List<DialoguePool.Line>> lines = new EnumMap<>(DialogueTrigger.class);
 		if (root.has("lines")) {
@@ -99,7 +104,7 @@ public final class DialogueLoader implements SimpleSynchronousResourceReloadList
 				lines.put(trigger, List.copyOf(list));
 			}
 		}
-		return new DialoguePool(level, glitch, lines);
+		return new DialoguePool(level, path, glitch, lines);
 	}
 
 	private static DialoguePool merge(DialoguePool a, DialoguePool b) {
@@ -110,6 +115,6 @@ public final class DialogueLoader implements SimpleSynchronousResourceReloadList
 			merged.addAll(list);
 			lines.put(trigger, List.copyOf(merged));
 		});
-		return new DialoguePool(a.level(), a.glitch() || b.glitch(), lines);
+		return new DialoguePool(a.level(), a.path(), a.glitch() || b.glitch(), lines);
 	}
 }

@@ -12,6 +12,11 @@ import kr.relic.blade.BladeProgress;
 import kr.relic.blade.BladeStage;
 import kr.relic.blade.CombatLog;
 import kr.relic.blade.EvolutionPath;
+import kr.relic.skill.EnergyPulse;
+import kr.relic.skill.Skills;
+import kr.relic.skill.StillDomain;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.entity.effect.StatusEffects;
 import kr.relic.blade.Motion;
 import kr.relic.cutscene.DrawCutscene;
 import kr.relic.cutscene.DrawScript;
@@ -70,8 +75,14 @@ public class RelicGameTests implements FabricGameTest {
 				context.assertTrue(stages[i].attackSpeed >= stages[i - 1].attackSpeed, "speed grows");
 			}
 		}
-		context.assertTrue(BladeStage.DORMANT.canEvolve(), "Lv1 can evolve");
-		context.assertTrue(!BladeStage.AWAKENED.canEvolve(), "Lv2 -> Lv3 locked in prototype");
+		context.assertTrue(BladeStage.DORMANT.canEvolve() && BladeStage.AWAKENED.canEvolve() && BladeStage.OVERDRIVE.canEvolve(),
+				"Lv1~3 can evolve");
+		for (BladeStage stage : stages) {
+			context.assertTrue(stage.implemented, "implemented " + stage);
+		}
+		context.assertTrue(BladeStage.OVERDRIVE.has(BladeStage.Ability.DASH_SLASH) && BladeStage.OVERDRIVE.has(BladeStage.Ability.PULSE_ON_HIT),
+				"Lv3 dash + pulse");
+		context.assertTrue(BladeStage.ASCENDED.has(BladeStage.Ability.ULTIMATE), "Lv4 ultimate");
 		context.assertTrue(BladeStage.ASCENDED.isLast() && !BladeStage.ASCENDED.canEvolve(), "Lv4 last");
 		context.assertTrue(BladeStage.DORMANT.has(BladeStage.Ability.CRUDE_SWING), "Lv1 crude");
 		context.assertTrue(BladeStage.AWAKENED.has(BladeStage.Ability.PARRY) && BladeStage.AWAKENED.has(BladeStage.Ability.THIRD_HIT_WAVE),
@@ -94,8 +105,15 @@ public class RelicGameTests implements FabricGameTest {
 		context.assertTrue(lv2.level() == 2 && lv2.xp() == 0 && !lv2.readyAnnounced(), "evolved to Lv2, got " + lv2);
 		context.assertTrue(BladeProgress.evolve(BladeData.DEFAULT) == BladeData.DEFAULT, "not ready -> unchanged");
 		BladeData fullLv2 = BladeProgress.addXp(lv2, 100000).data();
-		context.assertTrue(!fullLv2.evolutionReady(), "Lv3 locked: not ready even at full gauge");
-		context.assertTrue(BladeProgress.evolve(fullLv2).level() == 2, "stays Lv2");
+		context.assertTrue(fullLv2.evolutionReady() && fullLv2.xp() == BladeStage.AWAKENED.xpToNext, "Lv2 full");
+		BladeData lv3 = BladeProgress.evolve(fullLv2);
+		context.assertTrue(lv3.level() == 3 && lv3.path().isEmpty(), "Lv3, no branch yet");
+		// Lv.3 → Lv.4: 그 순간의 로그로 분기가 정해진다
+		BladeData parryStyle = BladeProgress.addXp(lv3.withLog(CombatLog.EMPTY.add(CombatLog.Stat.PARRIES, 40)), 100000).data();
+		BladeData lv4 = BladeProgress.evolve(parryStyle);
+		context.assertTrue(lv4.level() == 4 && lv4.path().orElse(null) == EvolutionPath.TEMPO, "Lv4 tempo branch, got " + lv4);
+		context.assertTrue(!BladeProgress.addXp(lv4, 100000).data().evolutionReady(), "Lv4 is the last stage");
+		context.assertTrue(lv4.withCharge(999).charge() == BladeConfig.MAX_CHARGE && lv4.withCharge(-5).charge() == 0, "charge clamp");
 		context.complete();
 	}
 
@@ -136,19 +154,33 @@ public class RelicGameTests implements FabricGameTest {
 
 	@GameTest(templateName = EMPTY_STRUCTURE)
 	public void dialogueFilesAreLoaded(TestContext context) {
-		context.assertTrue(DialogueManager.pools().containsKey(1) && DialogueManager.pools().containsKey(2), "lv1, lv2 pools");
+		for (String key : new String[] {"1", "2", "3", "4", "4:fury", "4:tempo", "4:absorb"}) {
+			context.assertTrue(DialogueManager.pools().containsKey(key), "pool " + key);
+		}
+		java.util.Set<DialogueTrigger> lv3Only = java.util.EnumSet.of(DialogueTrigger.DASH);
+		java.util.Set<DialogueTrigger> lv4Only = java.util.EnumSet.of(DialogueTrigger.ULT, DialogueTrigger.ULT_READY);
+		java.util.Set<DialogueTrigger> lv2Only = java.util.EnumSet.of(DialogueTrigger.EVOLVE_DONE, DialogueTrigger.PARRY,
+				DialogueTrigger.PERFECT_PARRY, DialogueTrigger.WAVE);
 		for (DialogueTrigger trigger : DialogueTrigger.values()) {
-			context.assertTrue(!DialogueManager.linesFor(2, trigger).isEmpty(), "Lv2 has lines for " + trigger.key);
-			// Lv.1 에는 패링·검기·진화 완료가 없다 (그 능력이 Lv.2 부터)
-			boolean lv1Situation = trigger != DialogueTrigger.EVOLVE_DONE && trigger != DialogueTrigger.PARRY
-					&& trigger != DialogueTrigger.PERFECT_PARRY && trigger != DialogueTrigger.WAVE;
-			if (lv1Situation) {
-				context.assertTrue(!DialogueManager.linesFor(1, trigger).isEmpty(), "Lv1 has lines for " + trigger.key);
+			for (EvolutionPath path : EvolutionPath.values()) {
+				context.assertTrue(!DialogueManager.linesFor(4, java.util.Optional.of(path), trigger).isEmpty(),
+						"Lv4 " + path.key + " has " + trigger.key);
+			}
+			if (!lv4Only.contains(trigger)) {
+				context.assertTrue(!DialogueManager.linesFor(3, trigger).isEmpty(), "Lv3 has " + trigger.key);
+			}
+			if (!lv4Only.contains(trigger) && !lv3Only.contains(trigger)) {
+				context.assertTrue(!DialogueManager.linesFor(2, trigger).isEmpty(), "Lv2 has " + trigger.key);
+			}
+			if (!lv4Only.contains(trigger) && !lv3Only.contains(trigger) && !lv2Only.contains(trigger)) {
+				context.assertTrue(!DialogueManager.linesFor(1, trigger).isEmpty(), "Lv1 has " + trigger.key);
 			}
 		}
 		context.assertTrue(DialogueManager.linesFor(1, DialogueTrigger.BOOT).size() >= 3, "boot sequence");
-		// Lv.3 대사가 없는 상황은 Lv.2 로 내려가서 찾는다
-		context.assertTrue(!DialogueManager.linesFor(3, DialogueTrigger.KILL).isEmpty(), "fallback to lower stage");
+		// 분기 전용 대사가 분기마다 다르다
+		context.assertTrue(!DialogueManager.linesFor(4, java.util.Optional.of(EvolutionPath.FURY), DialogueTrigger.ULT)
+				.equals(DialogueManager.linesFor(4, java.util.Optional.of(EvolutionPath.TEMPO), DialogueTrigger.ULT)),
+				"branch voices differ");
 		context.complete();
 	}
 
@@ -180,7 +212,8 @@ public class RelicGameTests implements FabricGameTest {
 			context.assertTrue(JsonParser.parseString(json).getAsJsonObject().get("name").getAsString().equals(motion.file),
 					"animation name = file name: " + motion.file);
 		}
-		for (String geo : new String[] {"item/relic_blade_lv1", "item/relic_blade_lv2", "entity/embedded_blade"}) {
+		for (String geo : new String[] {"item/relic_blade_lv1", "item/relic_blade_lv2", "item/relic_blade_lv3",
+				"item/relic_blade_lv4_fury", "item/relic_blade_lv4_tempo", "item/relic_blade_lv4_absorb", "entity/embedded_blade"}) {
 			String json = resource("/assets/relicblade/geo/" + geo + ".geo.json");
 			context.assertTrue(json != null, "model " + geo);
 			context.assertTrue(json.contains("\"name\": \"core\""), "core bone in " + geo);
@@ -332,6 +365,130 @@ public class RelicGameTests implements FabricGameTest {
 		context.assertTrue(side.getHealth() == side.getMaxHealth(), "side target missed");
 		context.assertTrue(BladeProgress.get(stack).log().waves() == 1, "wave logged");
 		context.assertTrue(BladeConfig.WAVE_RANGE >= 5.0F, "reaches 5 blocks");
+		context.complete();
+	}
+
+	// ───────────────────────── Lv.3 대시 참격·에너지 파동
+
+	private static ZombieEntity still(TestContext context, int x, int z) {
+		ZombieEntity zombie = context.spawnEntity(EntityType.ZOMBIE, new BlockPos(x, 1, z));
+		zombie.setAiDisabled(true);
+		return zombie;
+	}
+
+	private static ServerPlayerEntity playerAt(TestContext context, double x, double z, float pitch, ItemStack blade) {
+		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+		Vec3d at = context.getAbsolute(new Vec3d(x, 1, z));
+		player.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, pitch); // 남쪽(+z)을 본다
+		player.setStackInHand(Hand.MAIN_HAND, blade);
+		return player;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE)
+	public void pulseHitsTargetAndSplash(TestContext context) {
+		ServerPlayerEntity player = playerAt(context, 4.5, 0.5, 0, RelicItems.stackAt(BladeStage.OVERDRIVE));
+		ZombieEntity target = still(context, 4, 3);
+		ZombieEntity near = still(context, 5, 4);
+		ZombieEntity far = still(context, 0, 7);
+		EnergyPulse.fire(player, target, false);
+		context.assertTrue(target.getHealth() < target.getMaxHealth(), "pulse hits the target");
+		context.assertTrue(near.getHealth() < near.getMaxHealth(), "pulse splashes");
+		context.assertTrue(far.getHealth() == far.getMaxHealth(), "far one untouched");
+		// Lv.2 에는 파동이 없다
+		ServerPlayerEntity lv2 = playerAt(context, 1.5, 0.5, 0, RelicItems.stackAt(BladeStage.AWAKENED));
+		float before = far.getHealth();
+		EnergyPulse.fire(lv2, far, false);
+		context.assertTrue(far.getHealth() == before, "no pulse at Lv2");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 60)
+	public void dashSlashCutsAndCoolsDown(TestContext context) {
+		ItemStack stack = RelicItems.stackAt(BladeStage.OVERDRIVE);
+		ServerPlayerEntity player = playerAt(context, 3.5, 2.5, 0, stack);
+		ZombieEntity zombie = still(context, 3, 3);
+		context.assertTrue(Skills.tryDash(player, stack), "dash starts");
+		context.assertTrue(!Skills.tryDash(player, stack), "no dash while dashing / cooling down");
+		context.assertTrue(Skills.dashCooldown(player) > 0, "cooldown set");
+		context.assertTrue(!ServerLivingEntityEvents.ALLOW_DAMAGE.invoker().allowDamage(player,
+				context.getWorld().getDamageSources().mobAttack(zombie), 4.0F), "invulnerable while dashing");
+		context.runAtTick(BladeConfig.DASH_TICKS + 6, () -> {
+			context.assertTrue(!Skills.isActive(player), "dash ended");
+			context.assertTrue(zombie.getHealth() < zombie.getMaxHealth(), "zombie cut");
+			context.assertTrue(BladeProgress.get(player.getMainHandStack()).log().dashes() == 1, "dash logged");
+			context.assertTrue(!Skills.tryDash(player, RelicItems.stackAt(BladeStage.AWAKENED)), "no dash at Lv2");
+			context.complete();
+		});
+	}
+
+	// ───────────────────────── Lv.4 분기 궁극기
+
+	@GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 120)
+	public void furyUltimateChainsThroughEnemies(TestContext context) {
+		ServerPlayerEntity player = playerAt(context, 1.5, 1.5, 0, RelicItems.stackAt(BladeStage.ASCENDED, EvolutionPath.FURY));
+		ZombieEntity a = still(context, 4, 4);
+		ZombieEntity b = still(context, 6, 6);
+		context.assertTrue(Skills.tryUltimate(player), "fury ultimate starts");
+		context.assertTrue(Skills.ultCooldown(player) == BladeConfig.ULT_COOLDOWN, "cooldown 30s");
+		context.assertTrue(!Skills.tryUltimate(player), "only one at a time");
+		context.runAtTick(70, () -> {
+			context.assertTrue(!a.isAlive() || a.getHealth() < a.getMaxHealth(), "a struck");
+			context.assertTrue(!b.isAlive() || b.getHealth() < b.getMaxHealth(), "b struck");
+			context.assertTrue(!Skills.isActive(player), "finished");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 160)
+	public void tempoUltimateCountersEverything(TestContext context) {
+		ServerPlayerEntity player = playerAt(context, 3.5, 3.5, 0, RelicItems.stackAt(BladeStage.ASCENDED, EvolutionPath.TEMPO));
+		ZombieEntity behind = still(context, 3, 1);
+		context.assertTrue(Skills.tryUltimate(player), "tempo ultimate starts");
+		context.runAtTick(5, () -> {
+			context.assertTrue(behind.hasStatusEffect(StatusEffects.SLOWNESS), "enemies slowed");
+			boolean allowed = ServerLivingEntityEvents.ALLOW_DAMAGE.invoker().allowDamage(player,
+					context.getWorld().getDamageSources().mobAttack(behind), 5.0F);
+			context.assertTrue(!allowed, "attack from behind is countered");
+			context.assertTrue(((StillDomain) Skills.active(player)).counters() == 1, "counted");
+		});
+		context.runAtTick(BladeConfig.TEMPO_TICKS + 8, () -> {
+			context.assertTrue(!Skills.isActive(player), "domain ended");
+			context.assertTrue(!behind.isAlive() || behind.getHealth() < behind.getMaxHealth() - BladeConfig.PARRY_COUNTER_DAMAGE,
+					"final flash hit");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 120)
+	public void absorbUltimateDevoursWithCharge(TestContext context) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				context.setBlockState(new BlockPos(x, 0, z), Blocks.STONE);
+			}
+		}
+		ItemStack stack = RelicItems.stackAt(BladeStage.ASCENDED, EvolutionPath.ABSORB);
+		BladeProgress.set(stack, BladeProgress.get(stack).withCharge(60));
+		ServerPlayerEntity player = playerAt(context, 3.5, 0.5, 45.0F, stack);
+		ZombieEntity zombie = still(context, 3, 3);
+		context.assertTrue(Skills.tryUltimate(player), "absorb ultimate starts");
+		context.assertTrue(BladeProgress.get(player.getMainHandStack()).charge() == 0, "charge spent");
+		context.assertTrue(((kr.relic.skill.VoidDevour) Skills.active(player)).center().distanceTo(zombie.getPos()) < 4.0,
+				"black hole lands where you look");
+		context.runAtTick(BladeConfig.ABSORB_TICKS + 8, () -> {
+			context.assertTrue(!zombie.isAlive() || zombie.getHealth() < zombie.getMaxHealth() - 8, "devoured");
+			context.assertTrue(!Skills.isActive(player), "collapsed");
+			context.complete();
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE)
+	public void ultimateNeedsLv4(TestContext context) {
+		ServerPlayerEntity player = playerAt(context, 1.5, 1.5, 0, RelicItems.stackAt(BladeStage.OVERDRIVE));
+		context.assertTrue(!Skills.tryUltimate(player), "no ultimate at Lv3");
+		BladeData lv3 = BladeProgress.get(player.getMainHandStack())
+				.withLog(CombatLog.EMPTY.add(CombatLog.Stat.CRITS, 10));
+		String line = DialogueManager.format("{path} {lean}", player, lv3);
+		context.assertTrue(line.startsWith(EvolutionPath.FURY.koName), "leaning shown: " + line);
 		context.complete();
 	}
 }
