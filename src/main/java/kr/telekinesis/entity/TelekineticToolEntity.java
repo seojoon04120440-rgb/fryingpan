@@ -253,7 +253,7 @@ public class TelekineticToolEntity extends Entity {
 		double response = 0.28 + 0.12 * st.level();
 		Vec3d v = getVelocity().multiply(1 - response).add(desired.multiply(response));
 		if (st.tremble() > 0) {
-			var r = getRandom();
+			var r = this.random;
 			double k = st.tremble() * 0.45;
 			v = v.add(r.nextGaussian() * k, r.nextGaussian() * k, r.nextGaussian() * k);
 		}
