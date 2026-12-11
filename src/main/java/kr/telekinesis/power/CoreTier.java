@@ -3,7 +3,7 @@ package kr.telekinesis.power;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
-/** 브레이슬릿 코어 등급. 숙련도와 함께 해금 조건이 된다. */
+/** 브레이슬릿 코어 등급. 성능과 해금 조건을 모두 정한다. */
 public enum CoreTier {
 	AMETHYST("amethyst", Formatting.LIGHT_PURPLE),
 	DIAMOND("diamond", Formatting.AQUA),

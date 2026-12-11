@@ -1,7 +1,6 @@
 package kr.telekinesis.client;
 
 import dev.emi.trinkets.api.client.TrinketRendererRegistry;
-import kr.telekinesis.client.hud.TelekinesisHud;
 import kr.telekinesis.client.particle.PsySparkParticle;
 import kr.telekinesis.client.render.BraceletTrinketRenderer;
 import kr.telekinesis.client.render.RibbonTrailRenderer;
@@ -18,7 +17,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.MinecraftClient;
@@ -44,14 +42,6 @@ public final class TelekinesisClient implements ClientModInitializer {
 		TrinketRendererRegistry.registerRenderer(ModItems.DIAMOND_TELEKINETIC_BRACELET, bracelet);
 		TrinketRendererRegistry.registerRenderer(ModItems.NETHERITE_TELEKINETIC_BRACELET, bracelet);
 
-		ClientPlayNetworking.registerGlobalReceiver(TkNetworking.S2C_MASTERY, (client, handler, buf, responseSender) -> {
-			int xp = buf.readVarInt();
-			float strain = buf.readFloat();
-			int maxStrain = buf.readVarInt();
-			int overload = buf.readVarInt();
-			int core = buf.readByte();
-			client.execute(() -> ClientTkState.update(xp, strain, maxStrain, overload, core));
-		});
 		ClientPlayNetworking.registerGlobalReceiver(TkNetworking.S2C_LINK, (client, handler, buf, responseSender) -> {
 			int target = buf.readVarInt();
 			int owner = buf.readVarInt();
@@ -61,13 +51,11 @@ public final class TelekinesisClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(TelekinesisClient::onClientTick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-			ClientTkState.reset();
 			TrailManager.clear();
 			wasDown = false;
 		});
 
 		WorldRenderEvents.LAST.register(RibbonTrailRenderer::render);
-		HudRenderCallback.EVENT.register(TelekinesisHud::render);
 	}
 
 	/**
@@ -102,7 +90,6 @@ public final class TelekinesisClient implements ClientModInitializer {
 			ClientPlayNetworking.send(TkNetworking.C2S_KEY, buf);
 		}
 		wasDown = down;
-		ClientTkState.tick();
 		TrailManager.tick(client);
 	}
 }

@@ -4,7 +4,6 @@
   "package": "kr.telekinesis.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
-    "PlayerEntityMixin",
     "ServerPlayNetworkHandlerAccessor"
   ],
   "injectors": {

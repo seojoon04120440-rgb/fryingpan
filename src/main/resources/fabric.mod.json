@@ -3,7 +3,7 @@
   "id": "telekinesis",
   "version": "${version}",
   "name": "Telekinesis: Psychic Bracelet",
-  "description": "A Create-powered psychic bracelet. Hurl your iron tools at blocks to mine them remotely, grab items and creatures and fling them with inertia. Grow from shaky control to mastery.",
+  "description": "A Create-powered psychic bracelet. Hurl your iron tools at blocks to mine them remotely, grab items and creatures and fling them with inertia. Fly a sword escort and a pickaxe at the same time.",
   "authors": ["seojoon"],
   "contact": {
     "sources": "https://github.com/seojoon04120440-rgb/fryingpan/tree/telekinesis"

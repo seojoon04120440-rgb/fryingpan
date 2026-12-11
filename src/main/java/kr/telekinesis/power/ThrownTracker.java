@@ -37,7 +37,6 @@ public final class ThrownTracker {
 		final Set<Integer> hit = new HashSet<>();
 		int ticksLeft = LIFETIME;
 		int age;
-		int hitsGranted;
 		double lastSpeed;
 
 		Thrown(Entity entity, UUID owner, GrabKind kind, double power) {
@@ -101,10 +100,6 @@ public final class ThrownTracker {
 					} else {
 						e.setVelocity(v.multiply(0.45));
 						e.velocityModified = true;
-					}
-					if (owner != null && t.hitsGranted < TelekinesisBalance.XP_HIT_CAP_PER_THROW) {
-						t.hitsGranted++;
-						TelekinesisManager.grantXp(owner, TelekinesisBalance.XP_HIT);
 					}
 				}
 			}

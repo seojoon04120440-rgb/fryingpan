@@ -27,7 +27,7 @@ import java.util.Optional;
  *   <li>채굴: 블록을 향해 정렬한 뒤 손잡이를 축으로 뒤로 젖혔다 내려찍는 곡괭이질</li>
  *   <li>비행/회수: 진행 방향으로 세로 회전 (부메랑처럼)</li>
  *   <li>대기: 천천히 떠다니며 흔들림</li>
- *   <li>Lv.1: 전체가 미세하게 떨림</li>
+ *   <li>왼쪽 호위 검: 주인과 같은 방향으로 칼끝을 세우고 대기</li>
  * </ul>
  */
 public class TelekineticToolRenderer extends EntityRenderer<TelekineticToolEntity> {
@@ -46,17 +46,10 @@ public class TelekineticToolRenderer extends EntityRenderer<TelekineticToolEntit
 		ItemStack stack = e.getStack();
 		if (stack.isEmpty()) return;
 		float t = e.age + td;
-		TelekinesisBalance.LevelStats st = TelekinesisBalance.stats(e.getLevel());
+		TelekinesisBalance.PowerStats st = TelekinesisBalance.byTier(e.getTier());
 
 		ms.push();
 		ms.translate(0, e.getHeight() * 0.5, 0);
-
-		// Lv.1 불안정 떨림
-		if (st.tremble() > 0) {
-			float k = (float) st.tremble() * 0.6f;
-			ms.translate(MathHelper.sin(t * 7.3f) * k, MathHelper.sin(t * 9.1f + 1.3f) * k, MathHelper.sin(t * 8.2f + 2.1f) * k);
-			ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(t * 11.0f) * 6f));
-		}
 
 		byte state = e.getState();
 		Optional<BlockPos> target = e.getTargetPos();
@@ -87,6 +80,21 @@ public class TelekineticToolRenderer extends EntityRenderer<TelekineticToolEntit
 		} else {
 			Vec3d v = e.getVelocity();
 			double sp = v.length();
+			Entity owner = e.getWorld().getEntityById(e.getOwnerId());
+			if (e.isEscort() && owner != null && state != TelekineticToolEntity.STATE_RETURN && sp < 0.22) {
+				// 왼쪽 호위: 주인과 같은 방향을 보며 칼끝을 앞으로 비스듬히 세운 자세
+				ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-owner.getYaw(td)));
+				ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90));
+				ms.translate(0, MathHelper.sin(t * 0.12f) * 0.04f, 0);
+				ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-15f));
+				ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-8f + MathHelper.sin(t * 0.09f) * 5f));
+				ms.scale(0.95f, 0.95f, 0.95f);
+				this.itemRenderer.renderItem(stack, ModelTransformationMode.FIXED,
+						LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, ms, vcp, e.getWorld(), e.getId());
+				ms.pop();
+				super.render(e, yaw, td, ms, vcp, light);
+				return;
+			}
 			float yawR = sp > 0.02 ? (float) Math.atan2(v.x, v.z) : t * 0.04f;
 			ms.multiply(RotationAxis.POSITIVE_Y.rotation(yawR));
 			ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90));

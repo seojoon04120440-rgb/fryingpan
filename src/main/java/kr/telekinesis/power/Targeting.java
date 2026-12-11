@@ -70,6 +70,22 @@ public final class Targeting {
 		return best;
 	}
 
+	/**
+	 * 왼쪽 호위 검의 대상: 방금 나를 때린 상대 → 내가 때리던 상대 → 곁의 가장 가까운 적대 몹.
+	 */
+	@Nullable
+	public static LivingEntity escortTarget(PlayerEntity p, double radius) {
+		double r2 = radius * radius;
+		LivingEntity attacker = p.getAttacker();
+		if (attacker != null && isSwordTarget(p, attacker) && attacker.squaredDistanceTo(p) <= r2) return attacker;
+		LivingEntity attacking = p.getAttacking();
+		if (attacking != null && p.age - p.getLastAttackTime() < 100 && isSwordTarget(p, attacking)
+				&& attacking.squaredDistanceTo(p) <= r2) {
+			return attacking;
+		}
+		return guardTarget(p, radius);
+	}
+
 	public static boolean isSwordTarget(PlayerEntity owner, Entity e) {
 		if (!(e instanceof LivingEntity le) || !le.isAlive() || le == owner || le.isSpectator()) return false;
 		if (le instanceof ArmorStandEntity) return false;

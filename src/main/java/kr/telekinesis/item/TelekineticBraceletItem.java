@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * 염동력 브레이슬릿. 황동 프레임 + 코어. 연료/충전 없이 숙련도와 과부하만으로 동작.
+ * 염동력 브레이슬릿. 황동 프레임 + 코어. 연료/충전 없이 동작하며 코어 등급이 곧 성능.
  * Trinkets {@code hand/bracelet} 슬롯 전용 (data/trinkets/tags/items/hand/bracelet.json).
  */
 public class TelekineticBraceletItem extends TrinketItem {
@@ -53,15 +53,14 @@ public class TelekineticBraceletItem extends TrinketItem {
 		tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.key").formatted(Formatting.DARK_PURPLE));
 		tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.mode_a").formatted(Formatting.GRAY));
 		tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.mode_sword").formatted(Formatting.GRAY));
+		tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.mode_dual").formatted(Formatting.GRAY));
 		tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.mode_b").formatted(Formatting.GRAY));
 		tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.scroll").formatted(Formatting.DARK_GRAY));
 		if (core.atLeast(TelekinesisBalance.DIAMOND_TOOLS.core())) {
-			tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.unlocks_diamond",
-					TelekinesisBalance.DIAMOND_TOOLS.level()).formatted(Formatting.AQUA));
+			tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.unlocks_diamond").formatted(Formatting.AQUA));
 		}
 		if (core.atLeast(TelekinesisBalance.NETHERITE_TOOLS.core())) {
-			tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.unlocks_netherite",
-					TelekinesisBalance.NETHERITE_TOOLS.level()).formatted(Formatting.DARK_PURPLE));
+			tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.unlocks_netherite").formatted(Formatting.DARK_PURPLE));
 		}
 	}
 }
