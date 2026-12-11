@@ -29,10 +29,13 @@ jobs:
           done
           echo "mapped jar: $jar"
           dump() { javap -c -p -classpath "$jar" "$1" | awk -v m="$2" 'index($0, m) && /\(/ {p=1} p {print} p && /^$/ {p=0}' | grep -E "invoke|Method|^  [a-z].*\(" | head -${3:-80}; }
-          echo "=== GameRenderer.renderWorld"; dump net.minecraft.client.render.GameRenderer " renderWorld(" 120
-          echo "=== Camera.update"; dump net.minecraft.client.render.Camera " update(" 60
-          echo "=== LivingEntity.travel"; dump net.minecraft.entity.LivingEntity " travel(" 160
-          echo "=== LivingEntity.tickMovement"; dump net.minecraft.entity.LivingEntity " tickMovement(" 120
+          sig() { javap -p -classpath "$jar" "$1" | grep -E "$2"; }
+          echo "=== access"
+          sig net.minecraft.client.render.Camera "clipToSpace|setRotation|setPos|moveBy|cameraY"
+          sig net.minecraft.entity.LivingEntity " updateLimbs\(boolean|getOffGroundSpeed|getJumpBoostVelocityModifier|getMovementSpeed\(\)| jumping;| travel\(| jump\("
+          sig net.minecraft.entity.Entity "getRotationVector\(float|getEyePos\(|getCameraPosVec|getStandingEyeHeight"
+          sig net.minecraft.client.render.entity.LivingEntityRenderer "setupTransforms"
+          sig net.minecraft.entity.projectile.ProjectileEntity "setVelocity"
       - name: show error summary
         if: failure()
         run: |
