@@ -67,6 +67,7 @@ jobs:
           tag="gravityvector-v$version"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "$jar" --clobber
+            gh release edit "$tag" --notes-file RELEASE_NOTES.md --title "그래비티 벡터 브레이슬릿 $version (Fabric 1.20.1)"
             echo "::notice title=release::$tag 파일을 새 빌드로 바꿨습니다"
           else
             gh release create "$tag" "$jar" --target "$GITHUB_SHA" --latest=false \
