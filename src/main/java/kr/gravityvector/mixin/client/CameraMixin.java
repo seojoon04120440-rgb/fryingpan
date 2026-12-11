@@ -37,7 +37,9 @@ public abstract class CameraMixin {
 	protected abstract void moveBy(double x, double y, double z);
 
 	@Shadow
-	protected abstract double clipToSpace(double desiredCameraDistance);
+	private double clipToSpace(double desiredCameraDistance) {
+		throw new AssertionError();
+	}
 
 	@Inject(method = "update", at = @At("TAIL"))
 	private void gravityvector$update(BlockView area, Entity focused, boolean thirdPerson, boolean inverseView,
