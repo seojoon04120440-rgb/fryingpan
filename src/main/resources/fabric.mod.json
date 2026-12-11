@@ -3,7 +3,25 @@
   "id": "gravityvector",
   "version": "${version}",
   "name": "Gravity Vector Bracelet",
+  "description": "A Create-powered bracelet that bends gravity: walk on walls and ceilings, reflect projectiles along your gaze, and collapse a gravity singularity that bursts outward.",
+  "authors": ["seojoon"],
+  "contact": {
+    "sources": "https://github.com/seojoon04120440-rgb/fryingpan/tree/gravity"
+  },
+  "license": "MIT",
+  "icon": "assets/gravityvector/icon.png",
   "environment": "*",
-  "entrypoints": {"main": ["kr.gravityvector.GravityVectorMod"]},
-  "depends": {"fabricloader": ">=0.15.0", "minecraft": "~1.20.1", "java": ">=17"}
+  "entrypoints": {
+    "main": ["kr.gravityvector.GravityVectorMod"],
+    "client": ["kr.gravityvector.client.GravityVectorClient"]
+  },
+  "mixins": ["gravityvector.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*",
+    "trinkets": ">=3.7.0",
+    "create": "*"
+  }
 }

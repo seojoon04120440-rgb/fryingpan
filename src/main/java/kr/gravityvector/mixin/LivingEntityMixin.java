@@ -42,6 +42,7 @@ public abstract class LivingEntityMixin extends Entity {
 		if (!((Object) this instanceof PlayerEntity p)) return;
 		Direction g = Gravity.of(p);
 		if (g == Direction.DOWN || GravityPhysics.useVanilla(p)) return;
+		if (!p.isLogicalSideForUpdatingMovement()) return; // 바닐라도 이 경우엔 이동을 계산하지 않는다
 		GravityPhysics.travel(p, g, input, getMovementSpeed(), getOffGroundSpeed(), jumping, getJumpBoostVelocityModifier());
 		updateLimbs(false);
 		ci.cancel();

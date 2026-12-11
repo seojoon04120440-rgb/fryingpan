@@ -1,0 +1,21 @@
+{
+  "type": "create:mechanical_crafting",
+  "acceptMirrored": false,
+  "key": {
+    "S": { "item": "create:brass_sheet" },
+    "I": { "item": "create:iron_sheet" },
+    "E": { "item": "minecraft:ender_eye" },
+    "O": { "item": "minecraft:crying_obsidian" },
+    "P": { "item": "create:precision_mechanism" },
+    "T": { "item": "create:electron_tube" },
+    "L": { "item": "minecraft:shulker_shell" }
+  },
+  "pattern": [
+    "  S  ",
+    " IEI ",
+    "SOPOS",
+    " ILI ",
+    "  T  "
+  ],
+  "result": { "item": "gravityvector:gravity_vector_bracelet", "count": 1 }
+}
