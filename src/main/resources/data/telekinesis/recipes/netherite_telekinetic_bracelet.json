@@ -1,0 +1,27 @@
+{
+  "type": "create:mechanical_crafting",
+  "acceptMirrored": false,
+  "key": {
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "T": {
+      "item": "create:sturdy_sheet"
+    },
+    "X": {
+      "item": "telekinesis:diamond_telekinetic_bracelet"
+    },
+    "C": {
+      "item": "telekinesis:netherite_psy_core"
+    }
+  },
+  "pattern": [
+    " P ",
+    "TXT",
+    " C "
+  ],
+  "result": {
+    "item": "telekinesis:netherite_telekinetic_bracelet",
+    "count": 1
+  }
+}

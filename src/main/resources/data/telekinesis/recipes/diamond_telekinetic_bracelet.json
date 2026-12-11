@@ -1,0 +1,27 @@
+{
+  "type": "create:mechanical_crafting",
+  "acceptMirrored": false,
+  "key": {
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "B": {
+      "item": "create:brass_ingot"
+    },
+    "X": {
+      "item": "telekinesis:telekinetic_bracelet"
+    },
+    "C": {
+      "item": "telekinesis:diamond_psy_core"
+    }
+  },
+  "pattern": [
+    " P ",
+    "BXB",
+    " C "
+  ],
+  "result": {
+    "item": "telekinesis:diamond_telekinetic_bracelet",
+    "count": 1
+  }
+}

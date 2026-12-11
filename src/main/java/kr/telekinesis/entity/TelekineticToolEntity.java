@@ -1,0 +1,465 @@
+package kr.telekinesis.entity;
+
+import kr.telekinesis.power.BraceletHelper;
+import kr.telekinesis.power.MasteryData;
+import kr.telekinesis.power.PsyFx;
+import kr.telekinesis.power.TelekinesisBalance;
+import kr.telekinesis.power.TelekinesisManager;
+import kr.telekinesis.power.Targeting;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.FluidBlock;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
+import net.minecraft.particle.BlockStateParticleEffect;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.stat.Stats;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldEvents;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * 모드 A: 염력으로 띄운 도구.
+ * 시전자가 바라보는 블록으로 날아가 직접 휘두르며 부수고, V 를 다시 누르면 돌아온다.
+ * 도구 아이템은 이 엔티티 안에만 있으므로 어떤 경우에도 잃어버리지 않게 처리한다
+ * (주인 접속 종료 → 인벤토리로, 주인 사망·오래 실종 → 아이템으로 떨굼, /kill → 떨굼).
+ */
+public class TelekineticToolEntity extends Entity {
+	public static final byte STATE_SEEK = 0;
+	public static final byte STATE_MINING = 1;
+	public static final byte STATE_RETURN = 2;
+	public static final byte STATE_HOVER = 3;
+
+	private static final TrackedData<ItemStack> STACK =
+			DataTracker.registerData(TelekineticToolEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
+	private static final TrackedData<Byte> STATE =
+			DataTracker.registerData(TelekineticToolEntity.class, TrackedDataHandlerRegistry.BYTE);
+	private static final TrackedData<Optional<BlockPos>> TARGET =
+			DataTracker.registerData(TelekineticToolEntity.class, TrackedDataHandlerRegistry.OPTIONAL_BLOCK_POS);
+	private static final TrackedData<Byte> LEVEL =
+			DataTracker.registerData(TelekineticToolEntity.class, TrackedDataHandlerRegistry.BYTE);
+	private static final TrackedData<Integer> OWNER_ID =
+			DataTracker.registerData(TelekineticToolEntity.class, TrackedDataHandlerRegistry.INTEGER);
+
+	@Nullable
+	private UUID ownerUuid;
+	@Nullable
+	private BlockPos miningPos;
+	private float breakProgress;
+	private int lastStage = -1;
+	private int mineTicks;
+	private int orphanTicks;
+	private int idleTicks;
+
+	public TelekineticToolEntity(EntityType<?> type, World world) {
+		super(type, world);
+		this.noClip = true;
+		this.setNoGravity(true);
+	}
+
+	@Override
+	protected void initDataTracker() {
+		this.dataTracker.startTracking(STACK, ItemStack.EMPTY);
+		this.dataTracker.startTracking(STATE, STATE_SEEK);
+		this.dataTracker.startTracking(TARGET, Optional.empty());
+		this.dataTracker.startTracking(LEVEL, (byte) 1);
+		this.dataTracker.startTracking(OWNER_ID, -1);
+	}
+
+	public void setup(ServerPlayerEntity owner, ItemStack stack, int level) {
+		this.ownerUuid = owner.getUuid();
+		this.dataTracker.set(OWNER_ID, owner.getId());
+		this.dataTracker.set(LEVEL, (byte) level);
+		setStack(stack);
+	}
+
+	// ---------------------------------------------------------------- 접근자
+
+	public ItemStack getStack() {
+		return this.dataTracker.get(STACK);
+	}
+
+	private void setStack(ItemStack stack) {
+		this.dataTracker.set(STACK, stack);
+	}
+
+	public byte getState() {
+		return this.dataTracker.get(STATE);
+	}
+
+	private void setState(byte s) {
+		if (getState() != s) this.dataTracker.set(STATE, s);
+	}
+
+	public Optional<BlockPos> getTargetPos() {
+		return this.dataTracker.get(TARGET);
+	}
+
+	public int getLevel() {
+		return this.dataTracker.get(LEVEL);
+	}
+
+	public int getOwnerId() {
+		return this.dataTracker.get(OWNER_ID);
+	}
+
+	public boolean isMining() {
+		return getState() == STATE_MINING;
+	}
+
+	public void recall() {
+		if (getState() == STATE_RETURN) return;
+		setState(STATE_RETURN);
+		clearBreaking();
+		if (getWorld() instanceof ServerWorld w) {
+			PsyFx.sound(w, getPos(), SoundEvents.ITEM_TRIDENT_RETURN, 0.9f, 1.3f);
+			PsyFx.sparks(w, getPos().add(0, 0.25, 0), 6, 0.1, 0.05);
+		}
+	}
+
+	// ---------------------------------------------------------------- 틱
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (getWorld().isClient) return;
+		serverTick((ServerWorld) getWorld());
+	}
+
+	private void serverTick(ServerWorld world) {
+		ItemStack stack = getStack();
+		if (stack.isEmpty()) {
+			discard();
+			return;
+		}
+		ServerPlayerEntity owner = ownerUuid == null ? null : world.getServer().getPlayerManager().getPlayer(ownerUuid);
+		if (owner == null) {
+			// 주인이 없으면 잠깐 제자리에서 기다렸다가 아이템으로 떨군다
+			setVelocity(getVelocity().multiply(0.8));
+			setPosition(getPos().add(getVelocity()));
+			if (++orphanTicks > 100) dropAsItem();
+			return;
+		}
+		orphanTicks = 0;
+		if (owner.getId() != getOwnerId()) this.dataTracker.set(OWNER_ID, owner.getId());
+
+		if (!owner.isAlive()) {
+			dropAsItem();
+			return;
+		}
+		if (owner.getWorld() != world || owner.isSpectator()) {
+			giveBackTo(owner);
+			return;
+		}
+		TelekinesisManager.bindTool(owner, this);
+
+		MasteryData data = MasteryData.of(owner);
+		TelekinesisBalance.LevelStats st = data.stats();
+		if (getLevel() != st.level()) this.dataTracker.set(LEVEL, (byte) st.level());
+
+		double leash = st.range() + 12;
+		if (squaredDistanceTo(owner) > leash * leash || BraceletHelper.equippedCore(owner) == null) {
+			recall();
+		}
+
+		if (getState() == STATE_RETURN) {
+			tickReturn(owner, st);
+			return;
+		}
+
+		// 시선이 가리키는 블록을 목표로
+		BlockHitResult hit = Targeting.blockLook(owner, st.range());
+		BlockPos target = null;
+		Direction face = null;
+		if (hit.getType() == HitResult.Type.BLOCK) {
+			BlockPos pos = hit.getBlockPos();
+			if (canMine(world, pos, world.getBlockState(pos), owner)) {
+				target = pos;
+				face = hit.getSide();
+			}
+		}
+		if (!Objects.equals(target, miningPos)) {
+			clearBreaking();
+			miningPos = target;
+			breakProgress = 0;
+			mineTicks = 0;
+		}
+		if (!Objects.equals(getTargetPos().orElse(null), target)) {
+			this.dataTracker.set(TARGET, Optional.ofNullable(target));
+		}
+
+		Vec3d anchor;
+		if (target != null) {
+			// 부술 면 바로 바깥, 약간 위에서 내려찍는다
+			Vec3d n = Vec3d.of(face.getVector());
+			anchor = Vec3d.ofCenter(target).add(n.multiply(1.0)).add(0, face.getAxis().isHorizontal() ? 0.2 : 0, 0);
+		} else {
+			Vec3d look = owner.getRotationVec(1f);
+			double d = hit.getType() == HitResult.Type.MISS ? 3.5
+					: Math.min(3.5, hit.getPos().distanceTo(owner.getEyePos()) - 0.8);
+			float yaw = owner.getYaw() * MathHelper.RADIANS_PER_DEGREE;
+			Vec3d right = new Vec3d(-MathHelper.cos(yaw), 0, -MathHelper.sin(yaw));
+			anchor = owner.getEyePos().add(look.multiply(Math.max(1.6, d))).add(right.multiply(0.6)).add(0, -0.25, 0);
+		}
+		double dist = moveToward(anchor, st, st.flySpeed());
+
+		if (target != null && dist < 0.9) {
+			setState(STATE_MINING);
+			idleTicks = 0;
+			mineTick(world, owner, target, face, st);
+		} else {
+			setState(target != null ? STATE_SEEK : STATE_HOVER);
+			if (target == null) idleTicks++;
+		}
+	}
+
+	/** @return 이동 전 목표까지 거리 */
+	private double moveToward(Vec3d anchorCenter, TelekinesisBalance.LevelStats st, double maxSpeed) {
+		Vec3d targetPos = anchorCenter.subtract(0, getHeight() / 2, 0);
+		Vec3d to = targetPos.subtract(getPos());
+		double dist = to.length();
+		double speed = Math.min(maxSpeed, dist * 0.45 + 0.01);
+		Vec3d desired = dist < 1.0e-4 ? Vec3d.ZERO : to.multiply(speed / dist);
+		double response = 0.28 + 0.12 * st.level();
+		Vec3d v = getVelocity().multiply(1 - response).add(desired.multiply(response));
+		if (st.tremble() > 0) {
+			var r = getRandom();
+			double k = st.tremble() * 0.45;
+			v = v.add(r.nextGaussian() * k, r.nextGaussian() * k, r.nextGaussian() * k);
+		}
+		setVelocity(v);
+		setPosition(getX() + v.x, getY() + v.y, getZ() + v.z);
+		return dist;
+	}
+
+	private void tickReturn(ServerPlayerEntity owner, TelekinesisBalance.LevelStats st) {
+		setState(STATE_RETURN);
+		Vec3d hand = PsyFx.wristPos(owner);
+		double dist = moveToward(hand, st, Math.max(0.7, st.flySpeed() * 1.5));
+		if (dist < 1.2) giveBackTo(owner);
+	}
+
+	// ---------------------------------------------------------------- 채굴
+
+	private boolean canMine(World world, BlockPos pos, BlockState state, ServerPlayerEntity owner) {
+		if (state.isAir() || state.getBlock() instanceof FluidBlock) return false;
+		float hardness = state.getHardness(world, pos);
+		if (hardness < 0) return false;
+		ItemStack stack = getStack();
+		if (state.isToolRequired() && !stack.isSuitableFor(state)) return false;
+		if (!world.canPlayerModifyAt(owner, pos)) return false;
+		return !owner.isBlockBreakingRestricted(world, pos, owner.interactionManager.getGameMode());
+	}
+
+	private void mineTick(ServerWorld world, ServerPlayerEntity owner, BlockPos pos, Direction face,
+						  TelekinesisBalance.LevelStats st) {
+		BlockState state = world.getBlockState(pos);
+		ItemStack stack = getStack();
+		float hardness = state.getHardness(world, pos);
+		float speed = stack.getMiningSpeedMultiplier(state);
+		if (speed > 1f) {
+			int eff = EnchantmentHelper.getLevel(Enchantments.EFFICIENCY, stack);
+			if (eff > 0) speed += eff * eff + 1;
+		}
+		boolean proper = stack.isSuitableFor(state) || !state.isToolRequired();
+		float delta = hardness == 0 ? 1f : speed / hardness / (proper ? 30f : 100f);
+		if (owner.isCreative()) delta = 1f;
+		breakProgress += delta * (float) st.mineSpeed();
+		mineTicks++;
+
+		// 타격 박자 (렌더러의 휘두르기와 같은 주기)
+		if (mineTicks % st.swingPeriod() == (int) (st.swingPeriod() * 0.72f)) {
+			Vec3d facePos = Vec3d.ofCenter(pos).add(Vec3d.of(face.getVector()).multiply(0.5));
+			world.playSound(null, pos, state.getSoundGroup().getHitSound(), SoundCategory.BLOCKS, 0.7f, 0.6f);
+			world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, state),
+					facePos.x, facePos.y, facePos.z, 6, 0.2, 0.2, 0.2, 0.08);
+			PsyFx.sparks(world, facePos, 2, 0.15, 0.05);
+		}
+
+		int stage = MathHelper.clamp((int) (breakProgress * 10f), 0, 9);
+		if (stage != lastStage) {
+			world.setBlockBreakingInfo(getId(), pos, stage);
+			lastStage = stage;
+		}
+		if (breakProgress >= 1f) {
+			breakBlock(world, owner, pos, state, st);
+			breakProgress = 0;
+			mineTicks = 0;
+		}
+	}
+
+	private void breakBlock(ServerWorld world, ServerPlayerEntity owner, BlockPos pos, BlockState state,
+							TelekinesisBalance.LevelStats st) {
+		BlockEntity be = world.getBlockEntity(pos);
+		// 보호 구역/다른 모드 호환
+		if (!PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(world, owner, pos, state, be)) {
+			PlayerBlockBreakEvents.CANCELED.invoker().onBlockBreakCanceled(world, owner, pos, state, be);
+			clearBreaking();
+			return;
+		}
+		ItemStack stack = getStack();
+		ItemStack toolCopy = stack.copy();
+		float hardness = state.getHardness(world, pos);
+
+		state.getBlock().onBreak(world, pos, state, owner);
+		boolean removed = world.removeBlock(pos, false);
+		if (removed) state.getBlock().onBroken(world, pos, state);
+		world.syncWorldEvent(WorldEvents.BLOCK_BROKEN, pos, net.minecraft.block.Block.getRawIdFromState(state));
+		clearBreaking();
+
+		if (removed && !owner.isCreative()) {
+			// 드롭(행운/섬세한 손길 적용), 경험치, 통계, 허기
+			state.getBlock().afterBreak(world, owner, pos, state, be, toolCopy);
+			if (hardness != 0f) {
+				owner.incrementStat(Stats.USED.getOrCreateStat(stack.getItem()));
+				if (stack.damage(1, world.getRandom(), owner)) {
+					stack.decrement(1);
+				}
+			}
+		}
+		PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(world, owner, pos, state, be);
+
+		// Lv.2 부터 드롭 아이템을 염력으로 끌어온다
+		if (st.level() >= 2) {
+			Vec3d to = owner.getEyePos().subtract(0, 0.4, 0);
+			for (ItemEntity drop : world.getEntitiesByClass(ItemEntity.class, new Box(pos).expand(0.75), ItemEntity::isAlive)) {
+				Vec3d dir = to.subtract(drop.getPos());
+				double len = dir.length();
+				if (len > 0.1) {
+					drop.setVelocity(dir.multiply(Math.min(0.9, 0.18 + len * 0.06) / len).add(0, 0.12, 0));
+					drop.velocityModified = true;
+				}
+			}
+		}
+
+		int xp = TelekinesisBalance.XP_BLOCK + (hardness >= 3f ? TelekinesisBalance.XP_HARD_BLOCK_BONUS : 0);
+		TelekinesisManager.grantXp(owner, xp);
+		PsyFx.sparks(world, Vec3d.ofCenter(pos), 5, 0.3, 0.06);
+
+		if (stack.isEmpty()) {
+			world.playSound(null, getX(), getY(), getZ(), SoundEvents.ENTITY_ITEM_BREAK, SoundCategory.PLAYERS, 0.9f, 0.9f);
+			owner.sendMessage(Text.translatable("message.telekinesis.tool_broke").formatted(Formatting.RED), true);
+			TelekinesisManager.unbindTool(owner.getUuid(), this);
+			setStack(ItemStack.EMPTY);
+			discard();
+		} else {
+			setStack(stack); // 내구도 변화를 클라이언트에 반영
+		}
+	}
+
+	private void clearBreaking() {
+		if (miningPos != null && !getWorld().isClient) {
+			getWorld().setBlockBreakingInfo(getId(), miningPos, -1);
+		}
+		lastStage = -1;
+	}
+
+	// ---------------------------------------------------------------- 아이템 반환
+
+	/** 주인에게 도구를 돌려준다 (빈 주 손 → 그 손, 아니면 인벤토리, 꽉 찼으면 발밑). */
+	public void giveBackTo(ServerPlayerEntity owner) {
+		ItemStack stack = getStack().copy();
+		clearBreaking();
+		if (!stack.isEmpty()) {
+			if (owner.getMainHandStack().isEmpty()) {
+				owner.setStackInHand(Hand.MAIN_HAND, stack);
+			} else if (!owner.getInventory().insertStack(stack)) {
+				owner.dropItem(stack, false);
+			}
+			owner.getWorld().playSound(null, owner.getX(), owner.getY(), owner.getZ(),
+					SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.4f, 1.6f);
+			if (owner.getWorld() instanceof ServerWorld w) PsyFx.sparks(w, PsyFx.wristPos(owner), 6, 0.08, 0.04);
+		}
+		TelekinesisManager.unbindTool(owner.getUuid(), this);
+		setStack(ItemStack.EMPTY);
+		discard();
+	}
+
+	private void dropAsItem() {
+		ItemStack stack = getStack();
+		clearBreaking();
+		if (!stack.isEmpty()) {
+			ItemEntity item = new ItemEntity(getWorld(), getX(), getY(), getZ(), stack.copy());
+			item.setToDefaultPickupDelay();
+			getWorld().spawnEntity(item);
+		}
+		if (ownerUuid != null) TelekinesisManager.unbindTool(ownerUuid, this);
+		setStack(ItemStack.EMPTY);
+		discard();
+	}
+
+	@Override
+	public void kill() {
+		if (!getWorld().isClient && !getStack().isEmpty()) {
+			dropAsItem();
+		} else {
+			super.kill();
+		}
+	}
+
+	// ---------------------------------------------------------------- 저장
+
+	@Override
+	protected void readCustomDataFromNbt(NbtCompound nbt) {
+		if (nbt.containsUuid("Owner")) ownerUuid = nbt.getUuid("Owner");
+		setStack(ItemStack.fromNbt(nbt.getCompound("Item")));
+		// 다시 불러온 도구는 곧장 주인에게 돌아간다
+		this.dataTracker.set(STATE, STATE_RETURN);
+	}
+
+	@Override
+	protected void writeCustomDataToNbt(NbtCompound nbt) {
+		if (ownerUuid != null) nbt.putUuid("Owner", ownerUuid);
+		nbt.put("Item", getStack().writeNbt(new NbtCompound()));
+	}
+
+	@Override
+	public Packet<ClientPlayPacketListener> createSpawnPacket() {
+		return new EntitySpawnS2CPacket(this);
+	}
+
+	@Override
+	public boolean shouldRender(double distance) {
+		return distance < 96 * 96;
+	}
+
+	@Override
+	public boolean isAttackable() {
+		return false;
+	}
+
+	@Override
+	public boolean canHit() {
+		return false;
+	}
+}

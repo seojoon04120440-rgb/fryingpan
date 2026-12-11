@@ -1,0 +1,27 @@
+{
+  "type": "create:mechanical_crafting",
+  "acceptMirrored": false,
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "T": {
+      "item": "create:sturdy_sheet"
+    },
+    "C": {
+      "item": "telekinesis:diamond_psy_core"
+    },
+    "A": {
+      "item": "minecraft:amethyst_block"
+    }
+  },
+  "pattern": [
+    " TNT ",
+    "TACAT",
+    " TNT "
+  ],
+  "result": {
+    "item": "telekinesis:netherite_psy_core",
+    "count": 1
+  }
+}

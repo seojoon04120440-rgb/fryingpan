@@ -1,0 +1,8 @@
+{
+  "icon": "telekinesis:gui/slots/bracelet",
+  "order": -600,
+  "amount": 1,
+  "validator_predicates": [
+    "trinkets:tag"
+  ]
+}

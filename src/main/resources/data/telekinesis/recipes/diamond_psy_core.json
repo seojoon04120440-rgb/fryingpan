@@ -1,0 +1,27 @@
+{
+  "type": "create:mechanical_crafting",
+  "acceptMirrored": false,
+  "key": {
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "Q": {
+      "item": "create:polished_rose_quartz"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    }
+  },
+  "pattern": [
+    " ADA ",
+    "ADQDA",
+    " DED "
+  ],
+  "result": {
+    "item": "telekinesis:diamond_psy_core",
+    "count": 1
+  }
+}

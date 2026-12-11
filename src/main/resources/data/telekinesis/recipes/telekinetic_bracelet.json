@@ -1,0 +1,32 @@
+{
+  "type": "create:mechanical_crafting",
+  "acceptMirrored": false,
+  "key": {
+    "S": {
+      "item": "create:brass_sheet"
+    },
+    "B": {
+      "item": "create:brass_ingot"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    }
+  },
+  "pattern": [
+    "  S  ",
+    " BAB ",
+    "SAPAS",
+    " BEB ",
+    "  S  "
+  ],
+  "result": {
+    "item": "telekinesis:telekinetic_bracelet",
+    "count": 1
+  }
+}
