@@ -2,6 +2,10 @@ package kr.telekinesis.power;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -22,6 +26,56 @@ public final class Targeting {
 		Vec3d end = eye.add(p.getRotationVec(1f).multiply(range));
 		return p.getWorld().raycast(new RaycastContext(eye, end,
 				RaycastContext.ShapeType.OUTLINE, RaycastContext.FluidHandling.NONE, p));
+	}
+
+	/** 염동 검이 벨 대상: 시선 위의 생물 (자기 자신·자기 펫 제외). */
+	@Nullable
+	public static LivingEntity livingLook(PlayerEntity p, double range) {
+		Vec3d eye = p.getEyePos();
+		Vec3d look = p.getRotationVec(1f);
+		BlockHitResult wall = p.getWorld().raycast(new RaycastContext(eye, eye.add(look.multiply(range)),
+				RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p));
+		double maxDist = wall.getType() == HitResult.Type.MISS ? range : wall.getPos().distanceTo(eye) + 0.3;
+		Vec3d end = eye.add(look.multiply(maxDist));
+		Box search = p.getBoundingBox().stretch(look.multiply(maxDist)).expand(1.5);
+		LivingEntity best = null;
+		double bestDist = Double.MAX_VALUE;
+		for (Entity e : p.getWorld().getOtherEntities(p, search, e -> isSwordTarget(p, e))) {
+			Box box = e.getBoundingBox().expand(e.getTargetingMargin() + 0.3);
+			Optional<Vec3d> hit = box.raycast(eye, end);
+			if (box.contains(eye)) hit = Optional.of(eye);
+			if (hit.isEmpty()) continue;
+			double dd = eye.distanceTo(hit.get());
+			if (dd < bestDist) {
+				bestDist = dd;
+				best = (LivingEntity) e;
+			}
+		}
+		return best;
+	}
+
+	/** 시선에 적이 없을 때 주인 곁에서 가장 가까운 적대 몹. */
+	@Nullable
+	public static LivingEntity guardTarget(PlayerEntity p, double radius) {
+		LivingEntity best = null;
+		double bestD = Double.MAX_VALUE;
+		for (HostileEntity h : p.getWorld().getEntitiesByClass(HostileEntity.class,
+				p.getBoundingBox().expand(radius), e -> isSwordTarget(p, e))) {
+			double dd = h.squaredDistanceTo(p) * (h.getTarget() == p ? 0.5 : 1.0); // 나를 노리는 적 우선
+			if (dd < bestD) {
+				bestD = dd;
+				best = h;
+			}
+		}
+		return best;
+	}
+
+	public static boolean isSwordTarget(PlayerEntity owner, Entity e) {
+		if (!(e instanceof LivingEntity le) || !le.isAlive() || le == owner || le.isSpectator()) return false;
+		if (le instanceof ArmorStandEntity) return false;
+		if (le instanceof TameableEntity pet && owner.getUuid().equals(pet.getOwnerUuid())) return false;
+		if (le instanceof PlayerEntity other && (other.isCreative() || !owner.shouldDamagePlayer(other))) return false;
+		return !le.isInvulnerable();
 	}
 
 	/** 붙잡을 대상 찾기. 작은 아이템은 조준 보정을 크게 준다. */

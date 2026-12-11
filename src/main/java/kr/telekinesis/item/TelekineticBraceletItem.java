@@ -52,7 +52,9 @@ public class TelekineticBraceletItem extends TrinketItem {
 		tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.slot").formatted(Formatting.DARK_GRAY));
 		tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.key").formatted(Formatting.DARK_PURPLE));
 		tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.mode_a").formatted(Formatting.GRAY));
+		tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.mode_sword").formatted(Formatting.GRAY));
 		tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.mode_b").formatted(Formatting.GRAY));
+		tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.scroll").formatted(Formatting.DARK_GRAY));
 		if (core.atLeast(TelekinesisBalance.DIAMOND_TOOLS.core())) {
 			tooltip.add(Text.translatable("tooltip.telekinesis.bracelet.unlocks_diamond",
 					TelekinesisBalance.DIAMOND_TOOLS.level()).formatted(Formatting.AQUA));

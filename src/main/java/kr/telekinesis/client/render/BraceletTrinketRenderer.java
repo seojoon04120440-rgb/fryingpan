@@ -65,7 +65,7 @@ public class BraceletTrinketRenderer implements TrinketRenderer {
 		quad(vc, pos, nrm, light, overlay, -h, Y0, h, h, Y1, h, 0, 0, 1);    // 뒤
 
 		// 바깥쪽 코어 보석 (발광, 사용 중 맥동)
-		boolean active = TrailManager.isHeld(player.getId()) || isUsing(player);
+		boolean active = TrailManager.isHeld(player.getId()) || TrailManager.isUsing(player.getId());
 		float pulse = active ? 0.75f + 0.25f * MathHelper.sin((player.age + tickDelta) * 0.5f) : 1f;
 		int gemLight = LightmapTextureManager.MAX_LIGHT_COORDINATE;
 		float gy = (Y0 + Y1) * 0.5f;
@@ -78,13 +78,6 @@ public class BraceletTrinketRenderer implements TrinketRenderer {
 		vc.vertex(pos, gx, gy - gs, gs).color(c, c, c, 255).texture(0.25f, 0.75f).overlay(overlay).light(gemLight).normal(nrm, -1, 0, 0).next();
 
 		matrices.pop();
-	}
-
-	private static boolean isUsing(AbstractClientPlayerEntity player) {
-		for (TrailManager.Trail t : TrailManager.trails()) {
-			if (t.live && t.ownerId == player.getId()) return true;
-		}
-		return false;
 	}
 
 	/** (x0,y0,z0) 아래쪽 한 모서리 → (x1,y1,z1) 위쪽 반대 모서리, 세로 사각형. */

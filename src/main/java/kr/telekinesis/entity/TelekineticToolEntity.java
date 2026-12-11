@@ -15,6 +15,8 @@ import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.SwordItem;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -59,6 +61,8 @@ public class TelekineticToolEntity extends Entity {
 	public static final byte STATE_MINING = 1;
 	public static final byte STATE_RETURN = 2;
 	public static final byte STATE_HOVER = 3;
+	/** 염동 검술: 대상을 베는 중. */
+	public static final byte STATE_ATTACK = 4;
 
 	private static final TrackedData<ItemStack> STACK =
 			DataTracker.registerData(TelekineticToolEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
@@ -69,6 +73,8 @@ public class TelekineticToolEntity extends Entity {
 	private static final TrackedData<Byte> LEVEL =
 			DataTracker.registerData(TelekineticToolEntity.class, TrackedDataHandlerRegistry.BYTE);
 	private static final TrackedData<Integer> OWNER_ID =
+			DataTracker.registerData(TelekineticToolEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final TrackedData<Integer> TARGET_ENTITY =
 			DataTracker.registerData(TelekineticToolEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
 	@Nullable
@@ -94,6 +100,7 @@ public class TelekineticToolEntity extends Entity {
 		this.dataTracker.startTracking(TARGET, Optional.empty());
 		this.dataTracker.startTracking(LEVEL, (byte) 1);
 		this.dataTracker.startTracking(OWNER_ID, -1);
+		this.dataTracker.startTracking(TARGET_ENTITY, -1);
 	}
 
 	public void setup(ServerPlayerEntity owner, ItemStack stack, int level) {
@@ -134,7 +141,21 @@ public class TelekineticToolEntity extends Entity {
 	}
 
 	public boolean isMining() {
-		return getState() == STATE_MINING;
+		byte s = getState();
+		return s == STATE_MINING || s == STATE_ATTACK;
+	}
+
+	public boolean isSword() {
+		return getStack().getItem() instanceof SwordItem;
+	}
+
+	public int getTargetEntityId() {
+		return this.dataTracker.get(TARGET_ENTITY);
+	}
+
+	private void setTargetEntity(@Nullable Entity e) {
+		int id = e == null ? -1 : e.getId();
+		if (getTargetEntityId() != id) this.dataTracker.set(TARGET_ENTITY, id);
 	}
 
 	public void recall() {
@@ -193,12 +214,18 @@ public class TelekineticToolEntity extends Entity {
 		}
 
 		if (getState() == STATE_RETURN) {
+			setTargetEntity(null);
 			tickReturn(owner, st);
+			return;
+		}
+		double reach = TelekinesisManager.toolReach(owner, st);
+		if (isSword()) {
+			swordTick(world, owner, st, reach);
 			return;
 		}
 
 		// 시선이 가리키는 블록을 목표로
-		BlockHitResult hit = Targeting.blockLook(owner, st.range());
+		BlockHitResult hit = Targeting.blockLook(owner, reach);
 		BlockPos target = null;
 		Direction face = null;
 		if (hit.getType() == HitResult.Type.BLOCK) {
@@ -224,12 +251,7 @@ public class TelekineticToolEntity extends Entity {
 			Vec3d n = Vec3d.of(face.getVector());
 			anchor = Vec3d.ofCenter(target).add(n.multiply(1.0)).add(0, face.getAxis().isHorizontal() ? 0.2 : 0, 0);
 		} else {
-			Vec3d look = owner.getRotationVec(1f);
-			double d = hit.getType() == HitResult.Type.MISS ? 3.5
-					: Math.min(3.5, hit.getPos().distanceTo(owner.getEyePos()) - 0.8);
-			float yaw = owner.getYaw() * MathHelper.RADIANS_PER_DEGREE;
-			Vec3d right = new Vec3d(-MathHelper.cos(yaw), 0, -MathHelper.sin(yaw));
-			anchor = owner.getEyePos().add(look.multiply(Math.max(1.6, d))).add(right.multiply(0.6)).add(0, -0.25, 0);
+			anchor = hoverAnchor(owner, hit);
 		}
 		double dist = moveToward(anchor, st, st.flySpeed());
 
@@ -240,6 +262,97 @@ public class TelekineticToolEntity extends Entity {
 		} else {
 			setState(target != null ? STATE_SEEK : STATE_HOVER);
 			if (target == null) idleTicks++;
+		}
+	}
+
+	/** 할 일이 없을 때 시선 앞 오른쪽에서 대기. */
+	private Vec3d hoverAnchor(ServerPlayerEntity owner, BlockHitResult hit) {
+		Vec3d look = owner.getRotationVec(1f);
+		double d = hit.getType() == HitResult.Type.MISS ? 3.5
+				: Math.min(3.5, hit.getPos().distanceTo(owner.getEyePos()) - 0.8);
+		float yaw = owner.getYaw() * MathHelper.RADIANS_PER_DEGREE;
+		Vec3d right = new Vec3d(-MathHelper.cos(yaw), 0, -MathHelper.sin(yaw));
+		return owner.getEyePos().add(look.multiply(Math.max(1.6, d))).add(right.multiply(0.6)).add(0, -0.25, 0);
+	}
+
+	// ---------------------------------------------------------------- 염동 검술
+
+	/**
+	 * 검을 띄웠을 때: 시선 위의 생물을 쫓아가 벤다. 시선에 아무도 없으면 주인 곁의 적대 몹을
+	 * 알아서 막아 준다. 데미지는 검 공격력 + 인챈트(날카로움·강타·살충, 화염, 밀치기) × 숙련도 배율,
+	 * 플레이어 공격으로 처리되어 드롭·경험치가 정상적으로 나온다.
+	 */
+	private void swordTick(ServerWorld world, ServerPlayerEntity owner, TelekinesisBalance.LevelStats st, double reach) {
+		clearBreaking();
+		miningPos = null;
+		if (getTargetPos().isPresent()) this.dataTracker.set(TARGET, Optional.empty());
+
+		LivingEntity target = Targeting.livingLook(owner, reach);
+		if (target == null) target = Targeting.guardTarget(owner, TelekinesisBalance.SWORD_GUARD_RADIUS);
+		if (target != null && target.squaredDistanceTo(owner) > MathHelper.square(reach + 4)) target = null;
+		setTargetEntity(target);
+
+		if (target == null) {
+			moveToward(hoverAnchor(owner, Targeting.blockLook(owner, 4.0)), st, st.flySpeed());
+			setState(STATE_HOVER);
+			mineTicks = 0;
+			return;
+		}
+		Vec3d tc = target.getBoundingBox().getCenter();
+		Vec3d away = getPos().add(0, getHeight() / 2, 0).subtract(tc);
+		if (away.lengthSquared() < 1.0e-4) away = owner.getPos().subtract(tc);
+		away = new Vec3d(away.x, away.y * 0.3, away.z);
+		if (away.lengthSquared() < 1.0e-4) away = new Vec3d(1, 0, 0);
+		Vec3d anchor = tc.add(away.normalize().multiply(target.getWidth() * 0.5 + 0.85)).add(0, 0.25, 0);
+		double dist = moveToward(anchor, st, st.flySpeed() * 1.3);
+
+		if (dist < 1.4) {
+			setState(STATE_ATTACK);
+			mineTicks++;
+			int period = st.attackPeriod();
+			if (mineTicks % period == (int) (period * 0.72f)) strike(world, owner, target, st);
+		} else {
+			setState(STATE_SEEK);
+		}
+	}
+
+	private void strike(ServerWorld world, ServerPlayerEntity owner, LivingEntity target, TelekinesisBalance.LevelStats st) {
+		ItemStack stack = getStack();
+		if (!(stack.getItem() instanceof SwordItem sword)) return;
+		float dmg = 1.0f + sword.getAttackDamage() + EnchantmentHelper.getAttackDamage(stack, target.getGroup());
+		dmg *= st.swordDamageMul();
+		Vec3d tc = target.getBoundingBox().getCenter();
+		boolean hurt = target.damage(world.getDamageSources().playerAttack(owner), dmg);
+		if (hurt) {
+			int kb = EnchantmentHelper.getLevel(Enchantments.KNOCKBACK, stack);
+			target.takeKnockback(0.3 + kb * 0.5, getX() - target.getX(), getZ() - target.getZ());
+			int fire = EnchantmentHelper.getLevel(Enchantments.FIRE_ASPECT, stack);
+			if (fire > 0) target.setOnFireFor(4 * fire);
+			owner.onAttacking(target);
+			world.spawnParticles(ParticleTypes.SWEEP_ATTACK, tc.x, tc.y, tc.z, 1, 0, 0, 0, 0);
+			PsyFx.sparks(world, tc, 8, 0.25, 0.15);
+			PsyFx.sound(world, tc, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 0.9f, 1.25f);
+			PsyFx.sound(world, tc, SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, 0.6f, 1.1f);
+			TelekinesisManager.grantXp(owner, TelekinesisBalance.XP_SWORD_HIT);
+			if (!owner.isCreative() && stack.damage(1, world.getRandom(), owner)) {
+				stack.decrement(1);
+			}
+			afterUse(world, owner, stack);
+		} else {
+			PsyFx.sound(world, tc, SoundEvents.ENTITY_PLAYER_ATTACK_NODAMAGE, 0.7f, 1.2f);
+		}
+	}
+
+	/** 내구도가 다 닳았으면 부서지는 처리, 아니면 클라이언트에 반영. */
+	private void afterUse(ServerWorld world, ServerPlayerEntity owner, ItemStack stack) {
+		if (stack.isEmpty()) {
+			world.playSound(null, getX(), getY(), getZ(), SoundEvents.ENTITY_ITEM_BREAK, SoundCategory.PLAYERS, 0.9f, 0.9f);
+			owner.sendMessage(Text.translatable("message.telekinesis.tool_broke").formatted(Formatting.RED), true);
+			TelekinesisManager.unbindTool(owner.getUuid(), this);
+			setStack(ItemStack.EMPTY);
+			discard();
+		} else {
+			setStack(stack);
 		}
 	}
 
@@ -366,15 +479,7 @@ public class TelekineticToolEntity extends Entity {
 		TelekinesisManager.grantXp(owner, xp);
 		PsyFx.sparks(world, Vec3d.ofCenter(pos), 5, 0.3, 0.06);
 
-		if (stack.isEmpty()) {
-			world.playSound(null, getX(), getY(), getZ(), SoundEvents.ENTITY_ITEM_BREAK, SoundCategory.PLAYERS, 0.9f, 0.9f);
-			owner.sendMessage(Text.translatable("message.telekinesis.tool_broke").formatted(Formatting.RED), true);
-			TelekinesisManager.unbindTool(owner.getUuid(), this);
-			setStack(ItemStack.EMPTY);
-			discard();
-		} else {
-			setStack(stack); // 내구도 변화를 클라이언트에 반영
-		}
+		afterUse(world, owner, stack);
 	}
 
 	private void clearBreaking() {

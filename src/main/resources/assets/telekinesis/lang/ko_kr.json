@@ -27,7 +27,7 @@
   "tooltip.telekinesis.psy_core.netherite": "다이아 코어 브레이슬릿과 기계 조합하면 네더라이트 코어로 업그레이드",
   "message.telekinesis.no_bracelet": "염동력 브레이슬릿을 장신구 팔찌 칸에 차야 합니다",
   "message.telekinesis.not_resonant": "이 도구는 염동 공명하지 않습니다",
-  "message.telekinesis.not_resonant_item": "%s 은(는) 염동 공명하지 않습니다 (철 이상 채굴 도구만)",
+  "message.telekinesis.not_resonant_item": "%s 은(는) 염동 공명하지 않습니다 (철 이상 채굴 도구·검만)",
   "message.telekinesis.need_core": "제어 불가! %s 에는 %s 가 필요합니다",
   "message.telekinesis.need_level": "제어 불가! %s 에는 염력 숙련도 Lv.%s 가 필요합니다",
   "message.telekinesis.overloaded": "과부하 회복 중... %s초",
@@ -49,5 +49,9 @@
   "command.telekinesis.no_core": "브레이슬릿 없음",
   "command.telekinesis.xp_added": "염력 XP %s 을(를) %s명에게 줬습니다",
   "command.telekinesis.level_set": "염력 숙련도를 Lv.%s 로 맞췄습니다 (%s명)",
-  "command.telekinesis.reset": "염력 숙련도를 초기화했습니다 (%s명)"
+  "command.telekinesis.reset": "염력 숙련도를 초기화했습니다 (%s명)",
+  "tooltip.telekinesis.bracelet.mode_sword": "철 검을 들고: 검이 날아가 보는 적을 벰 (아무도 안 보면 곁의 적을 막음)",
+  "tooltip.telekinesis.bracelet.scroll": "사용 중 쉬프트 + 휠: 붙잡은 거리 / 도구 사거리 조절",
+  "message.telekinesis.grab_distance": "붙잡은 거리: %s / %s 블록",
+  "message.telekinesis.tool_reach": "도구 사거리: %s / %s 블록"
 }

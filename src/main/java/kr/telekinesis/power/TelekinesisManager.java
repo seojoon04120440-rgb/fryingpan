@@ -47,6 +47,8 @@ public final class TelekinesisManager {
 		@Nullable UUID toolUuid;
 		@Nullable GrabSession grab;
 		boolean keyHeld;
+		/** 원격 도구 사거리 (쉬프트+휠, -1 = 최대). */
+		double toolReach = -1;
 		int syncTimer;
 		long lastSyncKey = Long.MIN_VALUE;
 	}
@@ -129,6 +131,39 @@ public final class TelekinesisManager {
 		s.keyHeld = false;
 		if (s.grab == null) return;
 		throwHeld(p, s, sneaking);
+	}
+
+	/** 쉬프트 + 휠: 붙잡은 대상과의 거리 / 원격 도구 사거리 조절. dir = +1 멀리, -1 가까이 */
+	public static void onScroll(ServerPlayerEntity p, int dir) {
+		PlayerSession s = session(p);
+		MasteryData d = MasteryData.of(p);
+		TelekinesisBalance.LevelStats st = d.stats();
+		double value;
+		String key;
+		if (s.grab != null) {
+			s.grab.holdDistance = MathHelper.clamp(s.grab.holdDistance + dir * TelekinesisBalance.GRAB_DIST_STEP,
+					TelekinesisBalance.GRAB_DIST_MIN, st.range());
+			value = s.grab.holdDistance;
+			key = "message.telekinesis.grab_distance";
+		} else if (findTool(p.getServer(), s) != null) {
+			s.toolReach = MathHelper.clamp(toolReach(p, st) + dir * TelekinesisBalance.TOOL_REACH_STEP,
+					TelekinesisBalance.TOOL_REACH_MIN, st.range());
+			value = s.toolReach;
+			key = "message.telekinesis.tool_reach";
+		} else {
+			return;
+		}
+		p.sendMessage(Text.translatable(key, String.format("%.1f", value), (int) st.range())
+				.formatted(Formatting.LIGHT_PURPLE), true);
+		float pitch = (float) (0.6 + 1.2 * (1.0 - value / st.range()));
+		PsyFx.sound(p.getServerWorld(), PsyFx.wristPos(p), SoundEvents.BLOCK_AMETHYST_BLOCK_HIT, 0.5f, pitch);
+	}
+
+	/** 원격 도구가 블록/적을 찾는 거리. */
+	public static double toolReach(ServerPlayerEntity p, TelekinesisBalance.LevelStats st) {
+		PlayerSession s = SESSIONS.get(p.getUuid());
+		if (s == null || s.toolReach < 0) return st.range();
+		return Math.min(s.toolReach, st.range());
 	}
 
 	private static void deny(ServerPlayerEntity p, MasteryData d, Text reason) {
@@ -256,6 +291,8 @@ public final class TelekinesisManager {
 		Vec3d delta = anchor.subtract(center);
 		double weight = 1.0 / Math.sqrt(g.heaviness);
 		double maxSpeed = (0.5 + st.flySpeed() * 1.4) * weight;
+		// 멀리 당기거나 밀어도 따라올 수 있게 거리 차이에 비례해 가속
+		maxSpeed *= 1.0 + Math.min(2.0, delta.length() * 0.15);
 		Vec3d desired = delta.multiply(st.grabPull() * weight);
 		if (desired.length() > maxSpeed) desired = desired.normalize().multiply(maxSpeed);
 		Vec3d v = t.getVelocity().multiply(0.3).add(desired.multiply(0.7));

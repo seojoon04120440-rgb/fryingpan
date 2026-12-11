@@ -27,6 +27,8 @@ import java.util.Set;
  */
 public final class TkNetworking {
 	public static final Identifier C2S_KEY = TelekinesisMod.id("key");
+	/** byte dir (+1 멀리 / -1 가까이) */
+	public static final Identifier C2S_SCROLL = TelekinesisMod.id("scroll");
 	public static final Identifier S2C_MASTERY = TelekinesisMod.id("mastery");
 	public static final Identifier S2C_LINK = TelekinesisMod.id("link");
 
@@ -45,6 +47,10 @@ public final class TkNetworking {
 				if (pressed) TelekinesisManager.onKeyPressed(player);
 				else TelekinesisManager.onKeyReleased(player, sneaking);
 			});
+		});
+		ServerPlayNetworking.registerGlobalReceiver(C2S_SCROLL, (server, player, handler, buf, responseSender) -> {
+			int dir = buf.readByte() > 0 ? 1 : -1;
+			server.execute(() -> TelekinesisManager.onScroll(player, dir));
 		});
 	}
 

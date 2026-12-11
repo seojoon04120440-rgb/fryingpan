@@ -31,6 +31,21 @@ public final class TelekinesisBalance {
 		public double maxThrowSpeed() {
 			return 0.8 + throwPower * 0.9;
 		}
+
+		/** 염동 검술 베기 주기 (틱). */
+		public int attackPeriod() {
+			return swingPeriod + 6;
+		}
+
+		/** 염동 검술 데미지 배율 (검 공격력 기준). */
+		public float swordDamageMul() {
+			return switch (level) {
+				case 1 -> 0.7f;
+				case 2 -> 1.0f;
+				case 3 -> 1.2f;
+				default -> 1.4f;
+			};
+		}
 	}
 
 	private static final LevelStats[] STATS = {
@@ -50,6 +65,15 @@ public final class TelekinesisBalance {
 	public static final int XP_THROW = 2;
 	public static final int XP_HIT = 3;
 	public static final int XP_HIT_CAP_PER_THROW = 3;
+	public static final int XP_SWORD_HIT = 2;
+
+	// ---- 쉬프트 + 휠 거리 조절 ----
+	public static final double GRAB_DIST_MIN = 1.5;
+	public static final double GRAB_DIST_STEP = 0.5;
+	public static final double TOOL_REACH_MIN = 2.0;
+	public static final double TOOL_REACH_STEP = 1.0;
+	/** 검이 알아서 지켜 주는 반경 (시선에 적이 없을 때). */
+	public static final double SWORD_GUARD_RADIUS = 7.0;
 
 	// ---- 해금 조건 ----
 	public static final Gate DIAMOND_TOOLS = new Gate(CoreTier.DIAMOND, 3, "diamond_tools");

@@ -85,6 +85,14 @@ public final class TrailManager {
 		return l != null && l.state == TkNetworking.LINK_HELD;
 	}
 
+	/** 이 플레이어가 지금 염력으로 무언가를 다루는 중인지 (도구 비행 또는 포획). */
+	public static boolean isUsing(int playerId) {
+		for (Trail t : TRAILS.values()) {
+			if (t.live && t.ownerId == playerId) return true;
+		}
+		return false;
+	}
+
 	public static void clear() {
 		TRAILS.clear();
 		LINKS.clear();

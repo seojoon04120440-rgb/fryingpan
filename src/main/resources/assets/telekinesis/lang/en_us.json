@@ -27,7 +27,7 @@
   "tooltip.telekinesis.psy_core.netherite": "Mechanical-craft with a Diamond-Core bracelet to upgrade it to Netherite",
   "message.telekinesis.no_bracelet": "Wear a Telekinetic Bracelet in your Bracelet trinket slot",
   "message.telekinesis.not_resonant": "This tool does not resonate",
-  "message.telekinesis.not_resonant_item": "%s does not resonate (iron-or-better digging tools only)",
+  "message.telekinesis.not_resonant_item": "%s does not resonate (iron-or-better digging tools and swords only)",
   "message.telekinesis.need_core": "Can't control it! %s needs a %s",
   "message.telekinesis.need_level": "Can't control it! %s needs telekinesis mastery Lv.%s",
   "message.telekinesis.overloaded": "Recovering from overload... %ss",
@@ -49,5 +49,9 @@
   "command.telekinesis.no_core": "no bracelet",
   "command.telekinesis.xp_added": "Gave %s telekinesis XP to %s player(s)",
   "command.telekinesis.level_set": "Set telekinesis mastery to Lv.%s for %s player(s)",
-  "command.telekinesis.reset": "Reset telekinesis mastery for %s player(s)"
+  "command.telekinesis.reset": "Reset telekinesis mastery for %s player(s)",
+  "tooltip.telekinesis.bracelet.mode_sword": "Holding an iron sword: it flies out and slashes whatever you look at (guards you otherwise)",
+  "tooltip.telekinesis.bracelet.scroll": "While active, Sneak + Scroll: hold distance / tool reach",
+  "message.telekinesis.grab_distance": "Hold distance: %s / %s blocks",
+  "message.telekinesis.tool_reach": "Tool reach: %s / %s blocks"
 }

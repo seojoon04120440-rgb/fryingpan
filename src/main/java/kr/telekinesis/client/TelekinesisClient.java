@@ -70,6 +70,25 @@ public final class TelekinesisClient implements ClientModInitializer {
 		HudRenderCallback.EVENT.register(TelekinesisHud::render);
 	}
 
+	/**
+	 * 쉬프트를 누른 채 휠: 붙잡은 대상 거리 / 날아간 도구 사거리 조절.
+	 * 내가 염력을 쓰고 있을 때만 휠을 가로챈다 (평소엔 핫바 그대로).
+	 * @return true 면 바닐라 휠 처리를 막음
+	 */
+	public static boolean handleScroll(long window, double vertical) {
+		MinecraftClient client = MinecraftClient.getInstance();
+		if (client.player == null || client.currentScreen != null) return false;
+		if (window != client.getWindow().getHandle() || vertical == 0) return false;
+		if (!client.options.sneakKey.isPressed()) return false;
+		if (!TrailManager.isUsing(client.player.getId())) return false;
+		if (ClientPlayNetworking.canSend(TkNetworking.C2S_SCROLL)) {
+			PacketByteBuf buf = PacketByteBufs.create();
+			buf.writeByte(vertical > 0 ? 1 : -1);
+			ClientPlayNetworking.send(TkNetworking.C2S_SCROLL, buf);
+		}
+		return true;
+	}
+
 	private static void onClientTick(MinecraftClient client) {
 		if (client.player == null || client.world == null) {
 			wasDown = false;

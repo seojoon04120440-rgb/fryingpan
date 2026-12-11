@@ -11,6 +11,7 @@ import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -59,16 +60,25 @@ public class TelekineticToolRenderer extends EntityRenderer<TelekineticToolEntit
 
 		byte state = e.getState();
 		Optional<BlockPos> target = e.getTargetPos();
+		Vec3d aim = null;
+		int period = st.swingPeriod();
 		if (state == TelekineticToolEntity.STATE_MINING && target.isPresent()) {
+			aim = Vec3d.ofCenter(target.get());
+		} else if (state == TelekineticToolEntity.STATE_ATTACK) {
+			Entity victim = e.getWorld().getEntityById(e.getTargetEntityId());
+			if (victim != null) aim = victim.getLerpedPos(td).add(0, victim.getHeight() * 0.55, 0);
+			period = st.attackPeriod();
+		}
+		if (aim != null) {
 			Vec3d me = e.getLerpedPos(td).add(0, e.getHeight() * 0.5, 0);
-			Vec3d d = Vec3d.ofCenter(target.get()).subtract(me);
+			Vec3d d = aim.subtract(me);
 			float yawR = (float) Math.atan2(d.x, d.z);
 			float pitchR = (float) -Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z));
 			ms.multiply(RotationAxis.POSITIVE_Y.rotation(yawR));
 			ms.multiply(RotationAxis.POSITIVE_X.rotation(pitchR));
 			// 아이템 평면을 진행 방향(+Z)을 포함하도록 세움: 아이템 +X(머리 쪽) → +Z
 			ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90));
-			float phase = ((t % st.swingPeriod()) / st.swingPeriod());
+			float phase = ((t % period) / period);
 			float swing = swingAngle(phase);
 			// 손잡이 끝(아래쪽 모서리)을 축으로 휘두른다
 			ms.translate(0, -0.28, -0.28);

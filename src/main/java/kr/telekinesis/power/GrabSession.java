@@ -9,7 +9,7 @@ public final class GrabSession {
 
 	public final Entity target;
 	public final GrabKind kind;
-	public final double holdDistance;
+	public double holdDistance;
 	public final boolean hadNoGravity;
 	public final double heaviness;
 	private final Vec3d[] anchors = new Vec3d[HISTORY];
