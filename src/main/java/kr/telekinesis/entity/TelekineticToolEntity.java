@@ -11,6 +11,7 @@ import net.minecraft.block.FluidBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
+import net.minecraft.enchantment.SweepingEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
@@ -364,6 +365,7 @@ public class TelekineticToolEntity extends Entity {
 			target.takeKnockback(0.3 + kb * 0.5, getX() - target.getX(), getZ() - target.getZ());
 			int fire = EnchantmentHelper.getLevel(Enchantments.FIRE_ASPECT, stack);
 			if (fire > 0) target.setOnFireFor(4 * fire);
+			sweep(world, owner, target, stack, dmg, kb, fire);
 			owner.onAttacking(target);
 			world.spawnParticles(ParticleTypes.SWEEP_ATTACK, tc.x, tc.y, tc.z, 1, 0, 0, 0, 0);
 			PsyFx.sparks(world, tc, 8, 0.25, 0.15);
@@ -376,6 +378,40 @@ public class TelekineticToolEntity extends Entity {
 		} else {
 			PsyFx.sound(world, tc, SoundEvents.ENTITY_PLAYER_ATTACK_NODAMAGE, 0.7f, 1.2f);
 		}
+	}
+
+	/**
+	 * 휩쓸기: 인챈트가 없어도 대상 주변 적에게 기본 40% 피해. 휩쓸기 인챈트가 있으면 비율이 더 오른다
+	 * (I 70% / II 80% / III 85%). 자기 자신·자기 펫·PvP 꺼진 플레이어는 제외.
+	 */
+	private void sweep(ServerWorld world, ServerPlayerEntity owner, LivingEntity main, ItemStack stack,
+					   float dmg, int kb, int fire) {
+		int sweeping = EnchantmentHelper.getLevel(Enchantments.SWEEPING, stack);
+		float ratio = sweeping > 0 ? 0.4f + 0.6f * SweepingEnchantment.getMultiplier(sweeping) : 0.4f;
+		float sweepDmg = Math.max(1.0f, dmg * ratio);
+		Box area = main.getBoundingBox().expand(TelekinesisBalance.SWORD_SWEEP_RADIUS, 0.5, TelekinesisBalance.SWORD_SWEEP_RADIUS);
+		int hits = 0;
+		for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, area,
+				e -> e != main && Targeting.isSwordTarget(owner, e))) {
+			if (e.damage(world.getDamageSources().playerAttack(owner), sweepDmg)) {
+				e.takeKnockback(0.4 + kb * 0.3, getX() - e.getX(), getZ() - e.getZ());
+				if (fire > 0) e.setOnFireFor(2 * fire);
+				Vec3d c = e.getBoundingBox().getCenter();
+				PsyFx.sparks(world, c, 4, 0.2, 0.1);
+				hits++;
+			}
+		}
+		// 휩쓸기 궤적: 대상 둘레로 부채꼴 이펙트
+		Vec3d tc = main.getBoundingBox().getCenter();
+		Vec3d dir = tc.subtract(getPos());
+		double base = Math.atan2(dir.z, dir.x);
+		for (int i = -2; i <= 2; i++) {
+			double ang = base + i * 0.45;
+			double r = 1.1 + main.getWidth() * 0.5;
+			world.spawnParticles(ParticleTypes.SWEEP_ATTACK, tc.x + Math.cos(ang) * r * 0.6, tc.y, tc.z + Math.sin(ang) * r * 0.6,
+					1, 0, 0, 0, 0);
+		}
+		if (hits > 0) PsyFx.sound(world, tc, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 0.9f);
 	}
 
 	/** 내구도가 다 닳았으면 부서지는 처리, 아니면 클라이언트에 반영. */

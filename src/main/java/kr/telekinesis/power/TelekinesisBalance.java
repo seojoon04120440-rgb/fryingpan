@@ -59,6 +59,8 @@ public final class TelekinesisBalance {
 	public static final double TOOL_REACH_STEP = 1.0;
 	/** 검이 알아서 지켜 주는 반경 (시선에 적이 없을 때). */
 	public static final double SWORD_GUARD_RADIUS = 7.0;
+	/** 염동 검 휩쓸기 범위 (대상 주변, 블록). */
+	public static final double SWORD_SWEEP_RADIUS = 1.75;
 	/** 곡괭이와 함께 띄웠을 때 왼쪽 호위 검의 반경. */
 	public static final double SWORD_ESCORT_RADIUS = 8.0;
 
