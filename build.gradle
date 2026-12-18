@@ -10,6 +10,18 @@ base {
 	archivesName = project.archives_base_name
 }
 
+loom {
+	runs {
+		// headless server that runs the game tests and exits: ./gradlew runGametest
+		gametest {
+			server()
+			name "Game Test"
+			vmArg "-Dfabric-api.gametest"
+			runDir "build/gametest"
+		}
+	}
+}
+
 repositories {
 	// playerAnimator (full-body player motions)
 	maven {

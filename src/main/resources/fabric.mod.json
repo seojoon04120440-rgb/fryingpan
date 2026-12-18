@@ -11,7 +11,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": ["com.ares_spear.AresSpearMod"],
-		"client": ["com.ares_spear.client.AresSpearClient"]
+		"client": ["com.ares_spear.client.AresSpearClient"],
+		"fabric-gametest": ["com.ares_spear.test.AresGameTests"]
 	},
 	"mixins": ["ares_spear.mixins.json"],
 	"depends": {

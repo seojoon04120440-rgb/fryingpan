@@ -19,6 +19,13 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew build --stacktrace 2>&1 | tee ci.log
+      - name: server game tests
+        run: |
+          set -o pipefail
+          ./gradlew runGametest --stacktrace 2>&1 | tee -a ci.log
+          summary=$(grep -E "required tests passed|required tests failed|tests failed" ci.log | tail -1)
+          echo "::notice title=game tests::${summary}"
+          echo "$summary" | grep -qE "All [5-9] required tests passed"
       - name: check the jar contents
         run: |
           jar=$(ls build/libs/ares_spear-*.jar | grep -v sources)
