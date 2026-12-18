@@ -65,7 +65,7 @@ public class SpearOfAresItem extends SwordItem {
 
     @Override
     public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
-        if (!world.isClient && stack.isDamaged()) stack.setDamage(0);
+        if (!world.isClient && stack.getDamage() > 0) stack.setDamage(0);
     }
 
     // ------------------------------------------------------------------ charge / roar
