@@ -1,0 +1,57 @@
+{
+ "spear_idle": {
+  "length": 80,
+  "loop": true,
+  "first_person": false
+ },
+ "spear_walk": {
+  "length": 40,
+  "loop": true,
+  "first_person": false
+ },
+ "spear_thrust": {
+  "length": 13,
+  "loop": false,
+  "first_person": true
+ },
+ "wars_roar": {
+  "length": 30,
+  "loop": false,
+  "first_person": false
+ },
+ "slam_charge": {
+  "length": 16,
+  "loop": true,
+  "first_person": true
+ },
+ "slam_air": {
+  "length": 14,
+  "loop": true,
+  "first_person": true
+ },
+ "slam_impact": {
+  "length": 18,
+  "loop": false,
+  "first_person": true
+ },
+ "execution": {
+  "length": 16,
+  "loop": false,
+  "first_person": false
+ },
+ "ascension": {
+  "length": 26,
+  "loop": false,
+  "first_person": false
+ },
+ "ritual_invoke": {
+  "length": 40,
+  "loop": true,
+  "first_person": false
+ },
+ "ritual_claim": {
+  "length": 44,
+  "loop": false,
+  "first_person": false
+ }
+}

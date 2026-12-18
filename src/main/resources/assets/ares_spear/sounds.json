@@ -1,0 +1,83 @@
+{
+  "spear_thrust": {
+    "subtitle": "subtitles.ares_spear.spear_thrust",
+    "sounds": [
+      {
+        "name": "ares_spear:spear_thrust",
+        "stream": false
+      }
+    ]
+  },
+  "bloodlust_ascension": {
+    "subtitle": "subtitles.ares_spear.bloodlust_ascension",
+    "sounds": [
+      {
+        "name": "ares_spear:bloodlust_ascension",
+        "stream": false
+      }
+    ]
+  },
+  "wars_roar": {
+    "subtitle": "subtitles.ares_spear.wars_roar",
+    "sounds": [
+      {
+        "name": "ares_spear:wars_roar",
+        "stream": false
+      }
+    ]
+  },
+  "meteor_slam": {
+    "subtitle": "subtitles.ares_spear.meteor_slam",
+    "sounds": [
+      {
+        "name": "ares_spear:meteor_slam",
+        "stream": false
+      }
+    ]
+  },
+  "execution_burst": {
+    "subtitle": "subtitles.ares_spear.execution_burst",
+    "sounds": [
+      {
+        "name": "ares_spear:execution_burst",
+        "stream": false
+      }
+    ]
+  },
+  "ritual_lightning": {
+    "subtitle": "subtitles.ares_spear.ritual_lightning",
+    "sounds": [
+      {
+        "name": "ares_spear:ritual_lightning",
+        "stream": true
+      }
+    ]
+  },
+  "ritual_claim": {
+    "subtitle": "subtitles.ares_spear.ritual_claim",
+    "sounds": [
+      {
+        "name": "ares_spear:ritual_claim",
+        "stream": true
+      }
+    ]
+  },
+  "ritual_omen": {
+    "subtitle": "subtitles.ares_spear.ritual_omen",
+    "sounds": [
+      {
+        "name": "ares_spear:ritual_omen",
+        "stream": true
+      }
+    ]
+  },
+  "guard_break": {
+    "subtitle": "subtitles.ares_spear.guard_break",
+    "sounds": [
+      {
+        "name": "ares_spear:guard_break",
+        "stream": false
+      }
+    ]
+  }
+}

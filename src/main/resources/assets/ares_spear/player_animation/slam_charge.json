@@ -1,0 +1,149 @@
+{
+ "version": 3,
+ "name": "slam_charge",
+ "author": "ares_spear",
+ "description": "charging: reverse grip overhead, legs free to walk",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 16,
+  "stopTick": 16,
+  "isLoop": true,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": true,
+  "moves": [
+   {
+    "tick": 0,
+    "easing": "EASEINOUTSINE",
+    "head": {
+     "x": 0.0,
+     "y": 0.0657,
+     "z": 1.2543,
+     "pitch": 0.0,
+     "yaw": -0.0,
+     "roll": 0.0
+    },
+    "leftArm": {
+     "x": 5.0,
+     "y": 2.0548,
+     "z": 1.0453,
+     "pitch": -114.462,
+     "yaw": 51.359,
+     "roll": -0.0
+    },
+    "rightArm": {
+     "x": -5.0,
+     "y": 2.0548,
+     "z": 1.0453,
+     "pitch": -178.004,
+     "yaw": 4.555,
+     "roll": -4.501
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 63.818,
+     "yaw": 4.97,
+     "roll": -38.781
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.0657,
+     "z": 1.2543,
+     "pitch": -6.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   {
+    "tick": 8,
+    "easing": "EASEINOUTSINE",
+    "head": {
+     "x": 0.0,
+     "y": 0.0894,
+     "z": 1.4624,
+     "pitch": -1.0,
+     "yaw": -0.0,
+     "roll": 0.0
+    },
+    "leftArm": {
+     "x": 5.0,
+     "y": 2.0745,
+     "z": 1.2187,
+     "pitch": -115.827,
+     "yaw": 54.179,
+     "roll": -0.0
+    },
+    "rightArm": {
+     "x": -5.0,
+     "y": 2.0745,
+     "z": 1.2187,
+     "pitch": -181.994,
+     "yaw": 4.354,
+     "roll": -5.571
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 62.194,
+     "yaw": 3.452,
+     "roll": -37.63
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.0894,
+     "z": 1.4624,
+     "pitch": -7.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "EASEINOUTSINE",
+    "head": {
+     "x": 0.0,
+     "y": 0.0657,
+     "z": 1.2543,
+     "pitch": 0.0,
+     "yaw": -0.0,
+     "roll": 0.0
+    },
+    "leftArm": {
+     "x": 5.0,
+     "y": 2.0548,
+     "z": 1.0453,
+     "pitch": -114.462,
+     "yaw": 51.359,
+     "roll": -0.0
+    },
+    "rightArm": {
+     "x": -5.0,
+     "y": 2.0548,
+     "z": 1.0453,
+     "pitch": -178.004,
+     "yaw": 4.555,
+     "roll": -4.501
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 63.818,
+     "yaw": 4.97,
+     "roll": -38.781
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.0657,
+     "z": 1.2543,
+     "pitch": -6.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   }
+  ]
+ }
+}

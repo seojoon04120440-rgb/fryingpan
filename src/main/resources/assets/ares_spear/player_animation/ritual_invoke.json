@@ -1,0 +1,125 @@
+{
+ "version": 3,
+ "name": "ritual_invoke",
+ "author": "ares_spear",
+ "description": "raising the Mark of War to the sky while the omen gathers (no spear yet)",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 40,
+  "stopTick": 40,
+  "isLoop": true,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": true,
+  "moves": [
+   {
+    "tick": 0,
+    "easing": "EASEINOUTSINE",
+    "head": {
+     "x": 0.0,
+     "y": 0.0657,
+     "z": 1.2543,
+     "pitch": -28.0,
+     "yaw": -0.0,
+     "roll": 0.0
+    },
+    "leftArm": {
+     "x": 5.0,
+     "y": 2.0548,
+     "z": 1.0453,
+     "pitch": -39.466,
+     "yaw": -4.011,
+     "roll": -41.844
+    },
+    "rightArm": {
+     "x": -5.0,
+     "y": 2.0548,
+     "z": 1.0453,
+     "pitch": -173.967,
+     "yaw": 0.626,
+     "roll": 5.967
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.0657,
+     "z": 1.2543,
+     "pitch": -6.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   {
+    "tick": 20,
+    "easing": "EASEINOUTSINE",
+    "head": {
+     "x": 0.0,
+     "y": 0.1168,
+     "z": 1.6701,
+     "pitch": -34.0,
+     "yaw": -0.0,
+     "roll": 0.0
+    },
+    "leftArm": {
+     "x": 5.0,
+     "y": 2.0973,
+     "z": 1.3917,
+     "pitch": -43.576,
+     "yaw": -5.746,
+     "roll": -45.72
+    },
+    "rightArm": {
+     "x": -5.0,
+     "y": 2.0973,
+     "z": 1.3917,
+     "pitch": -179.923,
+     "yaw": 1.11,
+     "roll": 7.923
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.1168,
+     "z": 1.6701,
+     "pitch": -8.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   {
+    "tick": 40,
+    "easing": "EASEINOUTSINE",
+    "head": {
+     "x": 0.0,
+     "y": 0.0657,
+     "z": 1.2543,
+     "pitch": -28.0,
+     "yaw": -0.0,
+     "roll": 0.0
+    },
+    "leftArm": {
+     "x": 5.0,
+     "y": 2.0548,
+     "z": 1.0453,
+     "pitch": -39.466,
+     "yaw": -4.011,
+     "roll": -41.844
+    },
+    "rightArm": {
+     "x": -5.0,
+     "y": 2.0548,
+     "z": 1.0453,
+     "pitch": -173.967,
+     "yaw": 0.626,
+     "roll": 5.967
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.0657,
+     "z": 1.2543,
+     "pitch": -6.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,237 @@
+{
+ "version": 3,
+ "name": "ascension",
+ "author": "ares_spear",
+ "description": "crouch, then burst upright with the spear raised",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 26,
+  "stopTick": 30,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": true,
+  "moves": [
+   {
+    "tick": 0,
+    "easing": "EASEOUTQUAD",
+    "head": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 0.0,
+     "yaw": 9.0,
+     "roll": 0.0
+    },
+    "leftArm": {
+     "x": 4.9384,
+     "y": 2.0,
+     "z": -0.7822,
+     "pitch": 2.549,
+     "yaw": 14.886,
+     "roll": -9.264
+    },
+    "rightArm": {
+     "x": -4.9384,
+     "y": 2.0,
+     "z": 0.7822,
+     "pitch": -30.677,
+     "yaw": 2.696,
+     "roll": 14.933
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": -22.85,
+     "yaw": 20.432,
+     "roll": -9.614
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 0.0,
+     "yaw": 9.0,
+     "roll": 0.0
+    }
+   },
+   {
+    "tick": 5,
+    "easing": "EASEOUTBACK",
+    "head": {
+     "x": 0.0,
+     "y": 0.2622,
+     "z": -2.4949,
+     "pitch": 32.0,
+     "yaw": -0.0,
+     "roll": 0.0
+    },
+    "leftArm": {
+     "x": 5.0,
+     "y": 2.2185,
+     "z": -2.0791,
+     "pitch": -12.889,
+     "yaw": -12.609,
+     "roll": -12.901
+    },
+    "rightArm": {
+     "x": -5.0,
+     "y": 2.2185,
+     "z": -2.0791,
+     "pitch": -7.889,
+     "yaw": 12.609,
+     "roll": 12.901
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": -1.262,
+     "yaw": 14.498,
+     "roll": 10.722
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.2622,
+     "z": -2.4949,
+     "pitch": 12.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "EASEINOUTSINE",
+    "head": {
+     "x": 0.0,
+     "y": 0.2622,
+     "z": 2.4949,
+     "pitch": -46.0,
+     "yaw": -0.0,
+     "roll": 0.0
+    },
+    "leftArm": {
+     "x": 5.0,
+     "y": 2.2185,
+     "z": 2.0791,
+     "pitch": -28.939,
+     "yaw": -11.954,
+     "roll": -95.111
+    },
+    "rightArm": {
+     "x": -5.0,
+     "y": 2.2185,
+     "z": 2.0791,
+     "pitch": -186.891,
+     "yaw": -2.256,
+     "roll": 8.651
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": -166.097,
+     "yaw": -8.318,
+     "roll": 3.284
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.2622,
+     "z": 2.4949,
+     "pitch": -12.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   {
+    "tick": 19,
+    "easing": "EASEINOUTSINE",
+    "head": {
+     "x": 0.0,
+     "y": 0.2205,
+     "z": 2.2897,
+     "pitch": -41.0,
+     "yaw": -0.0,
+     "roll": 0.0
+    },
+    "leftArm": {
+     "x": 5.0,
+     "y": 2.1837,
+     "z": 1.9081,
+     "pitch": -27.611,
+     "yaw": -10.993,
+     "roll": -92.037
+    },
+    "rightArm": {
+     "x": -5.0,
+     "y": 2.1837,
+     "z": 1.9081,
+     "pitch": -186.901,
+     "yaw": -2.406,
+     "roll": 8.611
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": -166.105,
+     "yaw": -8.259,
+     "roll": 3.43
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.2205,
+     "z": 2.2897,
+     "pitch": -11.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   {
+    "tick": 26,
+    "easing": "EASEINOUTSINE",
+    "head": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 0.0,
+     "yaw": 9.0,
+     "roll": 0.0
+    },
+    "leftArm": {
+     "x": 4.9384,
+     "y": 2.0,
+     "z": -0.7822,
+     "pitch": 2.549,
+     "yaw": 14.886,
+     "roll": -9.264
+    },
+    "rightArm": {
+     "x": -4.9384,
+     "y": 2.0,
+     "z": 0.7822,
+     "pitch": -30.677,
+     "yaw": 2.696,
+     "roll": 14.933
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": -22.85,
+     "yaw": 20.432,
+     "roll": -9.614
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 0.0,
+     "yaw": 9.0,
+     "roll": 0.0
+    }
+   }
+  ]
+ }
+}

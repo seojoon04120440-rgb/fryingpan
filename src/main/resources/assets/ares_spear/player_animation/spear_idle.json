@@ -1,0 +1,173 @@
+{
+ "version": 3,
+ "name": "spear_idle",
+ "author": "ares_spear",
+ "description": "standing guard, legs in a relaxed stance",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 80,
+  "stopTick": 80,
+  "isLoop": true,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": true,
+  "moves": [
+   {
+    "tick": 0,
+    "easing": "EASEINOUTSINE",
+    "leftArm": {
+     "x": 4.9384,
+     "y": 2.0,
+     "z": -0.7822,
+     "pitch": 2.549,
+     "yaw": 14.886,
+     "roll": -9.264
+    },
+    "leftLeg": {
+     "x": 1.9,
+     "y": 12.0,
+     "z": 0.1,
+     "pitch": -7.0,
+     "yaw": -4.0,
+     "roll": -3.0
+    },
+    "rightArm": {
+     "x": -4.9384,
+     "y": 2.0,
+     "z": 0.7822,
+     "pitch": -30.677,
+     "yaw": 2.696,
+     "roll": 14.933
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": -22.85,
+     "yaw": 20.432,
+     "roll": -9.614
+    },
+    "rightLeg": {
+     "x": -1.9,
+     "y": 12.0,
+     "z": 0.1,
+     "pitch": 2.0,
+     "yaw": 0.0,
+     "roll": 3.0
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 0.0,
+     "yaw": 9.0,
+     "roll": 0.0
+    }
+   },
+   {
+    "tick": 40,
+    "easing": "EASEINOUTSINE",
+    "leftArm": {
+     "x": 4.924,
+     "y": 2.0,
+     "z": -0.8682,
+     "pitch": -0.973,
+     "yaw": 15.811,
+     "roll": -11.375
+    },
+    "leftLeg": {
+     "x": 1.9,
+     "y": 12.0,
+     "z": 0.1,
+     "pitch": -7.0,
+     "yaw": -4.0,
+     "roll": -3.0
+    },
+    "rightArm": {
+     "x": -4.924,
+     "y": 2.0,
+     "z": 0.8682,
+     "pitch": -32.419,
+     "yaw": 3.662,
+     "roll": 14.947
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": -24.777,
+     "yaw": 20.654,
+     "roll": -9.475
+    },
+    "rightLeg": {
+     "x": -1.9,
+     "y": 12.0,
+     "z": 0.1,
+     "pitch": 2.0,
+     "yaw": 0.0,
+     "roll": 3.0
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 0.0,
+     "yaw": 10.0,
+     "roll": 0.0
+    }
+   },
+   {
+    "tick": 80,
+    "easing": "EASEINOUTSINE",
+    "leftArm": {
+     "x": 4.9384,
+     "y": 2.0,
+     "z": -0.7822,
+     "pitch": 2.549,
+     "yaw": 14.886,
+     "roll": -9.264
+    },
+    "leftLeg": {
+     "x": 1.9,
+     "y": 12.0,
+     "z": 0.1,
+     "pitch": -7.0,
+     "yaw": -4.0,
+     "roll": -3.0
+    },
+    "rightArm": {
+     "x": -4.9384,
+     "y": 2.0,
+     "z": 0.7822,
+     "pitch": -30.677,
+     "yaw": 2.696,
+     "roll": 14.933
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": -22.85,
+     "yaw": 20.432,
+     "roll": -9.614
+    },
+    "rightLeg": {
+     "x": -1.9,
+     "y": 12.0,
+     "z": 0.1,
+     "pitch": 2.0,
+     "yaw": 0.0,
+     "roll": 3.0
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 0.0,
+     "yaw": 9.0,
+     "roll": 0.0
+    }
+   }
+  ]
+ }
+}

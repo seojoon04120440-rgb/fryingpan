@@ -1,0 +1,221 @@
+{
+ "version": 3,
+ "name": "slam_impact",
+ "author": "ares_spear",
+ "description": "spear driven into the ground, braced wide",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 18,
+  "stopTick": 22,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": true,
+  "moves": [
+   {
+    "tick": 0,
+    "easing": "LINEAR",
+    "body": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 6.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    },
+    "head": {
+     "x": 0.0,
+     "y": 2.0515,
+     "z": -6.7103,
+     "pitch": 60.0,
+     "yaw": -0.0,
+     "roll": 0.0
+    },
+    "leftArm": {
+     "x": 5.0,
+     "y": 3.7096,
+     "z": -5.5919,
+     "pitch": -34.312,
+     "yaw": 72.884,
+     "roll": -0.0
+    },
+    "leftLeg": {
+     "x": 1.9,
+     "y": 12.0,
+     "z": 0.1,
+     "pitch": -12.0,
+     "yaw": 0.0,
+     "roll": -10.0
+    },
+    "rightArm": {
+     "x": -5.0,
+     "y": 3.7096,
+     "z": -5.5919,
+     "pitch": -18.171,
+     "yaw": -29.434,
+     "roll": -27.108
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": -160.453,
+     "yaw": 34.706,
+     "roll": 160.566
+    },
+    "rightLeg": {
+     "x": -1.9,
+     "y": 12.0,
+     "z": 0.1,
+     "pitch": 12.0,
+     "yaw": 0.0,
+     "roll": 10.0
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 2.0515,
+     "z": -6.7103,
+     "pitch": 34.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   {
+    "tick": 7,
+    "easing": "EASEINOUTSINE",
+    "body": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 5.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    },
+    "head": {
+     "x": 0.0,
+     "y": 1.6077,
+     "z": -6.0,
+     "pitch": 50.0,
+     "yaw": -0.0,
+     "roll": 0.0
+    },
+    "leftArm": {
+     "x": 5.0,
+     "y": 3.3397,
+     "z": -5.0,
+     "pitch": -35.148,
+     "yaw": 72.2,
+     "roll": 0.0
+    },
+    "leftLeg": {
+     "x": 1.9,
+     "y": 12.0,
+     "z": 0.1,
+     "pitch": -12.0,
+     "yaw": 0.0,
+     "roll": -10.0
+    },
+    "rightArm": {
+     "x": -5.0,
+     "y": 3.3397,
+     "z": -5.0,
+     "pitch": -19.333,
+     "yaw": -31.192,
+     "roll": -25.006
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": -158.807,
+     "yaw": 33.66,
+     "roll": 158.656
+    },
+    "rightLeg": {
+     "x": -1.9,
+     "y": 12.0,
+     "z": 0.1,
+     "pitch": 12.0,
+     "yaw": 0.0,
+     "roll": 10.0
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 1.6077,
+     "z": -6.0,
+     "pitch": 30.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "EASEINOUTSINE",
+    "body": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 0.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    },
+    "head": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 0.0,
+     "yaw": 9.0,
+     "roll": 0.0
+    },
+    "leftArm": {
+     "x": 4.9384,
+     "y": 2.0,
+     "z": -0.7822,
+     "pitch": 2.549,
+     "yaw": 14.886,
+     "roll": -9.264
+    },
+    "leftLeg": {
+     "x": 1.9,
+     "y": 12.0,
+     "z": 0.1,
+     "pitch": 0.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    },
+    "rightArm": {
+     "x": -4.9384,
+     "y": 2.0,
+     "z": 0.7822,
+     "pitch": -30.677,
+     "yaw": 2.696,
+     "roll": 14.933
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": -22.85,
+     "yaw": 20.432,
+     "roll": -9.614
+    },
+    "rightLeg": {
+     "x": -1.9,
+     "y": 12.0,
+     "z": 0.1,
+     "pitch": 0.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 0.0,
+     "yaw": 9.0,
+     "roll": 0.0
+    }
+   }
+  ]
+ }
+}

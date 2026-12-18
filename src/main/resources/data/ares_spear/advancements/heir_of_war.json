@@ -1,0 +1,34 @@
+{
+  "parent": "ares_spear:root",
+  "display": {
+    "icon": {
+      "item": "ares_spear:spear_of_ares"
+    },
+    "title": {
+      "translate": "advancements.ares_spear.heir.title"
+    },
+    "description": {
+      "translate": "advancements.ares_spear.heir.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "spear": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ares_spear:spear_of_ares"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

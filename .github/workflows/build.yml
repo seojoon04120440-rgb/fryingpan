@@ -1,0 +1,63 @@
+name: ares_spear build
+on:
+  push:
+    branches: [aresspear]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: gradle/actions/wrapper-validation@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - run: chmod +x ./gradlew
+      - name: build
+        run: |
+          set -o pipefail
+          ./gradlew build --stacktrace 2>&1 | tee ci.log
+      - name: check the jar contents
+        run: |
+          jar=$(ls build/libs/ares_spear-*.jar | grep -v sources)
+          unzip -l "$jar" | grep -E "player-animation-lib|meshes/spear.bin|player_animation/spear_idle.json|sounds/wars_roar.ogg" || (echo "missing files in jar"; exit 1)
+      - name: show error summary
+        if: failure()
+        run: |
+          msg=$(grep -E -A3 "error:|ERROR|FAIL|failed|Exception|Caused by|What went wrong" ci.log | head -80 | cut -c1-300 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=build log::$msg"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Artifacts
+          path: build/libs/
+
+  # download page anyone can use without logging in (does not touch the kitchen mod's "latest" release)
+  release:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+      - name: publish download page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          gh run download "$GITHUB_RUN_ID" -n Artifacts -D out
+          jar=$(ls out/ares_spear-*.jar | grep -v sources)
+          version=$(basename "$jar" .jar); version=${version#ares_spear-}
+          tag="ares_spear-v$version"
+          title="아레스의 전쟁 창 $version (Fabric 1.20.1)"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$jar" --clobber
+            gh release edit "$tag" --notes-file RELEASE_NOTES.md --title "$title"
+            echo "::notice title=release::$tag 파일을 새 빌드로 바꿨습니다"
+          else
+            gh release create "$tag" "$jar" --target "$GITHUB_SHA" --latest=false --title "$title" --notes-file RELEASE_NOTES.md
+            echo "::notice title=release::$tag 다운로드 페이지를 만들었습니다"
+          fi

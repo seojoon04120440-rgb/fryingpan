@@ -1,0 +1,125 @@
+{
+ "version": 3,
+ "name": "spear_walk",
+ "author": "ares_spear",
+ "description": "same upper body, legs left to vanilla walking",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 40,
+  "stopTick": 40,
+  "isLoop": true,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": true,
+  "moves": [
+   {
+    "tick": 0,
+    "easing": "EASEINOUTSINE",
+    "leftArm": {
+     "x": 4.9384,
+     "y": 2.0,
+     "z": -0.7822,
+     "pitch": 2.549,
+     "yaw": 14.886,
+     "roll": -9.264
+    },
+    "rightArm": {
+     "x": -4.9384,
+     "y": 2.0,
+     "z": 0.7822,
+     "pitch": -30.677,
+     "yaw": 2.696,
+     "roll": 14.933
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": -22.85,
+     "yaw": 20.432,
+     "roll": -9.614
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 0.0,
+     "yaw": 9.0,
+     "roll": 0.0
+    }
+   },
+   {
+    "tick": 20,
+    "easing": "EASEINOUTSINE",
+    "leftArm": {
+     "x": 4.93,
+     "y": 2.0,
+     "z": -0.8338,
+     "pitch": 0.444,
+     "yaw": 15.444,
+     "roll": -10.528
+    },
+    "rightArm": {
+     "x": -4.93,
+     "y": 2.0,
+     "z": 0.8338,
+     "pitch": -31.722,
+     "yaw": 3.276,
+     "roll": 14.941
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": -24.005,
+     "yaw": 20.561,
+     "roll": -9.527
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 0.0,
+     "yaw": 9.6,
+     "roll": 0.0
+    }
+   },
+   {
+    "tick": 40,
+    "easing": "EASEINOUTSINE",
+    "leftArm": {
+     "x": 4.9384,
+     "y": 2.0,
+     "z": -0.7822,
+     "pitch": 2.549,
+     "yaw": 14.886,
+     "roll": -9.264
+    },
+    "rightArm": {
+     "x": -4.9384,
+     "y": 2.0,
+     "z": 0.7822,
+     "pitch": -30.677,
+     "yaw": 2.696,
+     "roll": 14.933
+    },
+    "rightItem": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": -22.85,
+     "yaw": 20.432,
+     "roll": -9.614
+    },
+    "torso": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "pitch": 0.0,
+     "yaw": 9.0,
+     "roll": 0.0
+    }
+   }
+  ]
+ }
+}
