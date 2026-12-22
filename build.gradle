@@ -15,10 +15,7 @@ repositories {
 
 // 서버 자동 테스트. 배포 jar 에는 들어가지 않는다.
 sourceSets {
-	gametest {
-		java.srcDir 'src/gametest/java'
-		resources.srcDir 'src/gametest/resources'
-	}
+	gametest
 }
 
 // 공통 코드(main)와 클라이언트 코드(client)를 컴파일 단계에서 나눈다.
