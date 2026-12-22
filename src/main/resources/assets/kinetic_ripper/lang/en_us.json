@@ -1,0 +1,21 @@
+{
+  "item.kinetic_ripper.kinetic_ripper": "Kinetic Ripper Gauntlet",
+  "entity.kinetic_ripper.grapple_hook": "Wire Hook",
+  "tooltip.kinetic_ripper.rpm": "RPM %s",
+  "tooltip.kinetic_ripper.attack": "Left click: 3-hit saw chain",
+  "tooltip.kinetic_ripper.hook": "Right click: fire or release the wire hook",
+  "tooltip.kinetic_ripper.dive": "Left click while hooked: dive cut",
+  "tooltip.kinetic_ripper.overdrive": "Overdrive key (R): spin at 40+ RPM",
+  "category.kinetic_ripper": "Kinetic Ripper",
+  "key.kinetic_ripper.overdrive": "Overdrive Spin",
+  "subtitles.kinetic_ripper.hook_shoot": "Wire hook fires",
+  "subtitles.kinetic_ripper.hook_latch": "Wire hook latches",
+  "subtitles.kinetic_ripper.saw_rev": "Saw revs",
+  "subtitles.kinetic_ripper.saw_grind": "Saw grinds",
+  "subtitles.kinetic_ripper.saw_finisher": "Saw finisher",
+  "subtitles.kinetic_ripper.steam_vent": "Steam vents",
+  "subtitles.kinetic_ripper.saw_overdrive": "Saw overdrives",
+  "death.attack.kinetic_ripper.saw": "%1$s was ripped apart by %2$s",
+  "death.attack.kinetic_ripper.saw.player": "%1$s was ripped apart by %2$s",
+  "death.attack.kinetic_ripper.saw.item": "%1$s was ripped apart by %2$s using %3$s"
+}

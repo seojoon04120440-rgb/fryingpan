@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "kinetic_ripper",
+	"version": "${version}",
+	"name": "Create: Kinetic Ripper",
+	"description": "Forearm-mounted rotary saws and a high-speed wire hook, built with Create machinery.",
+	"authors": ["seojoon"],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/kinetic_ripper/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.kinetic_ripper.KineticRipperMod"],
+		"client": ["com.kinetic_ripper.client.KineticRipperClient"]
+	},
+	"mixins": [
+		{
+			"config": "kinetic_ripper.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.15.11",
+		"minecraft": "~1.20.1",
+		"java": ">=17",
+		"fabric-api": ">=0.92.2+1.20.1"
+	},
+	"suggests": {
+		"create": "*"
+	}
+}

@@ -1,0 +1,21 @@
+{
+  "item.kinetic_ripper.kinetic_ripper": "키네틱 리퍼 건틀릿",
+  "entity.kinetic_ripper.grapple_hook": "와이어 훅",
+  "tooltip.kinetic_ripper.rpm": "RPM %s",
+  "tooltip.kinetic_ripper.attack": "좌클릭: 톱날 3단 난무",
+  "tooltip.kinetic_ripper.hook": "우클릭: 와이어 훅 사출 / 해제",
+  "tooltip.kinetic_ripper.dive": "훅 이동 중 좌클릭: 다이브 컷",
+  "tooltip.kinetic_ripper.overdrive": "오버드라이브 키(R): RPM 40 이상에서 톱날 폭주",
+  "category.kinetic_ripper": "키네틱 리퍼",
+  "key.kinetic_ripper.overdrive": "오버드라이브 스핀",
+  "subtitles.kinetic_ripper.hook_shoot": "와이어 훅이 발사됨",
+  "subtitles.kinetic_ripper.hook_latch": "와이어 훅이 걸림",
+  "subtitles.kinetic_ripper.saw_rev": "톱날이 회전함",
+  "subtitles.kinetic_ripper.saw_grind": "톱날이 갈아냄",
+  "subtitles.kinetic_ripper.saw_finisher": "톱날이 휘몰아침",
+  "subtitles.kinetic_ripper.steam_vent": "증기가 분출됨",
+  "subtitles.kinetic_ripper.saw_overdrive": "톱날이 폭주함",
+  "death.attack.kinetic_ripper.saw": "%1$s이(가) %2$s의 톱날에 갈려 나갔습니다",
+  "death.attack.kinetic_ripper.saw.player": "%1$s이(가) %2$s의 톱날에 갈려 나갔습니다",
+  "death.attack.kinetic_ripper.saw.item": "%1$s이(가) %2$s의 %3$s에 갈려 나갔습니다"
+}

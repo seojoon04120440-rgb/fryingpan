@@ -1,0 +1,44 @@
+{
+  "hook_shoot": {
+    "subtitle": "subtitles.kinetic_ripper.hook_shoot",
+    "sounds": [
+      "kinetic_ripper:hook_shoot"
+    ]
+  },
+  "hook_latch": {
+    "subtitle": "subtitles.kinetic_ripper.hook_latch",
+    "sounds": [
+      "kinetic_ripper:hook_latch"
+    ]
+  },
+  "saw_rev": {
+    "subtitle": "subtitles.kinetic_ripper.saw_rev",
+    "sounds": [
+      "kinetic_ripper:saw_rev"
+    ]
+  },
+  "saw_grind": {
+    "subtitle": "subtitles.kinetic_ripper.saw_grind",
+    "sounds": [
+      "kinetic_ripper:saw_grind"
+    ]
+  },
+  "saw_finisher": {
+    "subtitle": "subtitles.kinetic_ripper.saw_finisher",
+    "sounds": [
+      "kinetic_ripper:saw_finisher"
+    ]
+  },
+  "steam_vent": {
+    "subtitle": "subtitles.kinetic_ripper.steam_vent",
+    "sounds": [
+      "kinetic_ripper:steam_vent"
+    ]
+  },
+  "saw_overdrive": {
+    "subtitle": "subtitles.kinetic_ripper.saw_overdrive",
+    "sounds": [
+      "kinetic_ripper:saw_overdrive"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "acceptMirrored": true,
+  "pattern": [
+    " SSS ",
+    "BAPAB",
+    "BGPGB",
+    "BAHAB",
+    " BBB "
+  ],
+  "key": {
+    "S": {
+      "item": "create:mechanical_saw"
+    },
+    "B": {
+      "item": "create:brass_ingot"
+    },
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "G": {
+      "item": "create:gearbox"
+    },
+    "H": {
+      "item": "minecraft:tripwire_hook"
+    }
+  },
+  "result": {
+    "item": "kinetic_ripper:kinetic_ripper",
+    "count": 1
+  }
+}
