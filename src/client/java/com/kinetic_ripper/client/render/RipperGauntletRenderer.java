@@ -20,6 +20,7 @@ import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
@@ -64,7 +65,8 @@ public final class RipperGauntletRenderer implements BuiltinItemRendererRegistry
 			return;
 		}
 		ClientRipperState state = ClientRipperState.of(player);
-		if (stack == player.getMainHandStack()) {
+		// 인벤토리 동기화로 스택 객체가 바뀌어도 동작이 끊기지 않게 손 방향으로 판단한다
+		if (KineticRipperItem.isHeld(player) && right == (player.getMainArm() == Arm.RIGHT)) {
 			RipperPose.applyFirstPerson(matrices, state, right);
 		}
 		float side = right ? 1f : -1f;
@@ -92,8 +94,20 @@ public final class RipperGauntletRenderer implements BuiltinItemRendererRegistry
 		matrices.push();
 		matrices.scale(16f, 16f, 16f);
 		matrices.translate((right ? 1f : -1f) * (slim ? 0.5f : 1f) * PX, 0f, 0f);
-		part(right ? model.rightArm : model.leftArm, matrices, consumers.getBuffer(RenderLayer.getEntitySolid(player.getSkinTexture())), light);
-		part(right ? model.rightSleeve : model.leftSleeve, matrices, consumers.getBuffer(RenderLayer.getEntityTranslucent(player.getSkinTexture())), light);
+		ModelPart skin = right ? model.rightArm : model.leftArm, sleeve = right ? model.rightSleeve : model.leftSleeve;
+		// 크게 휘두를 때 어깨 끝이 화면에 잘려 보이지 않도록, 위쪽으로 팔을 두 토막 더 이어 그린다
+		for (int i = 0; i < 3; i++) {
+			matrices.push();
+			if (i == 1) {
+				matrices.translate(0f, -4f * PX, 0f);
+				matrices.scale(1f, -1f, 1f);
+			} else if (i == 2) {
+				matrices.translate(0f, -24f * PX, 0f);
+			}
+			part(skin, matrices, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(player.getSkinTexture())), light);
+			part(sleeve, matrices, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(player.getSkinTexture())), light);
+			matrices.pop();
+		}
 		matrices.pop();
 	}
 

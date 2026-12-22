@@ -115,31 +115,31 @@ public final class RipperPose {
 		float x = 0, y = 0, z = 0, yaw = 0, pitch = 0, roll = 0;
 		switch (state.anim()) {
 			case SLASH_RIGHT -> {
-				x = Keys.at(p, 0, 0, 0.14f, -1.0f, 0.48f, 0.25f, 1, 0);
+				x = Keys.at(p, 0, 0, 0.14f, -0.72f, 0.48f, 0.12f, 1, 0);
 				y = Keys.at(p, 0, 0, 0.14f, 0.16f, 0.48f, 0.02f, 1, 0);
 				z = Keys.at(p, 0, 0, 0.3f, -0.3f, 1, 0);
-				yaw = Keys.at(p, 0, 0, 0.14f, 48, 0.48f, -42, 1, 0);
+				yaw = Keys.at(p, 0, 0, 0.14f, 38, 0.48f, -26, 1, 0);
 				roll = Keys.at(p, 0, 0, 0.14f, 35, 0.48f, -30, 1, 0);
 			}
 			case SLASH_LEFT -> {
-				x = Keys.at(p, 0, 0, 0.14f, 0.3f, 0.48f, -1.05f, 1, 0);
+				x = Keys.at(p, 0, 0, 0.14f, 0.12f, 0.48f, -0.78f, 1, 0);
 				y = Keys.at(p, 0, 0, 0.14f, 0.2f, 0.48f, 0.04f, 1, 0);
 				z = Keys.at(p, 0, 0, 0.3f, -0.3f, 1, 0);
-				yaw = Keys.at(p, 0, 0, 0.14f, -38, 0.48f, 58, 1, 0);
+				yaw = Keys.at(p, 0, 0, 0.14f, -24, 0.48f, 42, 1, 0);
 				roll = Keys.at(p, 0, 0, 0.14f, -40, 0.48f, 45, 1, 0);
 			}
 			case SPIN -> {
-				x = Keys.at(p, 0, 0, 0.12f, 0.35f, 0.4f, -0.95f, 0.7f, -0.2f, 1, 0);
+				x = Keys.at(p, 0, 0, 0.12f, 0.12f, 0.4f, -0.75f, 0.7f, -0.2f, 1, 0);
 				y = Keys.at(p, 0, 0, 0.12f, 0.05f, 0.4f, 0.28f, 1, 0);
 				z = Keys.at(p, 0, 0, 0.4f, -0.4f, 1, 0);
-				yaw = Keys.at(p, 0, 0, 0.12f, -50, 0.4f, 70, 0.7f, 15, 1, 0);
+				yaw = Keys.at(p, 0, 0, 0.12f, -26, 0.4f, 48, 0.7f, 15, 1, 0);
 				roll = Keys.at(p, 0, 0, 0.12f, -60, 0.4f, 80, 1, 0);
 			}
 			case DIVE -> {
 				x = Keys.at(p, 0, 0, 0.2f, -0.3f, 0.7f, -0.35f, 1, 0);
-				y = Keys.at(p, 0, 0, 0.18f, 0.5f, 0.42f, -0.12f, 1, 0);
+				y = Keys.at(p, 0, 0, 0.18f, 0.3f, 0.42f, -0.02f, 1, 0);
 				z = Keys.at(p, 0, 0, 0.42f, -0.35f, 1, 0);
-				pitch = Keys.at(p, 0, 0, 0.18f, 48, 0.42f, -30, 1, 0);
+				pitch = Keys.at(p, 0, 0, 0.18f, 34, 0.42f, -18, 1, 0);
 			}
 			case HOOK -> {
 				z = Keys.at(p, 0, 0, 0.18f, 0.3f, 1, 0);
