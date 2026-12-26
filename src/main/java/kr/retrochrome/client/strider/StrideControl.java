@@ -41,6 +41,10 @@ public final class StrideControl {
    private static boolean jumpHeld;
    /** 도약 중에 공격을 눌러 두면, 상대가 닿을 거리에 들어왔을 때 덮친다. */
    private static boolean hunting;
+   /** 천장에 막혔거나 벽 타기 시간이 끝났으면, 벽에서 떨어질 때까지 다시 오르지 않는다. */
+   private static boolean spent;
+   private static int clear;
+   private static int pounceReady;
 
    private StrideControl() {
    }
@@ -97,6 +101,10 @@ public final class StrideControl {
          owner = player;
          state = State.NONE;
          run = 0;
+         spent = false;
+         pounceReady = 0;
+         // 차원을 옮기면 화면 쪽 플레이어가 새로 생기므로 서버에 남은 질주 상태도 지운다.
+         PacketDistributor.sendToServer(new Strides.Request(state));
       }
       ticks++;
       boolean jump = player.input.jumping;
@@ -112,6 +120,10 @@ public final class StrideControl {
       boolean forward = player.input.forwardImpulse > 0.1F;
       if (player.onGround()) {
          wallUsed = 0;
+      }
+      clear = player.onGround() && !player.horizontalCollision ? clear + 1 : 0;
+      if (clear > 3) {
+         spent = false;
       }
       switch (state.mode()) {
          case NONE -> stand(player, forward, hands);
@@ -192,7 +204,9 @@ public final class StrideControl {
    }
 
    private static boolean climb(LocalPlayer player) {
-      if (wallUsed >= RetroConfig.ticks(RetroConfig.WALL_SECONDS)) {
+      // 머리 위가 3블록보다 낮은 곳(집 안, 굴)에서는 벽을 타지 않는다.
+      if (spent || wallUsed >= RetroConfig.ticks(RetroConfig.WALL_SECONDS)
+         || !player.level().noCollision(player, player.getBoundingBox().deflate(0.02, 0.0, 0.02).expandTowards(0.0, 1.6, 0.0))) {
          return false;
       }
       Vec3 look = heading(player);
@@ -231,7 +245,11 @@ public final class StrideControl {
          launch(player, away.normalize(), RetroConfig.get(RetroConfig.LEAP_SPEED) * 0.8, 0.5);
          return;
       }
-      if (use || !forward || player.isShiftKeyDown() || wallUsed > RetroConfig.ticks(RetroConfig.WALL_SECONDS)) {
+      boolean ceiling = player.verticalCollision && !player.verticalCollisionBelow && look.dot(into) > 0.6;
+      if (ceiling || wallUsed > RetroConfig.ticks(RetroConfig.WALL_SECONDS)) {
+         spent = true;
+      }
+      if (use || ceiling || !forward || player.isShiftKeyDown() || wallUsed > RetroConfig.ticks(RetroConfig.WALL_SECONDS)) {
          player.setDeltaMovement(into.scale(-0.12));
          set(player, use ? Mode.NONE : Mode.LEAP);
          return;
@@ -289,11 +307,15 @@ public final class StrideControl {
    }
 
    public static void strike(LocalPlayer player, Entity target) {
+      pounceReady = player.tickCount + RetroConfig.ticks(RetroConfig.POUNCE_COOLDOWN) + 2;
       set(player, Mode.POUNCE, -1, target.getId());
    }
 
    /** 조준점에 가장 가까운 상대. */
    public static Entity choose(LocalPlayer player) {
+      if (player.tickCount < pounceReady) {
+         return null;
+      }
       double range = RetroConfig.get(RetroConfig.POUNCE_RANGE);
       Vec3 eye = player.getEyePosition();
       Vec3 look = player.getViewVector(1.0F);

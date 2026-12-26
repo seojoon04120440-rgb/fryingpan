@@ -76,11 +76,22 @@ class Stride {
     tp(0.5,Y,0.5,0,0); step(20,()->{}); side(1,"m_stand",40,2.6,0.3,0.8); run(32); side(1,"m_side",90,1.9,0.3,0.6); side(1,"m_front",30,1.9,0.6,0.6); view(1,"m_first");
     tp(0.5,Y,40.5,0,0); step(0,()->best=-99); run(40); for(int i=0;i<80;i++) step(0,()->best=Math.max(best,mc().player.getY()-Y)); step(0,()->check("wall run with mantis blades",best>=14,best+" "+cm()));
     srv(3,p->{ prey=mob(p,EntityType.IRON_GOLEM,0.5,Y,12.5,false); }); tp(0.5,Y,0.5,0,0); step(1,()->{}); srv(1,p->prey.discard());
+    // 낮은 천장, 6칸 방
+    srv(5,p->{ var l=p.serverLevel(); for(int x=40;x<=46;x++) for(int z=0;z<=30;z++){ l.setBlock(new BlockPos(x,Y+3,z),Blocks.OAK_PLANKS.defaultBlockState(),2); for(int y=0;y<7;y++) if(z==30) l.setBlock(new BlockPos(x,Y+y,z),Blocks.STONE_BRICKS.defaultBlockState(),2); } 
+      for(int x=50;x<=56;x++) for(int z=0;z<=30;z++){ l.setBlock(new BlockPos(x,Y+6,z),Blocks.OAK_PLANKS.defaultBlockState(),2); for(int y=0;y<7;y++) if(z==30) l.setBlock(new BlockPos(x,Y+y,z),Blocks.STONE_BRICKS.defaultBlockState(),2); } });
+    tp(43.5,Y,6.5,0,0); step(0,()->{n0=0;n1=0;}); run(26); for(int i=0;i<60;i++) step(0,()->{ if(cm()==Strides.Mode.WALL) n0++; if(cm()==Strides.Mode.GALLOP) n1++; }); step(0,()->check("no wall run in a 3 high room",n0==0&&n1>0,n0+" at "+mc().player.position()));
+    tp(53.5,Y,6.5,0,0); step(0,()->{n0=0;n1=0;}); run(26); for(int i=0;i<110;i++) step(0,()->{ boolean w=cm()==Strides.Mode.WALL; if(w&&n1==0) n0++; n1=w?1:0; }); step(0,()->check("ceiling: climbs once, no bouncing",n0==1,n0+" at "+mc().player.position()));
+    tp(0.5,Y,0.5,0,0); run(50); step(0,()->{ var e=new net.neoforged.neoforge.client.event.ComputeFovModifierEvent(mc().player,2f); NeoForge.EVENT_BUS.post(e); check("fov capped",e.getNewFovModifier()<=1.2f,mc().player.getFieldOfViewModifier()); });
+    srv(3,p->p.setItemSlot(EquipmentSlot.CHEST,new ItemStack(Items.ELYTRA))); tp(0.5,Y,0.5,0,0); run(32); side(1,"b_elytra",80,1.9,0.5,0.6);
+    srv(3,p->p.setItemSlot(EquipmentSlot.CHEST,new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("sophisticatedbackpacks:gold_backpack"))))); tp(0.5,Y,0.5,0,0); side(1,"b_pack_stand",140,2.6,0.3,0.8); run(32); side(1,"b_pack",100,1.9,0.5,0.6);
     // 움직이는 모습
     tp(0.5,Y,30.5,0,0); step(1,()->keys(true,true)); for(int i=0;i<16;i++) step(0,()->{}); for(int i=0;i<95;i++) side(0,"clip%03d".formatted(i),115,3.0,0.5,0.7);
     // 갑옷
     srv(3,p->{ p.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.IRON_HELMET)); p.setItemSlot(EquipmentSlot.CHEST,new ItemStack(Items.IRON_CHESTPLATE)); p.setItemSlot(EquipmentSlot.LEGS,new ItemStack(Items.IRON_LEGGINGS)); p.setItemSlot(EquipmentSlot.FEET,new ItemStack(Items.IRON_BOOTS)); });
     tp(0.5,Y,0.5,0,0); side(1,"a_stand",40,2.6,0.3,0.8); run(32); side(1,"a_side",70,1.9,0.3,0.6); step(0,()->face(90,0)); step(2,()->{}); side(1,"skid",30,2,0.7,0.5);
+    tp(0.5,Y,0.5,0,0); run(40); srv(40,p->{ check("galloping before portal",Strides.mode(p)==Strides.Mode.GALLOP,Strides.mode(p)); var n=p.server.getLevel(net.minecraft.world.level.Level.NETHER); for(int x=-3;x<=3;x++) for(int z=-3;z<=3;z++) for(int y=0;y<4;y++) n.setBlockAndUpdate(new BlockPos(x,100+y,z),y==0?Blocks.STONE.defaultBlockState():Blocks.AIR.defaultBlockState()); keys(false,false); p.teleportTo(n,0.5,101,0.5,0,0); });
+    step(40,()->keys(false,false)); srv(3,p->check("dimension change resets",p.level().dimension()==net.minecraft.world.level.Level.NETHER&&Strides.mode(p)==Strides.Mode.NONE&&p.getAttributeValue(Attributes.MOVEMENT_SPEED)<0.11&&p.getBbHeight()>1.7,Strides.mode(p)+" "+p.getAttributeValue(Attributes.MOVEMENT_SPEED)));
+    srv(40,p->p.teleportTo(p.server.overworld(),0.5,Y,0.5,0,0)); step(20,()->{});
     srv(5,p->{ var s=InventoryImplants.get(p,Retro.MANTID_STRIDERS.category.index); clear(p); }); step(10,()->{keys(true,true);}); step(30,()->{}); step(0,()->check("without implant nothing happens",cm()==Strides.Mode.NONE,cm())); step(5,()->keys(false,false)); side(1,"none",40,2.6,0.3,0.8); step(5,()->{});
   }
 }

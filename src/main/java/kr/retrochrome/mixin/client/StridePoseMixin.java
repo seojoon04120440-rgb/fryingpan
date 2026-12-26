@@ -2,6 +2,8 @@ package kr.retrochrome.mixin.client;
 
 import com.chromeware.client.body.RenderedBodyHitboxes;
 import com.chromeware.client.cyberware.ArmFirstPerson;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import kr.retrochrome.client.strider.StrideAnim;
@@ -11,7 +13,11 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.layers.CapeLayer;
+import net.minecraft.client.renderer.entity.layers.ElytraLayer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -35,6 +41,30 @@ public abstract class StridePoseMixin<T extends LivingEntity, M extends EntityMo
          if (StrideAnim.weight(player, tick) > 0.0F) {
             RenderedBodyHitboxes.capture(player, body, stack);
          }
+      }
+   }
+
+   /** 망토와 겉날개는 원래 몸통 각도를 보지 않으므로, 엎드린 몸통에 맞춰 옮겨 준다. */
+   @WrapOperation(
+      method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/renderer/entity/layers/RenderLayer;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/Entity;FFFFFF)V"
+      )
+   )
+   private void retrochrome$back(
+      RenderLayer<?, ?> layer, PoseStack stack, MultiBufferSource buffer, int light, Entity entity,
+      float swing, float amount, float tick, float age, float yaw, float pitch, Operation<Void> original
+   ) {
+      boolean move = (layer instanceof CapeLayer || layer instanceof ElytraLayer)
+         && this.model instanceof PlayerModel<?> && StrideAnim.weight(entity, tick) > 0.0F;
+      if (move) {
+         stack.pushPose();
+         ((PlayerModel<?>)this.model).body.translateAndRotate(stack);
+      }
+      original.call(layer, stack, buffer, light, entity, swing, amount, tick, age, yaw, pitch);
+      if (move) {
+         stack.popPose();
       }
    }
 

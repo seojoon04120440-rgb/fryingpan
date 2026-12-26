@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
@@ -69,6 +70,14 @@ public final class StrideView {
             renderer.renderLeftHand(stack, event.getMultiBufferSource(), event.getPackedLight(), player);
          }
          stack.popPose();
+      }
+   }
+
+   /** 빨라진 만큼 시야가 심하게 넓어지지 않게 한다. */
+   @SubscribeEvent
+   public static void fov(ComputeFovModifierEvent event) {
+      if (Strides.mode(event.getPlayer()) != Mode.NONE) {
+         event.setNewFovModifier(Math.min(event.getNewFovModifier(), 1.2F));
       }
    }
 
