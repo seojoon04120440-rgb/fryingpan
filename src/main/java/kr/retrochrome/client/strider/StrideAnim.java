@@ -52,6 +52,8 @@ public final class StrideAnim {
 
    private static final Map<Player, StrideAnim> ALL = new WeakHashMap<>();
    private static final float FLOOR = 24.0F;
+   /** 서 있을 때 다리가 길어진 만큼 몸이 올라가는 높이. */
+   private static final float LIFT = 2.0F;
    static final Leg LEFT = new Leg();
    static final Leg RIGHT = new Leg();
    static float shown;
@@ -293,6 +295,9 @@ public final class StrideAnim {
       if (!worn && weight <= 0.0F) {
          return;
       }
+      if (worn && upright(player)) {
+         stack.translate(0.0F, -LIFT / 16.0F * (1.0F - weight), 0.0F);
+      }
       stand(player, model.leftLeg, LEFT, 1.0F, tick);
       stand(player, model.rightLeg, RIGHT, -1.0F, tick);
       if (weight > 0.0F) {
@@ -315,23 +320,26 @@ public final class StrideAnim {
    /** 서거나 걷거나 앉아 있을 때는 원래 다리의 움직임을 따라간다. */
    private static void stand(AbstractClientPlayer player, ModelPart part, Leg leg, float side, float tick) {
       leg.hip.set(part.x, part.y + 0.4F, part.z);
-      boolean upright = (player.getPose() == Pose.STANDING || player.getPose() == Pose.CROUCHING) && !player.isPassenger();
-      if (upright) {
+      if (upright(player)) {
          float walk = Math.min(1.0F, player.walkAnimation.speed(tick));
          float cycle = player.walkAnimation.position(tick) * 0.6662F + (side > 0.0F ? Mth.PI : 0.0F);
          // 앞으로 나가는 동안만 발을 들고, 뒤로 밀 때는 땅에 붙인다.
          float lift = Math.max(0.0F, Mth.sin(cycle)) * walk * 4.0F;
          float swing = Mth.sin(Mth.clamp(part.xRot, -1.3F, 1.3F));
-         float floor = Math.max(FLOOR, part.y + 12.0F);
-         leg.foot.set(part.x + side * 0.7F, floor - lift, part.z + swing * 7.5F - 1.6F);
+         float floor = Math.max(FLOOR, part.y + 12.0F) + LIFT;
+         leg.foot.set(part.x + side * 0.4F, floor - lift, part.z + swing * 7.5F - 1.6F);
          leg.shank.set(side * 0.1F, -0.9F, 0.42F + swing * 0.3F + lift * 0.06F).normalize();
-         leg.pole.set(side * 0.25F, 0.0F, -1.0F);
+         leg.pole.set(side * 0.1F, 0.0F, -1.0F);
       } else {
          Matrix3f turn = new Matrix3f().rotateZYX(part.zRot, part.yRot, part.xRot);
          turn.transform(leg.foot.set(side * 0.5F, 11.8F, 0.0F)).add(part.x, part.y, part.z);
          turn.transform(leg.shank.set(0.0F, -0.94F, 0.34F));
          turn.transform(leg.pole.set(side * 0.2F, 0.0F, -1.0F));
       }
+   }
+
+   private static boolean upright(AbstractClientPlayer player) {
+      return (player.getPose() == Pose.STANDING || player.getPose() == Pose.CROUCHING) && !player.isPassenger();
    }
 
    private static void follow(ModelPart part, Leg leg) {
@@ -387,8 +395,8 @@ public final class StrideAnim {
       float wave = Mth.sin(cycle * Mth.TWO_PI);
       float beat = Mth.cos(cycle * Mth.TWO_PI);
       float reach = blades ? 3.0F : 0.0F;
-      float neckHeight = 11.0F + reach + beat * 1.2F * run - skid * 2.0F + leap * 1.0F;
-      float hipHeight = 12.5F + reach * 0.5F - beat * 1.4F * run - skid * 1.5F + leap * 1.0F;
+      float neckHeight = 11.5F + reach + beat * 1.2F * run - skid * 2.0F + leap * 1.0F;
+      float hipHeight = 13.5F + reach * 0.5F - beat * 1.4F * run - skid * 1.5F + leap * 1.0F;
       neckHeight = Mth.lerp(grip, neckHeight, 20.0F);
       hipHeight = Mth.lerp(grip, hipHeight, 11.0F);
       float pitch = (float)Math.acos(Mth.clamp((neckHeight - hipHeight) / 12.0F, -0.9F, 0.9F));
@@ -450,16 +458,16 @@ public final class StrideAnim {
 
    private void leg(Leg leg, float side, float cycle, float hipY, float hipZ, float leap, float grip, float skid, float fall, float weight) {
       float[] step = stride(cycle, 7.5F, 4.5F);
-      Vector3f hip = new Vector3f(side * 2.6F, hipY, hipZ - 0.5F);
-      Vector3f foot = new Vector3f(side * 5.5F, FLOOR - step[1], hipZ + step[0] - 1.0F);
-      Vector3f shank = new Vector3f(side * 0.25F, -0.8F, 0.5F + step[0] * 0.045F).normalize();
-      Vector3f pole = new Vector3f(side * 0.75F, -1.0F, -0.55F);
-      foot.lerp(new Vector3f(side * 7.0F, FLOOR, hipZ - 4.0F), skid);
+      Vector3f hip = new Vector3f(side * 2.0F, hipY, hipZ - 0.5F);
+      Vector3f foot = new Vector3f(side * 2.8F, FLOOR - step[1] * 0.8F, hipZ + step[0] * 0.8F + 2.5F);
+      Vector3f shank = new Vector3f(side * 0.06F, -0.85F, 0.45F + step[0] * 0.045F).normalize();
+      Vector3f pole = new Vector3f(side * 0.18F, -0.15F, -1.0F);
+      foot.lerp(new Vector3f(side * 4.5F, FLOOR, hipZ - 5.0F), skid);
       float tuck = Mth.clamp(fall * 1.3F, 0.0F, 1.0F);
-      foot.lerp(new Vector3f(side * Mth.lerp(tuck, 2.8F, 5.0F), hipY + Mth.lerp(tuck, 5.5F, 11.0F), hipZ + Mth.lerp(tuck, 15.0F, -3.0F)), leap);
+      foot.lerp(new Vector3f(side * Mth.lerp(tuck, 2.2F, 3.0F), hipY + Mth.lerp(tuck, 5.5F, 11.0F), hipZ + Mth.lerp(tuck, 15.0F, -3.0F)), leap);
       shank.lerp(new Vector3f(0.0F, -0.35F - tuck * 0.5F, Mth.lerp(tuck, -1.0F, 0.6F)).normalize(), leap).normalize();
       if (grip > 0.0F) {
-         foot.lerp(new Vector3f(side * 6.5F, FLOOR - 2.0F, hipZ - 4.0F), grip);
+         foot.lerp(new Vector3f(side * 4.5F, FLOOR - 2.0F, hipZ - 4.0F), grip);
          shank.lerp(new Vector3f(side * 0.3F, -0.8F, 0.6F).normalize(), grip).normalize();
       }
       leg.hip.lerp(hip, weight);

@@ -24,7 +24,7 @@ public final class StriderLegs extends RenderLayer<AbstractClientPlayer, PlayerM
    private static final float SHIN = 9.0F;
    private static final float SHANK = 8.4F;
    /** 서 있을 때는 피스톤이 접혀 짧고, 네 발로 달릴 때 길게 늘어난다. */
-   private static final float FOLDED = 0.6F;
+   private static final float FOLDED = 0.64F;
 
    /** 그림판에서 쓰는 칸: x, y, 너비, 높이. */
    private enum Tile {
@@ -163,6 +163,7 @@ public final class StriderLegs extends RenderLayer<AbstractClientPlayer, PlayerM
       }
       Pen pen = new Pen(stack.last(), buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), light, LivingEntityRenderer.getOverlayCoords(player, 0.0F));
       if (legs) {
+         belt(pen, this.getParentModel().body);
          draw(pen, StrideAnim.LEFT, 1.0F);
          draw(pen, StrideAnim.RIGHT, -1.0F);
       }
@@ -172,9 +173,18 @@ public final class StriderLegs extends RenderLayer<AbstractClientPlayer, PlayerM
       }
    }
 
+   /** 몸통 아래를 감싸 다리와 이어 주는 골반 장치. */
+   private static void belt(Pen pen, ModelPart body) {
+      pen.frame.translation(body.x, body.y, body.z).rotateZYX(body.zRot, body.yRot, body.xRot);
+      pen.bar(Tile.BRASS, Tile.CAP, 10.4F, 0.0F, 0.0F, 4.4F, 2.4F, 11.6F, 0.0F, 0.0F, 4.4F, 2.4F);
+      pen.bar(Tile.DARK, Tile.CAP, 11.6F, 0.0F, 0.0F, 4.1F, 2.2F, 12.9F, 0.0F, 0.0F, 3.4F, 1.8F);
+      pen.bar(Tile.COPPER, 10.2F, 12.4F, 0.0F, -2.2F, 0.9F, 0.45F);
+      pen.bar(Tile.GLOW, Tile.GLOW, 10.8F, 0.0F, -2.7F, 0.4F, 0.08F, 11.7F, 0.0F, -2.7F, 0.4F, 0.08F);
+   }
+
    private static void draw(Pen pen, StrideAnim.Leg leg, float side) {
-      float size = Mth.lerp(StrideAnim.shown, FOLDED, 1.0F);
-      float shank = SHANK * Mth.lerp(StrideAnim.shown, 0.76F, 1.0F);
+      float size = Mth.lerp(StrideAnim.shown, FOLDED, 0.84F);
+      float shank = SHANK * Mth.lerp(StrideAnim.shown, 0.76F, 0.9F);
       Vector3f hock = new Vector3f(leg.shank).mul(shank).add(leg.foot);
       Vector3f knee = knee(leg.hip, hock, leg.pole, THIGH * size, SHIN * size);
       Vector3f bulge = new Vector3f(knee).sub(new Vector3f(leg.hip).lerp(hock, 0.5F));
@@ -185,31 +195,31 @@ public final class StriderLegs extends RenderLayer<AbstractClientPlayer, PlayerM
       float length = pen.along(leg.hip, knee, bulge);
       float out = Math.signum(pen.frame.m00()) == side ? 1.0F : -1.0F;
       float s = length / THIGH;
-      pen.drum(Tile.BRASS, Tile.HUB, 0.0F, 0.2F, 0.0F, 1.9F, 1.55F);
-      pen.bar(Tile.DARK, Tile.CAP, 0.6F, 0.0F, 0.0F, 0.85F, 1.1F, 8.6F * s, 0.0F, 0.0F, 0.6F, 0.75F);
-      pen.bar(Tile.BRASS, Tile.CAP, 1.0F, out * 0.45F, 0.95F, 1.25F, 0.75F, 7.0F * s, out * 0.3F, 0.85F, 0.75F, 0.5F);
-      pen.bar(Tile.STEEL, Tile.CAP, 1.8F, out * 1.35F, 0.0F, 0.3F, 1.15F, 6.2F * s, out * 0.95F, 0.0F, 0.25F, 0.65F);
-      pen.bar(Tile.GLOW, Tile.GLOW, 2.6F * s, out * 1.62F, 0.0F, 0.12F, 0.28F, 5.2F * s, out * 1.3F, 0.0F, 0.1F, 0.2F);
-      pen.bar(Tile.COPPER, 1.6F * s, 4.6F * s, 0.0F, -1.35F, 0.55F, 0.55F);
+      pen.drum(Tile.BRASS, Tile.HUB, 0.0F, 0.2F, 0.0F, 2.1F, 1.95F);
+      pen.bar(Tile.DARK, Tile.CAP, 0.6F, 0.0F, 0.0F, 1.55F, 1.6F, 8.6F * s, 0.0F, 0.0F, 0.95F, 1.0F);
+      pen.bar(Tile.BRASS, Tile.CAP, 1.0F, 0.0F, 1.15F, 1.8F, 0.95F, 7.2F * s, 0.0F, 0.9F, 1.15F, 0.65F);
+      pen.bar(Tile.STEEL, Tile.CAP, 1.8F, out * 1.75F, 0.0F, 0.3F, 1.4F, 6.2F * s, out * 1.2F, 0.0F, 0.25F, 0.65F);
+      pen.bar(Tile.GLOW, Tile.GLOW, 2.6F * s, out * 1.98F, 0.0F, 0.12F, 0.28F, 5.2F * s, out * 1.52F, 0.0F, 0.1F, 0.2F);
+      pen.bar(Tile.COPPER, 1.6F * s, 4.6F * s, 0.0F, -1.65F, 0.7F, 0.5F);
       pen.bar(Tile.STEEL, 4.6F * s, 7.8F * s, 0.0F, -1.15F, 0.25F, 0.25F);
 
       length = pen.along(knee, hock, bulge);
       out = Math.signum(pen.frame.m00()) == side ? 1.0F : -1.0F;
       s = length / SHIN;
-      pen.drum(Tile.COPPER, Tile.HUB, 0.0F, 0.0F, 0.0F, 1.35F, 1.25F);
+      pen.drum(Tile.COPPER, Tile.HUB, 0.0F, 0.0F, 0.0F, 1.5F, 1.5F);
       // 무릎 가시
       pen.bar(Tile.BRASS, Tile.CAP, 1.6F, 0.0F, 0.9F, 0.75F, 0.55F, -1.0F, 0.0F, 1.5F, 0.5F, 0.4F);
-      pen.bar(Tile.BLADE, Tile.CAP, -1.0F, 0.0F, 1.5F, 0.35F, 0.4F, -3.4F, 0.0F, 1.9F, 0.05F, 0.05F);
-      pen.bar(Tile.DARK, Tile.CAP, 0.8F, 0.0F, 0.0F, 0.65F, 0.8F, 9.0F * s, 0.0F, 0.0F, 0.45F, 0.55F);
-      pen.bar(Tile.BRASS, Tile.CAP, 1.6F, 0.0F, 0.55F, 0.95F, 0.7F, 5.0F * s, 0.0F, 0.45F, 0.65F, 0.45F);
+      pen.bar(Tile.BLADE, Tile.CAP, -1.0F, 0.0F, 1.5F, 0.35F, 0.4F, -1.7F, 0.0F, 1.6F, 0.12F, 0.12F);
+      pen.bar(Tile.DARK, Tile.CAP, 0.8F, 0.0F, 0.0F, 0.95F, 1.0F, 9.0F * s, 0.0F, 0.0F, 0.6F, 0.7F);
+      pen.bar(Tile.BRASS, Tile.CAP, 1.4F, 0.0F, 0.6F, 1.3F, 0.85F, 5.6F * s, 0.0F, 0.5F, 0.85F, 0.6F);
       pen.bar(Tile.STEEL, Tile.CAP, 5.0F * s, 0.0F, 0.4F, 0.5F, 0.4F, 8.2F * s, 0.0F, 0.25F, 0.5F, 0.4F);
       pen.bar(Tile.COPPER, 1.4F * s, 4.0F * s, 0.0F, -1.05F, 0.42F, 0.42F);
       pen.bar(Tile.STEEL, 4.0F * s, 8.4F * s, 0.0F, -0.85F, 0.2F, 0.2F);
 
       // 뒤꿈치에서 발끝까지는 휘어진 칼날이다.
       s = pen.along(hock, leg.foot, new Vector3f(leg.shank).mul(-1.0F).sub(new Vector3f(hock).sub(knee).normalize()).negate()) / SHANK;
-      pen.drum(Tile.BRASS, Tile.HUB, 0.0F, 0.0F, 0.0F, 1.05F, 0.95F);
-      pen.bar(Tile.BLADE, Tile.CAP, 0.4F, 0.0F, 0.9F, 0.35F, 0.35F, -2.2F, 0.0F, 1.7F, 0.05F, 0.05F);
+      pen.drum(Tile.BRASS, Tile.HUB, 0.0F, 0.0F, 0.0F, 1.15F, 1.1F);
+      pen.bar(Tile.BLADE, Tile.CAP, 0.4F, 0.0F, 0.9F, 0.35F, 0.35F, -1.3F, 0.0F, 1.4F, 0.08F, 0.08F);
       pen.bar(Tile.BRASS, Tile.CAP, 0.6F, 0.0F, 0.0F, 0.7F, 0.95F, 3.0F * s, 0.0F, -0.1F, 0.55F, 0.85F);
       pen.bar(Tile.BLADE, Tile.CAP, 2.6F * s, 0.0F, -0.1F, 0.3F, 1.0F, 5.0F * s, 0.0F, -0.35F, 0.26F, 0.95F);
       pen.bar(Tile.BLADE, Tile.CAP, 5.0F * s, 0.0F, -0.35F, 0.26F, 0.95F, 7.0F * s, 0.0F, -0.25F, 0.2F, 0.65F);
