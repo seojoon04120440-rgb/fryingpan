@@ -1,0 +1,7 @@
+{
+  "pack.cyber_heavy.name": "Cyber Heavy Weapons",
+  "pack.cyber_heavy.desc": "Smart Rotary Minigun M134-S gun pack",
+  "cyber_heavy.gun.smart_minigun.name": "Smart Rotary Minigun M134-S",
+  "cyber_heavy.gun.smart_minigun.desc": "Spins up in 0.35s, then fires at up to 1,500 RPM. Its sensor core tightens spread and recoil as you keep firing.",
+  "text_show.cyber_heavy.smart_minigun.ammo_count": "%ammo_count%"
+}

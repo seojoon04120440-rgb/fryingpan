@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "name": "pack.cyber_heavy.name",
+  "desc": "pack.cyber_heavy.desc",
+  "license": "Personal Use",
+  "authors": ["Cyber Heavy"],
+  "date": "2026-12-26",
+  "logo": "cyber_heavy:textures/pack.png"
+}

@@ -1,0 +1,9 @@
+.gradle/
+build/
+run/
+out/
+*.iml
+.idea/
+tools/gen/out_*
+tools/gen/core.so
+__pycache__/

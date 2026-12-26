@@ -1,0 +1,64 @@
+plugins {
+	id 'fabric-loom' version '1.5.4'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	mavenCentral()
+}
+
+sourceSets {
+	shots // 화면 캡처. 배포 jar 에는 들어가지 않는다
+}
+
+// 배포 jar 에는 자바 코드가 없다. 건팩 자원과 Forge / Fabric 설명 파일만 들어간다.
+loom {
+	mods {
+		"cyber_heavy" {
+			sourceSet sourceSets.main
+		}
+		"cyber_heavy_shots" {
+			sourceSet sourceSets.shots
+		}
+	}
+	runs {
+		shots {
+			client()
+			name "Shots"
+			source sourceSets.shots
+			runDir "build/shots"
+			programArgs "--width", "1280", "--height", "720"
+		}
+	}
+}
+
+sourceSets.shots {
+	compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+	runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+	// TaCZ 는 CI 가 build/shots/mods 에 내려받아 넣는다.
+}
+
+processResources {
+	inputs.property "version", project.version
+	filesMatching(["fabric.mod.json", "META-INF/mods.toml"]) {
+		expand "version": project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 17
+	it.options.encoding = 'UTF-8'
+}

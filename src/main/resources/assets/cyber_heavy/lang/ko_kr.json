@@ -1,0 +1,7 @@
+{
+  "pack.cyber_heavy.name": "사이버 헤비 웨폰",
+  "pack.cyber_heavy.desc": "스마트 회전형 미니건 M134-S 건팩",
+  "cyber_heavy.gun.smart_minigun.name": "스마트 회전형 미니건 M134-S",
+  "cyber_heavy.gun.smart_minigun.desc": "0.35초 예열 뒤 최대 1,500 RPM. 쏠수록 센서 코어가 탄퍼짐과 반동을 잡아 준다.",
+  "text_show.cyber_heavy.smart_minigun.ammo_count": "%ammo_count%"
+}

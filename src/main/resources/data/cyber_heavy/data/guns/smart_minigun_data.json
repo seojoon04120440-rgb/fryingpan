@@ -1,0 +1,125 @@
+{
+  "ammo": "tacz:308",
+  "ammo_amount": 250,
+  "extended_mag_ammo_amount": [300, 350, 400],
+  "allow_ammo_unload": true,
+  "can_crawl": false,
+  "can_slide": false,
+  "bolt": "open_bolt",
+  "rpm": 1200,
+  "bullet": {
+    "life": 0.8,
+    "bullet_amount": 1,
+    "damage": 7.0,
+    "tracer_count_interval": 0,
+    "extra_damage": {
+      "armor_ignore": 0.4,
+      "head_shot_multiplier": 1.5,
+      "damage_adjust": [
+        {"distance": 45, "damage": 7.0},
+        {"distance": 90, "damage": 6.0},
+        {"distance": "infinite", "damage": 5.0}
+      ]
+    },
+    "speed": 340,
+    "gravity": 0.15,
+    "knockback": 0.05,
+    "friction": 0.02,
+    "ignite": false,
+    "pierce": 2
+  },
+  "charging": {
+    "auto": {
+      "type": "auto",
+      "increase_per_tick": 1.0,
+      "decrease_per_tick": 0.5,
+      "decrease_on_fire": 0.0,
+      "max_charge": 7.0,
+      "fire_threshold": 7.0,
+      "charge_during_cooldown": true
+    },
+    "burst": {
+      "type": "auto",
+      "increase_per_tick": 1.0,
+      "decrease_per_tick": 0.5,
+      "decrease_on_fire": 0.0,
+      "max_charge": 7.0,
+      "fire_threshold": 7.0,
+      "charge_during_cooldown": true
+    }
+  },
+  "reload": {
+    "type": "magazine",
+    "feed": {
+      "empty": 2.95,
+      "tactical": 2.45
+    },
+    "cooldown": {
+      "empty": 5.0,
+      "tactical": 4.2
+    }
+  },
+  "draw_time": 1.2,
+  "put_away_time": 0.7,
+  "aim_time": 0.32,
+  "sprint_time": 0.4,
+  "force_aim_exit_on_reload": true,
+  "weight": 15.0,
+  "movement_speed": {
+    "base": -0.1,
+    "aim": -0.35,
+    "reload": -0.2
+  },
+  "fire_mode": ["auto", "burst"],
+  "burst_data": {
+    "continuous_shoot": false,
+    "count": 10,
+    "bpm": 1500,
+    "min_interval": 0.65
+  },
+  "crawl_recoil_multiplier": 0.5,
+  "recoil": {
+    "pitch": [
+      {"time": 0.0, "value": [0.1, 0.13]},
+      {"time": 0.09, "value": [0.38, 0.46]},
+      {"time": 0.22, "value": [0.12, 0.16]},
+      {"time": 0.42, "value": [0, 0]}
+    ],
+    "yaw": [
+      {"time": 0.0, "value": [-0.1, 0.1]},
+      {"time": 0.12, "value": [-0.16, 0.16]},
+      {"time": 0.36, "value": [0, 0]}
+    ]
+  },
+  "hurt_bob_tweak_multiplier": 0.05,
+  "inaccuracy": {
+    "stand": 4.6,
+    "move": 5.6,
+    "sneak": 3.6,
+    "lie": 3.0,
+    "aim": 1.7
+  },
+  "melee": {
+    "distance": 1,
+    "cooldown": 1.0,
+    "default": {
+      "animation_type": "melee_push",
+      "distance": 1.5,
+      "range_angle": 50,
+      "damage": 9,
+      "knockback": 1.4,
+      "prep": 0.12
+    }
+  },
+  "allow_attachment_types": ["scope", "laser", "extended_mag"],
+  "exclusive_attachments": {},
+  "script": "cyber_heavy:smart_minigun_logic",
+  "script_param": {
+    "stable_rounds": 18,
+    "stable_spread": 0.32,
+    "grace_ms": 350,
+    "recover_per_second": 30,
+    "overdrive_rounds": 20,
+    "overdrive_every": 4
+  }
+}

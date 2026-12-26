@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "cyber_heavy",
+	"version": "${version}",
+	"name": "Cyber Heavy: Smart Minigun",
+	"description": "Smart Rotary Minigun M134-S for TaCZ. 0.35s spin-up, up to 1,500 RPM.",
+	"authors": ["seojoon"],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/cyber_heavy/icon.png",
+	"environment": "*",
+	"depends": {
+		"fabricloader": ">=0.15.11",
+		"minecraft": "~1.20.1",
+		"tacz": "*"
+	},
+	"suggests": {
+		"playeranimator": "*"
+	}
+}

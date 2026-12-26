@@ -1,0 +1,14 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {"item": {"tag": "forge:ingots/iron"}, "count": 192},
+    {"item": {"tag": "forge:ingots/copper"}, "count": 96},
+    {"item": {"tag": "forge:ingots/netherite"}, "count": 4},
+    {"item": {"tag": "forge:dusts/redstone"}, "count": 64},
+    {"item": {"tag": "forge:gems/diamond"}, "count": 16}
+  ],
+  "result": {
+    "type": "gun",
+    "id": "cyber_heavy:smart_minigun"
+  }
+}

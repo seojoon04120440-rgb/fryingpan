@@ -1,0 +1,9 @@
+{
+  "name": "cyber_heavy.gun.smart_minigun.name",
+  "display": "cyber_heavy:smart_minigun_display",
+  "data": "cyber_heavy:smart_minigun_data",
+  "tooltip": "cyber_heavy.gun.smart_minigun.desc",
+  "type": "mg",
+  "item_type": "modern_kinetic",
+  "sort": 10
+}
