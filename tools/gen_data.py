@@ -33,13 +33,17 @@ T = {
  'mantid_striders': (('Mantid Striders', '만티드 스트라이더'),
    ['Keep sprinting to run on all fours,', 'up to %1$s%% faster, over blocks and up walls.', 'Jump while galloping to leap far.', 'Attack in midair to pounce for %2$s damage', 'and slash the target four times.'],
    ['계속 달리면 네 발로 질주합니다. 최대 %1$s%%', '빨라지고, 턱을 넘고 벽을 타고 달립니다.', '질주 중에 점프하면 멀리 도약합니다.', '도약 중에 공격하면 적을 덮쳐 피해 %2$s을 주고', '네 번 더 벱니다.']),
+ 'scorpion_tail': (('Scorpion Tail', '전갈 꼬리'),
+   ['When you attack, the tail strikes with you', 'for %1$s damage at a nearby enemy.', 'Every third strike deals %2$s and injects venom:', '%4$s damage per second for %3$s s, and slowed.', 'Finishes a Mantid Striders pounce.'],
+   ['공격하면 꼬리가 가까운 적을 같이 찔러', '피해 %1$s을 줍니다.', '세 번째마다 피해 %2$s과 함께 독을 넣어', '%3$s초 동안 1초에 %4$s씩 피해를 주고 느리게 합니다.', '만티드 스트라이더로 덮치면 마무리를 꼬리로 찍습니다.']),
 }
-KIND = {'legs': ('Leg Implant', '다리 임플란트'), 'circulatory_system': ('Circulatory Implant', '순환계 임플란트'), 'frontal_cortex': ('Frontal Cortex Implant', '전두엽 임플란트'),
+KIND = {'skeleton': ('Skeletal Implant', '골격 임플란트'), 'legs': ('Leg Implant', '다리 임플란트'), 'circulatory_system': ('Circulatory Implant', '순환계 임플란트'), 'frontal_cortex': ('Frontal Cortex Implant', '전두엽 임플란트'),
         'nervous_system': ('Nervous System Implant', '신경계 임플란트'), 'integumentary_system': ('Integumentary Implant', '외피계 임플란트')}
 for i, code in enumerate(['en_us', 'ko_kr']):
     d = {'itemGroup.retrochrome': 'Retro Chrome', 'key.categories.retrochrome': 'Retro Chrome',
          'key.retrochrome.air_dodge': ['Air Dodge (Maneuvering System)', '공중 회피 (기동 시스템)'][i],
          'tooltip.retrochrome.capacity': ['Cyberware Capacity: %s', '사이버웨어 용량: %s'][i],
+         'effect.retrochrome.scorpion_venom': ['Scorpion Venom', '전갈 독'][i],
          'tooltip.retrochrome.cooldown': ['Cooldown: %s s', '재사용 대기: %s초'][i]}
     for k, v in KIND.items(): d['tooltip.retrochrome.kind.' + k] = v[i]
     for k, v in T.items():
@@ -57,7 +61,6 @@ RC = {
  'metabolic_editor': (['BGB', 'SMS', 'CAC'], dict(B=B, G=M+'glistering_melon_slice', S=M+'spider_eye', M=C+'mechanical_pump', C=Cu, A=M+'golden_apple')),
  'syn_lungs': (['CLC', 'FMF', 'C C'], dict(C=Cu, L=C+'fluid_pipe', F=M+'dried_kelp_block', M=C+'mechanical_pump')),
  'heat_converter': (['BNB', 'CMC', 'BNB'], dict(B=B, N=M+'magma_cream', C=Cu, M=C+'empty_blaze_burner')),
- 'mantid_striders': (['BPB', 'IMI', 'S S'], dict(B=B, P=Pm, I=I, M=C+'piston_extension_pole', S=M+'iron_sword')),
  'inductor': (['CLC', 'CRC', 'BAB'], dict(C=Cu, L=M+'lightning_rod', R=M+'redstone_block', B=B, A=An)),
 }
 for k, (pat, key) in RC.items():
@@ -65,3 +68,12 @@ for k, (pat, key) in RC.items():
       'key': {a: {'item': b} for a, b in key.items()}, 'result': {'id': f'retrochrome:{k}', 'count': 1}})
 w('data/retrochrome/tags/damage_type/shock.json', {'values': ['#minecraft:is_lightning', {'id': '#chromeware:shocks', 'required': False},
    {'id': 'chromeware:electrical_discharge', 'required': False}]})
+
+# 큰 크롬은 Create 기계식 제작기로 만든다
+MC = {
+ 'mantid_striders': (['BBMBB', 'GP PG', 'CI IC', ' P P ', ' S S '], dict(B=B, M=Pm, G=C+'sturdy_sheet', P=C+'piston_extension_pole', C=C+'cogwheel', I=I, S=M+'iron_sword')),
+ 'scorpion_tail': ([' BNB ', 'GB BG', 'N   N', 'V   B', 'S  BN', '  MBG'], dict(B=B, N=M+'chain', G=C+'sturdy_sheet', V=M+'fermented_spider_eye', S=M+'iron_sword', M=Pm)),
+}
+for k, (pat, key) in MC.items():
+    w(f'data/retrochrome/recipe/{k}.json', {'type': 'create:mechanical_crafting', 'accept_mirrored': True, 'category': 'misc', 'pattern': pat,
+      'key': {a: {'item': b} for a, b in key.items()}, 'result': {'id': f'retrochrome:{k}', 'count': 1}, 'show_notification': False})

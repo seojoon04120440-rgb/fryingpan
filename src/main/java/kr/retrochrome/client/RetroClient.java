@@ -11,6 +11,7 @@ import kr.retrochrome.RetroChrome;
 import kr.retrochrome.RetroConfig;
 import kr.retrochrome.client.strider.StrideControl;
 import kr.retrochrome.client.strider.StriderLegs;
+import kr.retrochrome.client.tail.TailLayer;
 import kr.retrochrome.strider.Strides;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -49,6 +50,7 @@ public final class RetroClient {
          for (PlayerSkin.Model model : event.getSkins()) {
             if (event.getSkin(model) instanceof PlayerRenderer renderer) {
                renderer.addLayer(new StriderLegs(renderer));
+               renderer.addLayer(new TailLayer(renderer));
             }
          }
       });
@@ -122,6 +124,10 @@ public final class RetroClient {
          case HEAT_CONVERTER -> new Object[]{good(percent(RetroConfig.HEAT_DAMAGE))};
          case INDUCTOR -> new Object[]{good(percent(RetroConfig.INDUCTOR_ARMOR)), good(number(RetroConfig.get(RetroConfig.INDUCTOR_SECONDS)))};
          case MANTID_STRIDERS -> new Object[]{good(percent(RetroConfig.GALLOP_MAX)), good(number(RetroConfig.get(RetroConfig.POUNCE_DAMAGE)))};
+         case SCORPION_TAIL -> new Object[]{
+            good(number(RetroConfig.get(RetroConfig.STAB_DAMAGE))), good(number(RetroConfig.get(RetroConfig.STING_DAMAGE))),
+            good(number(RetroConfig.get(RetroConfig.VENOM_SECONDS))), good(number(RetroConfig.get(RetroConfig.VENOM_DAMAGE)))
+         };
       };
    }
 

@@ -22,6 +22,12 @@ public final class RetroConfig {
    public static final ModConfigSpec.DoubleValue HEAT_DAMAGE;
    public static final ModConfigSpec.DoubleValue INDUCTOR_ARMOR;
    public static final ModConfigSpec.DoubleValue INDUCTOR_SECONDS;
+   public static final ModConfigSpec.DoubleValue TAIL_RANGE;
+   public static final ModConfigSpec.DoubleValue STAB_DAMAGE;
+   public static final ModConfigSpec.DoubleValue STING_DAMAGE;
+   public static final ModConfigSpec.DoubleValue TAIL_COOLDOWN;
+   public static final ModConfigSpec.DoubleValue VENOM_SECONDS;
+   public static final ModConfigSpec.DoubleValue VENOM_DAMAGE;
    public static final ModConfigSpec.DoubleValue GALLOP_WARMUP;
    public static final ModConfigSpec.DoubleValue GALLOP_START;
    public static final ModConfigSpec.DoubleValue GALLOP_MAX;
@@ -79,6 +85,13 @@ public final class RetroConfig {
       SLASH_DAMAGE = b.comment("Damage of each of the four slashes after a pounce").defineInRange("slash_damage", 3.0, 0.0, 1000.0);
       BLADE_BONUS = b.comment("Extra pounce damage with Mantis Blades installed; slashes deal x1.5").defineInRange("mantis_blades_bonus", 5.0, 0.0, 1000.0);
       TOPPLE_LIMIT = b.comment("Targets with more max health than this are not knocked down").defineInRange("topple_max_health", 120.0, 0.0, 100000.0);
+      b.pop().push("scorpion_tail");
+      TAIL_RANGE = b.defineInRange("range", 4.5, 1.0, 32.0);
+      STAB_DAMAGE = b.defineInRange("stab_damage", 4.0, 0.0, 1000.0);
+      STING_DAMAGE = b.comment("Damage of every third stab, which also injects venom").defineInRange("sting_damage", 7.0, 0.0, 1000.0);
+      TAIL_COOLDOWN = b.comment("Shortest time between two stabs").defineInRange("cooldown_seconds", 0.4, 0.0, 600.0);
+      VENOM_SECONDS = b.defineInRange("venom_seconds", 5.0, 0.0, 600.0);
+      VENOM_DAMAGE = b.comment("Venom damage per second; works on undead too").defineInRange("venom_damage_per_second", 2.0, 0.0, 1000.0);
       b.pop();
       SPEC = b.build();
    }

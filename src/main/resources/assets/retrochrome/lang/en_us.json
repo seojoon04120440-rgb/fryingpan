@@ -3,7 +3,9 @@
   "key.categories.retrochrome": "Retro Chrome",
   "key.retrochrome.air_dodge": "Air Dodge (Maneuvering System)",
   "tooltip.retrochrome.capacity": "Cyberware Capacity: %s",
+  "effect.retrochrome.scorpion_venom": "Scorpion Venom",
   "tooltip.retrochrome.cooldown": "Cooldown: %s s",
+  "tooltip.retrochrome.kind.skeleton": "Skeletal Implant",
   "tooltip.retrochrome.kind.legs": "Leg Implant",
   "tooltip.retrochrome.kind.circulatory_system": "Circulatory Implant",
   "tooltip.retrochrome.kind.frontal_cortex": "Frontal Cortex Implant",
@@ -39,5 +41,11 @@
   "tooltip.retrochrome.mantid_striders.2": "up to %1$s%% faster, over blocks and up walls.",
   "tooltip.retrochrome.mantid_striders.3": "Jump while galloping to leap far.",
   "tooltip.retrochrome.mantid_striders.4": "Attack in midair to pounce for %2$s damage",
-  "tooltip.retrochrome.mantid_striders.5": "and slash the target four times."
+  "tooltip.retrochrome.mantid_striders.5": "and slash the target four times.",
+  "item.retrochrome.scorpion_tail": "Scorpion Tail",
+  "tooltip.retrochrome.scorpion_tail.1": "When you attack, the tail strikes with you",
+  "tooltip.retrochrome.scorpion_tail.2": "for %1$s damage at a nearby enemy.",
+  "tooltip.retrochrome.scorpion_tail.3": "Every third strike deals %2$s and injects venom:",
+  "tooltip.retrochrome.scorpion_tail.4": "%4$s damage per second for %3$s s, and slowed.",
+  "tooltip.retrochrome.scorpion_tail.5": "Finishes a Mantid Striders pounce."
 }

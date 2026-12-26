@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 import kr.retrochrome.Retro;
 import kr.retrochrome.RetroChrome;
 import kr.retrochrome.RetroConfig;
+import kr.retrochrome.tail.Tail;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -78,7 +79,7 @@ public final class Strides {
       int gallop;
       int landing;
       int slashes = -1;
-      int pounceReady;
+      long pounceReady;
    }
 
    public static final int SLASHES = 4;
@@ -171,12 +172,12 @@ public final class Strides {
          if (target == null
             || !prey(player, target)
             || now.mode() != Mode.LEAP && now.mode() != Mode.WALL
-            || player.tickCount < session.pounceReady
+            || player.level().getGameTime() < session.pounceReady
             || player.distanceToSqr(target) > Math.pow(RetroConfig.get(RetroConfig.POUNCE_RANGE) + 4.0, 2.0)) {
             return;
          }
          session.slashes = -1;
-         session.pounceReady = player.tickCount + RetroConfig.ticks(RetroConfig.POUNCE_COOLDOWN);
+         session.pounceReady = player.level().getGameTime() + RetroConfig.ticks(RetroConfig.POUNCE_COOLDOWN);
          player.level().playSound(null, player.blockPosition(), SoundEvents.TRIDENT_RIPTIDE_1.value(), SoundSource.PLAYERS, 0.45F, 1.7F);
       } else if (wanted.mode() == Mode.LEAP && now.mode() != Mode.LEAP && now.mode() != Mode.POUNCE) {
          player.causeFoodExhaustion(0.2F);
@@ -269,6 +270,9 @@ public final class Strides {
       } else if (session.slashes < SLASHES && session.ticks % SLASH_INTERVAL == 0 && reach <= 16.0) {
          session.slashes++;
          cut(player, target, RetroConfig.get(RetroConfig.SLASH_DAMAGE) * (blades ? 1.5 : 1.0), session.slashes);
+         if (session.slashes == SLASHES - 1) {
+            Tail.finish(player, target);
+         }
       }
    }
 

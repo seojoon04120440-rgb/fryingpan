@@ -1,23 +1,32 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
   "category": "misc",
   "pattern": [
-    "BPB",
-    "IMI",
-    "S S"
+    "BBMBB",
+    "GP PG",
+    "CI IC",
+    " P P ",
+    " S S "
   ],
   "key": {
     "B": {
       "item": "create:brass_sheet"
     },
-    "P": {
+    "M": {
       "item": "create:precision_mechanism"
+    },
+    "G": {
+      "item": "create:sturdy_sheet"
+    },
+    "P": {
+      "item": "create:piston_extension_pole"
+    },
+    "C": {
+      "item": "create:cogwheel"
     },
     "I": {
       "item": "create:iron_sheet"
-    },
-    "M": {
-      "item": "create:piston_extension_pole"
     },
     "S": {
       "item": "minecraft:iron_sword"
@@ -26,5 +35,6 @@
   "result": {
     "id": "retrochrome:mantid_striders",
     "count": 1
-  }
+  },
+  "show_notification": false
 }

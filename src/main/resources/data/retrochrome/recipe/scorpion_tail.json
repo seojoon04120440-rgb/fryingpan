@@ -1,0 +1,38 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    " BNB ",
+    "GB BG",
+    "N   N",
+    "V   B",
+    "S  BN",
+    "  MBG"
+  ],
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "N": {
+      "item": "minecraft:chain"
+    },
+    "G": {
+      "item": "create:sturdy_sheet"
+    },
+    "V": {
+      "item": "minecraft:fermented_spider_eye"
+    },
+    "S": {
+      "item": "minecraft:iron_sword"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "result": {
+    "id": "retrochrome:scorpion_tail",
+    "count": 1
+  },
+  "show_notification": false
+}
