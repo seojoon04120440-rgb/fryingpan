@@ -1,6 +1,6 @@
 # 스마트 회전형 미니건 M134-S
 
-TaCZ 건팩을 mods 폴더용 jar 로 묶은 것. 자바 코드는 없고 Forge(`lowcodefml`)와 Fabric 설명 파일이 함께 들어 있다.
+TaCZ 건팩을 mods 폴더용 jar 로 묶은 것. Fabric 용이고 자바 코드는 없다.
 
 - 건팩 자원: `src/main/resources/assets/cyber_heavy`, `data/cyber_heavy`
 - 모델·텍스처·애니메이션 생성기: `tools/gen` (`sh tools/gen/build.sh`)

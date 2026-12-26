@@ -23,24 +23,11 @@ jobs:
           mkdir -p logs && set -o pipefail
           chmod +x gradlew && ./gradlew build shotsClasses --stacktrace 2>&1 | tee logs/build.log
           unzip -l build/libs/smart_minigun-*.jar | tee logs/jar.txt
-          for f in fabric.mod.json META-INF/mods.toml pack.mcmeta data/cyber_heavy/index/guns/smart_minigun.json; do grep -q "$f" logs/jar.txt; done
+          for f in fabric.mod.json pack.mcmeta data/cyber_heavy/index/guns/smart_minigun.json; do grep -q "$f" logs/jar.txt; done
       - uses: actions/upload-artifact@v7
         with:
           name: Artifacts
           path: build/libs/
-      # Forge 서버에 TaCZ 와 함께 넣고 켜 본다
-      - name: forge server
-        if: (success() || failure()) && contains(github.event.head_commit.message, '[shots]')
-        run: |
-          mkdir -p forge && sh tools/fetch_mods.sh forge forge/mods timeless-and-classics-zero 2>&1 | tee logs/forge.log
-          cp build/libs/smart_minigun-*.jar forge/mods/ && cd forge
-          V=1.20.1-47.3.19
-          curl -sfL "https://maven.minecraftforge.net/net/minecraftforge/forge/$V/forge-$V-installer.jar" -o installer.jar
-          java -jar installer.jar --installServer > ../logs/forge-install.log 2>&1
-          echo 'eula=true' > eula.txt; echo '-Xmx3G' > user_jvm_args.txt; printf 'level-type=minecraft\\:flat\nonline-mode=false\n' > server.properties
-          (sleep 100; echo 'datapack list'; echo 'reload'; sleep 15; echo stop) | timeout 240 bash run.sh nogui >> ../logs/forge.log 2>&1 || true
-          grep -E 'Done \(|cyber_heavy|smart_minigun' ../logs/forge.log | cut -c1-300
-          grep -q 'Done (' ../logs/forge.log
       # Fabric 클라이언트에서 총을 실제로 쏘며 화면을 찍는다
       - name: fabric client
         if: (success() || failure()) && contains(github.event.head_commit.message, '[shots]')
@@ -56,7 +43,7 @@ jobs:
       - name: publish logs
         if: always() && contains(github.event.head_commit.message, '[shots]')
         run: |
-          mkdir out; cp logs/* out/ || true; cp build/shots/crash-reports/* forge/crash-reports/* out/ 2>/dev/null || true
+          mkdir out; cp logs/* out/ || true; cp build/shots/crash-reports/* out/ 2>/dev/null || true
           for f in build/shots/screenshots/*.png; do [ -e "$f" ] && convert "$f" -quality 84 "out/$(basename "${f%.png}").jpg"; done || true
           cd out && git init -q && git checkout -qb smart-minigun-shots && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "ci output"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" smart-minigun-shots

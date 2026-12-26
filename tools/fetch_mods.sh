@@ -1,5 +1,5 @@
 #!/bin/sh
-# 시험용 모드 내려받기: fetch_mods.sh <fabric|forge> <폴더> <modrinth 이름>...
+# 시험용 모드 내려받기: fetch_mods.sh fabric <폴더> <modrinth 이름>...
 set -e
 loader=$1; out=$2; shift 2; mkdir -p "$out"
 for slug in "$@"; do
