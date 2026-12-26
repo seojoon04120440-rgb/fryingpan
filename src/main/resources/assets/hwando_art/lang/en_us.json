@@ -1,0 +1,12 @@
+{
+  "item.hwando_art.hwando": "Hwando",
+  "item.hwando_art.hwando.desc": "A Joseon war sword with an iron guard and leather-bound grip",
+  "item.hwando_art.hwando.attack": "Left click: draw and slash (18 stamina)",
+  "item.hwando_art.hwando.guard": "Hold right click: guard. Running out of stamina leaves you exhausted",
+  "item.hwando_art.hwando_scabbard": "Hwando Scabbard",
+  "subtitles.hwando_art.hwando.draw": "Hwando drawn",
+  "subtitles.hwando_art.hwando.sheathe": "Hwando sheathed",
+  "subtitles.hwando_art.hwando.slash": "Hwando cuts the air",
+  "subtitles.hwando_art.hwando.guard": "Hwando blocks",
+  "subtitles.hwando_art.hwando.guard_break": "Guard broken"
+}

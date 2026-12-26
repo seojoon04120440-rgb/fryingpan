@@ -1,0 +1,12 @@
+{
+  "item.hwando_art.hwando": "환도",
+  "item.hwando_art.hwando.desc": "무쇠 코등이에 가죽을 감은 조선의 실전 칼",
+  "item.hwando_art.hwando.attack": "좌클릭: 발도와 베기 (스태미나 18)",
+  "item.hwando_art.hwando.guard": "우클릭 유지: 막기. 스태미나가 바닥나면 탈진",
+  "item.hwando_art.hwando_scabbard": "환도 칼집",
+  "subtitles.hwando_art.hwando.draw": "환도를 뽑음",
+  "subtitles.hwando_art.hwando.sheathe": "환도를 칼집에 넣음",
+  "subtitles.hwando_art.hwando.slash": "환도가 바람을 가름",
+  "subtitles.hwando_art.hwando.guard": "환도로 막아 냄",
+  "subtitles.hwando_art.hwando.guard_break": "방어가 무너짐"
+}

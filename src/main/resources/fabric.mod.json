@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "hwando_art",
+  "version": "${version}",
+  "name": "환도 (Hwando Art)",
+  "description": "조선의 실전 도검 환도. 다크 스틸 곡면 모델, 발도와 납도, 방어 자세, 마름모 스태미나.",
+  "authors": ["seojoon"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/hwando_art/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["kr.hwando.HwandoArt"],
+    "client": ["kr.hwando.client.HwandoArtClient"]
+  },
+  "mixins": [
+    "hwando_art.mixins.json",
+    { "config": "hwando_art.client.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

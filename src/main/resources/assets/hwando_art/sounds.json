@@ -1,0 +1,22 @@
+{
+  "hwando.draw": {
+    "subtitle": "subtitles.hwando_art.hwando.draw",
+    "sounds": ["hwando_art:draw_1", "hwando_art:draw_2"]
+  },
+  "hwando.sheathe": {
+    "subtitle": "subtitles.hwando_art.hwando.sheathe",
+    "sounds": ["hwando_art:sheathe"]
+  },
+  "hwando.slash": {
+    "subtitle": "subtitles.hwando_art.hwando.slash",
+    "sounds": ["hwando_art:slash_1", "hwando_art:slash_2", "hwando_art:slash_3"]
+  },
+  "hwando.guard": {
+    "subtitle": "subtitles.hwando_art.hwando.guard",
+    "sounds": ["hwando_art:guard_1", "hwando_art:guard_2", "hwando_art:guard_3"]
+  },
+  "hwando.guard_break": {
+    "subtitle": "subtitles.hwando_art.hwando.guard_break",
+    "sounds": ["hwando_art:guard_break"]
+  }
+}

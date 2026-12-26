@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["  I", "SN ", "LI "],
+  "key": {
+    "I": { "item": "minecraft:iron_block" },
+    "N": { "item": "minecraft:netherite_scrap" },
+    "S": { "item": "hwando_art:hwando_scabbard" },
+    "L": { "item": "minecraft:leather" }
+  },
+  "result": { "item": "hwando_art:hwando" }
+}
