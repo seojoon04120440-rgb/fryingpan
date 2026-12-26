@@ -4,6 +4,7 @@
   "key.retrochrome.air_dodge": "공중 회피 (기동 시스템)",
   "tooltip.retrochrome.capacity": "사이버웨어 용량: %s",
   "tooltip.retrochrome.cooldown": "재사용 대기: %s초",
+  "tooltip.retrochrome.kind.legs": "다리 임플란트",
   "tooltip.retrochrome.kind.circulatory_system": "순환계 임플란트",
   "tooltip.retrochrome.kind.frontal_cortex": "전두엽 임플란트",
   "tooltip.retrochrome.kind.nervous_system": "신경계 임플란트",
@@ -32,5 +33,11 @@
   "tooltip.retrochrome.heat_converter.3": "용암과 불 속에 서 있는 것은 여전히 아픕니다.",
   "item.retrochrome.inductor": "인덕터",
   "tooltip.retrochrome.inductor.1": "번개와 전기 충격을 흡수합니다.",
-  "tooltip.retrochrome.inductor.2": "흡수하면 %2$s초 동안 방어력이 %1$s%% 오릅니다."
+  "tooltip.retrochrome.inductor.2": "흡수하면 %2$s초 동안 방어력이 %1$s%% 오릅니다.",
+  "item.retrochrome.mantid_striders": "만티드 스트라이더",
+  "tooltip.retrochrome.mantid_striders.1": "계속 달리면 네 발로 질주합니다. 최대 %1$s%%",
+  "tooltip.retrochrome.mantid_striders.2": "빨라지고, 턱을 넘고 벽을 타고 달립니다.",
+  "tooltip.retrochrome.mantid_striders.3": "질주 중에 점프하면 멀리 도약합니다.",
+  "tooltip.retrochrome.mantid_striders.4": "도약 중에 공격하면 적을 덮쳐 피해 %2$s을 주고",
+  "tooltip.retrochrome.mantid_striders.5": "네 번 더 벱니다."
 }

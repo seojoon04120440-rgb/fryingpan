@@ -24,7 +24,7 @@ import net.neoforged.fml.common.Mod; import net.neoforged.neoforge.common.NeoFor
   static void put(ServerPlayer p, ItemStack s){ p.setItemInHand(InteractionHand.MAIN_HAND, s); Installing.installHeld(p); }
   static float hp; static double v0; static Zombie z; static IronGolem g; static Vec3 pos; static int air0; static BlockPos surg;
   static void shot(String n){ net.minecraft.client.Screenshot.grab(mc().gameDirectory, n+".png", mc().getMainRenderTarget(), c->{}); }
-  public T(){ if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient()){ plan(); NeoForge.EVENT_BUS.addListener(T::tick);} }
+  public T(){ if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient()){ if("stride".equals(System.getenv("RCPLAN"))) Stride.plan(); else plan(); NeoForge.EVENT_BUS.addListener(T::tick);} }
   static void tick(ClientTickEvent.Post e){
     if(wait-->0) return;
     if(!started){ if(!(mc().screen instanceof TitleScreen)){ if(mc().screen!=null) log("screen "+mc().screen.getClass().getSimpleName()); wait=20; if(mc().screen!=null && !(mc().screen instanceof TitleScreen)) mc().setScreen(new TitleScreen()); return;} started=true;
@@ -41,7 +41,7 @@ import net.neoforged.fml.common.Mod; import net.neoforged.neoforge.common.NeoFor
         ItemStack s=it(r); check("surgery accepts "+r.id, Surgery.installable(s)&&Sockets.fitting(s).size()==r.category.sockets(), Sockets.fitting(s).size()); }
       clear(p); for(Retro r:Retro.values()) put(p,it(r));
       for(Retro r:Retro.values()) check("installed "+r.id, r.active(p), r.category);
-      check("capacity used", CyberwareCapacity.used(p)==106, CyberwareCapacity.used(p)+"/"+CyberwareCapacity.limit(p));
+      check("capacity used", CyberwareCapacity.used(p)==130, CyberwareCapacity.used(p)+"/"+CyberwareCapacity.limit(p));
       check("sandevistan duration 160->200", SandevistanImplant.duration(p)==200, SandevistanImplant.duration(p));
       check("hunger 0.7", Math.abs(ImplantEffects.allExhaustion(p,1f)-0.7f)<1e-4, ImplantEffects.allExhaustion(p,1f));
       p.setHealth(8); p.addEffect(new MobEffectInstance(MobEffects.POISON,200,0)); });
@@ -96,7 +96,7 @@ import net.neoforged.fml.common.Mod; import net.neoforged.neoforge.common.NeoFor
     step(12,()->{ if(mc().screen instanceof com.chromeware.client.cyberware.CyberwareScreen c){ log("widgets "+c.children().size()); } mc().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc().player)); mc().setScreen(null);}); step(20,()->mc().setScreen(new Tips(0)));
     step(5,()->shot("tips0"));
     step(20,()->mc().setScreen(new Tips(4)));
-    step(5,()->shot("tips1"));
+    step(5,()->shot("tips1")); step(20,()->mc().setScreen(new Tips(5))); step(5,()->shot("tips2"));
     step(20,()->{ mc().setScreen(null); mc().player.getInventory(); });
   }
   static class Tips extends Screen { final int from; Tips(int f){super(Component.empty());from=f;}

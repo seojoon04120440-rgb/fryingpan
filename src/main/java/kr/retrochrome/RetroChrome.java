@@ -2,6 +2,8 @@ package kr.retrochrome;
 
 import com.chromeware.cyberware.ImplantCooldowns;
 import com.chromeware.cyberware.ImplantEffects;
+import kr.retrochrome.strider.Strides;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
@@ -40,6 +42,7 @@ public final class RetroChrome {
    public RetroChrome(IEventBus bus, ModContainer container) {
       ITEMS.register(bus);
       TABS.register(bus);
+      Strides.register(bus);
       container.registerConfig(ModConfig.Type.SERVER, RetroConfig.SPEC);
       bus.addListener(RetroChrome::setup);
       bus.addListener(RetroChrome::payloads);
@@ -64,7 +67,9 @@ public final class RetroChrome {
    }
 
    private static void payloads(RegisterPayloadHandlersEvent event) {
-      event.registrar("1").playToServer(AirDodge.Request.TYPE, AirDodge.Request.CODEC, (request, context) -> {
+      PayloadRegistrar registrar = event.registrar("2");
+      Strides.payloads(registrar);
+      registrar.playToServer(AirDodge.Request.TYPE, AirDodge.Request.CODEC, (request, context) -> {
          if (context.player() instanceof ServerPlayer player) {
             AirDodge.serve(player, request);
          }

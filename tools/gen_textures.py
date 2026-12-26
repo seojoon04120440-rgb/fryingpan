@@ -1,4 +1,4 @@
-"""Retro Chrome 아이템 그림 8장 (16x16). 글자 하나가 점 하나."""
+"""Retro Chrome 아이템 그림 9장 (16x16). 글자 하나가 점 하나."""
 from pathlib import Path
 from PIL import Image
 P = {'.': None,
@@ -153,9 +153,27 @@ adDcccbba.......
 .abbbbba........
 ..aaaaa.........
 """
+A['mantid_striders'] = """
+...aaa..........
+..adcba.........
+.adhfcba........
+.acfebbiia......
+.abcbbacckii....
+..aabbabbckki...
+...iaaaaabcki...
+.........abbai..
+.........aghfa..
+........ilgfei..
+.......ikjeei...
+......ikjii.....
+.....iklji......
+.....ilki.......
+......ilki......
+.......ili......
+"""
 out = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/retrochrome/textures/item'
 out.mkdir(parents=True, exist_ok=True)
-sheet = Image.new('RGB', (4 * 200, 2 * 200), (139, 139, 139))
+sheet = Image.new('RGB', (4 * 200, 3 * 200), (139, 139, 139))
 for n, (name, art) in enumerate(A.items()):
     im = Image.new('RGBA', (16, 16))
     for y, row in enumerate(art.strip('\n').split('\n')):
@@ -165,3 +183,55 @@ for n, (name, art) in enumerate(A.items()):
     im.save(out / f'{name}.png')
     big = im.resize((192, 192), 0); sheet.paste(big, (n % 4 * 200 + 4, n // 4 * 200 + 4), big)
 sheet.save('/home/claude/tools/retro.png')
+
+# 만티드 스트라이더 다리 무늬 (64x64)
+import random
+random.seed(7)
+T = Image.new('RGBA', (64, 64))
+def rgb(h): return tuple(bytes.fromhex(h))
+def plate(x0, y0, w, h, ramp, rivets=(), seams=(), noise=0.10):
+    """ramp = 어두운 테두리, 그늘, 바탕, 밝은 면, 빛나는 모서리"""
+    dark, shade, base, light, shine = map(rgb, ramp)
+    for y in range(h):
+        for x in range(w):
+            t = x / (w - 1)
+            c = light if t < 0.22 else base if t < 0.68 else shade
+            if x in (0, w - 1) or y in (0, h - 1): c = dark
+            elif x == 1 or y == 1: c = shine if random.random() > 0.25 else light
+            elif x == w - 2 or y == h - 2: c = shade
+            for s in seams:
+                if y == s: c = dark
+                if y == s + 1: c = light
+            k = 1 + random.uniform(-noise, noise * 0.6)
+            T.putpixel((x0 + x, y0 + y), tuple(max(0, min(255, int(v * k))) for v in c) + (255,))
+    for x, y in rivets:
+        T.putpixel((x0 + x, y0 + y), shine + (255,)); T.putpixel((x0 + x + 1, y0 + y), light + (255,))
+        T.putpixel((x0 + x, y0 + y + 1), shade + (255,)); T.putpixel((x0 + x + 1, y0 + y + 1), dark + (255,))
+BR = ('5e3420', 'a8672c', 'dc9f42', 'fbd677', 'fff3bd'); ST = ('2b3036', '535d66', '8b989d', 'aebabd', 'e4eeee')
+DK = ('14171b', '23282d', '343b42', '4a545c', '6d7980'); CU = ('6a2a1a', 'a8482a', 'c85d38', 'df7146', 'ffa583')
+plate(0, 0, 16, 32, BR, [(3, 3), (11, 3), (3, 27), (11, 27)], (9, 22))
+plate(16, 0, 16, 32, ST, [(7, 4), (7, 26)], (14,))
+plate(32, 0, 16, 32, DK, (), (7, 15, 23))
+# 칼날: 한쪽은 벼린 날, 한쪽은 두꺼운 등
+for y in range(32):
+    for x in range(16):
+        c = 'f4ffff' if x < 2 else 'd3dfe0' if x < 5 else '9fadb2' if x < 9 else '6d7a82' if x < 13 else '3a4249'
+        if x == 9 and y % 8 < 5: c = 'dc9f42'
+        k = 1 + random.uniform(-0.07, 0.04)
+        T.putpixel((48 + x, y), tuple(min(255, int(v * k)) for v in rgb(c)) + (255,))
+plate(0, 32, 16, 16, BR, [(7, 7)])
+plate(16, 32, 16, 16, CU, (), (4, 8, 12))
+# 관절 뚜껑: 톱니 테 + 강철 축
+for y in range(16):
+    for x in range(16):
+        dx, dy = x - 7.5, y - 7.5; r = (dx * dx + dy * dy) ** 0.5; lit = (-dx - dy) / 11
+        if r > 6.4: c = 'a8672c' if lit < 0.1 else 'dc9f42'
+        elif r > 5.4: c = '5e3420'
+        elif r > 3.4: c = 'fbd677' if lit > 0.35 else 'dc9f42' if lit > -0.2 else 'a8672c'
+        elif r > 2.6: c = '2b3036'
+        else: c = 'cdd8d8' if lit > 0.05 else '8b989d'
+        T.putpixel((32 + x, 32 + y), rgb(c) + (255,))
+        g = 'c2fff8' if 5 < x < 10 else '2ec4d2' if 2 < x < 13 else '116072'
+        T.putpixel((48 + x, 32 + y), rgb(g) + (255,))
+ent = out.parent / 'entity'; ent.mkdir(exist_ok=True); T.save(ent / 'mantid_striders.png')
+big = Image.new('RGB', (1312, 600), (139, 139, 139)); big.paste(sheet, (0, 0)); t = T.resize((512, 512), 0); big.paste(t, (800, 0), t); big.save('/home/claude/tools/retro.png')

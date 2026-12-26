@@ -4,6 +4,7 @@
   "key.retrochrome.air_dodge": "Air Dodge (Maneuvering System)",
   "tooltip.retrochrome.capacity": "Cyberware Capacity: %s",
   "tooltip.retrochrome.cooldown": "Cooldown: %s s",
+  "tooltip.retrochrome.kind.legs": "Leg Implant",
   "tooltip.retrochrome.kind.circulatory_system": "Circulatory Implant",
   "tooltip.retrochrome.kind.frontal_cortex": "Frontal Cortex Implant",
   "tooltip.retrochrome.kind.nervous_system": "Nervous System Implant",
@@ -32,5 +33,11 @@
   "tooltip.retrochrome.heat_converter.3": "Lava and standing in fire still hurt.",
   "item.retrochrome.inductor": "Inductor",
   "tooltip.retrochrome.inductor.1": "Absorbs lightning and electric shocks.",
-  "tooltip.retrochrome.inductor.2": "Doing so raises Armor by %1$s%% for %2$s s."
+  "tooltip.retrochrome.inductor.2": "Doing so raises Armor by %1$s%% for %2$s s.",
+  "item.retrochrome.mantid_striders": "Mantid Striders",
+  "tooltip.retrochrome.mantid_striders.1": "Keep sprinting to run on all fours,",
+  "tooltip.retrochrome.mantid_striders.2": "up to %1$s%% faster, over blocks and up walls.",
+  "tooltip.retrochrome.mantid_striders.3": "Jump while galloping to leap far.",
+  "tooltip.retrochrome.mantid_striders.4": "Attack in midair to pounce for %2$s damage",
+  "tooltip.retrochrome.mantid_striders.5": "and slash the target four times."
 }

@@ -9,6 +9,9 @@ import kr.retrochrome.AirDodge;
 import kr.retrochrome.Retro;
 import kr.retrochrome.RetroChrome;
 import kr.retrochrome.RetroConfig;
+import kr.retrochrome.client.strider.StrideControl;
+import kr.retrochrome.client.strider.StriderLegs;
+import kr.retrochrome.strider.Strides;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -16,6 +19,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.phys.Vec2;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -24,6 +29,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -39,6 +45,14 @@ public final class RetroClient {
 
    public RetroClient(IEventBus bus, ModContainer container) {
       bus.addListener((RegisterKeyMappingsEvent event) -> event.register(DODGE));
+      bus.addListener((EntityRenderersEvent.AddLayers event) -> {
+         for (PlayerSkin.Model model : event.getSkins()) {
+            if (event.getSkin(model) instanceof PlayerRenderer renderer) {
+               renderer.addLayer(new StriderLegs(renderer));
+            }
+         }
+      });
+      Strides.local = StrideControl::of;
    }
 
    @SubscribeEvent
@@ -107,6 +121,7 @@ public final class RetroClient {
          case SYN_LUNGS -> new Object[]{good(percent(RetroConfig.LUNG_HUNGER)), good(number(RetroConfig.get(RetroConfig.LUNG_BREATH)))};
          case HEAT_CONVERTER -> new Object[]{good(percent(RetroConfig.HEAT_DAMAGE))};
          case INDUCTOR -> new Object[]{good(percent(RetroConfig.INDUCTOR_ARMOR)), good(number(RetroConfig.get(RetroConfig.INDUCTOR_SECONDS)))};
+         case MANTID_STRIDERS -> new Object[]{good(percent(RetroConfig.GALLOP_MAX)), good(number(RetroConfig.get(RetroConfig.POUNCE_DAMAGE)))};
       };
    }
 

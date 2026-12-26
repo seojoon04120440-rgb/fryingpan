@@ -19,7 +19,8 @@ public enum Retro {
    METABOLIC_EDITOR(ImplantCategory.CIRCULATORY, 16),
    SYN_LUNGS(ImplantCategory.CIRCULATORY, 10),
    HEAT_CONVERTER(ImplantCategory.INTEGUMENTARY_SYSTEM, 16),
-   INDUCTOR(ImplantCategory.INTEGUMENTARY_SYSTEM, 12);
+   INDUCTOR(ImplantCategory.INTEGUMENTARY_SYSTEM, 12),
+   MANTID_STRIDERS(ImplantCategory.LEGS, 24);
 
    public final ImplantCategory category;
    public final int defaultCapacity;

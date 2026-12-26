@@ -7,9 +7,17 @@
     "CyberwareStatsMixin",
     "ImplantEffectsMixin",
     "InventoryImplantsMixin",
+    "PlayerSizeMixin",
     "SandevistanAccess",
     "SandevistanImplantMixin",
     "SandevistanMixin"
   ],
-  "injectors": { "defaultRequire": 1 }
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "client.StrideArmorMixin",
+    "client.StrideHandsMixin",
+    "client.StridePoseMixin"
+  ]
 }

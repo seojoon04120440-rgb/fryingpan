@@ -30,8 +30,11 @@ T = {
  'inductor': (('Inductor', '인덕터'),
    ['Absorbs lightning and electric shocks.', 'Doing so raises Armor by %1$s%% for %2$s s.'],
    ['번개와 전기 충격을 흡수합니다.', '흡수하면 %2$s초 동안 방어력이 %1$s%% 오릅니다.']),
+ 'mantid_striders': (('Mantid Striders', '만티드 스트라이더'),
+   ['Keep sprinting to run on all fours,', 'up to %1$s%% faster, over blocks and up walls.', 'Jump while galloping to leap far.', 'Attack in midair to pounce for %2$s damage', 'and slash the target four times.'],
+   ['계속 달리면 네 발로 질주합니다. 최대 %1$s%%', '빨라지고, 턱을 넘고 벽을 타고 달립니다.', '질주 중에 점프하면 멀리 도약합니다.', '도약 중에 공격하면 적을 덮쳐 피해 %2$s을 주고', '네 번 더 벱니다.']),
 }
-KIND = {'circulatory_system': ('Circulatory Implant', '순환계 임플란트'), 'frontal_cortex': ('Frontal Cortex Implant', '전두엽 임플란트'),
+KIND = {'legs': ('Leg Implant', '다리 임플란트'), 'circulatory_system': ('Circulatory Implant', '순환계 임플란트'), 'frontal_cortex': ('Frontal Cortex Implant', '전두엽 임플란트'),
         'nervous_system': ('Nervous System Implant', '신경계 임플란트'), 'integumentary_system': ('Integumentary Implant', '외피계 임플란트')}
 for i, code in enumerate(['en_us', 'ko_kr']):
     d = {'itemGroup.retrochrome': 'Retro Chrome', 'key.categories.retrochrome': 'Retro Chrome',
@@ -54,6 +57,7 @@ RC = {
  'metabolic_editor': (['BGB', 'SMS', 'CAC'], dict(B=B, G=M+'glistering_melon_slice', S=M+'spider_eye', M=C+'mechanical_pump', C=Cu, A=M+'golden_apple')),
  'syn_lungs': (['CLC', 'FMF', 'C C'], dict(C=Cu, L=C+'fluid_pipe', F=M+'dried_kelp_block', M=C+'mechanical_pump')),
  'heat_converter': (['BNB', 'CMC', 'BNB'], dict(B=B, N=M+'magma_cream', C=Cu, M=C+'empty_blaze_burner')),
+ 'mantid_striders': (['BPB', 'IMI', 'S S'], dict(B=B, P=Pm, I=I, M=C+'piston_extension_pole', S=M+'iron_sword')),
  'inductor': (['CLC', 'CRC', 'BAB'], dict(C=Cu, L=M+'lightning_rod', R=M+'redstone_block', B=B, A=An)),
 }
 for k, (pat, key) in RC.items():

@@ -22,6 +22,19 @@ public final class RetroConfig {
    public static final ModConfigSpec.DoubleValue HEAT_DAMAGE;
    public static final ModConfigSpec.DoubleValue INDUCTOR_ARMOR;
    public static final ModConfigSpec.DoubleValue INDUCTOR_SECONDS;
+   public static final ModConfigSpec.DoubleValue GALLOP_WARMUP;
+   public static final ModConfigSpec.DoubleValue GALLOP_START;
+   public static final ModConfigSpec.DoubleValue GALLOP_MAX;
+   public static final ModConfigSpec.DoubleValue WALL_SECONDS;
+   public static final ModConfigSpec.DoubleValue WALL_SPEED;
+   public static final ModConfigSpec.DoubleValue LEAP_SPEED;
+   public static final ModConfigSpec.DoubleValue POUNCE_RANGE;
+   public static final ModConfigSpec.DoubleValue POUNCE_SPEED;
+   public static final ModConfigSpec.DoubleValue POUNCE_COOLDOWN;
+   public static final ModConfigSpec.DoubleValue POUNCE_DAMAGE;
+   public static final ModConfigSpec.DoubleValue SLASH_DAMAGE;
+   public static final ModConfigSpec.DoubleValue BLADE_BONUS;
+   public static final ModConfigSpec.DoubleValue TOPPLE_LIMIT;
 
    static {
       ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -52,6 +65,20 @@ public final class RetroConfig {
       b.pop().push("inductor");
       INDUCTOR_ARMOR = b.comment("Extra armor after absorbing a shock (0.5 = +50%)").defineInRange("armor_bonus", 0.5, 0.0, 10.0);
       INDUCTOR_SECONDS = b.defineInRange("duration_seconds", 10.0, 0.5, 600.0);
+      b.pop().push("mantid_striders");
+      GALLOP_WARMUP = b.comment("Seconds of sprinting before dropping to all fours").defineInRange("warmup_seconds", 1.0, 0.0, 30.0);
+      GALLOP_START = b.comment("Extra speed when the gallop starts (0.5 = +50%)").defineInRange("start_speed_bonus", 0.5, 0.0, 10.0);
+      GALLOP_MAX = b.comment("Extra speed after three seconds").defineInRange("max_speed_bonus", 1.5, 0.0, 10.0);
+      WALL_SECONDS = b.comment("Longest wall run without touching the ground").defineInRange("wall_seconds", 2.5, 0.0, 60.0);
+      WALL_SPEED = b.comment("Wall run speed in blocks per tick").defineInRange("wall_speed", 0.6, 0.05, 3.0);
+      LEAP_SPEED = b.defineInRange("leap_speed", 1.2, 0.1, 5.0);
+      POUNCE_RANGE = b.defineInRange("pounce_range", 9.0, 1.0, 64.0);
+      POUNCE_SPEED = b.defineInRange("pounce_speed", 1.5, 0.1, 5.0);
+      POUNCE_COOLDOWN = b.defineInRange("pounce_cooldown_seconds", 1.5, 0.0, 600.0);
+      POUNCE_DAMAGE = b.defineInRange("pounce_damage", 9.0, 0.0, 1000.0);
+      SLASH_DAMAGE = b.comment("Damage of each of the four slashes after a pounce").defineInRange("slash_damage", 3.0, 0.0, 1000.0);
+      BLADE_BONUS = b.comment("Extra pounce damage with Mantis Blades installed; slashes deal x1.5").defineInRange("mantis_blades_bonus", 5.0, 0.0, 1000.0);
+      TOPPLE_LIMIT = b.comment("Targets with more max health than this are not knocked down").defineInRange("topple_max_health", 120.0, 0.0, 100000.0);
       b.pop();
       SPEC = b.build();
    }
