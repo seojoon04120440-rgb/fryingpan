@@ -35,9 +35,12 @@ def spark(x, y):
     v = max(max(0, 1 - abs(x) * 3.4 - abs(y) * .95), max(0, 1 - abs(y) * 3.4 - abs(x) * 1.7) * .7); a = min(1, v * 2.2)
     return (255, int(150 + 105 * min(1, v * 1.5)), int(50 + 190 * max(0, v * 1.8 - .6)), int(a * 255)) if a > .12 else (0, 0, 0, 0)
 particle('saw_spark', spark)
+from PIL import ImageFilter
 for i in range(4):
-    sd = np.random.default_rng(20 + i).random((5, 5)); r = .45 + i * .15
-    def steam(x, y):
-        q = sd[int((y + 1) * 2.49), int((x + 1) * 2.49)]; a = max(0, min(1, (r - math.hypot(x, y) - (q - .5) * .45) * 5)) * (.85 - i * .16)
-        s = int(205 + 42 * q); return (s, s, min(255, s + 6), int(a * 255)) if a > .05 else (0, 0, 0, 0)
-    particle(f'steam_puff_{i}', steam)
+    r = np.random.default_rng(20 + i); n = 32; im = np.zeros((n, n))
+    yy, xx = (np.mgrid[:n, :n] + .5) / n * 2 - 1
+    for _ in range(7 + i * 2):
+        a, d, q = r.random() * 6.28, r.random() * (.22 + i * .09), .22 + r.random() * .2
+        im = np.maximum(im, np.clip(1 - np.hypot(xx - math.cos(a) * d, yy - math.sin(a) * d) / q, 0, 1) ** .8 * (.6 + .4 * r.random()))
+    im = np.asarray(Image.fromarray((im * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.3))) / 255 * np.clip(1.25 - np.hypot(xx, yy) * 1.25, 0, 1)
+    o = np.zeros((n, n, 4), np.uint8); o[..., :3] = (232, 236, 240); o[..., 3] = im / im.max() * (235 - i * 35); Image.fromarray(o).save(f'{R}/textures/particle/steam_puff_{i}.png')

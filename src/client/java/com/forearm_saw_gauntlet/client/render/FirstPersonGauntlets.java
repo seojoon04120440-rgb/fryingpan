@@ -24,7 +24,7 @@ public final class FirstPersonGauntlets {
 	private FirstPersonGauntlets() {
 	}
 
-	public static void render(AbstractClientPlayerEntity player, float tickDelta, float swing, float equip, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+	public static void render(AbstractClientPlayerEntity player, float swing, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
 		ClientGauntletState state = ClientGauntletState.of(player);
 		Anim anim = state.anim();
 		float p = state.progress(), open = state.open();
@@ -32,7 +32,7 @@ public final class FirstPersonGauntlets {
 		boolean mainLeft = player.getMainArm() == Arm.LEFT;
 		matrices.push();
 		// 아이템을 바꿔 들 때 아래에서 올라온다
-		matrices.translate(0f, equip * -0.6f, 0f);
+		matrices.translate(0f, (1f - state.drawn()) * -0.6f, 0f);
 		// 접힌 채로 치는 맨주먹
 		float jab = MathHelper.sin(MathHelper.sqrt(swing) * MathHelper.PI);
 		for (int i = 0; i < 2; i++) {

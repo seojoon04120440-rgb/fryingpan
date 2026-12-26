@@ -21,7 +21,7 @@ public abstract class HeldItemRendererMixin {
 	private void forearmSaw$firstPerson(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress,
 			MatrixStack matrices, VertexConsumerProvider consumers, int light, CallbackInfo ci) {
 		if (hand == Hand.MAIN_HAND && item.getItem() instanceof ForearmSawGauntletItem) {
-			FirstPersonGauntlets.render(player, tickDelta, swingProgress, equipProgress, matrices, consumers, light);
+			FirstPersonGauntlets.render(player, swingProgress, matrices, consumers, light);
 			ci.cancel();
 		}
 	}

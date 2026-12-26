@@ -59,7 +59,7 @@ public final class GauntletHud {
 
 		double found = target(player);
 		if (found >= 0) {
-			distance = (int) Math.round(found);
+			distance = Math.max(1, (int) Math.round(found));
 		}
 		distanceFade = MathHelper.clamp(distanceFade + (found >= 0 ? 0.34f : -0.25f), 0f, 1f);
 	}
@@ -78,7 +78,8 @@ public final class GauntletHud {
 	public static void render(DrawContext context, float tickDelta) {
 		MinecraftClient client = MinecraftClient.getInstance();
 		ClientPlayerEntity player = client.player;
-		if (player == null || client.options.hudHidden || player.isSpectator() || !ForearmSawGauntletItem.isHeld(player)) {
+		if (player == null || client.options.hudHidden || player.isSpectator() || !ForearmSawGauntletItem.isHeld(player)
+				|| !client.options.getPerspective().isFirstPerson()) {
 			return;
 		}
 		float cx = context.getScaledWindowWidth() / 2f, cy = context.getScaledWindowHeight() / 2f;

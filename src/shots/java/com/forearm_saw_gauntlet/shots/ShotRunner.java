@@ -95,6 +95,7 @@ public class ShotRunner implements ClientModInitializer {
 			record(20, "13_tp_swing");
 			c.options.attackKey.setPressed(true);
 		});
+		at(362, c -> c.options.setPerspective(Perspective.THIRD_PERSON_FRONT));
 		at(371, c -> c.options.attackKey.setPressed(false));
 		at(376, c -> {
 			c.options.setPerspective(Perspective.THIRD_PERSON_FRONT);

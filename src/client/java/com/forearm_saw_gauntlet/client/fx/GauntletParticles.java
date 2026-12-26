@@ -2,11 +2,14 @@ package com.forearm_saw_gauntlet.client.fx;
 
 import com.forearm_saw_gauntlet.registry.ModParticles;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.particle.ParticleTextureSheet;
 import net.minecraft.client.particle.SpriteBillboardParticle;
 import net.minecraft.client.particle.SpriteProvider;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 public final class GauntletParticles {
 	private GauntletParticles() {
@@ -16,6 +19,12 @@ public final class GauntletParticles {
 		ParticleFactoryRegistry registry = ParticleFactoryRegistry.getInstance();
 		registry.register(ModParticles.SAW_SPARK, sprites -> (type, world, x, y, z, vx, vy, vz) -> new Spark(world, x, y, z, vx, vy, vz, sprites));
 		registry.register(ModParticles.STEAM_PUFF, sprites -> (type, world, x, y, z, vx, vy, vz) -> new Steam(world, x, y, z, vx, vy, vz, sprites));
+	}
+
+	/** 카메라 가까이에서 시야를 가리지 않게 옅어지는 정도. */
+	private static float clear(double x, double y, double z) {
+		double distance = MinecraftClient.getInstance().gameRenderer.getCamera().getPos().distanceTo(new Vec3d(x, y, z));
+		return (float) MathHelper.clamp((distance - 0.8) / 1.4, 0, 1);
 	}
 
 	/** 쇳가루 불꽃: 튀어 오르고 떨어지며 붉게 식는다. */
@@ -41,6 +50,7 @@ public final class GauntletParticles {
 			float t = this.age / (float) this.maxAge;
 			this.scale = this.size * (1f - t * 0.8f);
 			setColor(1f, 1f - t * 0.55f, 1f - t * 0.9f);
+			setAlpha(clear(this.x, this.y, this.z));
 			this.prevAngle = this.angle;
 			this.angle += 0.35f;
 		}
@@ -70,7 +80,7 @@ public final class GauntletParticles {
 			this.scale = 0.22f + this.random.nextFloat() * 0.18f;
 			this.angle = this.random.nextFloat() * 6.28f;
 			this.prevAngle = this.angle;
-			setAlpha(0.8f);
+			setAlpha(0f);
 			setSpriteForAge(sprites);
 		}
 
@@ -78,8 +88,8 @@ public final class GauntletParticles {
 		public void tick() {
 			super.tick();
 			setSpriteForAge(this.sprites);
-			this.scale += 0.022f;
-			setAlpha(0.8f * Math.max(0f, 1f - this.age / (float) this.maxAge));
+			this.scale += 0.02f;
+			setAlpha(0.5f * Math.max(0f, 1f - this.age / (float) this.maxAge) * clear(this.x, this.y, this.z));
 		}
 
 		@Override

@@ -100,14 +100,14 @@ public final class GauntletMesh {
 	// ---- 부품 ------------------------------------------------------------
 
 	private static void bracer(List<Quad> o) {
-		float[][] p = {{-1.0f, 2.45f}, {-0.7f, 2.85f}, {0.2f, 2.9f}, {0.4f, 2.62f}, {3.0f, 2.62f}, {3.2f, 2.78f}, {4.0f, 2.78f}, {4.2f, 2.62f}, {6.8f, 2.58f},
-				{7.0f, 2.86f}, {7.9f, 2.8f}, {8.2f, 2.45f}};
+		float[][] p = {{-1.0f, 2.68f}, {-0.7f, 2.95f}, {0.2f, 2.98f}, {0.4f, 2.76f}, {3.0f, 2.76f}, {3.2f, 2.9f}, {4.0f, 2.9f}, {4.2f, 2.76f}, {6.8f, 2.74f},
+				{7.0f, 2.96f}, {7.9f, 2.92f}, {8.2f, 2.68f}};
 		int[] m = {BRASS, BRASS, DARK, PLATE, BRASS_DARK, BRASS_DARK, BRASS_DARK, PLATE, DARK, BRASS, BRASS};
 		for (int i = 0; i + 1 < p.length; i++) {
 			sleeve(o, p[i][0], p[i][1], p[i + 1][0], p[i + 1][1], m[i]);
 		}
-		ring(o, -1.0f, 2.45f, 2.27f, -1);
-		ring(o, 8.2f, 2.45f, 2.27f, 1);
+		ring(o, -1.0f, 2.68f, 2.3f, -1);
+		ring(o, 8.2f, 2.68f, 2.3f, 1);
 		// 바깥쪽 날집: 접힌 날이 들어가는 홈이 있는 황동 등뼈
 		box(o, -3.55f, -0.9f, -1.75f, -2.5f, 8.3f, -1.05f, BRASS);
 		box(o, -3.55f, -0.9f, -0.35f, -2.5f, 8.3f, 0.35f, BRASS);

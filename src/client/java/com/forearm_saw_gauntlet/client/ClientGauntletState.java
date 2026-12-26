@@ -29,6 +29,7 @@ public final class ClientGauntletState {
 	private float freezeFrom, freezeLength;
 	private float open, lastOpen;
 	private float run, lastRun, runSpeed;
+	private float drawn, lastDrawn;
 
 	private ClientGauntletState() {
 	}
@@ -80,6 +81,8 @@ public final class ClientGauntletState {
 		if (!held) {
 			open = lastOpen = 0f;
 		}
+		lastDrawn = drawn;
+		drawn = held ? Math.min(1f, drawn + 0.22f) : 0f;
 		lastRun = run;
 		float speed = open < 0.9f ? 0f : anim() == Anim.NONE ? 0.09f : 0.85f;
 		runSpeed = frozen() ? 0f : MathHelper.lerp(0.4f, runSpeed, speed);
@@ -89,6 +92,11 @@ public final class ClientGauntletState {
 	/** 날이 나온 정도 0~1. */
 	public float open() {
 		return MathHelper.lerp(delta(), lastOpen, open);
+	}
+
+	/** 아이템을 바꿔 든 뒤 팔이 올라온 정도 0~1. */
+	public float drawn() {
+		return MathHelper.lerp(delta(), lastDrawn, drawn);
 	}
 
 	/** 톱날 띠가 흐른 마디 수. */

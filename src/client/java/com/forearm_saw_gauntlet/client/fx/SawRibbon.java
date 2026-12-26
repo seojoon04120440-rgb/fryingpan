@@ -25,17 +25,19 @@ import org.joml.Vector3f;
  * 큰 삼각 날 세 개의 끝은 밝은 줄 세 가닥을 남긴다.
  */
 public final class SawRibbon {
-	private static final int RED = 0xFF2E1C, EMBER = 0xFF7A3A, HOT = 0xFFF0D8;
+	private static final int RED = 0xFF2E1C, EMBER = 0xFF6A34, HOT = 0xFFE6C8;
 	/** 한 단면을 이루는 점: 팔꿈치 쪽, 손목, 주먹 앞, 톱니 끝, 그리고 삼각 날 끝 셋. */
 	private static final int ELBOW = 0, WRIST = 1, FIST = 2, TOOTH = 3, FINS = 4, POINTS = 7;
-	private static final float STEP = 0.3f;
-	private static final int SAMPLES = 20;
+	private static final float STEP = 0.1f;
+	private static final int SAMPLES = 62;
+	/** 톱니 하나의 길이와 높이 (팔 픽셀 단위). */
+	private static final float TOOTH_LENGTH = 3.2f, TOOTH_HEIGHT = 1.9f;
 
 	private static final Map<Integer, Deque<Section>> TRAILS = new HashMap<>();
 	private static final Matrix4f INVERSE_VIEW = new Matrix4f();
 	private static Vec3d camera = Vec3d.ZERO;
 
-	private record Section(float time, int index, Vec3d[] points) {
+	private record Section(float time, float travelled, Vec3d[] points) {
 	}
 
 	private SawRibbon() {
@@ -65,15 +67,13 @@ public final class SawRibbon {
 		};
 	}
 
-	private static Vector3f[] line(Matrix4f m, boolean left, int index) {
+	private static Vector3f[] line(Matrix4f m, boolean left) {
 		float s = left ? -1f : 1f, x = GauntletMesh.RAIL_X, z = GauntletMesh.BLADE_Z;
-		// 톱니: 짝수 번째 단면은 길게, 홀수 번째는 짧게
-		float tooth = Math.floorMod(index, 2) == 0 ? 17.5f : 14.2f;
 		Vector3f[] out = new Vector3f[POINTS];
 		out[ELBOW] = new Vector3f(x * s, -3f, z);
 		out[WRIST] = new Vector3f(x * s, 8f, z);
 		out[FIST] = new Vector3f((x + 1.2f) * s, 12f, z);
-		out[TOOTH] = new Vector3f((x + 0.6f) * s, tooth, z);
+		out[TOOTH] = new Vector3f((x + 0.6f) * s, 14f, z);
 		for (int i = 0; i < 3; i++) {
 			float tilt = GauntletMesh.FIN_TILT;
 			out[FINS + i] = new Vector3f((x + GauntletMesh.FIN_OUT * MathHelper.cos(tilt)) * s, GauntletMesh.FIN_Y[i] + GauntletMesh.FIN_BACK, z + GauntletMesh.FIN_OUT * MathHelper.sin(tilt));
@@ -101,19 +101,26 @@ public final class SawRibbon {
 			}
 			List<Vector3f[]> lines = new ArrayList<>();
 			List<Float> heat = new ArrayList<>();
-			for (int k = 0; k <= SAMPLES; k++) {
-				float at = k == 0 ? Math.min(p, to) : (newest - k + 1) * step;
-				if (at < from) {
-					break;
+			List<Float> travelled = new ArrayList<>();
+			// 처음부터 지나온 거리를 재야 톱니가 제자리에 박혀 있다
+			float distance = 0f;
+			Vector3f last = null;
+			int first = MathHelper.ceil(from / step);
+			for (int k = first; k <= newest + 1; k++) {
+				float at = k > newest ? Math.min(p, to) : k * step;
+				Vector3f[] line = line(FirstPersonGauntlets.pose(state, anim, at, open, left), left);
+				if (last != null) {
+					distance += last.distance(line[FIST]);
 				}
+				last = line[FIST];
 				float age = (p - at) / (step * SAMPLES);
-				if (age >= 1f) {
-					break;
+				if (age < 1f) {
+					lines.add(line);
+					heat.add(1f - age);
+					travelled.add(distance);
 				}
-				lines.add(line(FirstPersonGauntlets.pose(state, anim, at, open, left), left, newest - k + 1));
-				heat.add(1f - age);
 			}
-			draw(lines, heat, matrix, consumers, 0.85f);
+			draw(lines, heat, travelled, matrix, consumers, 0.9f);
 		}
 	}
 
@@ -133,16 +140,27 @@ public final class SawRibbon {
 		}
 		Deque<Section> trail = TRAILS.computeIfAbsent(player.getId() * 2 + (left ? 1 : 0), id -> new ArrayDeque<>());
 		float now = ClientGauntletState.now();
-		if (!trail.isEmpty() && now - trail.peekFirst().time < 0.18f || state.frozen()) {
+		if (!trail.isEmpty() && now - trail.peekFirst().time < 0.1f || state.frozen()) {
 			return;
 		}
-		int index = trail.isEmpty() ? 0 : trail.peekFirst().index + 1;
-		Vector3f[] line = line(new Matrix4f(INVERSE_VIEW).mul(arm), left, index);
+		Vector3f[] line = line(new Matrix4f(INVERSE_VIEW).mul(arm), left);
 		Vec3d[] points = new Vec3d[line.length];
 		for (int i = 0; i < line.length; i++) {
 			points[i] = camera.add(line[i].x, line[i].y, line[i].z);
 		}
-		trail.addFirst(new Section(now, index, points));
+		// 프레임이 느려 단면이 듬성하면 사이를 채워 톱니가 뭉개지지 않게 한다
+		Section previous = trail.peekFirst();
+		int fill = previous == null || now - previous.time > 3f ? 1 : MathHelper.clamp((int) (previous.points[FIST].distanceTo(points[FIST]) / 0.05), 1, 24);
+		for (int k = 1; k <= fill; k++) {
+			float f = k / (float) fill;
+			Vec3d[] mid = new Vec3d[POINTS];
+			for (int i = 0; i < POINTS; i++) {
+				mid[i] = fill == 1 ? points[i] : previous.points[i].lerp(points[i], f);
+			}
+			Section head = trail.peekFirst();
+			float travelled = head == null ? 0f : head.travelled + (float) head.points[FIST].distanceTo(mid[FIST]);
+			trail.addFirst(new Section(fill == 1 ? now : MathHelper.lerp(f, previous.time, now), travelled, mid));
+		}
 	}
 
 	public static void renderWorld(WorldRenderContext context, VertexConsumerProvider.Immediate consumers) {
@@ -159,7 +177,9 @@ public final class SawRibbon {
 			}
 			List<Vector3f[]> lines = new ArrayList<>();
 			List<Float> heat = new ArrayList<>();
+			List<Float> travelled = new ArrayList<>();
 			for (Section section : trail) {
+				travelled.add(section.travelled);
 				Vector3f[] line = new Vector3f[POINTS];
 				for (int i = 0; i < POINTS; i++) {
 					line[i] = section.points[i].subtract(context.camera().getPos()).toVector3f();
@@ -167,31 +187,42 @@ public final class SawRibbon {
 				lines.add(line);
 				heat.add(1f - (now - section.time) / 6f);
 			}
-			draw(lines, heat, context.matrixStack().peek().getPositionMatrix(), consumers, 0.8f);
+			draw(lines, heat, travelled, context.matrixStack().peek().getPositionMatrix(), consumers, 0.85f);
 		}
 	}
 
 	// ---- 그리기 ----------------------------------------------------------
 
-	private static void draw(List<Vector3f[]> lines, List<Float> heat, Matrix4f matrix, VertexConsumerProvider consumers, float strength) {
+	private static void draw(List<Vector3f[]> lines, List<Float> heat, List<Float> travelled, Matrix4f matrix, VertexConsumerProvider consumers, float strength) {
 		if (lines.size() < 2) {
 			return;
 		}
+		// 톱니: 지나온 거리에 맞춰 천천히 솟았다가 뚝 떨어진다
+		for (int i = 0; i < lines.size(); i++) {
+			Vector3f[] line = lines.get(i);
+			float pixel = line[ELBOW].distance(line[WRIST]) / 11f;
+			float phase = travelled.get(i) / (TOOTH_LENGTH * pixel);
+			Vector3f out = new Vector3f(line[TOOTH]).sub(line[FIST]).normalize();
+			line[TOOTH].add(out.mul((phase - MathHelper.floor(phase)) * TOOTH_HEIGHT * pixel));
+		}
 		for (int pass = 0; pass < 2; pass++) {
 			VertexConsumer out = consumers.getBuffer(pass == 0 ? FxLayers.COLOR : FxLayers.GLOW);
-			float k = strength * (pass == 0 ? 0.75f : 0.55f);
+			float k = strength * (pass == 0 ? 0.85f : 0.4f);
 			for (int i = 0; i + 1 < lines.size(); i++) {
 				Vector3f[] a = lines.get(i), b = lines.get(i + 1);
 				float ha = heat.get(i) * k, hb = heat.get(i + 1) * k;
 				// 팔꿈치 쪽은 옅고 주먹 앞으로 갈수록 진하다
-				quad(out, matrix, a[ELBOW], a[WRIST], b[WRIST], b[ELBOW], RED, RED, 0f, ha * 0.55f, hb * 0.55f, 0f);
-				quad(out, matrix, a[WRIST], a[FIST], b[FIST], b[WRIST], RED, EMBER, ha * 0.55f, ha * 0.9f, hb * 0.9f, hb * 0.55f);
-				quad(out, matrix, a[FIST], a[TOOTH], b[TOOTH], b[FIST], EMBER, HOT, ha * 0.9f, ha * ha, hb * hb, hb * 0.9f);
+				quad(out, matrix, a[ELBOW], a[WRIST], b[WRIST], b[ELBOW], RED, RED, 0f, ha * 0.6f, hb * 0.6f, 0f);
+				quad(out, matrix, a[WRIST], a[FIST], b[FIST], b[WRIST], RED, RED, ha * 0.6f, ha, hb, hb * 0.6f);
+				quad(out, matrix, a[FIST], a[TOOTH], b[TOOTH], b[FIST], RED, EMBER, ha, ha, hb, hb);
+				// 톱니 끝을 따라가는 가는 백열선
+				Vector3f ea = new Vector3f(a[TOOTH]).lerp(a[FIST], 0.16f), eb = new Vector3f(b[TOOTH]).lerp(b[FIST], 0.16f);
+				quad(out, matrix, ea, a[TOOTH], b[TOOTH], eb, EMBER, HOT, 0f, ha, hb, 0f);
 				for (int f = 0; f < 3; f++) {
 					Vector3f p = a[FINS + f], q = b[FINS + f];
 					// 줄의 굵기는 팔 방향으로 준다
-					Vector3f w = new Vector3f(a[FIST]).sub(a[ELBOW]).normalize().mul(0.022f * heat.get(i) * scale(a));
-					Vector3f v = new Vector3f(b[FIST]).sub(b[ELBOW]).normalize().mul(0.022f * heat.get(i + 1) * scale(b));
+					Vector3f w = new Vector3f(a[FIST]).sub(a[ELBOW]).normalize().mul(0.017f * heat.get(i) * scale(a));
+					Vector3f v = new Vector3f(b[FIST]).sub(b[ELBOW]).normalize().mul(0.017f * heat.get(i + 1) * scale(b));
 					quad(out, matrix, new Vector3f(p).add(w), new Vector3f(p).sub(w), new Vector3f(q).sub(v), new Vector3f(q).add(v), HOT, HOT, ha, ha, hb, hb);
 				}
 			}

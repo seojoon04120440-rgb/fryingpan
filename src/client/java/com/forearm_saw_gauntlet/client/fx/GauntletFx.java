@@ -23,7 +23,7 @@ import org.joml.Matrix4f;
 
 /** 동작·파티클·충격파·카메라를 한데 묶어 재생한다. 서버가 보낸 fx 와 내 입력이 모두 여기로 들어온다. */
 public final class GauntletFx {
-	private static final int RED = 0xFF3420, HOT = 0xFFE9CC;
+	private static final int RED = 0xFF3420, EMBER = 0xFFB27A;
 	private static final List<Arc> ARCS = new ArrayList<>();
 	private static final Random RANDOM = Random.create();
 
@@ -121,11 +121,11 @@ public final class GauntletFx {
 				float r = (float) GauntletConfig.OVERLOAD_RADIUS;
 				ring(pos.add(0, 0.12, 0), 0.6f, r + 0.6f, 1.3f, 13f, 0.9f);
 				ring(pos.add(0, 0.95, 0), 0.4f, r * 0.85f, 0.9f, 10f, 0.7f);
-				Arc cross = arc(owner, pos, yaw, -40f, 400f, 0f, 26f);
+				Arc cross = arc(owner, pos, yaw, -40f, 400f, 0f, 14f);
 				cross.outerStart = r * 0.6f;
 				cross.outerEnd = r;
 				cross.life = 11f;
-				Arc back = arc(owner, pos, yaw, 40f, -400f, 0f, 26f);
+				Arc back = arc(owner, pos, yaw, 40f, -400f, 0f, 14f);
 				back.outerStart = r * 0.6f;
 				back.outerEnd = r;
 				back.life = 11f;
@@ -250,7 +250,7 @@ public final class GauntletFx {
 			float a = MathHelper.lerp(i / (float) steps, tail, head), b = MathHelper.lerp((i + 1) / (float) steps, tail, head);
 			float ka = slash ? (a - tail) / Math.max(0.01f, head - tail) : 1f, kb = slash ? (b - tail) / Math.max(0.01f, head - tail) : 1f;
 			// 톱니 하나 = 두 칸: 천천히 솟았다가 뚝 떨어진다
-			float ta = i % 3 * 0.17f, tb = (i % 3 + 1) * 0.17f;
+			float ta = i % 3 * 0.12f, tb = (i % 3 + 1) * 0.12f;
 			float mid = MathHelper.lerp(0.65f, inner, outer);
 			float da = s.from + span * a, db = s.from + span * b, la = slash ? MathHelper.sin((a - 0.5f) * 3f) * tilt * Math.signum(s.sweep) : 0f, lb = slash ? MathHelper.sin((b - 0.5f) * 3f) * tilt * Math.signum(s.sweep) : 0f;
 			point(matrix, out, at, da, inner, s.y + la * inner, RED, 0f);
@@ -258,15 +258,18 @@ public final class GauntletFx {
 			point(matrix, out, at, db, mid, s.y + lb * mid, RED, 0.6f * kb * fade);
 			point(matrix, out, at, db, inner, s.y + lb * inner, RED, 0f);
 			point(matrix, out, at, da, mid, s.y + la * mid, RED, 0.6f * ka * fade);
-			point(matrix, out, at, da, outer + ta, s.y + la * outer, HOT, ka * ka * fade);
-			point(matrix, out, at, db, outer + tb, s.y + lb * outer, HOT, kb * kb * fade);
+			point(matrix, out, at, da, outer + ta, s.y + la * outer, EMBER, ka * ka * fade);
+			point(matrix, out, at, db, outer + tb, s.y + lb * outer, EMBER, kb * kb * fade);
 			point(matrix, out, at, db, mid, s.y + lb * mid, RED, 0.6f * kb * fade);
 		}
 	}
 
 	private static void point(Matrix4f m, VertexConsumer out, Vec3d at, float degrees, float radius, float y, int color, float alpha) {
 		float r = degrees * MathHelper.RADIANS_PER_DEGREE;
-		out.vertex(m, (float) at.x - MathHelper.sin(r) * radius, (float) at.y + y, (float) at.z + MathHelper.cos(r) * radius)
+		float x = (float) at.x - MathHelper.sin(r) * radius, h = (float) at.y + y, z = (float) at.z + MathHelper.cos(r) * radius;
+		// 카메라 코앞을 지나는 부분은 시야를 가리지 않게 지운다
+		alpha *= MathHelper.clamp((MathHelper.sqrt(x * x + h * h + z * z) - 1.4f) / 1.8f, 0f, 1f);
+		out.vertex(m, x, h, z)
 				.color(color >> 16 & 255, color >> 8 & 255, color & 255, MathHelper.clamp(Math.round(alpha * 255), 0, 255)).next();
 	}
 }
