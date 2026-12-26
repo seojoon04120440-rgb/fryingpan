@@ -1,0 +1,17 @@
+{
+  "item.forearm_saw_gauntlet.forearm_saw_gauntlet": "팔뚝 톱날 리본 건틀릿",
+  "tooltip.forearm_saw_gauntlet.deploy": "우클릭: 톱날을 펼치며 돌진",
+  "tooltip.forearm_saw_gauntlet.swing": "전개 중 좌클릭: 오른팔, 왼팔 번갈아 크게 긋기",
+  "tooltip.forearm_saw_gauntlet.overload": "전개 중 Shift+우클릭: 과부하 피니시",
+  "subtitles.forearm_saw_gauntlet.piston_extend": "피스톤이 밀려 나옴",
+  "subtitles.forearm_saw_gauntlet.ratchet_deploy": "래칫이 철컥거림",
+  "subtitles.forearm_saw_gauntlet.retract": "건틀릿이 접힘",
+  "subtitles.forearm_saw_gauntlet.saw_swing": "톱날 리본이 스침",
+  "subtitles.forearm_saw_gauntlet.saw_hit": "톱날 리본이 베어 냄",
+  "subtitles.forearm_saw_gauntlet.dash_impact": "건틀릿이 들이받음",
+  "subtitles.forearm_saw_gauntlet.overload_charge": "건틀릿이 과부하됨",
+  "subtitles.forearm_saw_gauntlet.overload_blast": "톱날 리본이 터져 나감",
+  "death.attack.forearm_saw_gauntlet.saw": "%1$s이(가) %2$s의 톱날에 썰려 나갔습니다",
+  "death.attack.forearm_saw_gauntlet.saw.player": "%1$s이(가) %2$s의 톱날에 썰려 나갔습니다",
+  "death.attack.forearm_saw_gauntlet.saw.item": "%1$s이(가) %2$s의 %3$s에 썰려 나갔습니다"
+}

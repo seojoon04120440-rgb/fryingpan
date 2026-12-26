@@ -1,0 +1,90 @@
+plugins {
+	id 'fabric-loom' version '1.5.4'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	mavenCentral()
+}
+
+sourceSets {
+	gametest // 서버 자동 테스트. 배포 jar 에는 들어가지 않는다
+	shots // 화면 캡처. 배포 jar 에는 들어가지 않는다
+}
+
+// 공통 코드(main)와 클라이언트 코드(client)를 컴파일 단계에서 나눈다.
+// main 이 클라이언트 클래스를 쓰면 빌드가 실패하므로 서버가 튕길 일이 없다.
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"forearm_saw_gauntlet" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+		"forearm_saw_gauntlet_test" {
+			sourceSet sourceSets.gametest
+		}
+		"forearm_saw_gauntlet_shots" {
+			sourceSet sourceSets.shots
+		}
+	}
+
+	runs {
+		gametest {
+			server()
+			name "Game Test"
+			source sourceSets.gametest
+			vmArg "-Dfabric-api.gametest"
+			runDir "build/gametest"
+		}
+		shots {
+			client()
+			name "Shots"
+			source sourceSets.shots
+			runDir "build/shots"
+			programArgs "--width", "1600", "--height", "900"
+		}
+	}
+}
+
+sourceSets.gametest {
+	compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+	runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+}
+
+sourceSets.shots {
+	compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output + sourceSets.main.output
+	runtimeClasspath += sourceSets.client.runtimeClasspath + sourceSets.client.output + sourceSets.main.output
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+	// Create 는 조합법 JSON 으로만 연동하므로 컴파일 의존성이 필요 없다.
+}
+
+processResources {
+	inputs.property "version", project.version
+	filesMatching("fabric.mod.json") {
+		expand "version": project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 17
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_17
+	targetCompatibility = JavaVersion.VERSION_17
+}

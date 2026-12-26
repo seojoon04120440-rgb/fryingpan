@@ -1,0 +1,17 @@
+{
+  "item.forearm_saw_gauntlet.forearm_saw_gauntlet": "Forearm Saw-Ribbon Gauntlets",
+  "tooltip.forearm_saw_gauntlet.deploy": "Right click: unfold the saw line and dash",
+  "tooltip.forearm_saw_gauntlet.swing": "Left click while open: sweeping cuts, right then left",
+  "tooltip.forearm_saw_gauntlet.overload": "Sneak + right click while open: overload finish",
+  "subtitles.forearm_saw_gauntlet.piston_extend": "Piston extends",
+  "subtitles.forearm_saw_gauntlet.ratchet_deploy": "Ratchet clicks open",
+  "subtitles.forearm_saw_gauntlet.retract": "Gauntlets fold",
+  "subtitles.forearm_saw_gauntlet.saw_swing": "Saw ribbon sweeps",
+  "subtitles.forearm_saw_gauntlet.saw_hit": "Saw ribbon cuts",
+  "subtitles.forearm_saw_gauntlet.dash_impact": "Gauntlet rams",
+  "subtitles.forearm_saw_gauntlet.overload_charge": "Gauntlets overload",
+  "subtitles.forearm_saw_gauntlet.overload_blast": "Saw ribbon bursts",
+  "death.attack.forearm_saw_gauntlet.saw": "%1$s was carved up by %2$s",
+  "death.attack.forearm_saw_gauntlet.saw.player": "%1$s was carved up by %2$s",
+  "death.attack.forearm_saw_gauntlet.saw.item": "%1$s was carved up by %2$s using %3$s"
+}

@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "com.forearm_saw_gauntlet.client.mixin",
+	"compatibilityLevel": "JAVA_17",
+	"client": [
+		"BipedEntityModelMixin",
+		"GameRendererMixin",
+		"HeldItemRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

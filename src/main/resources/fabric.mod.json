@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "forearm_saw_gauntlet",
+	"version": "${version}",
+	"name": "Create: Forearm Saw-Ribbon Gauntlet",
+	"description": "Brass and dark steel bracers that unfold a saw ribbon along the forearm.",
+	"authors": ["seojoon"],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/forearm_saw_gauntlet/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.forearm_saw_gauntlet.ForearmSawGauntletMod"],
+		"client": ["com.forearm_saw_gauntlet.client.ForearmSawGauntletClient"]
+	},
+	"mixins": [
+		{
+			"config": "forearm_saw_gauntlet.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.15.11",
+		"minecraft": "~1.20.1",
+		"java": ">=17",
+		"fabric-api": ">=0.92.2+1.20.1"
+	},
+	"suggests": {
+		"create": "*"
+	}
+}

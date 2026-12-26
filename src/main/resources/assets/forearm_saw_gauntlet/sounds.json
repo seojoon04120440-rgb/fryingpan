@@ -1,0 +1,54 @@
+{
+  "piston_extend": {
+    "subtitle": "subtitles.forearm_saw_gauntlet.piston_extend",
+    "sounds": [
+      "forearm_saw_gauntlet:piston_extend"
+    ]
+  },
+  "ratchet_deploy": {
+    "subtitle": "subtitles.forearm_saw_gauntlet.ratchet_deploy",
+    "sounds": [
+      "forearm_saw_gauntlet:ratchet_deploy"
+    ]
+  },
+  "retract": {
+    "subtitle": "subtitles.forearm_saw_gauntlet.retract",
+    "sounds": [
+      "forearm_saw_gauntlet:retract"
+    ]
+  },
+  "saw_swing": {
+    "subtitle": "subtitles.forearm_saw_gauntlet.saw_swing",
+    "sounds": [
+      "forearm_saw_gauntlet:saw_swing_1",
+      "forearm_saw_gauntlet:saw_swing_2",
+      "forearm_saw_gauntlet:saw_swing_3"
+    ]
+  },
+  "saw_hit": {
+    "subtitle": "subtitles.forearm_saw_gauntlet.saw_hit",
+    "sounds": [
+      "forearm_saw_gauntlet:saw_hit_1",
+      "forearm_saw_gauntlet:saw_hit_2",
+      "forearm_saw_gauntlet:saw_hit_3"
+    ]
+  },
+  "dash_impact": {
+    "subtitle": "subtitles.forearm_saw_gauntlet.dash_impact",
+    "sounds": [
+      "forearm_saw_gauntlet:dash_impact"
+    ]
+  },
+  "overload_charge": {
+    "subtitle": "subtitles.forearm_saw_gauntlet.overload_charge",
+    "sounds": [
+      "forearm_saw_gauntlet:overload_charge"
+    ]
+  },
+  "overload_blast": {
+    "subtitle": "subtitles.forearm_saw_gauntlet.overload_blast",
+    "sounds": [
+      "forearm_saw_gauntlet:overload_blast"
+    ]
+  }
+}
