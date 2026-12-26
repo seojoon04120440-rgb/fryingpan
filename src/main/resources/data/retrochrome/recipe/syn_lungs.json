@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CLC",
+    "FMF",
+    "C C"
+  ],
+  "key": {
+    "C": {
+      "item": "create:copper_sheet"
+    },
+    "L": {
+      "item": "create:fluid_pipe"
+    },
+    "F": {
+      "item": "minecraft:dried_kelp_block"
+    },
+    "M": {
+      "item": "create:mechanical_pump"
+    }
+  },
+  "result": {
+    "id": "retrochrome:syn_lungs",
+    "count": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IWI",
+    "WPW",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "W": {
+      "item": "minecraft:wind_charge"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "F": {
+      "item": "create:propeller"
+    }
+  },
+  "result": {
+    "id": "retrochrome:maneuvering_system",
+    "count": 1
+  }
+}

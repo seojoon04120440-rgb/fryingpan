@@ -1,0 +1,13 @@
+{
+  "values": [
+    "#minecraft:is_lightning",
+    {
+      "id": "#chromeware:shocks",
+      "required": false
+    },
+    {
+      "id": "chromeware:electrical_discharge",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+"""번역, 아이템 모델, 조합법."""
+import json
+from pathlib import Path
+R = Path(__file__).resolve().parents[1] / 'src/main/resources'
+def w(p, d):
+    p = R / p; p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+T = {
+ 'kerenzikov_boost_system': (('Kerenzikov Boost System', '케렌지코프 부스트 시스템'),
+   ['Kerenzikov slows time by an extra %1$s%%.', 'Does nothing without a Kerenzikov.'],
+   ['케렌지코프가 시간을 %1$s%%p 더 느리게 합니다.', '케렌지코프가 없으면 효과가 없습니다.']),
+ 'nanorelays': (('Nanorelays', '나노릴레이'),
+   ['Sandevistan and Kerenzikov last %1$s%% longer.'],
+   ['산데비스탄과 케렌지코프가 %1$s%% 더 오래갑니다.']),
+ 'synaptic_accelerator': (('Synaptic Accelerator', '시냅스 가속기'),
+   ['When an enemy spots you, time slows by', '%1$s%% for %2$s s. You keep moving at full speed.'],
+   ['적이 나를 발견하면 %2$s초 동안', '시간이 %1$s%% 느려집니다. 나는 그대로 움직입니다.']),
+ 'maneuvering_system': (('Maneuvering System', '기동 시스템'),
+   ['Press %1$s in midair to dodge in the', 'direction you are moving. Avoids attacks', 'for %2$s s. Resets on landing.'],
+   ['공중에서 %1$s 키를 누르면 이동하던 방향으로', '회피하고, %2$s초 동안 공격을 피합니다.', '땅에 닿으면 다시 쓸 수 있습니다.']),
+ 'metabolic_editor': (('Metabolic Editor', '대사 편집기'),
+   ['Poison heals you for %1$s Health per second', 'and level instead of dealing damage.'],
+   ['독이 피해를 주는 대신 독 단계마다', '1초에 체력을 %1$s씩 회복시킵니다.']),
+ 'syn_lungs': (('Syn-Lungs', '합성 폐'),
+   ['Hunger drains %1$s%% slower.', 'Hold your breath %2$s times longer.'],
+   ['배고픔이 %1$s%% 천천히 줍니다.', '물속에서 숨을 %2$s배 오래 참습니다.']),
+ 'heat_converter': (('Heat Converter', '열 변환기'),
+   ['Burning no longer hurts you and raises', 'your damage by %1$s%%.', 'Lava and standing in fire still hurt.'],
+   ['몸에 붙은 불에 피해를 입지 않고,', '불타는 동안 공격력이 %1$s%% 오릅니다.', '용암과 불 속에 서 있는 것은 여전히 아픕니다.']),
+ 'inductor': (('Inductor', '인덕터'),
+   ['Absorbs lightning and electric shocks.', 'Doing so raises Armor by %1$s%% for %2$s s.'],
+   ['번개와 전기 충격을 흡수합니다.', '흡수하면 %2$s초 동안 방어력이 %1$s%% 오릅니다.']),
+}
+KIND = {'circulatory_system': ('Circulatory Implant', '순환계 임플란트'), 'frontal_cortex': ('Frontal Cortex Implant', '전두엽 임플란트'),
+        'nervous_system': ('Nervous System Implant', '신경계 임플란트'), 'integumentary_system': ('Integumentary Implant', '외피계 임플란트')}
+for i, code in enumerate(['en_us', 'ko_kr']):
+    d = {'itemGroup.retrochrome': 'Retro Chrome', 'key.categories.retrochrome': 'Retro Chrome',
+         'key.retrochrome.air_dodge': ['Air Dodge (Maneuvering System)', '공중 회피 (기동 시스템)'][i],
+         'tooltip.retrochrome.capacity': ['Cyberware Capacity: %s', '사이버웨어 용량: %s'][i],
+         'tooltip.retrochrome.cooldown': ['Cooldown: %s s', '재사용 대기: %s초'][i]}
+    for k, v in KIND.items(): d['tooltip.retrochrome.kind.' + k] = v[i]
+    for k, v in T.items():
+        d['item.retrochrome.' + k] = v[0][i]
+        for n, line in enumerate(v[1 + i], 1): d[f'tooltip.retrochrome.{k}.{n}'] = line
+    w(f'assets/retrochrome/lang/{code}.json', d)
+for k in T: w(f'assets/retrochrome/models/item/{k}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'retrochrome:item/{k}'}})
+C = 'create:'; M = 'minecraft:'
+B, I, Cu, An, Pm, Et = C+'brass_sheet', C+'iron_sheet', C+'copper_sheet', C+'andesite_alloy', C+'precision_mechanism', C+'electron_tube'
+RC = {
+ 'kerenzikov_boost_system': (['BEB', 'IPI', 'BRB'], dict(B=B, E=Et, I=I, P=Pm, R=M+'repeater')),
+ 'nanorelays': (['CE ', 'EPE', ' EC'], dict(C=Cu, E=Et, P=Pm)),
+ 'synaptic_accelerator': (['AEA', 'BPB', 'CKC'], dict(A=M+'amethyst_shard', E=M+'ender_eye', B=B, P=Pm, C=Cu, K=M+'clock')),
+ 'maneuvering_system': (['IWI', 'WPW', 'IFI'], dict(I=I, W=M+'wind_charge', P=Pm, F=C+'propeller')),
+ 'metabolic_editor': (['BGB', 'SMS', 'CAC'], dict(B=B, G=M+'glistering_melon_slice', S=M+'spider_eye', M=C+'mechanical_pump', C=Cu, A=M+'golden_apple')),
+ 'syn_lungs': (['CLC', 'FMF', 'C C'], dict(C=Cu, L=C+'fluid_pipe', F=M+'dried_kelp_block', M=C+'mechanical_pump')),
+ 'heat_converter': (['BNB', 'CMC', 'BNB'], dict(B=B, N=M+'magma_cream', C=Cu, M=C+'empty_blaze_burner')),
+ 'inductor': (['CLC', 'CRC', 'BAB'], dict(C=Cu, L=M+'lightning_rod', R=M+'redstone_block', B=B, A=An)),
+}
+for k, (pat, key) in RC.items():
+    w(f'data/retrochrome/recipe/{k}.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': pat,
+      'key': {a: {'item': b} for a, b in key.items()}, 'result': {'id': f'retrochrome:{k}', 'count': 1}})
+w('data/retrochrome/tags/damage_type/shock.json', {'values': ['#minecraft:is_lightning', {'id': '#chromeware:shocks', 'required': False},
+   {'id': 'chromeware:electrical_discharge', 'required': False}]})

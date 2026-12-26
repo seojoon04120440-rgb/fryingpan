@@ -1,0 +1,44 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="retrochrome"
+version="1.0.0"
+displayName="Retro Chrome (Chromeware Add-on)"
+authors="seojoon"
+description='''
+Unofficial add-on for Create: Chromeware. Adds eight classic implants, most of them from early versions of Cyberpunk 2077.
+Fan-made. Not affiliated with CD PROJEKT RED or the author of Create: Chromeware.
+'''
+
+[[mixins]]
+config="retrochrome.mixins.json"
+
+[[dependencies.retrochrome]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.235,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.retrochrome]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1]"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.retrochrome]]
+    modId="create"
+    type="required"
+    versionRange="[6.0.10,6.1.0)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.retrochrome]]
+    modId="chromeware"
+    type="required"
+    versionRange="[1.5.5,1.6)"
+    ordering="AFTER"
+    side="BOTH"

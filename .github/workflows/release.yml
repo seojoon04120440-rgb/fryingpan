@@ -1,0 +1,26 @@
+name: retrochrome release
+on:
+  push:
+    branches: [chromeware-addon]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # 가지에 올라온 jar 로 다운로드 페이지를 만든다. 저장소의 "최신 릴리스" 표시는 건드리지 않는다.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/^version="\(.*\)"/\1/p' src/main/resources/META-INF/neoforge.mods.toml)
+          TAG="retrochrome-v$VERSION"
+          JAR="retrochrome-$VERSION.jar"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$JAR" --clobber
+            gh release edit "$TAG" --notes-file RELEASE_NOTES.md
+          else
+            gh release create "$TAG" "$JAR" --target "$GITHUB_SHA" --title "Retro Chrome $VERSION (Chromeware 애드온, NeoForge 1.21.1)" --notes-file RELEASE_NOTES.md --latest=false
+          fi

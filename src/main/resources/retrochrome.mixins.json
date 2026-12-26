@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "kr.retrochrome.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "CyberwareStatsMixin",
+    "ImplantEffectsMixin",
+    "InventoryImplantsMixin",
+    "SandevistanAccess",
+    "SandevistanImplantMixin",
+    "SandevistanMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

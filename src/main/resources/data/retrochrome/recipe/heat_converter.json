@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BNB",
+    "CMC",
+    "BNB"
+  ],
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "N": {
+      "item": "minecraft:magma_cream"
+    },
+    "C": {
+      "item": "create:copper_sheet"
+    },
+    "M": {
+      "item": "create:empty_blaze_burner"
+    }
+  },
+  "result": {
+    "id": "retrochrome:heat_converter",
+    "count": 1
+  }
+}
