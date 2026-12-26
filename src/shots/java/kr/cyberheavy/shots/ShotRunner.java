@@ -5,31 +5,32 @@ import java.util.TreeMap;
 import java.util.function.Consumer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.TitleScreen;
-import net.minecraft.client.gui.screen.ingame.InventoryScreen;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.option.Perspective;
-import net.minecraft.client.util.ScreenshotRecorder;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.StringNbtReader;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.resource.DataConfiguration;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
-import net.minecraft.world.gen.GeneratorOptions;
-import net.minecraft.world.gen.WorldPresets;
-import net.minecraft.world.level.LevelInfo;
+import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 /** 개발용: 평지 월드에서 총을 정해진 순서대로 쓰며 화면을 찍고 탄약 수를 기록한 뒤 게임을 끈다. 배포 jar 에는 들어가지 않는다. */
 public class ShotRunner implements ClientModInitializer {
 	private static final String GUN = "{GunId:\"cyber_heavy:smart_minigun\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:250,HasBulletInBarrel:0b";
-	private final TreeMap<Integer, Consumer<MinecraftClient>> script = new TreeMap<>();
+	private final TreeMap<Integer, Consumer<Minecraft>> script = new TreeMap<>();
 	private int time = -1, title, recordUntil = -1, step = 1, recordFrom;
 	private String recordName = "";
 	private boolean creating;
@@ -53,7 +54,7 @@ public class ShotRunner implements ClientModInitializer {
 			select(c, 5);
 		});
 		at(60, c -> {
-			c.inGameHud.getChatHud().clear(true);
+			c.gui.getChat().clearMessages(true);
 			record(27, 3, "01_draw");
 			select(c, 0);
 		});
@@ -81,17 +82,17 @@ public class ShotRunner implements ClientModInitializer {
 		});
 		// 3인칭
 		at(560, c -> {
-			c.options.setPerspective(Perspective.THIRD_PERSON_FRONT);
+			c.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
 		});
 		at(575, c -> shot(c, "10_tp_front"));
-		at(576, c -> c.options.setPerspective(Perspective.THIRD_PERSON_BACK));
+		at(576, c -> c.options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		at(580, c -> shot(c, "10_tp_back"));
-		at(582, c -> c.options.setPerspective(Perspective.THIRD_PERSON_FRONT));
+		at(582, c -> c.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 		at(584, c -> {
 			record(20, 4, "11_tp_walk");
-			c.options.forwardKey.setPressed(true);
+			c.options.keyUp.setDown(true);
 		});
-		at(605, c -> c.options.forwardKey.setPressed(false));
+		at(605, c -> c.options.keyUp.setDown(false));
 		at(612, c -> {
 			record(16, 2, "12_tp_fire");
 			shoot(c, true);
@@ -106,11 +107,11 @@ public class ShotRunner implements ClientModInitializer {
 		});
 		at(755, c -> shot(c, "14_tp_aim"));
 		at(756, c -> op(c, "aim", false));
-		at(760, c -> c.options.sneakKey.setPressed(true));
+		at(760, c -> c.options.keyShift.setDown(true));
 		at(772, c -> shot(c, "15_tp_sneak"));
 		at(773, c -> {
-			c.options.sneakKey.setPressed(false);
-			c.options.setPerspective(Perspective.FIRST_PERSON);
+			c.options.keyShift.setDown(false);
+			c.options.setCameraType(CameraType.FIRST_PERSON);
 		});
 		// 점사
 		at(780, c -> give(c, 1, "tacz:modern_kinetic_gun", GUN.replace("AUTO", "BURST") + "}", 1));
@@ -128,9 +129,9 @@ public class ShotRunner implements ClientModInitializer {
 		at(921, c -> op(c, "aim", true));
 		at(936, c -> shot(c, "21_attach_aim"));
 		at(937, c -> op(c, "aim", false));
-		at(945, c -> c.options.setPerspective(Perspective.THIRD_PERSON_FRONT));
+		at(945, c -> c.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 		at(955, c -> shot(c, "22_attach_tp"));
-		at(956, c -> c.options.setPerspective(Perspective.FIRST_PERSON));
+		at(956, c -> c.options.setCameraType(CameraType.FIRST_PERSON));
 		// 피해, 밤, 달리기, 인벤토리
 		at(960, c -> {
 			select(c, 0);
@@ -144,32 +145,32 @@ public class ShotRunner implements ClientModInitializer {
 			record(4, 1, "31_night_fire");
 		});
 		at(1042, c -> shoot(c, false));
-		at(1060, c -> server(c, p -> p.getServerWorld().iterateEntities().forEach(e -> {
-			if (e instanceof net.minecraft.entity.mob.HuskEntity h) {
+		at(1060, c -> server(c, p -> p.serverLevel().getAllEntities().forEach(e -> {
+			if (e instanceof Husk h) {
 				System.out.println("[shots] husk health " + h.getHealth() + " / 1000");
 			}
 		})));
 		at(1062, c -> {
 			command(c, "kill @e[type=!player]");
 			command(c, "time set 6000");
-			c.options.forwardKey.setPressed(true);
-			c.options.sprintKey.setPressed(true);
+			c.options.keyUp.setDown(true);
+			c.options.keySprint.setDown(true);
 		});
 		at(1070, c -> record(18, 3, "32_run"));
 		at(1090, c -> {
-			c.options.forwardKey.setPressed(false);
-			c.options.sprintKey.setPressed(false);
+			c.options.keyUp.setDown(false);
+			c.options.keySprint.setDown(false);
 		});
 		at(1100, c -> c.setScreen(new InventoryScreen(c.player)));
 		at(1110, c -> {
 			shot(c, "33_inventory");
 			c.setScreen(null);
 		});
-		at(1120, MinecraftClient::scheduleStop);
+		at(1120, Minecraft::stop);
 	}
 
 	/** TaCZ 는 컴파일 의존성이 아니라서 이름으로 찾아 부른다. */
-	private static void op(MinecraftClient client, String name, Boolean flag) {
+	private static void op(Minecraft client, String name, Boolean flag) {
 		try {
 			Class<?> type = Class.forName("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");
 			Object operator = null;
@@ -188,66 +189,66 @@ public class ShotRunner implements ClientModInitializer {
 		}
 	}
 
-	private static void shoot(MinecraftClient client, boolean down) {
-		for (KeyBinding key : client.options.allKeys) {
-			if (key.getTranslationKey().equals("key.tacz.shoot.desc")) {
-				key.setPressed(down);
+	private static void shoot(Minecraft client, boolean down) {
+		for (KeyMapping key : client.options.keyMappings) {
+			if (key.getName().equals("key.tacz.shoot.desc")) {
+				key.setDown(down);
 				return;
 			}
 		}
 		System.out.println("[shots] ERROR no shoot key");
 	}
 
-	private static void select(MinecraftClient client, int slot) {
-		client.player.getInventory().selectedSlot = slot;
+	private static void select(Minecraft client, int slot) {
+		client.player.getInventory().selected = slot;
 	}
 
-	private static void give(MinecraftClient client, int slot, String id, String nbt, int count) {
+	private static void give(Minecraft client, int slot, String id, String nbt, int count) {
 		server(client, p -> {
 			try {
-				NbtCompound tag = StringNbtReader.parse(nbt);
-				ItemStack stack = new ItemStack(Registries.ITEM.get(new Identifier(id)), count);
-				stack.setNbt(tag);
-				System.out.println("[shots] give " + stack + " " + stack.getName().getString());
-				p.getInventory().setStack(slot, stack);
-				p.playerScreenHandler.sendContentUpdates();
+				CompoundTag tag = TagParser.parseTag(nbt);
+				ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation(id)), count);
+				stack.setTag(tag);
+				System.out.println("[shots] give " + stack + " " + stack.getHoverName().getString());
+				p.getInventory().setItem(slot, stack);
+				p.inventoryMenu.broadcastChanges();
 			} catch (Exception e) {
 				System.out.println("[shots] ERROR give " + e);
 			}
 		});
 	}
 
-	private void at(int tick, Consumer<MinecraftClient> action) {
+	private void at(int tick, Consumer<Minecraft> action) {
 		script.merge(tick, action, Consumer::andThen);
 	}
 
-	private void tick(MinecraftClient client) {
-		if (client.player == null || client.world == null) {
+	private void tick(Minecraft client) {
+		if (client.player == null || client.level == null) {
 			client.options.pauseOnLostFocus = false;
-			if (client.currentScreen instanceof TitleScreen && !creating && ++title > 20) {
+			if (client.screen instanceof TitleScreen && !creating && ++title > 20) {
 				creating = true;
 				System.out.println("[shots] creating world");
-				client.createIntegratedServerLoader().createAndStart("shots", new LevelInfo("shots", GameMode.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), DataConfiguration.SAFE_MODE),
-						new GeneratorOptions(17L, false, false), registries -> registries.get(RegistryKeys.WORLD_PRESET).entryOf(WorldPresets.FLAT).value().createDimensionsRegistryHolder());
+				client.createWorldOpenFlows().createFreshLevel("shots", new LevelSettings("shots", GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
+						new WorldOptions(17L, false, false), registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions());
 			}
 			return;
 		}
-		if (time < 0 && client.currentScreen != null) {
+		if (time < 0 && client.screen != null) {
 			return;
 		}
 		// 창 관리자가 없는 가상 화면에서도 '게임 중' 상태로 둔다
-		client.onWindowFocusChanged(true);
-		if (client.currentScreen == null && !client.mouse.isCursorLocked()) {
-			client.mouse.lockCursor();
+		client.setWindowActive(true);
+		if (client.screen == null && !client.mouseHandler.isMouseGrabbed()) {
+			client.mouseHandler.grabMouse();
 		}
 		time++;
-		NbtCompound nbt = client.player.getMainHandStack().getNbt();
+		CompoundTag nbt = client.player.getMainHandItem().getTag();
 		int ammo = nbt == null ? -1 : nbt.getInt("GunCurrentAmmoCount");
 		if (ammo != lastAmmo) {
 			System.out.println("[shots] ammo t=" + time + " ms=" + System.currentTimeMillis() % 10000000 + " " + lastAmmo + " -> " + ammo);
 			lastAmmo = ammo;
 		}
-		Consumer<MinecraftClient> action = script.get(time);
+		Consumer<Minecraft> action = script.get(time);
 		if (action != null) {
 			System.out.println("[shots] t=" + time);
 			action.accept(client);
@@ -264,20 +265,20 @@ public class ShotRunner implements ClientModInitializer {
 		recordName = name;
 	}
 
-	private static void command(MinecraftClient client, String command) {
-		client.getServer().execute(() -> client.getServer().getCommandManager().executeWithPrefix(serverPlayer(client).getCommandSource().withLevel(4).withSilent(), command));
+	private static void command(Minecraft client, String command) {
+		client.getSingleplayerServer().execute(() -> client.getSingleplayerServer().getCommands().performPrefixedCommand(serverPlayer(client).createCommandSourceStack().withPermission(4).withSuppressedOutput(), command));
 	}
 
-	private static ServerPlayerEntity serverPlayer(MinecraftClient client) {
-		return client.getServer().getPlayerManager().getPlayerList().get(0);
+	private static ServerPlayer serverPlayer(Minecraft client) {
+		return client.getSingleplayerServer().getPlayerList().getPlayers().get(0);
 	}
 
-	private static void server(MinecraftClient client, Consumer<ServerPlayerEntity> action) {
-		client.getServer().execute(() -> action.accept(serverPlayer(client)));
+	private static void server(Minecraft client, Consumer<ServerPlayer> action) {
+		client.getSingleplayerServer().execute(() -> action.accept(serverPlayer(client)));
 	}
 
-	private static void shot(MinecraftClient client, String name) {
-		ScreenshotRecorder.saveScreenshot(client.runDirectory, name + ".png", client.getFramebuffer(), text -> {
+	private static void shot(Minecraft client, String name) {
+		Screenshot.grab(client.gameDirectory, name + ".png", client.getMainRenderTarget(), text -> {
 		});
 	}
 }
