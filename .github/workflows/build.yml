@@ -1,6 +1,9 @@
 name: build
 on: [push, workflow_dispatch]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,3 +19,18 @@ jobs:
         with:
           name: hwando_art
           path: build/libs/*.jar
+      # 같은 버전이면 jar 와 설명만 갈아 끼운다. 저장소의 "최신 릴리스" 표시는 건드리지 않는다.
+      - name: release
+        if: github.ref == 'refs/heads/hwando'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          TAG="hwando_art-v$VERSION"
+          JAR="build/libs/hwando_art-$VERSION.jar"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$JAR" --clobber
+            gh release edit "$TAG" --notes-file RELEASE_NOTES.md
+          else
+            gh release create "$TAG" "$JAR" --target "$GITHUB_SHA" --title "환도 (Hwando Art) $VERSION" --notes-file RELEASE_NOTES.md --latest=false
+          fi
