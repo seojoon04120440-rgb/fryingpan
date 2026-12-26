@@ -31,7 +31,7 @@ public final class SawRibbon {
 	private static final float STEP = 0.1f;
 	private static final int SAMPLES = 62;
 	/** 톱니 하나의 길이와 높이 (팔 픽셀 단위). */
-	private static final float TOOTH_LENGTH = 3.2f, TOOTH_HEIGHT = 1.9f;
+	private static final float TOOTH_LENGTH = 2.9f, TOOTH_HEIGHT = 3.4f;
 
 	private static final Map<Integer, Deque<Section>> TRAILS = new HashMap<>();
 	private static final Matrix4f INVERSE_VIEW = new Matrix4f();
@@ -53,7 +53,7 @@ public final class SawRibbon {
 			case SWING -> 0.32f;
 			case RETURN -> 0.2f;
 			case DASH -> 0.16f;
-			case OVERLOAD -> 0.31f;
+			case OVERLOAD -> 0.26f;
 			default -> 2f;
 		};
 	}
@@ -73,7 +73,7 @@ public final class SawRibbon {
 		out[ELBOW] = new Vector3f(x * s, -3f, z);
 		out[WRIST] = new Vector3f(x * s, 8f, z);
 		out[FIST] = new Vector3f((x + 1.2f) * s, 12f, z);
-		out[TOOTH] = new Vector3f((x + 0.6f) * s, 14f, z);
+		out[TOOTH] = new Vector3f((x + 0.6f) * s, 13.4f, z);
 		for (int i = 0; i < 3; i++) {
 			float tilt = GauntletMesh.FIN_TILT;
 			out[FINS + i] = new Vector3f((x + GauntletMesh.FIN_OUT * MathHelper.cos(tilt)) * s, GauntletMesh.FIN_Y[i] + GauntletMesh.FIN_BACK, z + GauntletMesh.FIN_OUT * MathHelper.sin(tilt));

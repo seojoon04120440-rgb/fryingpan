@@ -63,8 +63,8 @@ public final class BodyPose {
 			}
 			case OVERLOAD -> {
 				weight = 1f;
-				pitch = keys(p, 0, -0.62f, 0.2f, -1.4f, 0.31f, -1.45f, 0.42f, -1.6f, 0.62f, -1.55f, 1, 0f);
-				yaw = keys(p, 0, -0.12f, 0.2f, -0.85f, 0.31f, -0.9f, 0.42f, 1.15f, 0.62f, 1.1f, 1, 0f);
+				pitch = keys(p, 0, -0.62f, 0.17f, -1.4f, 0.26f, -1.45f, 0.345f, -1.6f, 0.6f, -1.55f, 1, 0f);
+				yaw = keys(p, 0, -0.12f, 0.17f, -0.85f, 0.26f, -0.9f, 0.345f, 1.15f, 0.6f, 1.1f, 1, 0f);
 			}
 			default -> {
 			}

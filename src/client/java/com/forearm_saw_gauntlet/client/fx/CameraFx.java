@@ -48,7 +48,7 @@ public final class CameraFx {
 		float zoom = 0f;
 		if (state.anim() == Anim.OVERLOAD) {
 			float p = state.progress();
-			zoom = p < 0.38f ? MathHelper.clamp(p / 0.3f, 0f, 1f) * 0.2f : 0f;
+			zoom = p < 0.32f ? MathHelper.clamp(p / 0.26f, 0f, 1f) * 0.2f : 0f;
 		}
 		float target = 1f - zoom + punch;
 		fov = MathHelper.lerp(target > fov ? 0.75f : 0.5f, fov, target);

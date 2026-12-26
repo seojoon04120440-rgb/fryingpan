@@ -57,10 +57,10 @@ public final class ArmPose {
 	/** 과부하: 두 팔을 X 로 모았다가 활짝 터뜨린다. */
 	private static final float[][] OVERLOAD = {
 			READY,
-			{0.20f, -0.26f, -0.10f, -0.80f, 0.34f, -0.42f, -0.62f, 0.0f, 1f, 1.3f},
-			{0.31f, -0.30f, -0.08f, -0.76f, 0.32f, -0.42f, -0.60f, 0.0f, 1f, 1.3f},
-			{0.42f, 0.62f, 0.10f, -0.98f, 0.60f, -0.38f, -0.54f, 0.0f, 1f, 1.0f},
-			{0.62f, 0.70f, 0.08f, -0.92f, 0.66f, -0.40f, -0.50f, 0.0f, 1f, 1.0f},
+			{0.17f, -0.26f, -0.10f, -0.80f, 0.34f, -0.42f, -0.62f, 0.0f, 1f, 1.3f},
+			{0.26f, -0.30f, -0.08f, -0.76f, 0.32f, -0.42f, -0.60f, 0.0f, 1f, 1.3f},
+			{0.345f, 0.62f, 0.10f, -0.98f, 0.60f, -0.38f, -0.54f, 0.0f, 1f, 1.0f},
+			{0.60f, 0.70f, 0.08f, -0.92f, 0.66f, -0.40f, -0.50f, 0.0f, 1f, 1.0f},
 			REST};
 	private static final float[][] RETRACT = {READY, {0.35f, 0.27f, -0.27f, -0.90f, 0.72f, -0.54f, -0.42f, -0.35f, 1f, 0.5f}, REST};
 
@@ -96,7 +96,7 @@ public final class ArmPose {
 		}
 		if (other && anim == Anim.OVERLOAD) {
 			// 겹친 두 팔이 서로 파고들지 않게 한쪽을 조금 앞·위로
-			float w = Math.max(0, 1 - Math.abs(p - 0.25f) / 0.16f);
+			float w = Math.max(0, 1 - Math.abs(p - 0.21f) / 0.13f);
 			v[2] -= 0.13f * w;
 			v[5] -= 0.13f * w;
 			v[1] += 0.07f * w;
