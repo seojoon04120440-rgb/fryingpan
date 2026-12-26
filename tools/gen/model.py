@@ -153,7 +153,7 @@ hb(-2.1,-1.2,-.4,-1.8,1.2,.3,'shell'); hb(1.8,-1.2,-.4,2.1,1.2,.3,'shell'); hb(-
 for i in range(4): hb(-.95,-.6+.34*i,-.88,.95,-.44+.34*i,-.7,'polymer')
 beam('carry_frame',(2.9,10.9,2.4),(5.6,11.9,-.5),.6,.55,'steel',.1); beam('carry_frame',(5.6,11.9,-.5),(7.6,12.6,-.9),.7,.6,'gunmetal',.15); cylx('carry_frame',5.2,6.0,11.9,-.5,.55,8,'bolt')
 bone('hud_face_illuminated',U,(HX,HY,HZ+.25)); hb(-1.75,-1.12,.19,1.75,1.12,.25,'screen','hud_face_illuminated')
-bone('ammo_count_text_show_pos','hud_face_illuminated',(HX,HY+.05,HZ+.32))
+bone('ammo_count_text_show_pos','hud_face_illuminated',(HX,HY-.08,HZ+.32))
 
 # ---------------------------------------------------------------- 센서 코어 eye
 EY=10.55

@@ -76,7 +76,7 @@
   },
   "text_show": {
     "ammo_count_text_show_pos": {
-      "scale": 1.25,
+      "scale": 1.0,
       "align": "center",
       "shadow": false,
       "color": "#7DF4FF",
