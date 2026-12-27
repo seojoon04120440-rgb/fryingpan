@@ -28,10 +28,11 @@ class Stride {
   static void arm(){
     NeoForge.EVENT_BUS.addListener(Stride::pre); NeoForge.EVENT_BUS.addListener(Stride::post); step(20,()->mc().setScreen(null));
     srv(40,p->{ p.serverLevel().setDayTime(3000); clear(p); put(p,it(Retro.MANTID_STRIDERS)); p.teleportTo(p.serverLevel(),0.5,Y,0.5,0,0); });
-    for(String n:new String[]{"n","m","d"}){
-      if(n.equals("m")) srv(3,p->{ put(p,CyberwareItems.MANTIS_BLADES.toStack()); p.getInventory().clearContent(); });
-      if(n.equals("d")){ srv(3,p->com.chromeware.mantis.MantisImplant.toggle(p)); srv(15,p->check("deployed",com.chromeware.mantis.MantisImplant.deployed(p)&&com.chromeware.mantis.MantisImplant.deployed(mc().player),"")); }
-      tp(0.5,Y,0.5,0,0); run(34); step(0,()->check("gallop",cm()==Strides.Mode.GALLOP,cm())); side(1,n+"_side",90,1.9,0.3,0.6); side(2,n+"_front",30,1.9,0.5,0.6); side(1,n+"_front2",-20,1.9,0.5,0.6); view(1,n+"_first"); }
+    srv(3,p->{ put(p,CyberwareItems.MANTIS_BLADES.toStack()); p.getInventory().clearContent(); }); srv(3,p->com.chromeware.mantis.MantisImplant.toggle(p));
+    for(boolean left:new boolean[]{true,false}){ String n=left?"left click":"right click";
+      tp(0.5,Y,8.5,0,0); srv(1,p->{ check("deployed",com.chromeware.mantis.MantisImplant.deployed(p),""); prey=mob(p,EntityType.PILLAGER,0.5,Y,41.5,false); prey.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100); prey.setHealth(100); n0=0; n1=0; });
+      run(20); for(int i=0;i<70;i++) step(0,()->{ var o=mc().options; var k=left?o.keyAttack:o.keyUse; o.keyJump.setDown(cm()==Strides.Mode.GALLOP&&mc().player.getZ()>29&&n0==0); if(cm()==Strides.Mode.LEAP&&n0==0){ n0=1; k.setDown(true); net.minecraft.client.KeyMapping.click(k.getKey()); } else if(n0==1&&++n1==4) k.setDown(false); if(cm()==Strides.Mode.POUNCE&&n0<20){ n0++; if(n0==12&&left){want="d_pounce";cam=new double[]{75,2.6,0.5,0.8};} } });
+      step(0,()->keys(false,false)); srv(2,p->{ check("pounce with blades out, "+n,100-prey.getHealth()>20&&prey.getData(Strides.TOPPLED)>0,100-prey.getHealth()); prey.discard(); }); }
     step(5,()->keys(false,false));
   }
   static void plan(){

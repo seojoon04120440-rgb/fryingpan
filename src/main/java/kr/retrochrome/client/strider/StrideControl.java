@@ -1,6 +1,8 @@
 package kr.retrochrome.client.strider;
 
+import com.chromeware.client.netrunning.Scanner;
 import com.chromeware.compat.guns.GunCyberware;
+import com.chromeware.mantis.MantisImplant;
 import kr.retrochrome.RetroChrome;
 import kr.retrochrome.RetroConfig;
 import kr.retrochrome.strider.Strides;
@@ -115,7 +117,9 @@ public final class StrideControl {
          set(player, Mode.NONE);
          return;
       }
-      boolean use = minecraft.screen == null && minecraft.options.keyUse.isDown() || player.isUsingItem() || GunCyberware.aiming(player);
+      // 블레이드를 펴면 우클릭은 왼팔 칼날이라, 도약 중에는 일어서지 않고 덮치기로 쓴다.
+      boolean airborne = state.mode() == Mode.LEAP || state.mode() == Mode.WALL || state.mode() == Mode.POUNCE;
+      boolean use = minecraft.screen == null && minecraft.options.keyUse.isDown() && !(airborne && MantisImplant.deployed(player)) || player.isUsingItem() || GunCyberware.aiming(player);
       boolean hands = use || minecraft.screen == null && minecraft.options.keyAttack.isDown();
       boolean forward = player.input.forwardImpulse > 0.1F;
       if (player.onGround()) {
@@ -285,10 +289,12 @@ public final class StrideControl {
       return new Vec3(left * Math.cos(yaw) - ahead * Math.sin(yaw), 0.0, ahead * Math.cos(yaw) + left * Math.sin(yaw)).normalize();
    }
 
-   @SubscribeEvent(priority = EventPriority.HIGH)
+   /** 맨티스 블레이드를 펴면 원작이 클릭을 가져가므로, 도약 중에는 그보다 먼저 받는다. */
+   @SubscribeEvent(priority = EventPriority.HIGHEST)
    public static void click(InputEvent.InteractionKeyMappingTriggered event) {
       LocalPlayer player = Minecraft.getInstance().player;
-      if (player == null || player != owner || !event.isAttack()) {
+      if (player == null || player != owner || Scanner.active()
+         || !event.isAttack() && !(event.isUseItem() && MantisImplant.deployed(player))) {
          return;
       }
       if (state.mode() == Mode.POUNCE) {
