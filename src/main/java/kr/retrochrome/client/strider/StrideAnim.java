@@ -5,6 +5,7 @@ import com.chromeware.body.LimbAttachments;
 import com.chromeware.cyberware.ArmImplants;
 import com.chromeware.cyberware.CyberwareItems;
 import com.chromeware.cyberware.ImplantDisplay;
+import com.chromeware.mantis.MantisImplant;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -54,10 +55,12 @@ public final class StrideAnim {
    private static final float FLOOR = 24.0F;
    /** 서 있을 때 다리가 길어진 만큼 몸이 올라가는 높이. */
    private static final float LIFT = 2.0F;
+   private static final float PALM = 86.0F * Mth.DEG_TO_RAD;
    static final Leg LEFT = new Leg();
    static final Leg RIGHT = new Leg();
    static float shown;
    static boolean blades;
+   static boolean claws;
 
    private float weight;
    private float weightO;
@@ -291,6 +294,8 @@ public final class StrideAnim {
       StrideAnim anim = ALL.get(player);
       float weight = anim == null ? 0.0F : smooth(Mth.lerp(tick, anim.weightO, anim.weight));
       shown = weight;
+      // 원작 칼날을 펴고 있으면 그 칼날이 보이므로 따로 그리지 않는다.
+      claws = !MantisImplant.deployed(player);
       blades = weight > 0.0F && ArmImplants.has(player, item -> item.is(CyberwareItems.MANTIS_BLADES));
       if (!worn && weight <= 0.0F) {
          return;
@@ -451,9 +456,18 @@ public final class StrideAnim {
          float cut = at < 0.45F ? Mth.lerp(at / 0.45F, -1.0F, 1.0F) : Mth.lerp((at - 0.45F) / 0.55F, 1.0F, -1.0F);
          way.lerp(new Vector3f(-side * 0.35F * cut, 0.15F + 0.75F * cut, -1.0F).normalize(), grip).normalize();
       }
-      float xRot = (float)Math.asin(Mth.clamp(way.z, -1.0F, 1.0F));
-      float zRot = (float)Math.atan2(-way.x, way.y);
-      place(part, x, y, z, xRot, 0.0F, zRot, weight);
+      Quaternionf plain = new Quaternionf().rotationZYX((float)Math.atan2(-way.x, way.y), 0.0F, (float)Math.asin(Mth.clamp(way.z, -1.0F, 1.0F)));
+      // 손등이 앞을 보고 손바닥으로 땅을 짚도록 팔을 제 축으로 돌린다. 팔의 중심은 어깨에서 1만큼 바깥이라 그만큼 되돌린다.
+      Quaternionf turned = new Quaternionf(plain).rotateY(side * PALM);
+      Vector3f shift = plain.transform(new Vector3f(side, 0.0F, 0.0F)).sub(turned.transform(new Vector3f(side, 0.0F, 0.0F)));
+      part.x = Mth.lerp(weight, part.x, x + shift.x);
+      part.y = Mth.lerp(weight, part.y, y + shift.y);
+      part.z = Mth.lerp(weight, part.z, z + shift.z);
+      // JOML 의 getEulerAnglesZYX 는 이 버전에서 값이 틀려서 행렬에서 직접 각도를 뽑는다.
+      Matrix3f matrix = new Matrix3f().rotation(new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot).slerp(turned, weight));
+      part.setRotation(
+         (float)Math.atan2(matrix.m12, matrix.m22), (float)Math.asin(Mth.clamp(-matrix.m02, -1.0F, 1.0F)), (float)Math.atan2(matrix.m01, matrix.m00)
+      );
    }
 
    private void leg(Leg leg, float side, float cycle, float hipY, float hipZ, float leap, float grip, float skid, float fall, float weight) {

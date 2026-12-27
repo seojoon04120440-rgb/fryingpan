@@ -34,7 +34,7 @@ public final class StriderLegs extends RenderLayer<AbstractClientPlayer, PlayerM
          return;
       }
       boolean legs = StrideAnim.wears(player);
-      boolean blades = StrideAnim.blades && StrideAnim.shown > 0.2F;
+      boolean blades = StrideAnim.blades && StrideAnim.claws && StrideAnim.shown > 0.2F;
       if (!legs && !blades) {
          return;
       }

@@ -25,6 +25,15 @@ class Stride {
   static void click(){ step(0,()->net.minecraft.client.KeyMapping.click(mc().options.keyAttack.getKey())); }
   static void jump(){ step(2,()->mc().options.keyJump.setDown(true)); step(0,()->mc().options.keyJump.setDown(false)); }
   static <E extends Mob> E mob(ServerPlayer p,EntityType<E> t,double x,double y,double z,boolean ai){ E m=t.create(p.serverLevel()); m.setNoAi(!ai); m.moveTo(x,y,z,180,0); m.setPersistenceRequired(); p.serverLevel().addFreshEntity(m); return m; }
+  static void arm(){
+    NeoForge.EVENT_BUS.addListener(Stride::pre); NeoForge.EVENT_BUS.addListener(Stride::post); step(20,()->mc().setScreen(null));
+    srv(40,p->{ p.serverLevel().setDayTime(3000); clear(p); put(p,it(Retro.MANTID_STRIDERS)); p.teleportTo(p.serverLevel(),0.5,Y,0.5,0,0); });
+    for(String n:new String[]{"n","m","d"}){
+      if(n.equals("m")) srv(3,p->{ put(p,CyberwareItems.MANTIS_BLADES.toStack()); p.getInventory().clearContent(); });
+      if(n.equals("d")){ srv(3,p->com.chromeware.mantis.MantisImplant.toggle(p)); srv(15,p->check("deployed",com.chromeware.mantis.MantisImplant.deployed(p)&&com.chromeware.mantis.MantisImplant.deployed(mc().player),"")); }
+      tp(0.5,Y,0.5,0,0); run(34); step(0,()->check("gallop",cm()==Strides.Mode.GALLOP,cm())); side(1,n+"_side",90,1.9,0.3,0.6); side(2,n+"_front",30,1.9,0.5,0.6); side(1,n+"_front2",-20,1.9,0.5,0.6); view(1,n+"_first"); }
+    step(5,()->keys(false,false));
+  }
   static void plan(){
     NeoForge.EVENT_BUS.addListener(Stride::pre); NeoForge.EVENT_BUS.addListener(Stride::post);
     step(20,()->mc().setScreen(null));
