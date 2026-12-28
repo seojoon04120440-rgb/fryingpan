@@ -58,6 +58,11 @@ public final class ChromePen {
       return length;
    }
 
+   /** 같은 색으로 다른 곳에 그리는 붓. */
+   public ChromePen with(PoseStack.Pose pose, VertexConsumer out) {
+      return new ChromePen(pose, out, this.light, this.overlay, this.colors);
+   }
+
    private void use(int part) {
       this.color = this.colors[part];
       this.bright = part == ImplantPaint.LIGHTS ? LightTexture.FULL_BRIGHT : this.light;
@@ -118,6 +123,18 @@ public final class ChromePen {
       this.face(a, d, h, e);
       this.face(a, b, c, d);
       this.face(h, g, f, e);
+   }
+
+   /** 스스로 빛나는 홀로그램 점. strength 가 낮으면 어두워진다. */
+   public void dot(float x0, float x1, float y0, float y1, float z, float strength) {
+      this.use(ImplantPaint.LIGHTS);
+      int full = this.color;
+      int red = (int)((full >> 16 & 255) * strength);
+      int green = (int)((full >> 8 & 255) * strength);
+      int blue = (int)((full & 255) * strength);
+      this.color = 0xFF000000 | red << 16 | green << 8 | blue;
+      this.face(new Vector3f(x0, y0, z), new Vector3f(x1, y0, z), new Vector3f(x1, y1, z), new Vector3f(x0, y1, z));
+      this.face(new Vector3f(x1, y0, z), new Vector3f(x0, y0, z), new Vector3f(x0, y1, z), new Vector3f(x1, y1, z));
    }
 
    /** x 축을 따라 누운 팔각 원판. */

@@ -18,6 +18,7 @@ public final class ImplantPaint {
    public static final int LIGHTS = 4;
    private static final String[] NAMES = {"shells", "frame", "blades", "top_plates", "lights"};
    private static final int[] LEGS = {0xD3A052, 0x3B4249, 0xC6D0D3, 0xD3A052, 0x48DCE6};
+   private static final int[] JAW = {0xD3A052, 0x3B4249, 0xC6D0D3, 0xD3A052, 0x48DCE6};
    private static final int[] TAIL = {0xD3A052, 0x3B4249, 0xC6D0D3, 0x919EA3, 0x9BE83A};
    private static final List<List<String>> FOLLOW = List.of(
       List.of("cyber_right_arm:forearm", "cyber_left_arm:forearm", "cyber_right_arm:shoulder", "cyber_left_arm:shoulder", "mantis_blades:blades"),
@@ -47,7 +48,7 @@ public final class ImplantPaint {
    public static int original(String implant, String part) {
       Player player = Minecraft.getInstance().player;
       ImplantColors colors = player == null ? ImplantColors.EMPTY : player.getData(PlayerData.IMPLANT_COLORS);
-      return fallback(colors, implant, Math.max(0, List.of(NAMES).indexOf(part)));
+      return fallback(colors, implant, part.equals(PaintParts.HOLOGRAM) ? LIGHTS : Math.max(0, List.of(NAMES).indexOf(part)));
    }
 
    private static int fallback(ImplantColors colors, String implant, int part) {
@@ -57,6 +58,6 @@ public final class ImplantPaint {
             return color;
          }
       }
-      return (implant.equals(PaintParts.TAIL) ? TAIL : LEGS)[part];
+      return (implant.equals(PaintParts.TAIL) ? TAIL : implant.equals(PaintParts.JAW) ? JAW : LEGS)[part];
    }
 }

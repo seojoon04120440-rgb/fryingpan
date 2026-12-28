@@ -21,7 +21,8 @@ public enum Retro {
    HEAT_CONVERTER(ImplantCategory.INTEGUMENTARY_SYSTEM, 16),
    INDUCTOR(ImplantCategory.INTEGUMENTARY_SYSTEM, 12),
    MANTID_STRIDERS(ImplantCategory.LEGS, 24),
-   SCORPION_TAIL(ImplantCategory.SKELETON, 22);
+   SCORPION_TAIL(ImplantCategory.SKELETON, 22),
+   HOLO_MANDIBLES(ImplantCategory.FACE, 18);
 
    public final ImplantCategory category;
    public final int defaultCapacity;

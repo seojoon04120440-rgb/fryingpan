@@ -36,13 +36,22 @@ T = {
  'scorpion_tail': (('Scorpion Tail', '전갈 꼬리'),
    ['When you attack, the tail strikes with you', 'for %1$s damage at a nearby enemy.', 'Every third strike deals %2$s and injects venom:', '%4$s damage per second for %3$s s, and slowed.', 'Finishes a Mantid Striders pounce.'],
    ['공격하면 꼬리가 가까운 적을 같이 찔러', '피해 %1$s을 줍니다.', '세 번째마다 피해 %2$s과 함께 독을 넣어', '%3$s초 동안 1초에 %4$s씩 피해를 주고 느리게 합니다.', '만티드 스트라이더로 덮치면 마무리를 꼬리로 찍습니다.']),
+ 'holo_mandibles': (('Holo Mandibles', '홀로 맨디블'),
+   ['Mandibles snatch food when you are hungry,', 'hands free. Never raw or spoiled food.', 'Attack a close enemy to bite for %1$s damage:', 'it staggers and loses half its armor for %2$s s,', 'then the Scorpion Tail stings it.', 'Bite cooldown: %3$s s. Draw its hologram in Customize.'],
+   ['배고프면 집게가 음식을 낚아채 먹습니다. 손은 자유롭습니다.', '날고기와 상한 음식은 먹지 않습니다.', '가까운 적을 공격하면 물어서 피해 %1$s을 주고', '경직시키며 %2$s초 동안 방어력을 절반으로 깎습니다.', '전갈 꼬리가 있으면 바로 독침이 이어집니다.', '물기 재사용 대기시간 %3$s초. 홀로그램은 꾸미기에서 그립니다.']),
 }
-KIND = {'skeleton': ('Skeletal Implant', '골격 임플란트'), 'legs': ('Leg Implant', '다리 임플란트'), 'circulatory_system': ('Circulatory Implant', '순환계 임플란트'), 'frontal_cortex': ('Frontal Cortex Implant', '전두엽 임플란트'),
+KIND = {'face': ('Facial Implant', '얼굴 임플란트'), 'skeleton': ('Skeletal Implant', '골격 임플란트'), 'legs': ('Leg Implant', '다리 임플란트'), 'circulatory_system': ('Circulatory Implant', '순환계 임플란트'), 'frontal_cortex': ('Frontal Cortex Implant', '전두엽 임플란트'),
         'nervous_system': ('Nervous System Implant', '신경계 임플란트'), 'integumentary_system': ('Integumentary Implant', '외피계 임플란트')}
 for i, code in enumerate(['en_us', 'ko_kr']):
     d = {'itemGroup.retrochrome': 'Retro Chrome', 'key.categories.retrochrome': 'Retro Chrome',
          'key.retrochrome.air_dodge': ['Air Dodge (Maneuvering System)', '공중 회피 (기동 시스템)'][i],
          'tooltip.retrochrome.capacity': ['Cyberware Capacity: %s', '사이버웨어 용량: %s'][i],
+         'effect.retrochrome.crushed': ['Armor Crushed', '방어 파쇄'][i], 'effect.retrochrome.staggered': ['Staggered', '경직'][i],
+         'screen.chromeware.part.holo_mandibles.shells': ['Shells', '덮개'][i], 'screen.chromeware.part.holo_mandibles.frame': ['Frame', '뼈대'][i],
+         'screen.chromeware.part.holo_mandibles.blades': ['Mandibles', '집게'][i], 'screen.chromeware.part.holo_mandibles.lights': ['Glow', '빛'][i],
+         'screen.chromeware.part.holo_mandibles.hologram': ['Hologram', '홀로그램'][i],
+         **{f'screen.retrochrome.mood.{k}': v[i] for k, v in dict(idle=('Idle', '평소'), eat=('Eat', '식사'), fight=('Fight', '전투'), hurt=('Hurt', '다침'), hungry=('Food', '허기')).items()},
+         **{f'screen.retrochrome.tool.{k}': v[i] for k, v in dict(face=('Face', '표정'), clear=('Clear', '지우기'), reset=('Reset', '원래대로')).items()},
          'effect.retrochrome.scorpion_venom': ['Scorpion Venom', '전갈 독'][i],
          'screen.chromeware.part.mantid_striders.shells': ['Shells', '덮개'][i],
          'screen.chromeware.part.mantid_striders.frame': ['Frame', '뼈대'][i],
@@ -82,7 +91,9 @@ w('data/retrochrome/tags/damage_type/shock.json', {'values': ['#minecraft:is_lig
 MC = {
  'mantid_striders': (['BBMBB', 'GP PG', 'CI IC', ' P P ', ' S S '], dict(B=B, M=Pm, G=C+'sturdy_sheet', P=C+'piston_extension_pole', C=C+'cogwheel', I=I, S=M+'iron_sword')),
  'scorpion_tail': ([' BNB ', 'GB BG', 'N   N', 'V   B', 'S  BN', '  MBG'], dict(B=B, N=M+'chain', G=C+'sturdy_sheet', V=M+'fermented_spider_eye', S=M+'iron_sword', M=Pm)),
+ 'holo_mandibles': (['B   B', 'G M G', 'BPEPB', ' S S '], dict(B=B, G=C+'sturdy_sheet', M=Pm, P=C+'piston_extension_pole', E=C+'electron_tube', S=M+'shears')),
 }
+w('data/retrochrome/tags/item/jaw_refuses.json', {'values': ['minecraft:spider_eye', 'minecraft:rotten_flesh', 'minecraft:poisonous_potato', 'minecraft:pufferfish']})
 for k, (pat, key) in MC.items():
     w(f'data/retrochrome/recipe/{k}.json', {'type': 'create:mechanical_crafting', 'accept_mirrored': True, 'category': 'misc', 'pattern': pat,
       'key': {a: {'item': b} for a, b in key.items()}, 'result': {'id': f'retrochrome:{k}', 'count': 1}, 'show_notification': False})

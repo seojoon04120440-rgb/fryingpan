@@ -1,4 +1,4 @@
-"""Retro Chrome 아이템 그림 10장 (16x16). 글자 하나가 점 하나."""
+"""Retro Chrome 아이템 그림 11장 (16x16). 글자 하나가 점 하나."""
 from pathlib import Path
 from PIL import Image
 P = {'.': None,
@@ -189,6 +189,24 @@ A['scorpion_tail'] = """
 ....il.adcba....
 .....i.aaaa.....
 """
+A['holo_mandibles'] = """
+................
+..aa........aa..
+.acba......abca.
+adcba......abcda
+acbaaiiiiiiaabca
+acbaijjjjjjiabca
+.abaimnmmnmiaba.
+.aaaimonnomiaaa.
+.ikaimmoommiaki.
+.ilkaiiiiiiakli.
+.illkaccccaklli.
+..illkabbakllI..
+...illkaakllI...
+....illiillI....
+.....ilIIlI.....
+......iI.I......
+""".replace('I', 'i')
 out = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/retrochrome/textures/item'
 out.mkdir(parents=True, exist_ok=True)
 sheet = Image.new('RGB', (4 * 200, 3 * 200), (139, 139, 139))
@@ -245,3 +263,34 @@ for y, row in enumerate(V):
     for x, ch in enumerate(row):
         if P[ch]: eff.putpixel((x + 1, y + 1), rgb(P[ch]) + (255,))
 fx = out.parent / 'mob_effect'; fx.mkdir(exist_ok=True); eff.save(fx / 'scorpion_venom.png')
+
+for name, tone, art in [('crushed', ('5e3420', 'd0662e', 'ffb27a'), """
+.oooooooooooo.
+.oAAAAA..AAAo.
+.oAAAA..AAAAo.
+.oAAAAA..AAAo.
+.oAAA...AAAAo.
+.oAAAAA..AABo.
+..oAAAA.AABo..
+..oAAA..ABBo..
+...oAAA.BBo...
+....oA..Bo....
+.....oABo.....
+......oo......"""), ('staggered', ('3a3f46', 'cdd8d8', 'ffffff'), """
+......A.......
+..A...A...A...
+...A..A..A....
+....A...A.....
+..............
+AAA..ooo..AAA.
+....oBBBo.....
+..A.oBBBo.A...
+.A...ooo...A..
+A.....A.....A.
+......A.......
+......A.......""")]:
+    im = Image.new('RGBA', (18, 18))
+    for y, row in enumerate(art.strip().split()):
+        for x, ch in enumerate(row):
+            if ch != '.': im.putpixel((x + 2, y + 3), rgb(tone['oAB'.index(ch)]) + (255,))
+    im.save(fx / f'{name}.png')

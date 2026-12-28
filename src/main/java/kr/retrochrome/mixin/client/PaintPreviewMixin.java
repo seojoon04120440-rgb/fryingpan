@@ -8,6 +8,7 @@ import kr.retrochrome.PaintParts;
 import kr.retrochrome.Retro;
 import kr.retrochrome.client.ChromePen;
 import kr.retrochrome.client.ImplantPaint;
+import kr.retrochrome.client.jaw.JawLayer;
 import kr.retrochrome.client.strider.StriderLegs;
 import kr.retrochrome.client.tail.TailLayer;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,6 +28,8 @@ public abstract class PaintPreviewMixin {
    private static void retrochrome$yaw(String implant, CallbackInfoReturnable<Float> cir) {
       if (implant.equals(PaintParts.TAIL)) {
          cir.setReturnValue(75.0F);
+      } else if (implant.equals(PaintParts.JAW)) {
+         cir.setReturnValue(25.0F);
       }
    }
 
@@ -46,17 +49,22 @@ public abstract class PaintPreviewMixin {
       pose.scale(size, size, -size);
       pose.mulPose(Axis.XP.rotationDegrees(-pitch));
       pose.mulPose(Axis.YP.rotationDegrees(yaw));
-      float fit = tail ? 0.46F : 0.72F;
+      boolean jaw = implant.equals(PaintParts.JAW);
+      float fit = tail ? 0.46F : jaw ? 0.82F : 0.72F;
       pose.scale(fit, fit, fit);
       Lighting.setupForEntityInInventory();
-      ChromePen pen = new ChromePen(
-         pose.last(), graphics.bufferSource().getBuffer(RenderType.entityCutoutNoCull(ChromePen.TEXTURE)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-         ImplantPaint.colors(colors, tail ? Retro.SCORPION_TAIL : Retro.MANTID_STRIDERS)
-      );
-      if (tail) {
-         TailLayer.preview(pen);
+      int[] paint = ImplantPaint.colors(colors, tail ? Retro.SCORPION_TAIL : jaw ? Retro.HOLO_MANDIBLES : Retro.MANTID_STRIDERS);
+      if (jaw) {
+         JawLayer.preview(pose, graphics.bufferSource(), player, paint);
       } else {
-         StriderLegs.preview(pen);
+         ChromePen pen = new ChromePen(
+            pose.last(), graphics.bufferSource().getBuffer(RenderType.entityCutoutNoCull(ChromePen.TEXTURE)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, paint
+         );
+         if (tail) {
+            TailLayer.preview(pen);
+         } else {
+            StriderLegs.preview(pen);
+         }
       }
       graphics.flush();
       Lighting.setupFor3DItems();

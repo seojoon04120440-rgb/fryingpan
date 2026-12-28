@@ -22,6 +22,12 @@ public final class RetroConfig {
    public static final ModConfigSpec.DoubleValue HEAT_DAMAGE;
    public static final ModConfigSpec.DoubleValue INDUCTOR_ARMOR;
    public static final ModConfigSpec.DoubleValue INDUCTOR_SECONDS;
+   public static final ModConfigSpec.DoubleValue JAW_RANGE;
+   public static final ModConfigSpec.DoubleValue JAW_DAMAGE;
+   public static final ModConfigSpec.DoubleValue JAW_COOLDOWN;
+   public static final ModConfigSpec.DoubleValue JAW_CRUSH_SECONDS;
+   public static final ModConfigSpec.DoubleValue JAW_STAGGER_SECONDS;
+   public static final ModConfigSpec.DoubleValue JAW_EAT_SECONDS;
    public static final ModConfigSpec.DoubleValue TAIL_RANGE;
    public static final ModConfigSpec.DoubleValue STAB_DAMAGE;
    public static final ModConfigSpec.DoubleValue STING_DAMAGE;
@@ -92,6 +98,13 @@ public final class RetroConfig {
       TAIL_COOLDOWN = b.comment("Shortest time between two stabs").defineInRange("cooldown_seconds", 0.4, 0.0, 600.0);
       VENOM_SECONDS = b.defineInRange("venom_seconds", 5.0, 0.0, 600.0);
       VENOM_DAMAGE = b.comment("Venom damage per second; works on undead too").defineInRange("venom_damage_per_second", 2.0, 0.0, 1000.0);
+      b.pop().push("holo_mandibles");
+      JAW_RANGE = b.defineInRange("bite_range", 3.0, 0.5, 16.0);
+      JAW_DAMAGE = b.defineInRange("bite_damage", 5.0, 0.0, 1000.0);
+      JAW_COOLDOWN = b.defineInRange("bite_cooldown_seconds", 4.0, 0.0, 600.0);
+      JAW_CRUSH_SECONDS = b.comment("How long a bitten target loses half its armor").defineInRange("crush_seconds", 5.0, 0.0, 600.0);
+      JAW_STAGGER_SECONDS = b.comment("How long a bitten target cannot move or strike; not for bosses").defineInRange("stagger_seconds", 1.0, 0.0, 60.0);
+      JAW_EAT_SECONDS = b.comment("Shortest time between two automatic meals").defineInRange("eat_interval_seconds", 1.5, 0.8, 600.0);
       b.pop();
       SPEC = b.build();
    }
