@@ -13,6 +13,7 @@ import kr.retrochrome.client.strider.StrideControl;
 import kr.retrochrome.client.strider.StriderLegs;
 import kr.retrochrome.client.tail.TailLayer;
 import kr.retrochrome.client.jaw.JawLayer;
+import kr.retrochrome.client.shotgun.ShotgunLayer;
 import kr.retrochrome.strider.Strides;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -53,6 +54,7 @@ public final class RetroClient {
                renderer.addLayer(new StriderLegs(renderer));
                renderer.addLayer(new TailLayer(renderer));
                renderer.addLayer(new JawLayer(renderer));
+               renderer.addLayer(new ShotgunLayer(renderer));
             }
          }
       });
@@ -126,6 +128,7 @@ public final class RetroClient {
          case HEAT_CONVERTER -> new Object[]{good(percent(RetroConfig.HEAT_DAMAGE))};
          case INDUCTOR -> new Object[]{good(percent(RetroConfig.INDUCTOR_ARMOR)), good(number(RetroConfig.get(RetroConfig.INDUCTOR_SECONDS)))};
          case MANTID_STRIDERS -> new Object[]{good(percent(RetroConfig.GALLOP_MAX)), good(number(RetroConfig.get(RetroConfig.POUNCE_DAMAGE)))};
+         case ARM_SHOTGUN -> new Object[]{number(RetroConfig.get(RetroConfig.SHOTGUN_LOAD))};
          case HOLO_MANDIBLES -> new Object[]{
             good(number(RetroConfig.get(RetroConfig.JAW_DAMAGE))), good(number(RetroConfig.get(RetroConfig.JAW_CRUSH_SECONDS))), number(RetroConfig.get(RetroConfig.JAW_COOLDOWN))
          };

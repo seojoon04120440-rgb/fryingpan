@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="retrochrome"
-version="1.4.1"
+version="1.5.0"
 displayName="Retro Chrome (Chromeware Add-on)"
 authors="seojoon"
 description='''
@@ -40,5 +40,12 @@ config="retrochrome.mixins.json"
     modId="chromeware"
     type="required"
     versionRange="[1.5.5,1.6)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.retrochrome]]
+    modId="tacz"
+    type="optional"
+    versionRange="[1.2.0,)"
     ordering="AFTER"
     side="BOTH"

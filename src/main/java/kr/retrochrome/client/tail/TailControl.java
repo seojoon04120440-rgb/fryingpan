@@ -6,6 +6,7 @@ import kr.retrochrome.RetroChrome;
 import kr.retrochrome.RetroConfig;
 import kr.retrochrome.client.ChromePen;
 import kr.retrochrome.client.ImplantPaint;
+import kr.retrochrome.shotgun.Shotgun;
 import kr.retrochrome.strider.Strides;
 import kr.retrochrome.strider.Strides.Mode;
 import kr.retrochrome.tail.Tail;
@@ -41,7 +42,7 @@ public final class TailControl {
    public static void click(InputEvent.InteractionKeyMappingTriggered event) {
       Minecraft minecraft = Minecraft.getInstance();
       LocalPlayer player = minecraft.player;
-      if (player == null || !event.isAttack() || player.isSpectator() || !Retro.SCORPION_TAIL.active(player)) {
+      if (player == null || !event.isAttack() || player.isSpectator() || Shotgun.out(player) || !Retro.SCORPION_TAIL.active(player)) {
          return;
       }
       HitResult hit = minecraft.hitResult;

@@ -39,13 +39,21 @@ T = {
  'holo_mandibles': (('Holo Mandibles', '홀로 맨디블'),
    ['Mandibles snatch food when you are hungry,', 'hands free. Never raw or spoiled food.', 'Attack a close enemy to bite for %1$s damage:', 'it staggers and loses half its armor for %2$s s,', 'then the Scorpion Tail stings it.', 'Bite cooldown: %3$s s. Draw its hologram in Customize.'],
    ['배고프면 집게가 음식을 낚아채 먹습니다. 손은 자유롭습니다.', '날고기와 상한 음식은 먹지 않습니다.', '가까운 적을 공격하면 물어서 피해 %1$s을 주고', '경직시키며 %2$s초 동안 방어력을 절반으로 깎습니다.', '전갈 꼬리가 있으면 바로 독침이 이어집니다.', '물기 재사용 대기시간 %3$s초. 홀로그램은 꾸미기에서 그립니다.']),
+ 'arm_shotgun': (('Built-in Shotgun', '내장형 샷건'),
+   ['A double barrel hidden in one forearm. Fit one per arm.', 'The arm cyberware key slides it out.', 'Left click fires the right arm, right click the left.', 'Two shells each, reloaded by itself in %1$s s', 'from 12 gauge shells or ammo boxes.', 'Fires while galloping and leaping.'],
+   ['팔뚝에 숨은 쌍열 샷건입니다. 팔마다 하나씩 답니다.', '팔 사이버웨어 키로 펴고 접습니다.', '좌클릭은 오른팔, 우클릭은 왼팔이 쏩니다.', '팔마다 두 발. 다 쏘면 %1$s초 만에 스스로 채웁니다.', '12게이지 탄약이나 탄약상자를 씁니다.', '네 발로 달리거나 뛰어오르면서도 쏩니다.']),
 }
-KIND = {'face': ('Facial Implant', '얼굴 임플란트'), 'skeleton': ('Skeletal Implant', '골격 임플란트'), 'legs': ('Leg Implant', '다리 임플란트'), 'circulatory_system': ('Circulatory Implant', '순환계 임플란트'), 'frontal_cortex': ('Frontal Cortex Implant', '전두엽 임플란트'),
+KIND = {'hands': ('Arm Implant', '팔 임플란트'), 'face': ('Facial Implant', '얼굴 임플란트'), 'skeleton': ('Skeletal Implant', '골격 임플란트'), 'legs': ('Leg Implant', '다리 임플란트'), 'circulatory_system': ('Circulatory Implant', '순환계 임플란트'), 'frontal_cortex': ('Frontal Cortex Implant', '전두엽 임플란트'),
         'nervous_system': ('Nervous System Implant', '신경계 임플란트'), 'integumentary_system': ('Integumentary Implant', '외피계 임플란트')}
 for i, code in enumerate(['en_us', 'ko_kr']):
     d = {'itemGroup.retrochrome': 'Retro Chrome', 'key.categories.retrochrome': 'Retro Chrome',
          'key.retrochrome.air_dodge': ['Air Dodge (Maneuvering System)', '공중 회피 (기동 시스템)'][i],
          'tooltip.retrochrome.capacity': ['Cyberware Capacity: %s', '사이버웨어 용량: %s'][i],
+         'screen.chromeware.part.arm_shotgun.shells': ['Shells', '덮개'][i],
+         'screen.chromeware.part.arm_shotgun.frame': ['Frame', '뼈대'][i],
+         'screen.chromeware.part.arm_shotgun.blades': ['Barrels', '총열'][i],
+         'screen.chromeware.part.arm_shotgun.top_plates': ['Hulls', '탄피'][i],
+         'screen.chromeware.part.arm_shotgun.lights': ['Lights', '불빛'][i],
          'effect.retrochrome.crushed': ['Armor Crushed', '방어 파쇄'][i], 'effect.retrochrome.staggered': ['Staggered', '경직'][i],
          'screen.chromeware.part.holo_mandibles.shells': ['Shells', '덮개'][i], 'screen.chromeware.part.holo_mandibles.frame': ['Frame', '뼈대'][i],
          'screen.chromeware.part.holo_mandibles.blades': ['Mandibles', '집게'][i], 'screen.chromeware.part.holo_mandibles.lights': ['Glow', '빛'][i],
@@ -92,8 +100,10 @@ MC = {
  'mantid_striders': (['BBMBB', 'GP PG', 'CI IC', ' P P ', ' S S '], dict(B=B, M=Pm, G=C+'sturdy_sheet', P=C+'piston_extension_pole', C=C+'cogwheel', I=I, S=M+'iron_sword')),
  'scorpion_tail': ([' BNB ', 'GB BG', 'N   N', 'V   B', 'S  BN', '  MBG'], dict(B=B, N=M+'chain', G=C+'sturdy_sheet', V=M+'fermented_spider_eye', S=M+'iron_sword', M=Pm)),
  'holo_mandibles': (['B   B', 'G M G', 'BPEPB', ' S S '], dict(B=B, G=C+'sturdy_sheet', M=Pm, P=C+'piston_extension_pole', E=C+'electron_tube', S=M+'shears')),
+ 'arm_shotgun': (['BBBG ', 'PPPMC', 'PPPFC', 'BBBG '], dict(B=B, G=C+'sturdy_sheet', P=C+'fluid_pipe', M=Pm, C=C+'cogwheel', F=M+'flint_and_steel')),
 }
 w('data/retrochrome/tags/item/jaw_refuses.json', {'values': ['minecraft:spider_eye', 'minecraft:rotten_flesh', 'minecraft:poisonous_potato', 'minecraft:pufferfish']})
 for k, (pat, key) in MC.items():
     w(f'data/retrochrome/recipe/{k}.json', {'type': 'create:mechanical_crafting', 'accept_mirrored': True, 'category': 'misc', 'pattern': pat,
-      'key': {a: {'item': b} for a, b in key.items()}, 'result': {'id': f'retrochrome:{k}', 'count': 1}, 'show_notification': False})
+      'key': {a: {'item': b} for a, b in key.items()}, 'result': {'id': f'retrochrome:{k}', 'count': 1}, 'show_notification': False,
+      **({'neoforge:conditions': [{'type': 'neoforge:mod_loaded', 'modid': 'tacz'}]} if k == 'arm_shotgun' else {})})

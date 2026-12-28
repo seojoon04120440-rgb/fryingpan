@@ -7,6 +7,7 @@ import kr.retrochrome.RetroConfig;
 import kr.retrochrome.client.ChromePen;
 import kr.retrochrome.client.ImplantPaint;
 import kr.retrochrome.jaw.Jaw;
+import kr.retrochrome.shotgun.Shotgun;
 import kr.retrochrome.strider.Strides;
 import kr.retrochrome.strider.Strides.Mode;
 import kr.retrochrome.tail.Tail;
@@ -42,7 +43,7 @@ public final class JawControl {
    public static void click(InputEvent.InteractionKeyMappingTriggered event) {
       Minecraft minecraft = Minecraft.getInstance();
       LocalPlayer player = minecraft.player;
-      if (player == null || !event.isAttack() || player.isSpectator() || !Retro.HOLO_MANDIBLES.active(player)) {
+      if (player == null || !event.isAttack() || player.isSpectator() || Shotgun.out(player) || !Retro.HOLO_MANDIBLES.active(player)) {
          return;
       }
       HitResult hit = minecraft.hitResult;

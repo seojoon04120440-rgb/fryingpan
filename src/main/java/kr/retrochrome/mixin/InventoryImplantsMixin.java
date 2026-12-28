@@ -13,7 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class InventoryImplantsMixin {
    @Inject(method = "supported", at = @At("HEAD"), cancellable = true)
    private static void retrochrome$supported(ItemStack item, CallbackInfoReturnable<Boolean> result) {
-      if (Retro.of(item) != null) {
+      Retro retro = Retro.of(item);
+      if (retro != null && !retro.arm()) {
          result.setReturnValue(true);
       }
    }
@@ -21,7 +22,7 @@ public abstract class InventoryImplantsMixin {
    @Inject(method = "category", at = @At("HEAD"), cancellable = true)
    private static void retrochrome$category(ItemStack held, CallbackInfoReturnable<Integer> result) {
       Retro retro = Retro.of(held);
-      if (retro != null) {
+      if (retro != null && !retro.arm()) {
          result.setReturnValue(retro.category.index);
       }
    }

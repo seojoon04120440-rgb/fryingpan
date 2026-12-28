@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import kr.retrochrome.client.shotgun.ShotgunAnim;
 import kr.retrochrome.client.strider.StrideAnim;
 import kr.retrochrome.strider.Strides;
 import net.minecraft.client.model.EntityModel;
@@ -38,6 +39,7 @@ public abstract class StridePoseMixin<T extends LivingEntity, M extends EntityMo
    private void retrochrome$stride(T entity, float yaw, float tick, PoseStack stack, MultiBufferSource buffer, int light, CallbackInfo ci) {
       if (entity instanceof AbstractClientPlayer player && this.model instanceof PlayerModel<?> body && !ArmFirstPerson.applies(player)) {
          StrideAnim.pose(player, body, stack, tick);
+         ShotgunAnim.pose(player, body, tick);
          if (StrideAnim.weight(player, tick) > 0.0F) {
             RenderedBodyHitboxes.capture(player, body, stack);
          }

@@ -3,6 +3,11 @@
   "key.categories.retrochrome": "Retro Chrome",
   "key.retrochrome.air_dodge": "Air Dodge (Maneuvering System)",
   "tooltip.retrochrome.capacity": "Cyberware Capacity: %s",
+  "screen.chromeware.part.arm_shotgun.shells": "Shells",
+  "screen.chromeware.part.arm_shotgun.frame": "Frame",
+  "screen.chromeware.part.arm_shotgun.blades": "Barrels",
+  "screen.chromeware.part.arm_shotgun.top_plates": "Hulls",
+  "screen.chromeware.part.arm_shotgun.lights": "Lights",
   "effect.retrochrome.crushed": "Armor Crushed",
   "effect.retrochrome.staggered": "Staggered",
   "screen.chromeware.part.holo_mandibles.shells": "Shells",
@@ -29,6 +34,7 @@
   "screen.chromeware.part.scorpion_tail.blades": "Stinger",
   "screen.chromeware.part.scorpion_tail.lights": "Venom",
   "tooltip.retrochrome.cooldown": "Cooldown: %s s",
+  "tooltip.retrochrome.kind.hands": "Arm Implant",
   "tooltip.retrochrome.kind.face": "Facial Implant",
   "tooltip.retrochrome.kind.skeleton": "Skeletal Implant",
   "tooltip.retrochrome.kind.legs": "Leg Implant",
@@ -79,5 +85,12 @@
   "tooltip.retrochrome.holo_mandibles.3": "Attack a close enemy to bite for %1$s damage:",
   "tooltip.retrochrome.holo_mandibles.4": "it staggers and loses half its armor for %2$s s,",
   "tooltip.retrochrome.holo_mandibles.5": "then the Scorpion Tail stings it.",
-  "tooltip.retrochrome.holo_mandibles.6": "Bite cooldown: %3$s s. Draw its hologram in Customize."
+  "tooltip.retrochrome.holo_mandibles.6": "Bite cooldown: %3$s s. Draw its hologram in Customize.",
+  "item.retrochrome.arm_shotgun": "Built-in Shotgun",
+  "tooltip.retrochrome.arm_shotgun.1": "A double barrel hidden in one forearm. Fit one per arm.",
+  "tooltip.retrochrome.arm_shotgun.2": "The arm cyberware key slides it out.",
+  "tooltip.retrochrome.arm_shotgun.3": "Left click fires the right arm, right click the left.",
+  "tooltip.retrochrome.arm_shotgun.4": "Two shells each, reloaded by itself in %1$s s",
+  "tooltip.retrochrome.arm_shotgun.5": "from 12 gauge shells or ammo boxes.",
+  "tooltip.retrochrome.arm_shotgun.6": "Fires while galloping and leaping."
 }

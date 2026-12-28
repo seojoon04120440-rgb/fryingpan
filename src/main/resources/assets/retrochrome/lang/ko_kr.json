@@ -3,6 +3,11 @@
   "key.categories.retrochrome": "Retro Chrome",
   "key.retrochrome.air_dodge": "공중 회피 (기동 시스템)",
   "tooltip.retrochrome.capacity": "사이버웨어 용량: %s",
+  "screen.chromeware.part.arm_shotgun.shells": "덮개",
+  "screen.chromeware.part.arm_shotgun.frame": "뼈대",
+  "screen.chromeware.part.arm_shotgun.blades": "총열",
+  "screen.chromeware.part.arm_shotgun.top_plates": "탄피",
+  "screen.chromeware.part.arm_shotgun.lights": "불빛",
   "effect.retrochrome.crushed": "방어 파쇄",
   "effect.retrochrome.staggered": "경직",
   "screen.chromeware.part.holo_mandibles.shells": "덮개",
@@ -29,6 +34,7 @@
   "screen.chromeware.part.scorpion_tail.blades": "침",
   "screen.chromeware.part.scorpion_tail.lights": "독",
   "tooltip.retrochrome.cooldown": "재사용 대기: %s초",
+  "tooltip.retrochrome.kind.hands": "팔 임플란트",
   "tooltip.retrochrome.kind.face": "얼굴 임플란트",
   "tooltip.retrochrome.kind.skeleton": "골격 임플란트",
   "tooltip.retrochrome.kind.legs": "다리 임플란트",
@@ -79,5 +85,12 @@
   "tooltip.retrochrome.holo_mandibles.3": "가까운 적을 공격하면 물어서 피해 %1$s을 주고",
   "tooltip.retrochrome.holo_mandibles.4": "경직시키며 %2$s초 동안 방어력을 절반으로 깎습니다.",
   "tooltip.retrochrome.holo_mandibles.5": "전갈 꼬리가 있으면 바로 독침이 이어집니다.",
-  "tooltip.retrochrome.holo_mandibles.6": "물기 재사용 대기시간 %3$s초. 홀로그램은 꾸미기에서 그립니다."
+  "tooltip.retrochrome.holo_mandibles.6": "물기 재사용 대기시간 %3$s초. 홀로그램은 꾸미기에서 그립니다.",
+  "item.retrochrome.arm_shotgun": "내장형 샷건",
+  "tooltip.retrochrome.arm_shotgun.1": "팔뚝에 숨은 쌍열 샷건입니다. 팔마다 하나씩 답니다.",
+  "tooltip.retrochrome.arm_shotgun.2": "팔 사이버웨어 키로 펴고 접습니다.",
+  "tooltip.retrochrome.arm_shotgun.3": "좌클릭은 오른팔, 우클릭은 왼팔이 쏩니다.",
+  "tooltip.retrochrome.arm_shotgun.4": "팔마다 두 발. 다 쏘면 %1$s초 만에 스스로 채웁니다.",
+  "tooltip.retrochrome.arm_shotgun.5": "12게이지 탄약이나 탄약상자를 씁니다.",
+  "tooltip.retrochrome.arm_shotgun.6": "네 발로 달리거나 뛰어오르면서도 쏩니다."
 }

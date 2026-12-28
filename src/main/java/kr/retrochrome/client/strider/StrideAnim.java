@@ -100,6 +100,11 @@ public final class StrideAnim {
       return anim == null ? 0.0F : smooth(Mth.lerp(tick, anim.weightO, anim.weight));
    }
 
+   /** 걸음 박자. */
+   public static float gait(Player player, float tick) {
+      return phase(player, tick);
+   }
+
    static float phase(Player player, float tick) {
       StrideAnim anim = ALL.get(player);
       return anim == null ? 0.0F : Mth.lerp(tick, anim.phaseO, anim.phase);

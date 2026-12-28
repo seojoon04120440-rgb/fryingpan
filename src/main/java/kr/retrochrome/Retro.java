@@ -3,6 +3,7 @@ package kr.retrochrome;
 import com.chromeware.cyberware.ImplantCategory;
 import com.chromeware.cyberware.ImplantEffects;
 import com.chromeware.cyberware.Loadout;
+import kr.retrochrome.shotgun.Shotgun;
 import com.chromeware.netrunning.Netrunning;
 import java.util.Locale;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,7 +23,8 @@ public enum Retro {
    INDUCTOR(ImplantCategory.INTEGUMENTARY_SYSTEM, 12),
    MANTID_STRIDERS(ImplantCategory.LEGS, 24),
    SCORPION_TAIL(ImplantCategory.SKELETON, 22),
-   HOLO_MANDIBLES(ImplantCategory.FACE, 18);
+   HOLO_MANDIBLES(ImplantCategory.FACE, 18),
+   ARM_SHOTGUN(ImplantCategory.HANDS, 20);
 
    public final ImplantCategory category;
    public final int defaultCapacity;
@@ -49,12 +51,17 @@ public enum Retro {
       return null;
    }
 
+   /** 칸이 아니라 팔에 직접 다는 장비인가. */
+   public boolean arm() {
+      return this == ARM_SHOTGUN;
+   }
+
    public int capacity() {
       return RetroConfig.capacity(this);
    }
 
    public boolean installed(LivingEntity user) {
-      return Loadout.get(user).has(this.id);
+      return this.arm() ? Shotgun.installed(user) : Loadout.get(user).has(this.id);
    }
 
    /** 설치돼 있고, 몸이 멀쩡하고, 해킹으로 고장 나지 않았을 때만 참. */

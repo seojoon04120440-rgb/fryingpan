@@ -12,7 +12,11 @@
     "SandevistanImplantMixin",
     "SandevistanMixin",
     "HideModelMixin",
-    "PaintValidMixin"
+    "PaintValidMixin",
+    "ArmShotgunControlMixin",
+    "ArmShotgunInstallMixin",
+    "ArmShotgunRetractMixin",
+    "ArmShotgunSlotMixin"
   ],
   "injectors": {
     "defaultRequire": 1

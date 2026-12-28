@@ -5,7 +5,10 @@ import com.chromeware.compat.guns.GunCyberware;
 import com.chromeware.mantis.MantisImplant;
 import kr.retrochrome.RetroChrome;
 import kr.retrochrome.RetroConfig;
+import kr.retrochrome.client.shotgun.ShotgunControl;
+import kr.retrochrome.shotgun.Shotgun;
 import kr.retrochrome.strider.Strides;
+import net.minecraft.world.entity.HumanoidArm;
 import kr.retrochrome.strider.Strides.Mode;
 import kr.retrochrome.strider.Strides.State;
 import net.minecraft.client.Minecraft;
@@ -119,8 +122,9 @@ public final class StrideControl {
       }
       // 블레이드를 펴면 우클릭은 왼팔 칼날이라, 도약 중에는 일어서지 않고 덮치기로 쓴다.
       boolean airborne = state.mode() == Mode.LEAP || state.mode() == Mode.WALL || state.mode() == Mode.POUNCE;
-      boolean use = minecraft.screen == null && minecraft.options.keyUse.isDown() && !(airborne && MantisImplant.deployed(player)) || player.isUsingItem() || GunCyberware.aiming(player);
-      boolean hands = use || minecraft.screen == null && minecraft.options.keyAttack.isDown();
+      // 샷건을 편 팔의 클릭은 발사라서, 질주와 도약을 끊지 않는다.
+      boolean use = minecraft.screen == null && minecraft.options.keyUse.isDown() && !Shotgun.out(player, HumanoidArm.LEFT) && !(airborne && MantisImplant.deployed(player)) || player.isUsingItem() || GunCyberware.aiming(player);
+      boolean hands = use || minecraft.screen == null && minecraft.options.keyAttack.isDown() && !Shotgun.out(player, HumanoidArm.RIGHT);
       boolean forward = player.input.forwardImpulse > 0.1F;
       if (player.onGround()) {
          wallUsed = 0;
@@ -293,7 +297,7 @@ public final class StrideControl {
    @SubscribeEvent(priority = EventPriority.HIGHEST)
    public static void click(InputEvent.InteractionKeyMappingTriggered event) {
       LocalPlayer player = Minecraft.getInstance().player;
-      if (player == null || player != owner || Scanner.active()
+      if (player == null || player != owner || Scanner.active() || ShotgunControl.owns(player, event)
          || !event.isAttack() && !(event.isUseItem() && MantisImplant.deployed(player))) {
          return;
       }

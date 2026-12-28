@@ -136,6 +136,6 @@ public abstract class PaintPageMixin {
    }
 
    private static Retro retrochrome$of(String implant) {
-      return implant.equals(PaintParts.TAIL) ? Retro.SCORPION_TAIL : implant.equals(PaintParts.JAW) ? Retro.HOLO_MANDIBLES : Retro.MANTID_STRIDERS;
+      return implant.equals(PaintParts.TAIL) ? Retro.SCORPION_TAIL : implant.equals(PaintParts.JAW) ? Retro.HOLO_MANDIBLES : implant.equals(PaintParts.SHOTGUN) ? Retro.ARM_SHOTGUN : Retro.MANTID_STRIDERS;
    }
 }

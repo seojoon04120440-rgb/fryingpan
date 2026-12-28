@@ -22,6 +22,8 @@ public final class RetroConfig {
    public static final ModConfigSpec.DoubleValue HEAT_DAMAGE;
    public static final ModConfigSpec.DoubleValue INDUCTOR_ARMOR;
    public static final ModConfigSpec.DoubleValue INDUCTOR_SECONDS;
+   public static final ModConfigSpec.DoubleValue SHOTGUN_LOAD;
+   public static final ModConfigSpec.DoubleValue SHOTGUN_DAMAGE;
    public static final ModConfigSpec.DoubleValue JAW_RANGE;
    public static final ModConfigSpec.DoubleValue JAW_DAMAGE;
    public static final ModConfigSpec.DoubleValue JAW_COOLDOWN;
@@ -105,6 +107,9 @@ public final class RetroConfig {
       JAW_CRUSH_SECONDS = b.comment("How long a bitten target loses half its armor").defineInRange("crush_seconds", 5.0, 0.0, 600.0);
       JAW_STAGGER_SECONDS = b.comment("How long a bitten target cannot move or strike; not for bosses").defineInRange("stagger_seconds", 1.0, 0.0, 60.0);
       JAW_EAT_SECONDS = b.comment("Shortest time between two automatic meals").defineInRange("eat_interval_seconds", 1.5, 0.8, 600.0);
+      b.pop().push("arm_shotgun");
+      SHOTGUN_LOAD = b.comment("Automatic reload time of one arm").defineInRange("reload_seconds", 1.8, 0.2, 60.0);
+      SHOTGUN_DAMAGE = b.comment("Multiplier on the damage of TaCZ's short double barrel").defineInRange("damage_multiplier", 1.0, 0.0, 100.0);
       b.pop();
       SPEC = b.build();
    }

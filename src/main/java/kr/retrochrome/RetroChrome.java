@@ -5,6 +5,7 @@ import com.chromeware.cyberware.ImplantEffects;
 import kr.retrochrome.strider.Strides;
 import kr.retrochrome.tail.Tail;
 import kr.retrochrome.jaw.Jaw;
+import kr.retrochrome.shotgun.Shotgun;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import java.util.EnumMap;
 import java.util.Map;
@@ -37,7 +38,12 @@ public final class RetroChrome {
       TABS.register("implants", () -> CreativeModeTab.builder()
          .title(Component.translatable("itemGroup.retrochrome"))
          .icon(() -> IMPLANTS.get(Retro.SYNAPTIC_ACCELERATOR).toStack())
-         .displayItems((parameters, output) -> IMPLANTS.values().forEach(output::accept))
+         .displayItems((parameters, output) -> IMPLANTS.forEach((retro, item) -> {
+            // TaCZ 가 없으면 샷건은 목록에도 조합법에도 나오지 않는다.
+            if (!retro.arm() || Shotgun.available()) {
+               output.accept(item);
+            }
+         }))
          .build());
    }
 
@@ -47,6 +53,7 @@ public final class RetroChrome {
       Strides.register(bus);
       Tail.register(bus);
       Jaw.register(bus);
+      Shotgun.register(bus);
       container.registerConfig(ModConfig.Type.SERVER, RetroConfig.SPEC);
       bus.addListener(RetroChrome::setup);
       bus.addListener(RetroChrome::payloads);
@@ -71,10 +78,11 @@ public final class RetroChrome {
    }
 
    private static void payloads(RegisterPayloadHandlersEvent event) {
-      PayloadRegistrar registrar = event.registrar("4");
+      PayloadRegistrar registrar = event.registrar("5");
       Strides.payloads(registrar);
       Tail.payloads(registrar);
       Jaw.payloads(registrar);
+      Shotgun.payloads(registrar);
       registrar.playToServer(AirDodge.Request.TYPE, AirDodge.Request.CODEC, (request, context) -> {
          if (context.player() instanceof ServerPlayer player) {
             AirDodge.serve(player, request);

@@ -3,7 +3,9 @@ package kr.retrochrome.client.strider;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import kr.retrochrome.RetroChrome;
+import kr.retrochrome.client.shotgun.ShotgunControl;
 import kr.retrochrome.strider.Strides;
+import net.minecraft.world.entity.HumanoidArm;
 import kr.retrochrome.strider.Strides.Mode;
 import kr.retrochrome.strider.Strides.State;
 import net.minecraft.client.Minecraft;
@@ -46,6 +48,9 @@ public final class StrideView {
       float grip = StrideAnim.pounce(player, tick);
       PlayerRenderer renderer = (PlayerRenderer)Minecraft.getInstance().getEntityRenderDispatcher().<net.minecraft.client.player.AbstractClientPlayer>getRenderer(player);
       for (float side : new float[]{1.0F, -1.0F}) {
+         if (ShotgunControl.shows(player, side > 0.0F ? HumanoidArm.RIGHT : HumanoidArm.LEFT, tick)) {
+            continue;
+         }
          float turn = (cycle + (side > 0.0F ? 0.63F : 0.5F)) * Mth.TWO_PI;
          float reach = Mth.cos(turn) * 0.28F * (1.0F - leap);
          float lift = Math.max(0.0F, Mth.sin(turn)) * 0.16F * (1.0F - leap);

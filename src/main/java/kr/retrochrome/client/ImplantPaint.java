@@ -18,6 +18,7 @@ public final class ImplantPaint {
    public static final int LIGHTS = 4;
    private static final String[] NAMES = {"shells", "frame", "blades", "top_plates", "lights"};
    private static final int[] LEGS = {0xD3A052, 0x3B4249, 0xC6D0D3, 0xD3A052, 0x48DCE6};
+   private static final int[] SHOTGUN = {0xD3A052, 0x2B3036, 0x66717A, 0xC8372D, 0x48DCE6};
    private static final int[] JAW = {0xD3A052, 0x3B4249, 0xC6D0D3, 0xD3A052, 0x48DCE6};
    private static final int[] TAIL = {0xD3A052, 0x3B4249, 0xC6D0D3, 0x919EA3, 0x9BE83A};
    private static final List<List<String>> FOLLOW = List.of(
@@ -52,12 +53,14 @@ public final class ImplantPaint {
    }
 
    private static int fallback(ImplantColors colors, String implant, int part) {
-      for (String key : FOLLOW.get(part)) {
+      // 샷건의 총열과 탄피는 칼날 색을 따라가면 어색해서 제 색을 쓴다.
+      List<String> follow = implant.equals(PaintParts.SHOTGUN) && (part == BLADES || part == PLATES) ? List.of() : FOLLOW.get(part);
+      for (String key : follow) {
          Integer color = colors.colors().get(key);
          if (color != null) {
             return color;
          }
       }
-      return (implant.equals(PaintParts.TAIL) ? TAIL : implant.equals(PaintParts.JAW) ? JAW : LEGS)[part];
+      return (implant.equals(PaintParts.TAIL) ? TAIL : implant.equals(PaintParts.JAW) ? JAW : implant.equals(PaintParts.SHOTGUN) ? SHOTGUN : LEGS)[part];
    }
 }
