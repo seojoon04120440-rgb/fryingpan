@@ -313,11 +313,13 @@ public final class StrideAnim {
          model.leftSleeve.copyFrom(model.leftArm);
          model.rightSleeve.copyFrom(model.rightArm);
       }
-      if (worn) {
-         follow(model.leftLeg, LEFT);
-         follow(model.rightLeg, RIGHT);
+      if (worn || weight > 0.0F) {
+         follow(model.leftLeg, LEFT, worn ? 1.0F : weight);
+         follow(model.rightLeg, RIGHT, worn ? 1.0F : weight);
          model.leftPants.copyFrom(model.leftLeg);
          model.rightPants.copyFrom(model.rightLeg);
+      }
+      if (worn) {
          model.leftLeg.visible = model.rightLeg.visible = model.leftPants.visible = model.rightPants.visible = false;
       }
    }
@@ -347,17 +349,9 @@ public final class StrideAnim {
       return (player.getPose() == Pose.STANDING || player.getPose() == Pose.CROUCHING) && !player.isPassenger();
    }
 
-   private static void follow(ModelPart part, Leg leg) {
-      Vector3f down = new Vector3f(leg.foot).sub(leg.hip);
-      part.setPos(leg.hip.x, leg.hip.y, leg.hip.z);
-      aim(part, down);
-   }
-
-   private static void aim(ModelPart part, Vector3f direction) {
-      Vector3f unit = new Vector3f(direction).normalize();
-      part.xRot = (float)Math.asin(Mth.clamp(unit.z, -1.0F, 1.0F));
-      part.zRot = (float)Math.atan2(-unit.x, unit.y);
-      part.yRot = 0.0F;
+   private static void follow(ModelPart part, Leg leg, float weight) {
+      Vector3f way = new Vector3f(leg.foot).sub(leg.hip).normalize();
+      place(part, leg.hip.x, leg.hip.y, leg.hip.z, (float)Math.asin(Mth.clamp(way.z, -1.0F, 1.0F)), 0.0F, (float)Math.atan2(-way.x, way.y), weight);
    }
 
    private void orient(AbstractClientPlayer player, PoseStack stack, float tick, float weight) {

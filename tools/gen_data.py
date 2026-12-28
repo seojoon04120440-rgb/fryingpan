@@ -44,6 +44,15 @@ for i, code in enumerate(['en_us', 'ko_kr']):
          'key.retrochrome.air_dodge': ['Air Dodge (Maneuvering System)', '공중 회피 (기동 시스템)'][i],
          'tooltip.retrochrome.capacity': ['Cyberware Capacity: %s', '사이버웨어 용량: %s'][i],
          'effect.retrochrome.scorpion_venom': ['Scorpion Venom', '전갈 독'][i],
+         'screen.chromeware.part.mantid_striders.shells': ['Shells', '덮개'][i],
+         'screen.chromeware.part.mantid_striders.frame': ['Frame', '뼈대'][i],
+         'screen.chromeware.part.mantid_striders.blades': ['Blades', '칼날'][i],
+         'screen.chromeware.part.mantid_striders.lights': ['Lights', '불빛'][i],
+         'screen.chromeware.part.scorpion_tail.shells': ['Shells', '마디'][i],
+         'screen.chromeware.part.scorpion_tail.top_plates': ['Ridge', '등판'][i],
+         'screen.chromeware.part.scorpion_tail.frame': ['Frame', '이음매'][i],
+         'screen.chromeware.part.scorpion_tail.blades': ['Stinger', '침'][i],
+         'screen.chromeware.part.scorpion_tail.lights': ['Venom', '독'][i],
          'tooltip.retrochrome.cooldown': ['Cooldown: %s s', '재사용 대기: %s초'][i]}
     for k, v in KIND.items(): d['tooltip.retrochrome.kind.' + k] = v[i]
     for k, v in T.items():

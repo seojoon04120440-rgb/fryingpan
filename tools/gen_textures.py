@@ -202,63 +202,26 @@ for n, (name, art) in enumerate(A.items()):
     big = im.resize((192, 192), 0); sheet.paste(big, (n % 4 * 200 + 4, n // 4 * 200 + 4), big)
 sheet.save('/home/claude/tools/retro.png')
 
-# 만티드 스트라이더 다리 무늬 (64x64)
+# 다리와 꼬리의 무늬 (64x64). 1x1 ~ 10x10 칸, 색은 게임에서 곱한다
 import random
 random.seed(7)
-T = Image.new('RGBA', (64, 64))
 def rgb(h): return tuple(bytes.fromhex(h))
-def plate(x0, y0, w, h, ramp, rivets=(), seams=(), noise=0.10):
-    """ramp = 어두운 테두리, 그늘, 바탕, 밝은 면, 빛나는 모서리"""
-    dark, shade, base, light, shine = map(rgb, ramp)
-    for y in range(h):
-        for x in range(w):
-            t = x / (w - 1)
-            c = light if t < 0.22 else base if t < 0.68 else shade
-            if x in (0, w - 1) or y in (0, h - 1): c = dark
-            elif x == 1 or y == 1: c = shine if random.random() > 0.25 else light
-            elif x == w - 2 or y == h - 2: c = shade
-            for s in seams:
-                if y == s: c = dark
-                if y == s + 1: c = light
-            k = 1 + random.uniform(-noise, noise * 0.6)
-            T.putpixel((x0 + x, y0 + y), tuple(max(0, min(255, int(v * k))) for v in c) + (255,))
-    for x, y in rivets:
-        T.putpixel((x0 + x, y0 + y), shine + (255,)); T.putpixel((x0 + x + 1, y0 + y), light + (255,))
-        T.putpixel((x0 + x, y0 + y + 1), shade + (255,)); T.putpixel((x0 + x + 1, y0 + y + 1), dark + (255,))
-BR = ('5e3420', 'a8672c', 'dc9f42', 'fbd677', 'fff3bd'); ST = ('2b3036', '535d66', '8b989d', 'aebabd', 'e4eeee')
-DK = ('14171b', '23282d', '343b42', '4a545c', '6d7980'); CU = ('6a2a1a', 'a8482a', 'c85d38', 'df7146', 'ffa583')
-plate(0, 0, 16, 32, BR, [(3, 3), (11, 3), (3, 27), (11, 27)], (9, 22))
-plate(16, 0, 16, 32, ST, [(7, 4), (7, 26)], (14,))
-plate(32, 0, 16, 32, DK, (), (7, 15, 23))
-# 칼날: 한쪽은 벼린 날, 한쪽은 두꺼운 등
-for y in range(32):
-    for x in range(16):
-        c = 'f4ffff' if x < 2 else 'd3dfe0' if x < 5 else '9fadb2' if x < 9 else '6d7a82' if x < 13 else '3a4249'
-        if x == 9 and y % 8 < 5: c = 'dc9f42'
-        k = 1 + random.uniform(-0.07, 0.04)
-        T.putpixel((48 + x, y), tuple(min(255, int(v * k)) for v in rgb(c)) + (255,))
-plate(0, 32, 16, 16, BR, [(7, 7)])
-plate(16, 32, 16, 16, CU, (), (4, 8, 12))
-# 관절 뚜껑: 톱니 테 + 강철 축
-for y in range(16):
-    for x in range(16):
-        dx, dy = x - 7.5, y - 7.5; r = (dx * dx + dy * dy) ** 0.5; lit = (-dx - dy) / 11
-        if r > 6.4: c = 'a8672c' if lit < 0.1 else 'dc9f42'
-        elif r > 5.4: c = '5e3420'
-        elif r > 3.4: c = 'fbd677' if lit > 0.35 else 'dc9f42' if lit > -0.2 else 'a8672c'
-        elif r > 2.6: c = '2b3036'
-        else: c = 'cdd8d8' if lit > 0.05 else '8b989d'
-        T.putpixel((32 + x, 32 + y), rgb(c) + (255,))
-        g = 'c2fff8' if 5 < x < 10 else '2ec4d2' if 2 < x < 13 else '116072'
-        T.putpixel((48 + x, 32 + y), rgb(g) + (255,))
-for y in range(16):
-    for x in range(16):
-        r = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
-        c = '1c5c2c' if x in (0, 15) or y in (0, 15) else 'e6ff9a' if (x * 5 + y * 3) % 17 == 0 or r < 2.5 else 'a4ec3c' if r < 5.5 else '5cb52a'
-        T.putpixel((x, 48 + y), rgb(c) + (255,))
-ent = out.parent / 'entity'; ent.mkdir(exist_ok=True); T.save(ent / 'mantid_striders.png')
-big = Image.new('RGB', (1312, 600), (139, 139, 139)); big.paste(sheet, (0, 0)); t = T.resize((512, 512), 0); big.paste(t, (800, 0), t); big.save('/home/claude/tools/retro.png')
-
+T = Image.new('RGBA', (64, 64)); start = {1: 0}
+for n in range(2, 11): start[n] = start[n - 1] + n - 1
+for w in range(1, 11):
+    for h in range(1, 11):
+        seam = round(h * 0.62) if h >= 4 and w >= 3 else -1
+        for y in range(h):
+            for x in range(w):
+                v = 240 + random.randint(-4, 4)
+                if w >= 3 and h >= 3:
+                    if y == h - 1 or x == w - 1: v -= 26
+                    elif y == 0 or x == 0: v += 11
+                if y == seam: v = 150
+                elif y == seam + 1 and seam > 0 and y < h - 1: v = 250
+                v = max(0, min(255, v)); T.putpixel((start[w] + x, start[h] + y), (v, v, v, 255))
+ent = out.parent / 'entity'; ent.mkdir(exist_ok=True); T.save(ent / 'chrome.png')
+sheet.save('/home/claude/tools/retro.png')
 V = """
 ......qq........
 ......qrq.......

@@ -10,7 +10,9 @@
     "PlayerSizeMixin",
     "SandevistanAccess",
     "SandevistanImplantMixin",
-    "SandevistanMixin"
+    "SandevistanMixin",
+    "HideModelMixin",
+    "PaintValidMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -18,6 +20,10 @@
   "client": [
     "client.StrideArmorMixin",
     "client.StrideHandsMixin",
-    "client.StridePoseMixin"
+    "client.StridePoseMixin",
+    "client.PaintPageMixin",
+    "client.PaintPresetMixin",
+    "client.PaintPreviewMixin",
+    "client.PaintTintMixin"
   ]
 }

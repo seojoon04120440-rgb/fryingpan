@@ -26,6 +26,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -158,6 +160,11 @@ public final class Strides {
          && !living.isAlliedTo(player)
          && !living.hasPassenger(player)
          && (!(living instanceof Player other) || !other.isSpectator() && !other.isCreative() && player.canHarmPlayer(other));
+   }
+
+   /** 똑바로 조준하지 않아도 골라도 되는 상대. 가축이나 화나지 않은 중립 몹은 직접 조준해야 한다. */
+   public static boolean hostile(Player player, Entity entity) {
+      return entity instanceof Enemy && !(entity instanceof NeutralMob) || entity instanceof Player || entity == player.getLastHurtMob();
    }
 
    private static void serve(ServerPlayer player, State wanted) {

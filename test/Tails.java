@@ -29,6 +29,7 @@ class Tails {
     spawn(EntityType.HUSK,0.5,2.6); hit("s_first2"); srv(1,p->check("punch and stab together",h-z.getHealth()>4,h-z.getHealth())); hit(null); hit("s_first3");
     spawn(EntityType.HUSK,1.6,2.4); step(2,()->face(0,70)); step(2,()->check("aiming at a block",mc().hitResult.getType()==HitResult.Type.BLOCK,mc().hitResult.getType())); hit(null); srv(1,p->check("mining does not strike",z.getHealth()==h&&st(p).time()==last,z.getHealth()+"/"+h)); step(1,()->face(0,0));
     spawn(EntityType.VILLAGER,0.5,4.3); hit(null); srv(1,p->check("villager is safe",st(p).time()==last,st(p)));
+    spawn(EntityType.COW,2.3,3.2); hit(null); srv(1,p->check("cow beside me is safe",st(p).time()==last,st(p))); spawn(EntityType.COW,0.5,4.6); step(2,()->face(0,12)); hit(null); srv(1,p->check("aimed cow is hit",st(p).time()!=last&&z.getHealth()<h,z.getHealth())); step(1,()->face(0,0));
     spawn(EntityType.HUSK,0.5,8.5); hit(null); srv(1,p->{ check("out of range",st(p).time()==last,st(p)); z.discard(); });
     srv(3,p->p.setItemSlot(EquipmentSlot.CHEST,new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("sophisticatedbackpacks:gold_backpack"))))); side(8,"t_pack",100,2.9,0.3,0.9); side(2,"t_pack2",150,2.9,0.6,0.9);
     srv(3,p->{ p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY); put(p,it(Retro.MANTID_STRIDERS)); check("both fit",Retro.MANTID_STRIDERS.active(p)&&Retro.SCORPION_TAIL.active(p),""); }); side(8,"c_stand",40,2.9,0.4,0.9);
@@ -37,7 +38,14 @@ class Tails {
     tp(0.5,Y,8.5,0,0); srv(1,p->{ z=mob(p,EntityType.PILLAGER,0.5,Y,41.5,false); z.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100); z.setHealth(100); h=100; last=st(p).time(); heavy=0; n0=0; });
     run(20); for(int i=0;i<70;i++) step(0,()->{ var p=mc().player; mc().options.keyJump.setDown(cm()==Strides.Mode.GALLOP&&p.getZ()>29&&n0==0); if(cm()==Strides.Mode.LEAP&&n0==0){ n0=1; net.minecraft.client.KeyMapping.click(mc().options.keyAttack.getKey()); } var s=st(p); if(s.time()!=last&&s.heavy()){ long d=mc().level.getGameTime()-s.time(); heavy=1; if(d==3){want="c_wind";cam=new double[]{70,2.9,0.6,0.9};} if(d==7){want="c_finish";cam=new double[]{70,2.9,0.6,0.9};} } });
     step(0,()->keys(false,false)); srv(2,p->{ check("pounce ends with a sting",heavy==1&&z.hasEffect(Tail.VENOM)&&100-z.getHealth()>24,100-z.getHealth()); z.discard(); });
+    // 총을 들었을 때
+    srv(2,p->{ clear(p); put(p,it(Retro.SCORPION_TAIL)); put(p,it(Retro.MANTID_STRIDERS)); p.getInventory().clearContent(); var g=com.tacz.guns.api.item.builder.GunItemBuilder.create().setId(ResourceLocation.parse("tacz:ak47")).setAmmoCount(30).setFireMode(com.tacz.guns.api.item.gun.FireMode.SEMI).build(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,g); });
+    tp(0.5,Y,0.5,0,0); spawn(EntityType.HUSK,0.5,5.0); step(20,()->log("gun "+mc().player.getMainHandItem()+" "+com.chromeware.compat.guns.GunCyberware.holdingGun(mc().player))); hit("gun_first"); srv(1,p->check("tail helps while holding a gun",st(p).time()!=last&&h-z.getHealth()>3,h-z.getHealth()+" "+st(p)));
+    spawn(EntityType.HUSK,0.5,9.5); hit(null); srv(1,p->{ check("no tail at gun range",st(p).time()==last,st(p)); z.discard(); });
+    run(34); step(0,()->check("gallop with a gun",cm()==Strides.Mode.GALLOP,cm())); side(1,"gun_run",80,2.4,0.4,0.7); step(3,()->mc().options.keyUse.setDown(true)); step(2,()->check("aiming stands up",cm()==Strides.Mode.NONE,cm())); view(4,"gun_aim"); step(1,()->{mc().options.keyUse.setDown(false);keys(false,false);});
     // 움직이는 모습
+    step(1,()->Paint.smiley()); srv(1,p->{ p.getInventory().clearContent(); p.setData(PlayerData.IMPLANT_COLORS,Paint.arms()); });
+    for(int q=0;q<2;q++) srv(2,p->{ com.chromeware.body.CyberLimbs.install(p,com.chromeware.body.BodyPart.LEFT_ARM); com.chromeware.body.CyberLimbs.install(p,com.chromeware.body.BodyPart.RIGHT_ARM); });
     srv(1,p->clear(p)); srv(1,p->put(p,it(Retro.SCORPION_TAIL))); srv(1,p->put(p,it(Retro.MANTID_STRIDERS))); tp(0.5,Y,0.5,0,0); spawn(EntityType.HUSK,0.5,3.6);
     for(int i=0;i<58;i++){ int k=i; step(0,()->{ if(k==6||k==22||k==38) net.minecraft.client.KeyMapping.click(mc().options.keyAttack.getKey()); want="clip%03d".formatted(k); cam=new double[]{62,4.0,0.8,1.0}; }); }
     srv(1,p->z.discard()); step(0,()->keys(true,true)); for(int i=58;i<120;i++) side(0,"clip%03d".formatted(i),115,3.0,0.5,0.8); step(1,()->keys(false,false));

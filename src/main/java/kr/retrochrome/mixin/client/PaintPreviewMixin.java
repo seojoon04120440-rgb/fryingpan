@@ -1,0 +1,65 @@
+package kr.retrochrome.mixin.client;
+
+import com.chromeware.cyberware.ImplantColors;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import kr.retrochrome.PaintParts;
+import kr.retrochrome.Retro;
+import kr.retrochrome.client.ChromePen;
+import kr.retrochrome.client.ImplantPaint;
+import kr.retrochrome.client.strider.StriderLegs;
+import kr.retrochrome.client.tail.TailLayer;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(targets = "com.chromeware.client.cyberware.ImplantPreview", remap = false)
+public abstract class PaintPreviewMixin {
+   @Inject(method = "defaultYaw", at = @At("HEAD"), cancellable = true)
+   private static void retrochrome$yaw(String implant, CallbackInfoReturnable<Float> cir) {
+      if (implant.equals(PaintParts.TAIL)) {
+         cir.setReturnValue(75.0F);
+      }
+   }
+
+   @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+   private static void retrochrome$render(
+      GuiGraphics graphics, AbstractClientPlayer player, String implant, ImplantColors colors,
+      float cx, float cy, float size, float yaw, float pitch, float seconds, CallbackInfo ci
+   ) {
+      if (PaintParts.of(implant) == null) {
+         return;
+      }
+      ci.cancel();
+      boolean tail = implant.equals(PaintParts.TAIL);
+      PoseStack pose = graphics.pose();
+      pose.pushPose();
+      pose.translate(cx, cy, 150.0F);
+      pose.scale(size, size, -size);
+      pose.mulPose(Axis.XP.rotationDegrees(-pitch));
+      pose.mulPose(Axis.YP.rotationDegrees(yaw));
+      float fit = tail ? 0.46F : 0.72F;
+      pose.scale(fit, fit, fit);
+      Lighting.setupForEntityInInventory();
+      ChromePen pen = new ChromePen(
+         pose.last(), graphics.bufferSource().getBuffer(RenderType.entityCutoutNoCull(ChromePen.TEXTURE)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+         ImplantPaint.colors(colors, tail ? Retro.SCORPION_TAIL : Retro.MANTID_STRIDERS)
+      );
+      if (tail) {
+         TailLayer.preview(pen);
+      } else {
+         StriderLegs.preview(pen);
+      }
+      graphics.flush();
+      Lighting.setupFor3DItems();
+      pose.popPose();
+   }
+}

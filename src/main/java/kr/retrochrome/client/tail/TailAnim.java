@@ -159,6 +159,17 @@ public final class TailAnim {
       return line;
    }
 
+   /** 움직임 없이 말려 있는 모습. */
+   static Vector3f[] still(Vector3f base) {
+      Vector3f[] line = new Vector3f[JOINTS];
+      line[0] = base;
+      for (int i = 0; i <= SEGMENTS; i++) {
+         float a = REST[i] * Mth.DEG_TO_RAD;
+         line[i + 1] = new Vector3f(line[i]).fma(i == SEGMENTS ? STING : 4.5F - 0.1F * i, new Vector3f(0.0F, -Mth.sin(a), Mth.cos(a)));
+      }
+      return line;
+   }
+
    private float yawAt(float ago, float tick) {
       float index = Mth.clamp(ago + 1.0F - tick, 0.0F, MEMORY - 1.001F);
       int low = (int)index;

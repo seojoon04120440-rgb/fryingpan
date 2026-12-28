@@ -331,7 +331,7 @@ public final class StrideControl {
          Vec3 to = entity.getBoundingBox().getCenter().subtract(eye);
          double distance = to.length();
          double cosine = to.dot(look) / Math.max(1.0E-4, distance);
-         if (distance > range || cosine < 0.7 && distance > 2.5) {
+         if (distance > range || cosine < 0.7 && distance > 2.5 || cosine < 0.97 && !Strides.hostile(player, entity)) {
             continue;
          }
          double score = distance * 0.12 + (1.0 - cosine) * 6.0;

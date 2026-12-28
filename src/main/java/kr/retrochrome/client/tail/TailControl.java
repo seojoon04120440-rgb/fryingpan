@@ -5,6 +5,7 @@ import kr.retrochrome.Retro;
 import kr.retrochrome.RetroChrome;
 import kr.retrochrome.RetroConfig;
 import kr.retrochrome.client.ChromePen;
+import kr.retrochrome.client.ImplantPaint;
 import kr.retrochrome.strider.Strides;
 import kr.retrochrome.strider.Strides.Mode;
 import kr.retrochrome.tail.Tail;
@@ -67,7 +68,7 @@ public final class TailControl {
          Vec3 to = entity.getBoundingBox().getCenter().subtract(eye);
          double cosine = to.dot(look) / Math.max(1.0E-4, to.length());
          double score = Tail.gap(player, entity) * 0.3 + (1.0 - cosine) * 4.0;
-         if (cosine > 0.55 && Tail.gap(player, entity) <= range && score < least
+         if (cosine > (Strides.hostile(player, entity) ? 0.55 : 0.97) && Tail.gap(player, entity) <= range && score < least
             && player.level().clip(new ClipContext(eye, eye.add(to), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS) {
             least = score;
             best = entity;
@@ -101,7 +102,8 @@ public final class TailControl {
       PoseStack stack = event.getPoseStack();
       stack.pushPose();
       ChromePen pen = new ChromePen(
-         stack.last(), event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(ChromePen.TEXTURE)), event.getPackedLight(), OverlayTexture.NO_OVERLAY
+         stack.last(), event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(ChromePen.TEXTURE)), event.getPackedLight(), OverlayTexture.NO_OVERLAY,
+         ImplantPaint.colors(player, Retro.SCORPION_TAIL)
       );
       TailLayer.draw(pen, line, new Vector3f(0.0F, 1.0F, 0.0F));
       stack.popPose();
