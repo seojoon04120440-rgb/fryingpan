@@ -100,15 +100,15 @@ public final class JawAnim {
       pen.box(ImplantPaint.FRAME, -3.4F, 3.4F, -3.0F, 0.1F, -4.2F, -3.7F);
       for (float side = -1.0F; side <= 1.0F; side += 2.0F) {
          // 가운데서 갈라져 문처럼 열리는 판
-         pen.frame.set(head).translate(side * 4.4F, 0.0F, -0.8F).rotateY(-side * reach * 0.85F).translate(-side * 4.4F, 0.0F, 0.8F);
-         pen.box(ImplantPaint.FRAME, side * 0.04F, side * 4.4F, -3.5F, 0.1F, -4.9F, -4.1F);
-         pen.box(ImplantPaint.SHELLS, side * 0.5F, side * 4.6F, -0.1F, 0.9F, -5.2F, -3.6F);
-         pen.box(ImplantPaint.SHELLS, side * 4.05F, side * 5.2F, -3.3F, 0.7F, -4.7F, -0.9F);
-         pen.box(ImplantPaint.SHELLS, side * 2.6F, side * 4.6F, -3.9F, -3.2F, -5.1F, -4.0F);
+         pen.frame.set(head).translate(side * 4.1F, 0.0F, -0.8F).rotateY(-side * reach * 0.5F).translate(-side * 4.1F, 0.0F, 0.8F);
+         pen.box(ImplantPaint.FRAME, side * 0.04F, side * 4.1F, -3.5F, 0.1F, -4.7F, -4.05F);
+         pen.box(ImplantPaint.SHELLS, side * 0.5F, side * 4.2F, -0.1F, 0.7F, -4.95F, -3.6F);
+         pen.box(ImplantPaint.SHELLS, side * 3.95F, side * 4.4F, -3.3F, 0.5F, -4.6F, -1.4F);
+         pen.box(ImplantPaint.SHELLS, side * 2.7F, side * 4.2F, -3.8F, -3.2F, -4.9F, -4.0F);
          pen.frame.set(head);
-         pen.box(ImplantPaint.FRAME, side * 4.0F, side * 5.0F, -2.4F, -0.2F, -1.4F, 0.8F);
+         pen.box(ImplantPaint.FRAME, side * 3.9F, side * 4.3F, -2.4F, -0.4F, -1.5F, 0.3F);
          if (reach > 0.03F) {
-            mandible(pen, head, new Vector3f(side * 4.7F, -0.9F, -1.6F), side, reach, gape, size);
+            mandible(pen, head, new Vector3f(side * 3.6F, -1.0F, -2.3F), side, reach, gape, size, 0.45F, 0.68F);
          }
       }
    }
@@ -116,7 +116,7 @@ public final class JawAnim {
    /** 스스로 빛나는 입가의 그림. 판이 열리면 앞으로 떠오른다. */
    static void glow(ChromePen pen, Matrix4f head, float reach, Hologram hologram, int mood, float time) {
       pen.frame.set(head);
-      float out = -5.25F - reach * 1.4F;
+      float out = -5.0F - reach * 1.4F;
       float flicker = 0.94F + 0.06F * Mth.sin(time * 0.9F) + (Mth.sin(time * 0.31F) > 0.985F ? -0.35F : 0.0F);
       hologram(pen, hologram, mood, out, flicker, Mth.sin(time * 0.13F) > 0.992F ? 0.35F : 0.0F);
    }
@@ -134,10 +134,10 @@ public final class JawAnim {
       }
    }
 
-   /** hinge 에서 앞으로 뻗어 안쪽으로 휘는 집게 하나. */
-   static void mandible(ChromePen pen, Matrix4f head, Vector3f hinge, float side, float reach, float gape, float size) {
-      float out = Mth.lerp(gape, -0.12F, 0.8F);
-      float in = out - Mth.lerp(gape, 0.98F, 0.45F) * reach;
+   /** hinge 에서 앞으로 뻗어 안쪽으로 휘는 집게 하나. spread 는 벌어지는 각도, bend 는 다물 때 휘는 각도. */
+   static void mandible(ChromePen pen, Matrix4f head, Vector3f hinge, float side, float reach, float gape, float size, float spread, float bend) {
+      float out = Mth.lerp(gape, -0.12F, spread);
+      float in = out - Mth.lerp(gape, bend, 0.45F) * reach;
       Vector3f elbow = new Vector3f(side * Mth.sin(out), 0.04F, -Mth.cos(out)).mul(Mth.lerp(reach, 1.4F, 4.9F) * size).add(hinge);
       Vector3f tip = new Vector3f(side * Mth.sin(in), 0.05F, -Mth.cos(in)).mul(Mth.lerp(reach, 1.0F, 4.8F) * size).add(elbow);
       Vector3f outward = head.transformDirection(new Vector3f(side, 0.0F, 0.0F));

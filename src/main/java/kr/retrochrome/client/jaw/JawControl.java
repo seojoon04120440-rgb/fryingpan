@@ -87,7 +87,7 @@ public final class JawControl {
          ImplantPaint.colors(player, Retro.HOLO_MANDIBLES)
       );
       for (float side = -1.0F; side <= 1.0F; side += 2.0F) {
-         JawAnim.mandible(pen, new Matrix4f(), new Vector3f(side * 6.4F, 0.0F, 0.0F), side, reach, gape, 1.1F + anim.size() * 0.15F);
+         JawAnim.mandible(pen, new Matrix4f(), new Vector3f(side * 6.4F, 0.0F, 0.0F), side, reach, gape, 1.1F + anim.size() * 0.15F, 0.8F, 0.98F);
       }
       ItemStack food = anim.food(tick);
       if (!food.isEmpty()) {
