@@ -24,7 +24,8 @@ public enum Retro {
    MANTID_STRIDERS(ImplantCategory.LEGS, 24),
    SCORPION_TAIL(ImplantCategory.SKELETON, 22),
    HOLO_MANDIBLES(ImplantCategory.FACE, 18),
-   ARM_SHOTGUN(ImplantCategory.HANDS, 20);
+   ARM_SHOTGUN(ImplantCategory.HANDS, 20),
+   NANO_CORE(ImplantCategory.CIRCULATORY, 26);
 
    public final ImplantCategory category;
    public final int defaultCapacity;

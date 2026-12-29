@@ -9,6 +9,7 @@ import kr.retrochrome.Retro;
 import kr.retrochrome.client.ChromePen;
 import kr.retrochrome.client.ImplantPaint;
 import kr.retrochrome.client.jaw.JawLayer;
+import kr.retrochrome.client.nano.NanoLayer;
 import kr.retrochrome.client.shotgun.ShotgunLayer;
 import kr.retrochrome.client.strider.StriderLegs;
 import kr.retrochrome.client.tail.TailLayer;
@@ -29,7 +30,7 @@ public abstract class PaintPreviewMixin {
    private static void retrochrome$yaw(String implant, CallbackInfoReturnable<Float> cir) {
       if (implant.equals(PaintParts.TAIL)) {
          cir.setReturnValue(75.0F);
-      } else if (implant.equals(PaintParts.SHOTGUN)) {
+      } else if (implant.equals(PaintParts.SHOTGUN) || implant.equals(PaintParts.NANO)) {
          cir.setReturnValue(60.0F);
       } else if (implant.equals(PaintParts.JAW)) {
          cir.setReturnValue(25.0F);
@@ -54,11 +55,14 @@ public abstract class PaintPreviewMixin {
       pose.mulPose(Axis.YP.rotationDegrees(yaw));
       boolean jaw = implant.equals(PaintParts.JAW);
       boolean gun = implant.equals(PaintParts.SHOTGUN);
-      float fit = tail ? 0.46F : jaw ? 0.82F : gun ? 0.9F : 0.72F;
+      boolean nano = implant.equals(PaintParts.NANO);
+      float fit = tail ? 0.46F : jaw ? 0.82F : gun ? 0.9F : nano ? 0.52F : 0.72F;
       pose.scale(fit, fit, fit);
       Lighting.setupForEntityInInventory();
-      int[] paint = ImplantPaint.colors(colors, tail ? Retro.SCORPION_TAIL : jaw ? Retro.HOLO_MANDIBLES : gun ? Retro.ARM_SHOTGUN : Retro.MANTID_STRIDERS);
-      if (gun) {
+      int[] paint = ImplantPaint.colors(colors, tail ? Retro.SCORPION_TAIL : jaw ? Retro.HOLO_MANDIBLES : gun ? Retro.ARM_SHOTGUN : nano ? Retro.NANO_CORE : Retro.MANTID_STRIDERS);
+      if (nano) {
+         NanoLayer.preview(pose, graphics.bufferSource(), paint);
+      } else if (gun) {
          ShotgunLayer.preview(pose, graphics.bufferSource(), paint);
       } else if (jaw) {
          JawLayer.preview(pose, graphics.bufferSource(), player, paint);

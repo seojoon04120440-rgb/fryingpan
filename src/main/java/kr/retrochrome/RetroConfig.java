@@ -22,6 +22,15 @@ public final class RetroConfig {
    public static final ModConfigSpec.DoubleValue HEAT_DAMAGE;
    public static final ModConfigSpec.DoubleValue INDUCTOR_ARMOR;
    public static final ModConfigSpec.DoubleValue INDUCTOR_SECONDS;
+   public static final ModConfigSpec.DoubleValue NANO_DAMAGE;
+   public static final ModConfigSpec.DoubleValue NANO_GREAT_DAMAGE;
+   public static final ModConfigSpec.DoubleValue NANO_REACH;
+   public static final ModConfigSpec.DoubleValue NANO_CHARGE;
+   public static final ModConfigSpec.DoubleValue NANO_GUARD;
+   public static final ModConfigSpec.DoubleValue NANO_GUARD_COST;
+   public static final ModConfigSpec.DoubleValue NANO_REGROWTH;
+   public static final ModConfigSpec.DoubleValue NANO_DASH_SPEED;
+   public static final ModConfigSpec.DoubleValue NANO_DASH_COOLDOWN;
    public static final ModConfigSpec.DoubleValue SHOTGUN_LOAD;
    public static final ModConfigSpec.DoubleValue SHOTGUN_DAMAGE;
    public static final ModConfigSpec.DoubleValue JAW_RANGE;
@@ -110,6 +119,16 @@ public final class RetroConfig {
       b.pop().push("arm_shotgun");
       SHOTGUN_LOAD = b.comment("Automatic reload time of one arm").defineInRange("reload_seconds", 1.8, 0.2, 60.0);
       SHOTGUN_DAMAGE = b.comment("Multiplier on the damage of TaCZ's short double barrel").defineInRange("damage_multiplier", 1.0, 0.0, 100.0);
+      b.pop().push("nano_core");
+      NANO_DAMAGE = b.comment("Damage of one blade slash").defineInRange("damage", 10.0, 0.0, 200.0);
+      NANO_GREAT_DAMAGE = b.comment("Damage of a fully grown greatsword").defineInRange("great_damage", 32.0, 0.0, 200.0);
+      NANO_REACH = b.comment("Reach of the blade in blocks").defineInRange("reach", 4.0, 0.0, 200.0);
+      NANO_CHARGE = b.comment("Time for the greatsword to grow").defineInRange("charge_seconds", 0.9, 0.0, 200.0);
+      NANO_GUARD = b.comment("Share of damage stopped by the plates").defineInRange("guard", 0.4, 0.0, 1.0);
+      NANO_GUARD_COST = b.comment("Grains used per point of damage stopped (100 in total)").defineInRange("guard_cost", 5.0, 0.0, 200.0);
+      NANO_REGROWTH = b.comment("Grains regrown per second").defineInRange("regrowth", 16.0, 0.0, 200.0);
+      NANO_DASH_SPEED = b.comment("Dash speed in blocks per tick").defineInRange("dash_speed", 1.3, 0.0, 200.0);
+      NANO_DASH_COOLDOWN = b.comment("Time to regain one dash").defineInRange("dash_cooldown_seconds", 2.0, 0.0, 200.0);
       b.pop();
       SPEC = b.build();
    }

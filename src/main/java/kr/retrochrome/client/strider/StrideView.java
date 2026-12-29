@@ -3,6 +3,8 @@ package kr.retrochrome.client.strider;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import kr.retrochrome.RetroChrome;
+import kr.retrochrome.client.nano.NanoControl;
+import kr.retrochrome.client.nano.NanoSwarm;
 import kr.retrochrome.client.shotgun.ShotgunControl;
 import kr.retrochrome.strider.Strides;
 import net.minecraft.world.entity.HumanoidArm;
@@ -48,7 +50,8 @@ public final class StrideView {
       float grip = StrideAnim.pounce(player, tick);
       PlayerRenderer renderer = (PlayerRenderer)Minecraft.getInstance().getEntityRenderDispatcher().<net.minecraft.client.player.AbstractClientPlayer>getRenderer(player);
       for (float side : new float[]{1.0F, -1.0F}) {
-         if (ShotgunControl.shows(player, side > 0.0F ? HumanoidArm.RIGHT : HumanoidArm.LEFT, tick)) {
+         if (ShotgunControl.shows(player, side > 0.0F ? HumanoidArm.RIGHT : HumanoidArm.LEFT, tick)
+            || NanoControl.shows(player, side > 0.0F ? HumanoidArm.RIGHT : HumanoidArm.LEFT, tick) || NanoSwarm.scattered(player, tick)) {
             continue;
          }
          float turn = (cycle + (side > 0.0F ? 0.63F : 0.5F)) * Mth.TWO_PI;

@@ -125,6 +125,62 @@ public final class ChromePen {
       this.face(h, g, f, e);
    }
 
+   private static final float CELL = 0.5F / 64.0F;
+   private static final Vector3f[] SIDES = {new Vector3f(), new Vector3f(), new Vector3f()};
+
+   /** 알갱이 하나. 수백 개씩 그리므로 새 벡터를 만들지 않는다. half 는 한 변의 절반. */
+   public void grain(int part, float x, float y, float z, float half) {
+      this.use(part);
+      Vector3f at = this.frame.transformPosition(x, y, z, this.edge).div(16.0F);
+      float cx = at.x;
+      float cy = at.y;
+      float cz = at.z;
+      this.frame.transformDirection(half / 16.0F, 0.0F, 0.0F, SIDES[0]);
+      this.frame.transformDirection(0.0F, half / 16.0F, 0.0F, SIDES[1]);
+      this.frame.transformDirection(0.0F, 0.0F, half / 16.0F, SIDES[2]);
+      float scale = 1.0F / Math.max(1.0E-6F, SIDES[0].length());
+      for (int axis = 0; axis < 3; axis++) {
+         Vector3f n = SIDES[axis];
+         Vector3f u = SIDES[(axis + 1) % 3];
+         Vector3f v = SIDES[(axis + 2) % 3];
+         for (float s = -1.0F; s <= 1.0F; s += 2.0F) {
+            this.corner(cx, cy, cz, n, u, v, s, -s, -1.0F, scale);
+            this.corner(cx, cy, cz, n, u, v, s, s, -1.0F, scale);
+            this.corner(cx, cy, cz, n, u, v, s, s, 1.0F, scale);
+            this.corner(cx, cy, cz, n, u, v, s, -s, 1.0F, scale);
+         }
+      }
+   }
+
+   private void corner(float x, float y, float z, Vector3f n, Vector3f u, Vector3f v, float s, float a, float b, float scale) {
+      this.out.addVertex(this.pose, x + n.x * s + u.x * a + v.x * b, y + n.y * s + u.y * a + v.y * b, z + n.z * s + u.z * a + v.z * b)
+         .setColor(this.color).setUv(CELL, CELL).setOverlay(this.overlay).setLight(this.bright)
+         .setNormal(this.pose, n.x * s * scale, n.y * s * scale, n.z * s * scale);
+   }
+
+   /** 칼날이 지나간 자국. 네 점은 이미 옮겨진 좌표이고, 앞쪽(a, b)이 더 밝다. */
+   public void trail(int rgb, Vector3f a, Vector3f b, Vector3f c, Vector3f d, float head, float tail) {
+      int near = dim(rgb, head);
+      int far = dim(rgb, tail);
+      this.mark(a, near);
+      this.mark(b, near);
+      this.mark(c, far);
+      this.mark(d, far);
+      this.mark(d, far);
+      this.mark(c, far);
+      this.mark(b, near);
+      this.mark(a, near);
+   }
+
+   private static int dim(int rgb, float strength) {
+      return 0xFF000000 | (int)((rgb >> 16 & 255) * strength) << 16 | (int)((rgb >> 8 & 255) * strength) << 8 | (int)((rgb & 255) * strength);
+   }
+
+   private void mark(Vector3f at, int rgb) {
+      this.out.addVertex(this.pose, at.x / 16.0F, at.y / 16.0F, at.z / 16.0F).setColor(rgb).setUv(CELL, CELL).setOverlay(this.overlay)
+         .setLight(LightTexture.FULL_BRIGHT).setNormal(this.pose, 0.0F, 1.0F, 0.0F);
+   }
+
    /** 스스로 빛나는 홀로그램 점. strength 가 낮으면 어두워진다. */
    public void dot(float x0, float x1, float y0, float y1, float z, float strength) {
       this.use(ImplantPaint.LIGHTS);

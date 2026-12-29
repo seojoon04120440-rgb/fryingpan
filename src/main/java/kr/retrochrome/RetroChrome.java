@@ -5,6 +5,7 @@ import com.chromeware.cyberware.ImplantEffects;
 import kr.retrochrome.strider.Strides;
 import kr.retrochrome.tail.Tail;
 import kr.retrochrome.jaw.Jaw;
+import kr.retrochrome.nano.Nano;
 import kr.retrochrome.shotgun.Shotgun;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import java.util.EnumMap;
@@ -54,6 +55,7 @@ public final class RetroChrome {
       Tail.register(bus);
       Jaw.register(bus);
       Shotgun.register(bus);
+      Nano.register(bus);
       container.registerConfig(ModConfig.Type.SERVER, RetroConfig.SPEC);
       bus.addListener(RetroChrome::setup);
       bus.addListener(RetroChrome::payloads);
@@ -78,11 +80,12 @@ public final class RetroChrome {
    }
 
    private static void payloads(RegisterPayloadHandlersEvent event) {
-      PayloadRegistrar registrar = event.registrar("5");
+      PayloadRegistrar registrar = event.registrar("6");
       Strides.payloads(registrar);
       Tail.payloads(registrar);
       Jaw.payloads(registrar);
       Shotgun.payloads(registrar);
+      Nano.payloads(registrar);
       registrar.playToServer(AirDodge.Request.TYPE, AirDodge.Request.CODEC, (request, context) -> {
          if (context.player() instanceof ServerPlayer player) {
             AirDodge.serve(player, request);

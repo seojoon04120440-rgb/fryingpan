@@ -13,6 +13,8 @@ import kr.retrochrome.client.strider.StrideControl;
 import kr.retrochrome.client.strider.StriderLegs;
 import kr.retrochrome.client.tail.TailLayer;
 import kr.retrochrome.client.jaw.JawLayer;
+import kr.retrochrome.client.nano.NanoControl;
+import kr.retrochrome.client.nano.NanoLayer;
 import kr.retrochrome.client.shotgun.ShotgunLayer;
 import kr.retrochrome.strider.Strides;
 import net.minecraft.ChatFormatting;
@@ -55,6 +57,7 @@ public final class RetroClient {
                renderer.addLayer(new TailLayer(renderer));
                renderer.addLayer(new JawLayer(renderer));
                renderer.addLayer(new ShotgunLayer(renderer));
+               renderer.addLayer(new NanoLayer(renderer));
             }
          }
       });
@@ -84,6 +87,10 @@ public final class RetroClient {
       double yaw = Math.toRadians(player.getYRot());
       double x = left * Math.cos(yaw) - forward * Math.sin(yaw);
       double z = forward * Math.cos(yaw) + left * Math.sin(yaw);
+      // 나노 코어의 대시가 먼저다. 횟수가 떨어졌으면 기동 시스템의 공중 회피가 이어받는다.
+      if (NanoControl.dash(player, x, z)) {
+         return true;
+      }
       if (!AirDodge.dodge(player, x, z)) {
          return false;
       }
@@ -128,6 +135,10 @@ public final class RetroClient {
          case HEAT_CONVERTER -> new Object[]{good(percent(RetroConfig.HEAT_DAMAGE))};
          case INDUCTOR -> new Object[]{good(percent(RetroConfig.INDUCTOR_ARMOR)), good(number(RetroConfig.get(RetroConfig.INDUCTOR_SECONDS)))};
          case MANTID_STRIDERS -> new Object[]{good(percent(RetroConfig.GALLOP_MAX)), good(number(RetroConfig.get(RetroConfig.POUNCE_DAMAGE)))};
+         case NANO_CORE -> new Object[]{
+            DODGE.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.BLUE), good(percent(RetroConfig.NANO_GUARD)), good(number(RetroConfig.get(RetroConfig.NANO_DAMAGE))),
+            good(number(RetroConfig.get(RetroConfig.NANO_GREAT_DAMAGE)))
+         };
          case ARM_SHOTGUN -> new Object[]{number(RetroConfig.get(RetroConfig.SHOTGUN_LOAD))};
          case HOLO_MANDIBLES -> new Object[]{
             good(number(RetroConfig.get(RetroConfig.JAW_DAMAGE))), good(number(RetroConfig.get(RetroConfig.JAW_CRUSH_SECONDS))), number(RetroConfig.get(RetroConfig.JAW_COOLDOWN))

@@ -24,7 +24,7 @@ import net.neoforged.fml.common.Mod; import net.neoforged.neoforge.common.NeoFor
   static void put(ServerPlayer p, ItemStack s){ p.setItemInHand(InteractionHand.MAIN_HAND, s); Installing.installHeld(p); }
   static float hp; static double v0; static Zombie z; static IronGolem g; static Vec3 pos; static int air0; static BlockPos surg;
   static void shot(String n){ net.minecraft.client.Screenshot.grab(mc().gameDirectory, n+".png", mc().getMainRenderTarget(), c->{}); }
-  public T(){ if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient()){ if("stride".equals(System.getenv("RCPLAN"))) Stride.plan(); else if("arm".equals(System.getenv("RCPLAN"))) Stride.arm(); else if("paint".equals(System.getenv("RCPLAN"))) Paint.plan(); else if("jaw".equals(System.getenv("RCPLAN"))) Jaws.plan(); else if("tail".equals(System.getenv("RCPLAN"))) Tails.plan(); else if("gun".equals(System.getenv("RCPLAN"))) Guns.plan(); else if("gunfp".equals(System.getenv("RCPLAN"))) Guns.first(); else if("look".equals(System.getenv("RCPLAN"))) Guns.look(); else if("notacz".equals(System.getenv("RCPLAN"))) NoTacz.plan(); else plan(); NeoForge.EVENT_BUS.addListener(T::tick);} }
+  public T(){ if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient()){ if("stride".equals(System.getenv("RCPLAN"))) Stride.plan(); else if("arm".equals(System.getenv("RCPLAN"))) Stride.arm(); else if("paint".equals(System.getenv("RCPLAN"))) Paint.plan(); else if("jaw".equals(System.getenv("RCPLAN"))) Jaws.plan(); else if("tail".equals(System.getenv("RCPLAN"))) Tails.plan(); else if("gun".equals(System.getenv("RCPLAN"))) Guns.plan(); else if("gunfp".equals(System.getenv("RCPLAN"))) Guns.first(); else if("look".equals(System.getenv("RCPLAN"))) Guns.look(); else if("nano".equals(System.getenv("RCPLAN"))) Nanos.plan(); else if("nanoclip".equals(System.getenv("RCPLAN"))) Nanos.clip(); else if("nanolook".equals(System.getenv("RCPLAN"))) Nanos.look(); else if("notacz".equals(System.getenv("RCPLAN"))) NoTacz.plan(); else plan(); NeoForge.EVENT_BUS.addListener(T::tick);} }
   static void tick(ClientTickEvent.Post e){
     if(wait-->0) return;
     if(!started){ if(!(mc().screen instanceof TitleScreen)){ if(mc().screen!=null) log("screen "+mc().screen.getClass().getSimpleName()); wait=20; if(mc().screen!=null && !(mc().screen instanceof TitleScreen)) mc().setScreen(new TitleScreen()); return;} started=true;
@@ -41,7 +41,7 @@ import net.neoforged.fml.common.Mod; import net.neoforged.neoforge.common.NeoFor
         ItemStack s=it(r); check("surgery accepts "+r.id, Surgery.installable(s)&&Sockets.fitting(s).size()==r.category.sockets(), Sockets.fitting(s).size()); }
       clear(p); for(Retro r:Retro.values()) put(p,it(r));
       for(Retro r:Retro.values()) check("installed "+r.id, r.active(p), r.category);
-      check("capacity used", CyberwareCapacity.used(p)==190, CyberwareCapacity.used(p)+"/"+CyberwareCapacity.limit(p));
+      check("capacity used", CyberwareCapacity.used(p)==216, CyberwareCapacity.used(p)+"/"+CyberwareCapacity.limit(p));
       check("sandevistan duration 160->200", SandevistanImplant.duration(p)==200, SandevistanImplant.duration(p));
       check("hunger 0.7", Math.abs(ImplantEffects.allExhaustion(p,1f)-0.7f)<1e-4, ImplantEffects.allExhaustion(p,1f));
       p.setHealth(8); p.addEffect(new MobEffectInstance(MobEffects.POISON,200,0)); });
@@ -62,6 +62,7 @@ import net.neoforged.fml.common.Mod; import net.neoforged.neoforge.common.NeoFor
     step(1,()->shot("accelerator"));
     srv(40,p->check("accelerator still on at 2s",Sandevistan.running(p,2)&&Sandevistan.slowdown(z)==50,Sandevistan.slowdown(z)));
     srv(2,p->{ check("accelerator ended after 3s",!SandevistanAccess.retrochrome$fields().containsKey(p.getUUID()),""); check("accelerator cooldown",ImplantEffects.state(p).clock(SynapticAccelerator.COOLDOWN)>600,ImplantEffects.state(p).clock(SynapticAccelerator.COOLDOWN)); z.setTarget(null); z.setTarget(p); check("no restart on cooldown",!Sandevistan.running(p,2),""); z.discard(); });
+    srv(4,p->{ InventoryImplants.set(p,Retro.NANO_CORE.category.index,CyberwareSlots.EMPTY); put(p,it(Retro.METABOLIC_EDITOR)); put(p,it(Retro.SYN_LUNGS)); check("nano core out for the air dodge",!Retro.NANO_CORE.active(p)&&Retro.SYN_LUNGS.active(p),""); });
     srv(6,p->p.teleportTo(p.getX(),p.getY()+12,p.getZ()));
     step(3,()->{ pos=mc().player.position(); check("air dodge fires",RetroClient.dodge(mc().player),mc().player.onGround()); check("only once per jump",!RetroClient.dodge(mc().player),""); });
     srv(9,p->{ p.setHealth(20); p.invulnerableTime=0; Zombie q=EntityType.ZOMBIE.create(p.serverLevel()); q.moveTo(p.position()); p.hurt(p.damageSources().mobAttack(q),4); check("dodge avoids attack",p.getHealth()==20,p.getHealth()); });

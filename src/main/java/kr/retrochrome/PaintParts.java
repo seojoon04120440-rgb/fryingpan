@@ -8,9 +8,10 @@ public final class PaintParts {
    public static final String TAIL = "scorpion_tail";
    public static final String JAW = "holo_mandibles";
    public static final String SHOTGUN = "arm_shotgun";
+   public static final String NANO = "nano_core";
    /** 색이 아니라 그림판이 열리는 부품. */
    public static final String HOLOGRAM = "hologram";
-   public static final List<String> IMPLANTS = List.of(LEGS, TAIL, JAW, SHOTGUN);
+   public static final List<String> IMPLANTS = List.of(LEGS, TAIL, JAW, SHOTGUN, NANO);
 
    private PaintParts() {
    }
@@ -22,6 +23,7 @@ public final class PaintParts {
          case TAIL -> List.of("shells", "top_plates", "frame", "blades", "lights");
          case JAW -> List.of("shells", "frame", "blades", "lights", HOLOGRAM);
          case SHOTGUN -> List.of("shells", "frame", "blades", "top_plates", "lights");
+         case NANO -> List.of("blades", "top_plates", "frame", "shells", "lights");
          default -> null;
       };
    }

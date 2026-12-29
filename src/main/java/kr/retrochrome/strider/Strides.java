@@ -295,7 +295,7 @@ public final class Strides {
          index == 0 ? SoundEvents.TRIDENT_HIT : SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8F, index == 0 ? 0.8F : 1.3F + 0.1F * index);
    }
 
-   private static void topple(ServerPlayer player, LivingEntity target) {
+   public static void topple(ServerPlayer player, LivingEntity target) {
       if (target.getType().is(Tags.EntityTypes.BOSSES) || target.getMaxHealth() > RetroConfig.get(RetroConfig.TOPPLE_LIMIT) || target.getBbHeight() > 3.2F) {
          return;
       }

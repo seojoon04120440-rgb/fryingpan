@@ -3,6 +3,11 @@
   "key.categories.retrochrome": "Retro Chrome",
   "key.retrochrome.air_dodge": "Air Dodge (Maneuvering System)",
   "tooltip.retrochrome.capacity": "Cyberware Capacity: %s",
+  "screen.chromeware.part.nano_core.blades": "Blade",
+  "screen.chromeware.part.nano_core.top_plates": "Edges",
+  "screen.chromeware.part.nano_core.frame": "Grains",
+  "screen.chromeware.part.nano_core.shells": "Core Plate",
+  "screen.chromeware.part.nano_core.lights": "Lights",
   "screen.chromeware.part.arm_shotgun.shells": "Shells",
   "screen.chromeware.part.arm_shotgun.frame": "Frame",
   "screen.chromeware.part.arm_shotgun.blades": "Barrels",
@@ -92,5 +97,13 @@
   "tooltip.retrochrome.arm_shotgun.3": "Left click fires the right arm, right click the left.",
   "tooltip.retrochrome.arm_shotgun.4": "Two shells each, reloaded by itself in %1$s s",
   "tooltip.retrochrome.arm_shotgun.5": "from 12 gauge shells or ammo boxes.",
-  "tooltip.retrochrome.arm_shotgun.6": "Fires while galloping and leaping."
+  "tooltip.retrochrome.arm_shotgun.6": "Fires while galloping and leaping.",
+  "item.retrochrome.nano_core": "Nano Core",
+  "tooltip.retrochrome.nano_core.1": "A chest core that feeds black nano grains to the whole body.",
+  "tooltip.retrochrome.nano_core.2": "The arm cyberware key hardens them into a double-edged blade",
+  "tooltip.retrochrome.nano_core.3": "on each arm without other hardware. %3$s damage.",
+  "tooltip.retrochrome.nano_core.4": "Hold to grow a greatsword, up to %4$s damage.",
+  "tooltip.retrochrome.nano_core.5": "Grains harden where you are hit: %2$s less damage.",
+  "tooltip.retrochrome.nano_core.6": "%1$s: scatter and reform ahead, twice in a row.",
+  "tooltip.retrochrome.nano_core.7": "Every use spends grains. Short blade, few grains."
 }
