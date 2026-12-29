@@ -19,6 +19,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -76,9 +77,9 @@ public final class Nano {
 
    /** 시각은 모두 게임 시간. charge 가 음수면 대검을 모으는 중이 아니다. */
    public record State(
-      boolean out, int grains, int dashes, long slash, int kind, long charge, float power, long hit, int part, long dash, float dashX, float dashZ
+      boolean out, int grains, int dashes, long slash, int kind, long charge, float power, long hit, int part, long dash, float dashX, float dashZ, boolean over
    ) {
-      public static final State EMPTY = new State(false, FULL, DASHES, -1000L, 0, -1L, 0.0F, -1000L, 0, -1000L, 0.0F, 0.0F);
+      public static final State EMPTY = new State(false, FULL, DASHES, -1000L, 0, -1L, 0.0F, -1000L, 0, -1000L, 0.0F, 0.0F, false);
       static final StreamCodec<FriendlyByteBuf, State> CODEC = StreamCodec.of(
          (buffer, state) -> {
             buffer.writeBoolean(state.out);
@@ -93,31 +94,38 @@ public final class Nano {
             buffer.writeLong(state.dash);
             buffer.writeFloat(state.dashX);
             buffer.writeFloat(state.dashZ);
+            buffer.writeBoolean(state.over);
          },
          buffer -> new State(
             buffer.readBoolean(), buffer.readByte(), buffer.readByte(), buffer.readLong(), buffer.readByte(), buffer.readLong(), buffer.readFloat(),
-            buffer.readLong(), buffer.readByte(), buffer.readLong(), buffer.readFloat(), buffer.readFloat()
+            buffer.readLong(), buffer.readByte(), buffer.readLong(), buffer.readFloat(), buffer.readFloat(), buffer.readBoolean()
          )
       );
 
       State blade(boolean out, long charge) {
-         return new State(out, this.grains, this.dashes, this.slash, this.kind, charge, this.power, this.hit, this.part, this.dash, this.dashX, this.dashZ);
+         return new State(out, this.grains, this.dashes, this.slash, this.kind, charge, this.power, this.hit, this.part, this.dash, this.dashX, this.dashZ, this.over);
       }
 
       State struck(long slash, int kind, float power) {
-         return new State(this.out, this.grains, this.dashes, slash, kind, -1L, power, this.hit, this.part, this.dash, this.dashX, this.dashZ);
+         return new State(this.out, this.grains, this.dashes, slash, kind, -1L, power, this.hit, this.part, this.dash, this.dashX, this.dashZ, this.over);
       }
 
       State stock(int grains, int dashes) {
-         return new State(this.out, grains, dashes, this.slash, this.kind, this.charge, this.power, this.hit, this.part, this.dash, this.dashX, this.dashZ);
+         return new State(this.out, grains, dashes, this.slash, this.kind, this.charge, this.power, this.hit, this.part, this.dash, this.dashX, this.dashZ, this.over);
       }
 
       State guarded(long hit, int part) {
-         return new State(this.out, this.grains, this.dashes, this.slash, this.kind, this.charge, this.power, hit, part, this.dash, this.dashX, this.dashZ);
+         return new State(this.out, this.grains, this.dashes, this.slash, this.kind, this.charge, this.power, hit, part, this.dash, this.dashX, this.dashZ, this.over);
       }
 
       State dashed(long dash, float x, float z) {
-         return new State(this.out, this.grains, this.dashes, this.slash, this.kind, this.charge, this.power, this.hit, this.part, dash, x, z);
+         return new State(this.out, this.grains, this.dashes, this.slash, this.kind, this.charge, this.power, this.hit, this.part, dash, x, z, this.over);
+      }
+
+      State covering(boolean over) {
+         return new State(
+            false, this.grains, this.dashes, this.slash, this.kind, -1L, this.power, this.hit, this.part, this.dash, this.dashX, this.dashZ, over
+         );
       }
    }
 
@@ -196,9 +204,30 @@ public final class Nano {
       return SESSIONS.computeIfAbsent(player, key -> new Session());
    }
 
-   /** 다른 팔 장비가 없는 팔에만 칼날이 난다. */
+   private static boolean geared(LivingEntity player, HumanoidArm side) {
+      return !ArmImplants.get(player, side).item().isEmpty();
+   }
+
+   /** 다른 팔 장비가 있는 팔에는, 나노로 덮기로 골랐을 때만 칼날이 난다. */
    public static boolean fits(LivingEntity player, HumanoidArm side) {
-      return ArmImplants.get(player, side).item().isEmpty() && ArmHardware.free(player, side);
+      return (state(player).over() || !geared(player, side)) && ArmHardware.free(player, side);
+   }
+
+   /** 칼날이 지금 이 팔의 장비를 덮고 있는가. */
+   public static boolean covers(LivingEntity player, HumanoidArm side) {
+      return state(player).over() && geared(player, side);
+   }
+
+   /** 팔 장비와 나노 칼날을 오갈 수 있는가. */
+   public static boolean switchable(Player player) {
+      return active(player) && (geared(player, HumanoidArm.RIGHT) || geared(player, HumanoidArm.LEFT));
+   }
+
+   /** 다음에 펼 것을 팔 장비와 나노 칼날 사이에서 바꾼다. */
+   public static void swap(Player player) {
+      boolean over = !state(player).over();
+      player.setData(STATE, state(player).covering(over));
+      player.displayClientMessage(Component.translatable(over ? "message.retrochrome.nano_blades" : "message.retrochrome.arm_gear"), true);
    }
 
    public static boolean deployable(Player player) {

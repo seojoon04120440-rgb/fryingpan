@@ -167,7 +167,7 @@ public final class NanoAnim {
    }
 
    /** 칼날 한 자루의 지금 모양. solid 만큼 뿌리부터 금속으로 굳어 있다. */
-   record Shape(float length, float width, float thick, float form, float solid, float sheen, float lend) {
+   record Shape(float length, float width, float thick, float form, float solid, float sheen, float lend, boolean wide) {
    }
 
    Shape shape(Player player, HumanoidArm side, float tick) {
@@ -201,10 +201,10 @@ public final class NanoAnim {
          solid = this.charge >= 0 ? Math.max(1.0F - melt * 1.4F, grow * 0.92F) : 1.0F - melt * 0.75F;
       }
       if (!main) {
-         return new Shape(small, 1.5F, 0.34F, form, both && lend > 0.0F ? Math.min(solid, 1.0F - lend * 1.5F) : solid, lend > 0.0F ? 0.0F : sheen, both ? lend : 0.0F);
+         return new Shape(small, 1.5F, 0.34F, form, both && lend > 0.0F ? Math.min(solid, 1.0F - lend * 1.5F) : solid, lend > 0.0F ? 0.0F : sheen, both ? lend : 0.0F, Nano.covers(player, side));
       }
       float reach = Mth.lerp(ease(grow), small, 24.0F + 8.0F * size);
-      return new Shape(reach, Mth.lerp(ease(grow), 1.5F, 3.1F), Mth.lerp(ease(grow), 0.34F, 0.7F), form, solid, sheen, 0.0F);
+      return new Shape(reach, Mth.lerp(ease(grow), 1.5F, 3.1F), Mth.lerp(ease(grow), 0.34F, 0.7F), form, solid, sheen, 0.0F, Nano.covers(player, side));
    }
 
    /** +y 가 along 을 향하고 칼날의 날이 edge 쪽을 보게 돌린 각도. */
@@ -237,14 +237,34 @@ public final class NanoAnim {
       return ease(time / 0.9F) * (1.0F - ease((time - 4.6F) / 4.0F));
    }
 
-   private static Quaternionf overhead(float s, float raise) {
-      return aim(toward(-s * 0.16F, Mth.lerp(raise, 0.9F, 2.35F)), new Vector3f(0.0F, 0.0F, 1.0F));
+   /** 대검을 모으는 자세: 몸을 틀고 칼을 몸 뒤로 길게 끈다. */
+   private static Quaternionf load(float s) {
+      return aim(toward(s * 2.2F, -0.3F), new Vector3f(0.0F, 1.0F, 0.0F));
    }
 
-   static Quaternionf chop(float s, float time) {
+   private static Quaternionf raised(float s) {
+      return aim(toward(s * 0.75F, 1.2F), new Vector3f(0.0F, 0.36F, -0.93F));
+   }
+
+   private static Quaternionf slammed(float s, float lift) {
+      return aim(toward(-s * 0.1F, lift), new Vector3f(0.0F, Mth.cos(lift), -Mth.sin(lift)));
+   }
+
+   private static float strike(float time) {
       float t = Mth.clamp((time + 0.4F) / Nano.GREAT_LAND, 0.0F, 1.0F);
-      float lift = Mth.lerp(t * t, 2.35F, -0.62F);
-      return aim(toward(-s * 0.16F, lift), new Vector3f(0.0F, Mth.cos(lift), -Mth.sin(lift)));
+      return t * Mth.sqrt(t);
+   }
+
+   /** 뒤에서 머리 위를 크게 돌아 앞의 땅으로 내려찍는다. */
+   static Quaternionf chop(float s, float time) {
+      float t = strike(time);
+      return t < 0.4F ? load(s).slerp(raised(s), t / 0.4F) : raised(s).slerp(slammed(s, -0.6F), (t - 0.4F) / 0.6F);
+   }
+
+   /** 칼이 없는 손: 가슴 앞을 가로질러 칼자루 쪽에 두었다가 함께 내려친다. s 는 칼을 든 쪽. */
+   private static Quaternionf support(float s, float time) {
+      Quaternionf across = aim(toward(s * 0.95F, -0.42F), new Vector3f(0.0F, 1.0F, 0.0F));
+      return time < 0.0F ? across : across.slerp(slammed(-s, -0.5F), strike(time));
    }
 
    static float chopping(float time) {
@@ -264,25 +284,28 @@ public final class NanoAnim {
       float ready = ease(form * 3.0F) * (1.0F - crawl);
       Quaternionf look = new Quaternionf().rotationYXZ(model.head.yRot, model.head.xRot * 0.9F, 0.0F);
       HumanoidArm main = Nano.main(player);
+      float lead = main == HumanoidArm.LEFT ? 1.0F : -1.0F;
       boolean both = Nano.fits(player, HumanoidArm.RIGHT) && Nano.fits(player, HumanoidArm.LEFT);
+      anim.stance(player, model, lead, tick, 1.0F - crawl);
       for (HumanoidArm side : HumanoidArm.values()) {
-         if (!Nano.fits(player, side)) {
-            continue;
-         }
          boolean left = side == HumanoidArm.LEFT;
          float s = left ? 1.0F : -1.0F;
          ModelPart arm = left ? model.leftArm : model.rightArm;
+         if (!Nano.fits(player, side)) {
+            (left ? model.leftSleeve : model.rightSleeve).copyFrom(arm);
+            continue;
+         }
          float sway = Mth.sin((player.tickCount + tick) * 0.08F + s) * 0.03F;
          turn(arm, aim(toward(s * 0.42F, -0.72F + sway), new Vector3f(0.35F * s, 0.2F, -1.0F)), ready * 0.9F);
          if (side == main || both) {
             if (anim.charge >= 0) {
                float time = anim.charge + tick;
-               turn(arm, overhead(s, ease(time / 9.0F)), ease(time / 5.0F));
+               turn(arm, side == main ? load(s) : support(lead, -1.0F), ease(time / 6.0F));
             } else if (anim.kind == Nano.GREAT) {
                float time = anim.slash(tick);
                float weight = chopping(time);
                if (weight > 0.0F) {
-                  turn(arm, look.mul(chop(s, time), new Quaternionf()), weight);
+                  turn(arm, look.mul(side == main ? chop(s, time) : support(lead, time), new Quaternionf()), weight);
                }
             }
          }
@@ -294,6 +317,45 @@ public final class NanoAnim {
             }
          }
          (left ? model.leftSleeve : model.rightSleeve).copyFrom(arm);
+      }
+   }
+
+   /** 칼을 따라 어깨를 틀고, 대검일 때는 다리를 앞뒤로 벌려 버틴다. */
+   private void stance(Player player, PlayerModel<?> model, float lead, float tick, float upright) {
+      if (upright < 0.99F) {
+         return;
+      }
+      float twist = 0.0F;
+      float brace = 0.0F;
+      if (this.charge >= 0) {
+         brace = ease((this.charge + tick) / 6.0F);
+         twist = -lead * 0.7F * brace;
+      } else {
+         float time = this.slash(tick);
+         if (this.kind == Nano.GREAT) {
+            brace = chopping(time);
+            twist = -lead * Mth.lerp(strike(time), 0.7F, -0.4F) * brace;
+         } else {
+            float at = Mth.clamp((time + 0.6F) / 4.2F, 0.0F, 1.0F);
+            twist = (this.kind == Nano.LEFT ? -1.0F : 1.0F) * Mth.lerp(1.0F - (1.0F - at) * (1.0F - at), 0.35F, -0.4F) * swinging(time);
+         }
+      }
+      if (twist != 0.0F) {
+         model.body.yRot += twist;
+         model.rightArm.x = -Mth.cos(twist) * 5.0F;
+         model.rightArm.z += Mth.sin(twist) * 5.0F;
+         model.leftArm.x = Mth.cos(twist) * 5.0F;
+         model.leftArm.z -= Mth.sin(twist) * 5.0F;
+         model.jacket.copyFrom(model.body);
+      }
+      float still = brace * (1.0F - Math.min(1.0F, player.walkAnimation.speed(tick) * 2.0F));
+      if (still > 0.0F && player.onGround()) {
+         ModelPart back = lead > 0.0F ? model.leftLeg : model.rightLeg;
+         ModelPart front = lead > 0.0F ? model.rightLeg : model.leftLeg;
+         back.xRot = Mth.lerp(still, back.xRot, 0.5F);
+         front.xRot = Mth.lerp(still, front.xRot, -0.42F);
+         model.leftPants.copyFrom(model.leftLeg);
+         model.rightPants.copyFrom(model.rightLeg);
       }
    }
 

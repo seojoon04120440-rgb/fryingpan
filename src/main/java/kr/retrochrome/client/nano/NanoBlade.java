@@ -54,7 +54,7 @@ final class NanoBlade {
          return;
       }
       Matrix4f base = new Matrix4f(arm);
-      sleeve(pen, base, Mth.clamp(shape.form() * 2.2F, 0.0F, 1.0F));
+      sleeve(pen, base, Mth.clamp(shape.form() * 2.2F, 0.0F, 1.0F), shape.wide());
       if (fold > 0.0F) {
          base.translate(0.0F, 9.6F, 1.2F * fold).rotateX(fold * 2.75F).translate(0.0F, -9.6F, 0.0F);
       }
@@ -68,13 +68,17 @@ final class NanoBlade {
    }
 
    /** 손과 손목을 덮는 검은 칼자루. 팔이 그대로 칼날로 이어진다. */
-   private static void sleeve(ChromePen pen, Matrix4f base, float cover) {
+   private static void sleeve(ChromePen pen, Matrix4f base, float cover, boolean wide) {
       float grown = NanoAnim.ease(cover);
       if (grown <= 0.0F) {
          return;
       }
       pen.frame.set(base);
       float end = Mth.lerp(grown, 6.2F, 10.4F);
+      if (wide) {
+         // 접힌 팔 장비까지 통째로 덮는다.
+         pen.box(ImplantPaint.FRAME, -2.75F, 2.75F, 2.4F, Mth.lerp(grown, 2.8F, 9.6F), -2.95F, 2.6F);
+      }
       pen.box(ImplantPaint.FRAME, -2.1F, 2.1F, 6.6F, end, -2.1F, 2.1F);
       if (grown > 0.95F) {
          pen.box(ImplantPaint.SHELLS, -2.25F, 2.25F, 6.4F, 6.9F, -2.25F, 2.25F);

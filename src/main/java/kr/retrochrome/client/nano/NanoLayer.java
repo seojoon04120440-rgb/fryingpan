@@ -177,6 +177,6 @@ public final class NanoLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
       Matrix4f arm = new Matrix4f().translation(0.0F, -1.0F, 13.0F).rotateX(-Mth.HALF_PI);
       pen.frame.set(arm);
       pen.box(ImplantPaint.SHELLS, -2.0F, 2.0F, 0.0F, 9.9F, -2.0F, 2.0F);
-      NanoBlade.draw(pen, arm, 0.0F, new Shape(15.0F, 1.5F, 0.34F, form, solid, (time - 0.19F) / 0.06F, 0.0F), null, null, time * 100.0F);
+      NanoBlade.draw(pen, arm, 0.0F, new Shape(15.0F, 1.5F, 0.34F, form, solid, (time - 0.19F) / 0.06F, 0.0F, false), null, null, time * 100.0F);
    }
 }

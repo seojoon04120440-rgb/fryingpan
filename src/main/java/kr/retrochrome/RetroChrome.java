@@ -80,7 +80,7 @@ public final class RetroChrome {
    }
 
    private static void payloads(RegisterPayloadHandlersEvent event) {
-      PayloadRegistrar registrar = event.registrar("6");
+      PayloadRegistrar registrar = event.registrar("7");
       Strides.payloads(registrar);
       Tail.payloads(registrar);
       Jaw.payloads(registrar);

@@ -43,8 +43,8 @@ T = {
    ['A double barrel hidden in one forearm. Fit one per arm.', 'The arm cyberware key slides it out.', 'Left click fires the right arm, right click the left.', 'Two shells each, reloaded by itself in %1$s s', 'from 12 gauge shells or ammo boxes.', 'Fires while galloping and leaping.'],
    ['팔뚝에 숨은 쌍열 샷건입니다. 팔마다 하나씩 답니다.', '팔 사이버웨어 키로 펴고 접습니다.', '좌클릭은 오른팔, 우클릭은 왼팔이 쏩니다.', '팔마다 두 발. 다 쏘면 %1$s초 만에 스스로 채웁니다.', '12게이지 탄약이나 탄약상자를 씁니다.', '네 발로 달리거나 뛰어오르면서도 쏩니다.']),
  'nano_core': (('Nano Core', '나노 코어'),
-   ['A chest core that feeds black nano grains to the whole body.', 'The arm cyberware key hardens them into a double-edged blade', 'on each arm without other hardware. %3$s damage.', 'Hold to grow a greatsword, up to %4$s damage.', 'Grains harden where you are hit: %2$s less damage.', '%1$s: scatter and reform ahead, twice in a row.', 'Every use spends grains. Short blade, few grains.'],
-   ['가슴의 코어가 검은 나노 알갱이를 온몸으로 보냅니다.', '팔 사이버웨어 키를 누르면 다른 장비가 없는 팔마다', '알갱이가 양날 칼로 굳습니다. 피해 %3$s.', '꾹 누르면 대검으로 자랍니다. 피해 최대 %4$s.', '맞은 자리에 알갱이가 굳어 피해를 %2$s 줄입니다.', '%1$s: 흩어졌다가 앞에서 다시 뭉칩니다. 연속 2번.', '모두 같은 알갱이를 씁니다. 모자라면 칼날이 짧아집니다.']),
+   ['A chest core that feeds black nano grains to the whole body.', 'The arm cyberware key hardens them into a double-edged blade', 'on each arm without other hardware. %3$s damage.', 'Sneak and press it to swap with your arm hardware.', 'Hold to grow a greatsword, up to %4$s damage.', 'Grains harden where you are hit: %2$s less damage.', '%1$s: scatter and reform ahead, twice in a row.', 'Every use spends grains. Short blade, few grains.'],
+   ['가슴의 코어가 검은 나노 알갱이를 온몸으로 보냅니다.', '팔 사이버웨어 키를 누르면 다른 장비가 없는 팔마다', '알갱이가 양날 칼로 굳습니다. 피해 %3$s.', '웅크리고 누르면 팔 장비와 바로 맞바꿉니다.', '꾹 누르면 대검으로 자랍니다. 피해 최대 %4$s.', '맞은 자리에 알갱이가 굳어 피해를 %2$s 줄입니다.', '%1$s: 흩어졌다가 앞에서 다시 뭉칩니다. 연속 2번.', '모두 같은 알갱이를 씁니다. 모자라면 칼날이 짧아집니다.']),
 }
 KIND = {'hands': ('Arm Implant', '팔 임플란트'), 'face': ('Facial Implant', '얼굴 임플란트'), 'skeleton': ('Skeletal Implant', '골격 임플란트'), 'legs': ('Leg Implant', '다리 임플란트'), 'circulatory_system': ('Circulatory Implant', '순환계 임플란트'), 'frontal_cortex': ('Frontal Cortex Implant', '전두엽 임플란트'),
         'nervous_system': ('Nervous System Implant', '신경계 임플란트'), 'integumentary_system': ('Integumentary Implant', '외피계 임플란트')}
@@ -52,6 +52,8 @@ for i, code in enumerate(['en_us', 'ko_kr']):
     d = {'itemGroup.retrochrome': 'Retro Chrome', 'key.categories.retrochrome': 'Retro Chrome',
          'key.retrochrome.air_dodge': ['Air Dodge (Maneuvering System)', '공중 회피 (기동 시스템)'][i],
          'tooltip.retrochrome.capacity': ['Cyberware Capacity: %s', '사이버웨어 용량: %s'][i],
+         'message.retrochrome.nano_blades': ['Nano blades', '나노 칼날'][i],
+         'message.retrochrome.arm_gear': ['Arm hardware', '팔 장비'][i],
          'screen.chromeware.part.nano_core.blades': ['Blade', '칼날'][i],
          'screen.chromeware.part.nano_core.top_plates': ['Edges', '날'][i],
          'screen.chromeware.part.nano_core.frame': ['Grains', '알갱이'][i],

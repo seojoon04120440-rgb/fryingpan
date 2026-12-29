@@ -236,8 +236,16 @@ public final class NanoControl {
       if (joins && anim.charging() >= 0) {
          float time = anim.charging() + tick;
          float shake = anim.shape(player, Nano.main(player), tick).solid() >= 1.0F ? 0.0F : 0.12F;
-         blend(wrist, turn, new Vector3f(s * (side == Nano.main(player) ? 6.0F : 5.0F) + Mth.sin(time * 2.4F) * shake, -3.6F, -9.5F),
-            NanoAnim.aim(new Vector3f(-s * 0.16F, 0.93F, -0.42F), new Vector3f(s * 0.92F, 0.15F, 0.4F)), NanoAnim.ease(time / 6.0F));
+         float weight = NanoAnim.ease(time / 6.0F);
+         if (side == Nano.main(player)) {
+            // 칼끝을 앞으로 비스듬히 겨눈 채 자란다.
+            blend(wrist, turn, new Vector3f(s * 7.0F + Mth.sin(time * 2.4F) * shake, -5.4F, -9.5F),
+               NanoAnim.aim(new Vector3f(-s * 0.12F, 0.6F, -0.79F), new Vector3f(s * 0.95F, 0.28F, 0.05F)), weight);
+         } else {
+            // 다른 손은 칼자루 밑을 받친다.
+            blend(wrist, turn, new Vector3f(-s * 3.4F, -7.6F, -9.0F),
+               NanoAnim.aim(new Vector3f(-s * 0.72F, 0.42F, -0.55F), new Vector3f(0.0F, 0.8F, 0.6F)), weight);
+         }
       } else if (joins && anim.kind() == Nano.GREAT) {
          float time = trace ? when : anim.slash(tick);
          float weight = trace ? 1.0F : NanoAnim.chopping(time);
