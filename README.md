@@ -4,7 +4,7 @@ Create: Chromeware 1.5.5 애드온. 사이버펑크 2077 원작에 있던 크롬
 
 **필요한 것:** 마인크래프트 1.21.1, NeoForge 21.1.235 이상, Create 6.0.10 이상(6.0.x), Create: Chromeware 1.5.5 이상(1.5.x)
 
-**설치:** 이 가지에 있는 [`retrochrome-1.7.1.jar`](retrochrome-1.7.1.jar) 를 `mods` 폴더에 넣으세요. 서버에서 할 때는 서버와 접속자 모두 필요합니다.
+**설치:** 이 가지에 있는 [`retrochrome-1.7.2.jar`](retrochrome-1.7.2.jar) 를 `mods` 폴더에 넣으세요. 서버에서 할 때는 서버와 접속자 모두 필요합니다.
 
 | 크롬웨어 | 부위 | 효과 |
 |---|---|---|
@@ -42,6 +42,7 @@ Sodium 0.8.15, Sophisticated Backpacks 3.26.27, TaCZ 1.2.0 hotfix2 와 함께 �
 
 팬이 만든 비공식 애드온이며 CD PROJEKT RED, Create: Chromeware 제작자와 관계가 없습니다.
 
+![녹스](preview/nox.png)
 ![홀로 맨디블](preview/mandibles.gif)
 ![홀로그램 그림판](preview/hologram.png)
 ![다리와 꼬리](preview/legs-and-tail.gif)
