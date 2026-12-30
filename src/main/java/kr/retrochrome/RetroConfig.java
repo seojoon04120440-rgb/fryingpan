@@ -22,6 +22,10 @@ public final class RetroConfig {
    public static final ModConfigSpec.DoubleValue HEAT_DAMAGE;
    public static final ModConfigSpec.DoubleValue INDUCTOR_ARMOR;
    public static final ModConfigSpec.DoubleValue INDUCTOR_SECONDS;
+   public static final ModConfigSpec.DoubleValue NOX_NOISE;
+   public static final ModConfigSpec.DoubleValue NOX_DECK;
+   public static final ModConfigSpec.DoubleValue NOX_DAMAGE;
+   public static final ModConfigSpec.DoubleValue NOX_LIMIT;
    public static final ModConfigSpec.DoubleValue NANO_DAMAGE;
    public static final ModConfigSpec.DoubleValue NANO_GREAT_DAMAGE;
    public static final ModConfigSpec.DoubleValue NANO_REACH;
@@ -129,6 +133,11 @@ public final class RetroConfig {
       NANO_REGROWTH = b.comment("Grains regrown per second").defineInRange("regrowth", 16.0, 0.0, 200.0);
       NANO_DASH_SPEED = b.comment("Dash speed in blocks per tick").defineInRange("dash_speed", 1.3, 0.0, 200.0);
       NANO_DASH_COOLDOWN = b.comment("Time to regain one dash").defineInRange("dash_cooldown_seconds", 2.0, 0.0, 200.0);
+      b.pop().push("nox");
+      NOX_NOISE = b.comment("Blackwall noise added by one bullet (devoured at 100)").defineInRange("noise_per_hit", 9.0, 0.0, 1000.0);
+      NOX_DECK = b.comment("Noise multiplier for shooters with a working cyberdeck").defineInRange("cyberdeck_multiplier", 1.5, 0.0, 1000.0);
+      NOX_DAMAGE = b.comment("Damage when devoured, plus 35% of the maximum health").defineInRange("devour_damage", 14.0, 0.0, 1000.0);
+      NOX_LIMIT = b.comment("Most damage one devouring can deal").defineInRange("devour_limit", 60.0, 0.0, 1000.0);
       b.pop();
       SPEC = b.build();
    }

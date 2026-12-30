@@ -1,0 +1,126 @@
+{
+  "model": "retrochrome:gun/nox_geo",
+  "texture": "retrochrome:gun/uv/nox",
+  "lod": {
+    "model": "retrochrome:gun/lod/nox",
+    "texture": "retrochrome:gun/lod/nox"
+  },
+  "hud": "retrochrome:gun/hud/nox",
+  "slot": "retrochrome:gun/slot/nox",
+  "ads_preset": "tacz:renew",
+  "animation": "retrochrome:nox",
+  "state_machine": "tacz:default_state_machine_v2",
+  "use_default_animation": "rifle",
+  "third_person_animation": "default",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.1,
+        1.1,
+        1.1
+      ]
+    }
+  },
+  "iron_zoom": 1.25,
+  "model_fov": 60,
+  "zoom_model_fov": 48,
+  "muzzle_flash": {
+    "type": "renew",
+    "texture": "tacz:flash/common_muzzle_flash",
+    "scale": 0.75,
+    "smoke_scale": 0.8,
+    "initial_speed_scale": 1.1
+  },
+  "shell": {
+    "initial_velocity": [
+      5,
+      2,
+      1
+    ],
+    "random_velocity": [
+      1,
+      1,
+      0.25
+    ],
+    "acceleration": [
+      0.0,
+      -10,
+      0.0
+    ],
+    "angular_velocity": [
+      360,
+      -1200,
+      90
+    ],
+    "living_time": 1.0
+  },
+  "ammo": {
+    "tracer_color": "#FF2A1E",
+    "particle": {
+      "name": "dust 1.0 0.1 0.06 0.3",
+      "delta": [
+        0,
+        0,
+        0
+      ],
+      "speed": 0,
+      "life_time": 5,
+      "count": 1
+    }
+  },
+  "sounds": {
+    "shoot": "retrochrome:nox/shoot",
+    "shoot_3p": "retrochrome:nox/shoot_3p",
+    "dry_fire": "tacz:dry_fire",
+    "head_hit": "tacz:head_hit",
+    "flesh_hit": "tacz:flesh_hit",
+    "kill": "tacz:kill",
+    "melee_push": "tacz:melee_stock/melee_stock_01"
+  },
+  "offhand_show": {
+    "pos": [
+      -1,
+      19,
+      4
+    ],
+    "rotate": [
+      0,
+      0,
+      30
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -1,
+        16,
+        -2
+      ],
+      "rotate": [
+        0,
+        0,
+        20
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

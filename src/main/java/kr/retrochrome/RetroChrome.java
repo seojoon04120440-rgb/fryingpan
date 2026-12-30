@@ -6,6 +6,8 @@ import kr.retrochrome.strider.Strides;
 import kr.retrochrome.tail.Tail;
 import kr.retrochrome.jaw.Jaw;
 import kr.retrochrome.nano.Nano;
+import kr.retrochrome.nox.Blackwall;
+import kr.retrochrome.nox.Nox;
 import kr.retrochrome.shotgun.Shotgun;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import java.util.EnumMap;
@@ -39,12 +41,17 @@ public final class RetroChrome {
       TABS.register("implants", () -> CreativeModeTab.builder()
          .title(Component.translatable("itemGroup.retrochrome"))
          .icon(() -> IMPLANTS.get(Retro.SYNAPTIC_ACCELERATOR).toStack())
-         .displayItems((parameters, output) -> IMPLANTS.forEach((retro, item) -> {
-            // TaCZ 가 없으면 샷건은 목록에도 조합법에도 나오지 않는다.
-            if (!retro.arm() || Shotgun.available()) {
-               output.accept(item);
+         .displayItems((parameters, output) -> {
+            // TaCZ 가 없으면 샷건과 녹스는 목록에도 조합법에도 나오지 않는다.
+            IMPLANTS.forEach((retro, item) -> {
+               if (!retro.arm() || Shotgun.available()) {
+                  output.accept(item);
+               }
+            });
+            if (Shotgun.available()) {
+               output.accept(Nox.stack());
             }
-         }))
+         })
          .build());
    }
 
@@ -56,6 +63,10 @@ public final class RetroChrome {
       Jaw.register(bus);
       Shotgun.register(bus);
       Nano.register(bus);
+      Blackwall.register(bus);
+      if (Shotgun.available()) {
+         Nox.register();
+      }
       container.registerConfig(ModConfig.Type.SERVER, RetroConfig.SPEC);
       bus.addListener(RetroChrome::setup);
       bus.addListener(RetroChrome::payloads);
@@ -80,7 +91,7 @@ public final class RetroChrome {
    }
 
    private static void payloads(RegisterPayloadHandlersEvent event) {
-      PayloadRegistrar registrar = event.registrar("7");
+      PayloadRegistrar registrar = event.registrar("8");
       Strides.payloads(registrar);
       Tail.payloads(registrar);
       Jaw.payloads(registrar);

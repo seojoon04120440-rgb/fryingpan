@@ -1,0 +1,154 @@
+{
+  "allow_ammo_unload": true,
+  "ammo": "tacz:9mm",
+  "rpm": 900,
+  "bullet": {
+    "life": 0.8,
+    "bullet_amount": 1,
+    "damage": 6,
+    "tracer_count_interval": 0,
+    "extra_damage": {
+      "armor_ignore": 0.25,
+      "head_shot_multiplier": 1.5,
+      "damage_adjust": [
+        {
+          "distance": 18,
+          "damage": 6
+        },
+        {
+          "distance": 36,
+          "damage": 5
+        },
+        {
+          "distance": "infinite",
+          "damage": 4
+        }
+      ]
+    },
+    "speed": 200,
+    "gravity": 0.12,
+    "knockback": 0,
+    "friction": 0.02,
+    "ignite": false,
+    "pierce": 1
+  },
+  "ammo_amount": 40,
+  "extended_mag_ammo_amount": [
+    48,
+    54,
+    60
+  ],
+  "bolt": "closed_bolt",
+  "reload": {
+    "type": "magazine",
+    "feed": {
+      "empty": 1.7,
+      "tactical": 1.6
+    },
+    "cooldown": {
+      "empty": 2.6,
+      "tactical": 2.1
+    }
+  },
+  "draw_time": 0.5,
+  "put_away_time": 0.3,
+  "sprint_time": 0.18,
+  "aim_time": 0.17,
+  "weight": 2.6,
+  "movement_speed": {
+    "base": 0.0,
+    "aim": -0.1,
+    "reload": 0
+  },
+  "crawl_recoil_multiplier": 0.75,
+  "fire_mode": [
+    "auto",
+    "semi"
+  ],
+  "allow_attachment_types": [
+    "scope",
+    "extended_mag"
+  ],
+  "recoil": {
+    "pitch": [
+      {
+        "time": 0,
+        "value": [
+          0.25,
+          0.25
+        ]
+      },
+      {
+        "time": 0.1,
+        "value": [
+          0.25,
+          0.25
+        ]
+      },
+      {
+        "time": 0.3,
+        "value": [
+          -0.2,
+          -0.2
+        ]
+      },
+      {
+        "time": 0.45,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ],
+    "yaw": [
+      {
+        "time": 0,
+        "value": [
+          -0.35,
+          0.35
+        ]
+      },
+      {
+        "time": 0.1,
+        "value": [
+          -0.35,
+          0.35
+        ]
+      },
+      {
+        "time": 0.3,
+        "value": [
+          0,
+          0
+        ]
+      },
+      {
+        "time": 0.45,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "inaccuracy": {
+    "stand": 2.6,
+    "move": 3.2,
+    "sneak": 1.6,
+    "lie": 0.9,
+    "aim": 0.15
+  },
+  "melee": {
+    "distance": 1,
+    "cooldown": 0.6,
+    "default": {
+      "animation_type": "melee_push",
+      "distance": 1,
+      "range_angle": 40,
+      "cooldown": 0.2,
+      "damage": 1,
+      "knockback": 0.4,
+      "prep": 0.1
+    }
+  }
+}

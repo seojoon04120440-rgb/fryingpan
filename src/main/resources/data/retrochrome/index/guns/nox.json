@@ -1,0 +1,9 @@
+{
+  "name": "retrochrome.gun.nox.name",
+  "display": "retrochrome:nox_display",
+  "data": "retrochrome:nox_data",
+  "tooltip": "retrochrome.gun.nox.desc",
+  "type": "smg",
+  "item_type": "modern_kinetic",
+  "sort": 50
+}

@@ -1,0 +1,10 @@
+{
+  "version": "1.7.0",
+  "name": "pack.retrochrome.name",
+  "desc": "pack.retrochrome.desc",
+  "license": "Personal Use",
+  "authors": [
+    "Retro Chrome"
+  ],
+  "date": "2026-12-30"
+}
