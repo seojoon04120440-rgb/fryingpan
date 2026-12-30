@@ -61,6 +61,10 @@ public final class NanoAnim {
       return !ImplantDisplay.hidden(player, Retro.NANO_CORE.id);
    }
 
+   public static void forget() {
+      ALL.clear();
+   }
+
    @SubscribeEvent
    public static void tick(PlayerTickEvent.Post event) {
       if (event.getEntity() instanceof AbstractClientPlayer player && player.level().isClientSide() && (Nano.active(player) || ALL.containsKey(player))) {

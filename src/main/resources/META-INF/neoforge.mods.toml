@@ -4,11 +4,12 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="retrochrome"
-version="1.7.0"
+version="1.7.1"
 displayName="Retro Chrome (Chromeware Add-on)"
 authors="seojoon"
 description='''
-Unofficial add-on for Create: Chromeware. Adds eight classic implants, most of them from early versions of Cyberpunk 2077.
+Unofficial add-on for Create: Chromeware. Adds eight classic implants, most of them from early versions of Cyberpunk 2077,
+five new designs (legs, tail, jaw, arm shotgun, nano core) and a Blackwall SMG for TaCZ.
 Fan-made. Not affiliated with CD PROJEKT RED or the author of Create: Chromeware.
 '''
 

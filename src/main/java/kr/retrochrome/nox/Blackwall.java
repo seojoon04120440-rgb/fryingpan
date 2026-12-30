@@ -132,7 +132,9 @@ public final class Blackwall {
 
    private static void show(LivingEntity host, float amount, long burst) {
       Noise now = new Noise((int)Math.ceil(amount), burst);
-      if (!now.equals(noise(host))) {
+      Noise old = noise(host);
+      boolean small = now.burst() == old.burst() && now.amount() > 0 && Math.abs(now.amount() - old.amount()) < 6;
+      if (!small && !now.equals(old)) {
          host.setData(NOISE, now);
       }
    }

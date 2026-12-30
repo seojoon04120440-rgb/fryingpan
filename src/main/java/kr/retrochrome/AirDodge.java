@@ -19,6 +19,10 @@ public final class AirDodge {
    private static final Map<Player, Session> CLIENT = new WeakHashMap<>();
    private static final Map<Player, Session> SERVER = new WeakHashMap<>();
 
+   public static void forget(Player player) {
+      (player.level().isClientSide() ? CLIENT : SERVER).remove(player);
+   }
+
    private AirDodge() {
    }
 

@@ -3,7 +3,9 @@ package kr.retrochrome.client;
 import com.chromeware.client.cyberware.ImplantTint;
 import com.chromeware.cyberware.ImplantColors;
 import com.chromeware.cyberware.PlayerData;
+import com.google.common.collect.MapMaker;
 import java.util.List;
+import java.util.Map;
 import kr.retrochrome.PaintParts;
 import kr.retrochrome.Retro;
 import net.minecraft.client.Minecraft;
@@ -16,6 +18,8 @@ public final class ImplantPaint {
    public static final int BLADES = 2;
    public static final int PLATES = 3;
    public static final int LIGHTS = 4;
+   /** 칠한 색은 바꿀 때마다 새 객체가 되므로, 같은 객체면 다시 계산하지 않는다. */
+   private static final Map<ImplantColors, int[][]> BASE = new MapMaker().weakKeys().makeMap();
    private static final String[] NAMES = {"shells", "frame", "blades", "top_plates", "lights"};
    private static final int[] LEGS = {0xD3A052, 0x3B4249, 0xC6D0D3, 0xD3A052, 0x48DCE6};
    private static final int[] SHOTGUN = {0xD3A052, 0x2B3036, 0x66717A, 0xC8372D, 0x48DCE6};
@@ -38,10 +42,18 @@ public final class ImplantPaint {
    }
 
    public static int[] colors(ImplantColors colors, Retro implant) {
+      int[] base = BASE.computeIfAbsent(colors, key -> new int[Retro.values().length][])[implant.ordinal()];
+      if (base == null) {
+         base = new int[NAMES.length];
+         for (int i = 0; i < NAMES.length; i++) {
+            Integer own = colors.get(implant.id, NAMES[i]);
+            base[i] = own != null ? own : fallback(colors, implant.id, i);
+         }
+         BASE.get(colors)[implant.ordinal()] = base;
+      }
       int[] result = new int[NAMES.length];
       for (int i = 0; i < NAMES.length; i++) {
-         Integer own = colors.get(implant.id, NAMES[i]);
-         result[i] = 0xFF000000 | ImplantTint.highlight(implant.id, NAMES[i], own != null ? own : fallback(colors, implant.id, i));
+         result[i] = 0xFF000000 | ImplantTint.highlight(implant.id, NAMES[i], base[i]);
       }
       return result;
    }

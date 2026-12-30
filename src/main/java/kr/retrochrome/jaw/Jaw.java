@@ -134,6 +134,10 @@ public final class Jaw {
       registrar.playToServer(Draw.TYPE, Draw.CODEC, (draw, context) -> context.player().setData(HOLOGRAM, draw.hologram()));
    }
 
+   public static void forget(Player player) {
+      SESSIONS.remove(player);
+   }
+
    public static Look look(Player player) {
       return player.hasData(LOOK) ? player.getData(LOOK) : Look.NONE;
    }

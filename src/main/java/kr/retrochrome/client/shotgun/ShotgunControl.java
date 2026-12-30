@@ -39,6 +39,11 @@ public final class ShotgunControl {
    private ShotgunControl() {
    }
 
+   public static void reset() {
+      HELD[0] = HELD[1] = false;
+      climb = settle = sway = 0.0F;
+   }
+
    /** 이 클릭이 샷건 발사인가. 질주, 꼬리, 턱은 이런 클릭을 못 본 척한다. */
    public static boolean owns(LocalPlayer player, InputEvent.InteractionKeyMappingTriggered event) {
       return event.isAttack() && Shotgun.out(player, HumanoidArm.RIGHT) || event.isUseItem() && Shotgun.out(player, HumanoidArm.LEFT);

@@ -134,6 +134,10 @@ public final class StrideAnim {
       return value * value * (3.0F - 2.0F * value);
    }
 
+   public static void forget() {
+      ALL.clear();
+   }
+
    @SubscribeEvent
    public static void tick(PlayerTickEvent.Post event) {
       if (event.getEntity() instanceof AbstractClientPlayer player && player.level().isClientSide()) {

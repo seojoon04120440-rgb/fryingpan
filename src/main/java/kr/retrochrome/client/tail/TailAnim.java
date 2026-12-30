@@ -53,6 +53,10 @@ public final class TailAnim {
       return ALL.get(player);
    }
 
+   public static void forget() {
+      ALL.clear();
+   }
+
    @SubscribeEvent
    public static void tick(PlayerTickEvent.Post event) {
       if (event.getEntity() instanceof AbstractClientPlayer player && player.level().isClientSide()) {

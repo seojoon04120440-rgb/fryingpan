@@ -97,13 +97,64 @@ public final class ChromePen {
          .setNormal(this.pose, normal.x, normal.y, normal.z);
    }
 
-   /** 네모 상자. */
+   /** 네모 상자. 가장 많이 쓰이므로 중심과 세 축만 옮겨서 새 객체 없이 그린다. */
    public void box(int part, float x0, float x1, float y0, float y1, float z0, float z1) {
-      float x = (x0 + x1) * 0.5F;
-      float z = (z0 + z1) * 0.5F;
-      float hx = Math.abs(x1 - x0) * 0.5F;
-      float hz = Math.abs(z1 - z0) * 0.5F;
-      this.bar(part, y0, x, z, hx, hz, y1, x, z, hx, hz);
+      this.use(part);
+      this.place((x0 + x1) * 0.5F, (y0 + y1) * 0.5F, (z0 + z1) * 0.5F, Math.abs(x1 - x0) * 0.5F, Math.abs(y1 - y0) * 0.5F, Math.abs(z1 - z0) * 0.5F);
+      int w = cells(Math.abs(x1 - x0));
+      int h = cells(Math.abs(y1 - y0));
+      int d = cells(Math.abs(z1 - z0));
+      this.side(AXES[2], AXES[0], AXES[1], -1.0F, w, h);
+      this.side(AXES[2], AXES[0], AXES[1], 1.0F, w, h);
+      this.side(AXES[0], AXES[2], AXES[1], 1.0F, d, h);
+      this.side(AXES[0], AXES[2], AXES[1], -1.0F, d, h);
+      this.side(AXES[1], AXES[0], AXES[2], -1.0F, w, d);
+      this.side(AXES[1], AXES[0], AXES[2], 1.0F, w, d);
+   }
+
+   /** 그리는 일은 한 스레드에서만 하므로 하나씩 돌려 쓴다. */
+   private static final Vector3f MIDDLE = new Vector3f();
+   private static final Vector3f[] AXES = {new Vector3f(), new Vector3f(), new Vector3f()};
+   private static final Vector3f NORMAL = new Vector3f();
+
+   /** 상자의 중심과, 절반 길이만큼의 세 축을 화면 좌표로 옮겨 둔다. */
+   private void place(float x, float y, float z, float hx, float hy, float hz) {
+      Matrix4f world = this.pose.pose();
+      world.transformPosition(this.frame.transformPosition(x, y, z, MIDDLE).div(16.0F));
+      world.transformDirection(this.frame.transformDirection(hx, 0.0F, 0.0F, AXES[0]).div(16.0F));
+      world.transformDirection(this.frame.transformDirection(0.0F, hy, 0.0F, AXES[1]).div(16.0F));
+      world.transformDirection(this.frame.transformDirection(0.0F, 0.0F, hz, AXES[2]).div(16.0F));
+   }
+
+   /** 축 n 쪽(s = 1) 또는 반대쪽(s = -1)의 면. u 와 v 는 면의 가로와 세로. */
+   private void side(Vector3f n, Vector3f u, Vector3f v, float s, int w, int h) {
+      this.normal(u, v, n, s);
+      // 바깥에서 볼 때 시계 반대 방향이 되도록 가로 방향을 고른다.
+      float turn = (u.y * v.z - u.z * v.y) * NORMAL.x + (u.z * v.x - u.x * v.z) * NORMAL.y + (u.x * v.y - u.y * v.x) * NORMAL.z < 0.0F ? -1.0F : 1.0F;
+      float u0 = (START[w] + 0.02F) / 64.0F;
+      float v0 = (START[h] + 0.02F) / 64.0F;
+      float u1 = (START[w] + w - 0.02F) / 64.0F;
+      float v1 = (START[h] + h - 0.02F) / 64.0F;
+      this.put(n, u, v, s, -turn, -1.0F, u0, v0);
+      this.put(n, u, v, s, turn, -1.0F, u1, v0);
+      this.put(n, u, v, s, turn, 1.0F, u1, v1);
+      this.put(n, u, v, s, -turn, 1.0F, u0, v1);
+   }
+
+   /** 두께가 0 인 상자도 있으므로 면의 두 변에서 구하고, 방향만 n 에 맞춘다. */
+   private void normal(Vector3f u, Vector3f v, Vector3f n, float s) {
+      u.cross(v, NORMAL);
+      float length = NORMAL.length();
+      if (length < 1.0E-9F) {
+         NORMAL.set(n);
+         length = Math.max(1.0E-9F, NORMAL.length());
+      }
+      NORMAL.mul(NORMAL.dot(n) < 0.0F ? -s / length : s / length);
+   }
+
+   private void put(Vector3f n, Vector3f u, Vector3f v, float s, float a, float b, float tu, float tv) {
+      this.out.addVertex(MIDDLE.x + n.x * s + u.x * a + v.x * b, MIDDLE.y + n.y * s + u.y * a + v.y * b, MIDDLE.z + n.z * s + u.z * a + v.z * b)
+         .setColor(this.color).setUv(tu, tv).setOverlay(this.overlay).setLight(this.bright).setNormal(NORMAL.x, NORMAL.y, NORMAL.z);
    }
 
    /** 위(y0)와 아래(y1)의 굵기와 중심이 다른 네모 기둥. */
@@ -126,36 +177,15 @@ public final class ChromePen {
    }
 
    private static final float CELL = 0.5F / 64.0F;
-   private static final Vector3f[] SIDES = {new Vector3f(), new Vector3f(), new Vector3f()};
 
-   /** 알갱이 하나. 수백 개씩 그리므로 새 벡터를 만들지 않는다. half 는 한 변의 절반. */
+   /** 알갱이 하나. half 는 한 변의 절반. */
    public void grain(int part, float x, float y, float z, float half) {
       this.use(part);
-      Vector3f at = this.frame.transformPosition(x, y, z, this.edge).div(16.0F);
-      float cx = at.x;
-      float cy = at.y;
-      float cz = at.z;
-      this.frame.transformDirection(half / 16.0F, 0.0F, 0.0F, SIDES[0]);
-      this.frame.transformDirection(0.0F, half / 16.0F, 0.0F, SIDES[1]);
-      this.frame.transformDirection(0.0F, 0.0F, half / 16.0F, SIDES[2]);
-      float scale = 1.0F / Math.max(1.0E-6F, SIDES[0].length());
+      this.place(x, y, z, half, half, half);
       for (int axis = 0; axis < 3; axis++) {
-         Vector3f n = SIDES[axis];
-         Vector3f u = SIDES[(axis + 1) % 3];
-         Vector3f v = SIDES[(axis + 2) % 3];
-         for (float s = -1.0F; s <= 1.0F; s += 2.0F) {
-            this.corner(cx, cy, cz, n, u, v, s, -s, -1.0F, scale);
-            this.corner(cx, cy, cz, n, u, v, s, s, -1.0F, scale);
-            this.corner(cx, cy, cz, n, u, v, s, s, 1.0F, scale);
-            this.corner(cx, cy, cz, n, u, v, s, -s, 1.0F, scale);
-         }
+         this.side(AXES[axis], AXES[(axis + 1) % 3], AXES[(axis + 2) % 3], -1.0F, 1, 1);
+         this.side(AXES[axis], AXES[(axis + 1) % 3], AXES[(axis + 2) % 3], 1.0F, 1, 1);
       }
-   }
-
-   private void corner(float x, float y, float z, Vector3f n, Vector3f u, Vector3f v, float s, float a, float b, float scale) {
-      this.out.addVertex(this.pose, x + n.x * s + u.x * a + v.x * b, y + n.y * s + u.y * a + v.y * b, z + n.z * s + u.z * a + v.z * b)
-         .setColor(this.color).setUv(CELL, CELL).setOverlay(this.overlay).setLight(this.bright)
-         .setNormal(this.pose, n.x * s * scale, n.y * s * scale, n.z * s * scale);
    }
 
    /** 칼날이 지나간 자국. 네 점은 이미 옮겨진 좌표이고, 앞쪽(a, b)이 더 밝다. */
@@ -189,8 +219,11 @@ public final class ChromePen {
       int green = (int)((full >> 8 & 255) * strength);
       int blue = (int)((full & 255) * strength);
       this.color = 0xFF000000 | red << 16 | green << 8 | blue;
-      this.face(new Vector3f(x0, y0, z), new Vector3f(x1, y0, z), new Vector3f(x1, y1, z), new Vector3f(x0, y1, z));
-      this.face(new Vector3f(x1, y0, z), new Vector3f(x0, y0, z), new Vector3f(x0, y1, z), new Vector3f(x1, y1, z));
+      this.place((x0 + x1) * 0.5F, (y0 + y1) * 0.5F, z, (x1 - x0) * 0.5F, (y1 - y0) * 0.5F, 0.02F);
+      int w = cells(x1 - x0);
+      int h = cells(y1 - y0);
+      this.side(AXES[2], AXES[0], AXES[1], -1.0F, w, h);
+      this.side(AXES[2], AXES[0], AXES[1], 1.0F, w, h);
    }
 
    /** x 축을 따라 누운 팔각 원판. */

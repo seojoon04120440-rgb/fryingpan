@@ -13,7 +13,13 @@ import kr.retrochrome.client.strider.StrideControl;
 import kr.retrochrome.client.strider.StriderLegs;
 import kr.retrochrome.client.tail.TailLayer;
 import kr.retrochrome.client.jaw.JawLayer;
+import kr.retrochrome.client.jaw.JawAnim;
+import kr.retrochrome.client.nano.NanoAnim;
 import kr.retrochrome.client.nano.NanoControl;
+import kr.retrochrome.client.shotgun.ShotgunAnim;
+import kr.retrochrome.client.shotgun.ShotgunControl;
+import kr.retrochrome.client.strider.StrideAnim;
+import kr.retrochrome.client.tail.TailAnim;
 import kr.retrochrome.client.nano.NanoLayer;
 import kr.retrochrome.client.shotgun.ShotgunLayer;
 import kr.retrochrome.strider.Strides;
@@ -33,6 +39,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -62,6 +69,28 @@ public final class RetroClient {
          }
       });
       Strides.local = StrideControl::of;
+   }
+
+   /** 월드를 나가거나 되살아나면 화면 쪽 기록을 지운다. 다른 서버의 같은 번호 플레이어에게 옮겨붙지 않게 한다. */
+   @SubscribeEvent
+   public static void leave(ClientPlayerNetworkEvent.LoggingOut event) {
+      forget();
+   }
+
+   @SubscribeEvent
+   public static void respawn(ClientPlayerNetworkEvent.Clone event) {
+      forget();
+      AirDodge.forget(event.getOldPlayer());
+   }
+
+   private static void forget() {
+      StrideAnim.forget();
+      TailAnim.forget();
+      JawAnim.forget();
+      ShotgunAnim.forget();
+      NanoAnim.forget();
+      NanoControl.reset();
+      ShotgunControl.reset();
    }
 
    @SubscribeEvent

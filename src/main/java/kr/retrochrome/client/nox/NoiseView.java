@@ -7,6 +7,7 @@ import kr.retrochrome.client.ChromePen;
 import kr.retrochrome.client.ImplantPaint;
 import kr.retrochrome.nox.Blackwall;
 import kr.retrochrome.nox.Blackwall.Noise;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -36,6 +37,10 @@ public final class NoiseView {
       if (noise.amount() <= 0 && !burst || host.isInvisible()) {
          return;
       }
+      double far = Minecraft.getInstance().getEntityRenderDispatcher().distanceToSqr(host);
+      if (far > 80.0 * 80.0) {
+         return;
+      }
       PoseStack stack = event.getPoseStack();
       // 붓 두 개를 번갈아 쓸 수 없어서, 같은 난수로 빛나는 조각과 검은 조각을 차례로 그린다.
       for (boolean glow : new boolean[]{false, true}) {
@@ -43,18 +48,18 @@ public final class NoiseView {
             stack.last(), event.getMultiBufferSource().getBuffer(glow ? RenderType.eyes(ChromePen.TEXTURE) : RenderType.entityCutoutNoCull(ChromePen.TEXTURE)),
             glow ? LightTexture.FULL_BRIGHT : event.getPackedLight(), OverlayTexture.NO_OVERLAY, glow ? LIGHT : DARK
          );
-         draw(pen, glow, host, noise, burst ? since : -1.0F);
+         draw(pen, glow, host, noise, burst ? since : -1.0F, far > 32.0 * 32.0 ? 0.4F : 1.0F);
       }
    }
 
-   private static void draw(ChromePen pen, boolean glow, LivingEntity host, Noise noise, float since) {
+   private static void draw(ChromePen pen, boolean glow, LivingEntity host, Noise noise, float since, float detail) {
       float wide = host.getBbWidth() * 8.0F;
       float tall = host.getBbHeight() * 16.0F;
       if (noise.amount() > 0) {
          float level = noise.amount() / (float)Blackwall.FULL;
          // 두 틱마다 자리를 바꿔 지직거리게 한다.
          Random random = new Random((host.level().getGameTime() / 2L) * 31L + host.getId() * 7919L);
-         slabs(pen, glow, random, wide, tall, 6 + (int)(36.0F * level), 0.9F + 2.6F * level * level, level);
+         slabs(pen, glow, random, wide, tall, (int)((6.0F + 36.0F * level) * detail), 0.9F + 2.6F * level * level, level);
       }
       if (since >= 0.0F) {
          shatter(pen, glow, host.getId(), wide, tall, since);

@@ -52,6 +52,12 @@ public final class NanoControl {
    private NanoControl() {
    }
 
+   public static void reset() {
+      held[0] = held[1] = ready[0] = ready[1] = 0;
+      growing = null;
+      dashing = 0;
+   }
+
    /** 이 클릭이 칼날의 것인가. 도약 중에 덮칠 상대가 있으면 덮치기에 양보한다. */
    public static boolean owns(LocalPlayer player, InputEvent.InteractionKeyMappingTriggered event) {
       if (!event.isAttack() && !event.isUseItem() || !Nano.out(player, event.isAttack() ? HumanoidArm.RIGHT : HumanoidArm.LEFT)) {

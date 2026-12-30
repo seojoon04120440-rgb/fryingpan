@@ -44,6 +44,10 @@ public final class ShotgunAnim {
       return Shotgun.installed(player, side) && !ImplantDisplay.hidden(player, Retro.ARM_SHOTGUN.id);
    }
 
+   public static void forget() {
+      ALL.clear();
+   }
+
    @SubscribeEvent
    public static void tick(PlayerTickEvent.Post event) {
       if (event.getEntity() instanceof AbstractClientPlayer player && player.level().isClientSide() && (Shotgun.installed(player) || ALL.containsKey(player))) {

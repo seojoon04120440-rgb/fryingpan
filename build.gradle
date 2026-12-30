@@ -1,0 +1,70 @@
+// 인터넷에서 따로 받는 것 없이, 이미 깔려 있는 CurseForge 마인크래프트와
+// 프로필의 모드 파일을 그대로 써서 빌드합니다. 설정은 gradle.properties 에 있습니다.
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'java'
+}
+
+def modToml = file('src/main/resources/META-INF/neoforge.mods.toml').getText('UTF-8')
+version = (modToml =~ /(?m)^version="(.+)"/)[0][1]
+
+def root = file(curseforge ?: "${System.getProperty('user.home')}/curseforge/minecraft")
+def libraries = new File(root, 'Install/libraries')
+def versions = new File(root, 'Install/versions')
+def mods = new File(root, "Instances/$profile/mods")
+
+def need = { File f, String what ->
+    if (!f.exists()) throw new GradleException("$what 을(를) 찾을 수 없습니다: $f\n  gradle.properties 의 curseforge, profile, neoforge 값을 확인하세요.")
+    f
+}
+def mod = { String pattern, String what ->
+    def found = (need(mods, '프로필의 mods 폴더').listFiles() ?: []).findAll { it.name ==~ pattern }.sort { it.lastModified() }
+    if (!found) throw new GradleException("$mods 에 $what 파일이 없습니다. 프로필에 먼저 설치하세요.")
+    found.last()
+}
+
+// 런처가 적어 둔 목록에서 이 버전이 쓰는 라이브러리만 고릅니다.
+def listed = { String id ->
+    def json = new JsonSlurper().parse(need(new File(versions, "$id/${id}.json"), "버전 $id"), 'UTF-8')
+    json.libraries.collect { it.downloads?.artifact?.path }.findAll { it }
+            .collect { new File(libraries, it) }.findAll { it.exists() }
+}
+
+def neo = new File(libraries, "net/neoforged/neoforge/$neoforge")
+def universal = need(new File(neo, "neoforge-$neoforge-universal.jar"), "NeoForge $neoforge")
+def bundles = [universal, mod(/create-1\.21\.1-.*\.jar/, 'Create'), mod(/chromeware-\d.*\.jar/, 'Create: Chromeware'), mod(/tacz-neoforge-.*\.jar/, 'TaCZ')]
+
+// 모드 안에 들어 있는 모드(Flywheel, Ponder, MixinExtras 등)를 꺼냅니다.
+def unpack = tasks.register('unpackNested', Sync) {
+    bundles.each { b -> from(zipTree(b)) { include 'META-INF/jarjar/*.jar' } }
+    eachFile { path = name }
+    includeEmptyDirs = false
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    into layout.buildDirectory.dir('nested')
+}
+
+dependencies {
+    compileOnly files(new File(neo, "neoforge-$neoforge-client.jar"), bundles)
+    compileOnly fileTree(new File(libraries, "net/minecraft/client/$neoform")) { include '*-srg.jar', '*-extra.jar' }
+    compileOnly files(listed("neoforge-$neoforge"), listed(neoform.split('-')[0]))
+    compileOnly files(unpack.map { fileTree(it.destinationDir) { include '*.jar' } }) { builtBy unpack }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+    options.compilerArgs += ['-proc:none', '-Xlint:none']
+}
+
+tasks.named('jar') {
+    destinationDirectory = layout.projectDirectory
+}
+
+// 빌드한 모드를 바로 프로필에 넣습니다.
+tasks.register('install', Copy) {
+    from tasks.named('jar')
+    into mods
+    doNotTrackState('프로필 폴더에는 다른 모드도 있음')
+    doLast { println "$mods 에 retrochrome-${version}.jar 를 넣었습니다." }
+}

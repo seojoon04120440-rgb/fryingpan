@@ -90,6 +90,10 @@ public final class Tail {
       });
    }
 
+   public static void forget(Player player) {
+      SESSIONS.remove(player);
+   }
+
    public static double gap(Player player, Entity target) {
       return Math.sqrt(target.getBoundingBox().distanceToSqr(player.position().add(0.0, player.getBbHeight() * 0.6, 0.0)));
    }

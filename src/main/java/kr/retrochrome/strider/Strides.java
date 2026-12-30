@@ -117,6 +117,10 @@ public final class Strides {
       });
    }
 
+   public static void forget(Player player) {
+      SESSIONS.remove(player);
+   }
+
    public static State state(Player player) {
       if (player.level().isClientSide()) {
          State own = local.apply(player);
@@ -162,9 +166,13 @@ public final class Strides {
          && (!(living instanceof Player other) || !other.isSpectator() && !other.isCreative() && player.canHarmPlayer(other));
    }
 
-   /** 똑바로 조준하지 않아도 골라도 되는 상대. 가축이나 화나지 않은 중립 몹은 직접 조준해야 한다. */
+   /** 똑바로 조준하지 않아도 골라도 되는 상대. 가축이나 화나지 않은 중립 몹, 다른 플레이어는 직접 조준해야 한다. */
    public static boolean hostile(Player player, Entity entity) {
-      return entity instanceof Enemy && !(entity instanceof NeutralMob) || entity instanceof Player || entity == player.getLastHurtMob();
+      if (entity instanceof Player) {
+         // 옆에서 같이 싸우는 친구가 휘말리지 않게, 방금 직접 때린 상대만 적으로 본다.
+         return entity == player.getLastHurtMob() && player.tickCount - player.getLastHurtMobTimestamp() < 200;
+      }
+      return entity instanceof Enemy && !(entity instanceof NeutralMob) || entity == player.getLastHurtMob();
    }
 
    private static void serve(ServerPlayer player, State wanted) {

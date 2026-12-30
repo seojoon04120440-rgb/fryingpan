@@ -192,6 +192,10 @@ public final class Nano {
       });
    }
 
+   public static void forget(Player player) {
+      SESSIONS.remove(player);
+   }
+
    public static State state(LivingEntity entity) {
       return entity.hasData(STATE) ? entity.getData(STATE) : State.EMPTY;
    }

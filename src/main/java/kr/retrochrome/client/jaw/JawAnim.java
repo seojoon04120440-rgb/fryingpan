@@ -38,6 +38,10 @@ public final class JawAnim {
       return ALL.computeIfAbsent(player, key -> new JawAnim());
    }
 
+   public static void forget() {
+      ALL.clear();
+   }
+
    @SubscribeEvent
    public static void tick(PlayerTickEvent.Post event) {
       if (event.getEntity() instanceof AbstractClientPlayer player && player.level().isClientSide()) {
