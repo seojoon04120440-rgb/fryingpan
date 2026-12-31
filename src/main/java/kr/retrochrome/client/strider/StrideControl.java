@@ -126,7 +126,9 @@ public final class StrideControl {
       boolean airborne = state.mode() == Mode.LEAP || state.mode() == Mode.WALL || state.mode() == Mode.POUNCE;
       // 샷건이나 나노 칼날을 편 팔의 클릭은 그 무기의 것이라서, 질주와 도약을 끊지 않는다.
       boolean use = minecraft.screen == null && minecraft.options.keyUse.isDown() && !Shotgun.out(player, HumanoidArm.LEFT) && !Nano.out(player, HumanoidArm.LEFT) && !(airborne && MantisImplant.deployed(player)) || player.isUsingItem() || GunCyberware.aiming(player);
-      boolean hands = use || minecraft.screen == null && minecraft.options.keyAttack.isDown() && !Shotgun.out(player, HumanoidArm.RIGHT) && !Nano.out(player, HumanoidArm.RIGHT);
+      // 맨티스 블레이드를 편 팔의 클릭은 달리기를 끊지 않는다. 달리면서 베고, 원작 칼날이 그 클릭을 처리한다.
+      boolean blades = minecraft.screen == null && (minecraft.options.keyAttack.isDown() && MantisImplant.deployed(player, HumanoidArm.RIGHT) || minecraft.options.keyUse.isDown() && MantisImplant.deployed(player, HumanoidArm.LEFT));
+      boolean hands = use && !blades || minecraft.screen == null && minecraft.options.keyAttack.isDown() && !Shotgun.out(player, HumanoidArm.RIGHT) && !Nano.out(player, HumanoidArm.RIGHT) && !MantisImplant.deployed(player, HumanoidArm.RIGHT);
       boolean forward = player.input.forwardImpulse > 0.1F;
       if (player.onGround()) {
          wallUsed = 0;
